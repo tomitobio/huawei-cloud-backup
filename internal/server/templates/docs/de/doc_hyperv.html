@@ -1,0 +1,130 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Virtuelle Hyper-V-Maschinen</h1>
+<p class="lead">BackupZit sichert virtuelle Hyper-V-Maschinen über den Agenten auf dem Hyper-V-Host; in den VMs wird nichts installiert. Windows- und Linux-Gäste werden erfasst, während sie weiterlaufen. Sie können sie als neue VM oder anstelle des Originals wiederherstellen.</p>
+
+<h2>Einrichtung</h2>
+<ol>
+  <li>Installieren Sie das MSI des <b>Windows-Agent</b> von <a href="/agents">Agenten</a> auf dem Hyper-V-Host und registrieren Sie ihn. Unterstützte Hosts: Windows Server 2016 oder neuer mit der Hyper-V-Rolle oder Windows 10/11 mit Hyper-V. In einem Cluster installieren Sie den Agenten auf jedem Host.</li>
+  <li>Innerhalb einer Minute erscheint der Host auf der Seite Agenten mit dem Kennzeichen <b>Hyper-V · N VMs</b>.</li>
+  <li>Wählen Sie unter <a href="/jobs">Sicherungsaufträge</a> diesen Agenten und <b>Virtuelle Maschinen (Proxmox VE, Hyper-V, VMware)</b>. Wählen Sie dann eines:
+    <ul>
+      <li><b>Alle VMs (und Container) auf dem Host</b>, was auch später erstellte VMs abdeckt;</li>
+      <li><b>Alle VMs auf dem Host außer den angehakten</b>, z. B. ohne die VM der BackupZit-Konsole; später erstellte VMs sind ebenfalls enthalten;</li>
+      <li>einzelne VMs, indem Sie sie markieren.</li>
+    </ul>
+  </li>
+</ol>
+<p>Der Agent arbeitet über die eigenen Schnittstellen von Hyper-V: das Hyper-V-PowerShell-Modul und die Windows Virtual Disk API. Die Konsole speichert keine Hyper-V-Zugangsdaten.</p>
+
+<h2>Wie eine VM gesichert wird</h2>
+<ol>
+  <li>Ein temporärer <b>Wiederherstellungsprüfpunkt</b> (recovery checkpoint, <code>backupzit_…</code>) wird erstellt. Das ist der Prüfpunkttyp, den Hyper-V für Sicherungsanwendungen bereitstellt. Hyper-V bittet den Gast, sich darauf vorzubereiten:
+    <ul>
+      <li>Windows-Gäste leeren ihre Anwendungspuffer über VSS.</li>
+      <li>Linux-Gäste frieren ihre Dateisysteme ein, wenn die Hyper-V-Daemons installiert sind (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
+    </ul>
+    Kann der Gast keines von beiden, wird der Prüfpunkt absturzkonsistent erstellt. Die Laufseite zeigt, welche Art verwendet wurde.</li>
+  <li>Der Wiederherstellungsprüfpunkt schaltet <b>Resilient Change Tracking</b> (RCT) für die Festplatten der VM ein; daneben sehen Sie <code>.rct</code>- und <code>.mrt</code>-Dateien. Die erste Sicherung liest die ganzen Festplatten. Danach meldet RCT, welche Blöcke sich seit der vorigen Sicherung geändert haben, und <b>nur diese werden gelesen</b>. Eine vergrößerte Festplatte (zum Beispiel mit <code>Resize-VHD</code>) wird genauso gelesen: die geänderten Blöcke und der neue Bereich. Eine verkleinerte Festplatte wird einmal ganz gelesen.</li>
+  <li>Die Festplatten werden im Stand des Prüfpunkts über die Virtual Disk API in Blöcken zu 1 MiB gelesen. Das umfasst VHDX- und VHD-Dateien, einschließlich Ketten früherer Prüfpunkte. Leere Blöcke werden nicht gespeichert, und Blöcke, die bereits im Repository liegen, werden nicht erneut hochgeladen. Das ist die Standard-Blockgröße; ein Job kann stattdessen 256 oder 512 KiB verwenden (siehe <a href="/docs/jobs#compression">Jobs</a>).</li>
+  <li>Der Prüfpunkt wird entfernt, und Hyper-V führt ihn im Hintergrund zusammen.</li>
+  <li>Die Konfiguration der VM wird mit der Sicherung gespeichert: Generation, CPU, Arbeitsspeicher, Netzwerkadapter (Switch, VLAN, MAC-Adresse), Festplattencontroller, Secure Boot und TPM.</li>
+</ol>
+<p>Auch ausgeschaltete VMs erhalten einen Wiederherstellungsprüfpunkt (Agent 0.58), sodass die Änderungsverfolgung nur liest, was sich seit ihrer vorherigen Sicherung geändert hat, auch solange sie ausgeschaltet bleiben; wo Hyper-V keinen erstellen kann (zum Beispiel bei Replica-VMs), werden ihre Festplatten direkt gelesen. Auf Hosts ohne Wiederherstellungsprüfpunkte wird ein gewöhnlicher Prüfpunkt erstellt (wenn möglich ein Produktionsprüfpunkt, sonst absturzkonsistent), und jede Sicherung liest die ganzen Festplatten.</p>
+<p id="checkpoint-concurrency">Überlappende Sicherungen derselben VM warten auf jedem Host aufeinander, auch Dienst und Befehlszeile. Eine Sicherung entfernt nur ihren eigenen temporären Prüfpunkt. Der Agent entfernt einen zurückgebliebenen Prüfpunkt, sobald seine Sicherung auf einem anderen Knoten beendet ist (nach einer Livemigration), oder wenn er älter als 48 Stunden ist (eine durch Absturz oder Stromausfall unterbrochene Sicherung). Alle überlappenden Sicherungsprozesse müssen aktualisierte Programme verwenden.</p>
+<p id="leftovers"><b>Zurückgebliebene Prüfpunkte.</b> Der Agent vermerkt jeden Sicherungsprüfpunkt, bevor er ihn erstellt, und löscht den Vermerk erst, wenn der Prüfpunkt weg ist (nach dem Entfernen listet er die Prüfpunkte der VM erneut auf, bis zu drei Versuche über etwa zehn Minuten). Vermerkte Prüfpunkte werden nach einem Absturz oder einem fehlgeschlagenen Entfernen gleich entfernt, beim Start des Agenten und alle 15 Minuten, nicht erst nach 48 Stunden; eine VM, die eine Sicherung gerade verwendet, bleibt unberührt. Wurde die VM auf einen anderen Knoten verschoben, entfernt der Agent dort den Prüfpunkt. Wird eine Sicherung abgebrochen, während Hyper-V ihren Prüfpunkt noch erstellt, und dauert das länger als fünf Minuten, legt Hyper-V ihn möglicherweise unter seinem Standardnamen an (Name der VM und Datum): Der Agent entfernt diesen einen Wiederherstellungsprüfpunkt, sobald er erscheint. Was sich nicht entfernen lässt, steht im Dashboard unter <i>Benötigt Aufmerksamkeit</i> mit <b>Jetzt entfernen</b> und wird einmal gemeldet.</p>
+<p id="appconsistent"><b>Nur anwendungskonsistent.</b> Für Active Directory, SQL Server, Exchange und andere Datenbanken aktivieren Sie im Job <i>Anwendungskonsistente Prüfpunkte verlangen</i> (auch im Job für einen Cluster). Eine laufende VM wird dann nur aus einem Prüfpunkt gesichert, den der Gast mit VSS vorbereitet hat; schlägt das fehl, wird die VM nicht gesichert und der Lauf schlägt fehl (mit Benachrichtigung), statt einen absturzkonsistenten Prüfpunkt zu nehmen. Die anderen VMs des Jobs werden weiter gesichert und lassen sich aus diesem Lauf wiederherstellen. Prüfen Sie den Integrationsdienst <i>Backup (volume shadow copy)</i> in den VM-Einstellungen und VSS im Gast (<code>vssadmin list writers</code>). Benötigt Agenten 0.48.0 oder neuer; bei älteren Agenten schlägt der Lauf mit der Aufforderung zur Aktualisierung fehl.</p>
+<p id="crash-ok"><b>Erwartet absturzkonsistent.</b> Gäste, die selbst keinen Prüfpunkt vorbereiten können (zum Beispiel ein altes Linux ohne die Hyper-V-Daemons), lassen sich im Job unter <i>VMs, bei denen absturzkonsistent genügt</i> eintragen, mit Namen oder Muster (<code>legacy-*</code>): Ihr absturzkonsistenter Prüfpunkt ist dann keine Warnung, und die Laufseite zeigt weiterhin, dass er absturzkonsistent war. <i>Anwendungskonsistente Prüfpunkte verlangen</i> hat Vorrang. Benötigt Agenten ab 0.53.0; ältere Agenten warnen weiter.</p>
+<p id="vtpm"><b>vTPM und BitLocker.</b> Bei VMs der Generation 2 mit virtuellem TPM speichert die Sicherung auch das vTPM (die Gaststatusdatei und die Schlüsselschutzvorrichtung). Als neue VM auf demselben Host wiederhergestellt, oder auf einem Host mit dem Guardian-Zertifikat des ursprünglichen Hosts, erhält die VM ihr vTPM zurück und BitLocker fragt nicht nach dem Wiederherstellungsschlüssel. Auf anderen Hosts erhält die VM ein neues, leeres vTPM, und die Wiederherstellung meldet das; importieren Sie dort vorher das Zertifikat <i>UntrustedGuardian</i> des ursprünglichen Hosts. Eine Wiederherstellung über die vorhandene VM behält deren vTPM. Abgeschirmte VMs (Host Guardian Service) werden nicht unterstützt. Bewahren Sie die BitLocker-Wiederherstellungsschlüssel trotzdem auf.</p>
+<p id="vtpm-integrity">Die Integritätsprüfung des Repositorys prüft auch den gespeicherten Gastzustand. Prüfen Sie nach dem Update vorhandene Repositorys und Kopien; ein Update kann bereits gelöschten Gastzustand nicht wiederherstellen. Verwenden Sie bei fehlendem Zustand eine intakte Kopie oder erstellen Sie eine neue Sicherung.</p>
+<p>Beispiel aus dem Testlabor: eine Linux-VM mit einer 3-GB-Festplatte. Die erste Sicherung las 3 GB. Die nächste, nach 64 MB neuen Daten, las 96 MB.</p>
+<p>Unter Windows 10/11 erstellt Hyper-V beim Start einer VM einen automatischen Prüfpunkt, sofern diese Option in den VM-Einstellungen nicht ausgeschaltet ist. BackupZit kommt mit solchen Prüfpunkten zurecht, aber bei Servern sollten Sie automatische Prüfpunkte ausschalten (VM-Einstellungen → Prüfpunkte).</p>
+
+<h2 id="exclude-disks">Datenträger auslassen</h2>
+<p id="exclude-disks-1">Datenträger mit Daten, die anders gesichert werden, können ausgelassen werden: Tragen Sie sie im Auftrag unter <b>Datenträger ausschließen</b> ein, einen pro Zeile, als Dateinamenmuster (<code>*-data.vhdx</code>) oder vollständigen Pfad (<code>D:\VMs\SQL01\data.vhdx</code>); Groß- und Kleinschreibung spielt keine Rolle. Die Seite des Laufs zeigt die ausgeschlossenen Datenträger jeder VM. Eine als neue VM wiederhergestellte VM erhält nur die gesicherten Datenträger; eine Wiederherstellung am ursprünglichen Ort lässt die ausgeschlossenen Datenträger unverändert angeschlossen. Eine VM, deren Datenträger alle ausgeschlossen sind, wird nicht gesichert. Agenten älter als 0.49 können keine Datenträger ausschließen; die Konsole startet einen solchen Auftrag daher nicht auf ihnen.</p>
+
+<h2>Eine VM wiederherstellen</h2>
+<p>Öffnen Sie den Lauf der VM-Sicherung (über die Auftragsseite oder <a href="/runs">Aktivität</a>) und verwenden Sie <b>Eine Hyper-V-VM wiederherstellen</b>.</p>
+
+<h3>Als neue VM neben dem Original</h3>
+<p>Erstellt eine zweite VM mit neuen MAC-Adressen, sodass sie im selben Netz wie das Original laufen kann. Standardmäßig wird sie nach dem Original plus „restored“ und dem Datum benannt. Automatische Prüfpunkte werden bei ihr ausgeschaltet (Windows schaltet sie für neue VMs ein), sodass ihr Start keine Prüfpunktdateien hinterlässt. Läuft die Kopie neben dem Original und enthält sie den BackupZit-Agenten, siehe <a href="/docs/agents#duplicate">Zwei Maschinen mit einem Agenten</a>.</p>
+<p>Netzwerkeinstellungen im Gast, die an eine MAC-Adresse gebunden sind, gelten nicht für die neuen Adapter. Ein Beispiel ist <code>match: macaddress</code> von netplan, das Linux-Cloud-Images verwenden.</p>
+
+<h3>Anstelle der Original-VM</h3>
+<p>Aktivieren Sie <i>ausschalten und ihre Datenträger ersetzen</i>. BackupZit dann:</p>
+<ul>
+  <li>schaltet die vorhandene VM aus;</li>
+  <li>führt ihre Prüfpunkte zusammen;</li>
+  <li>tauscht ihre Festplatten gegen die wiederhergestellten.</li>
+</ul>
+<p>Die VM behält ihre ID, Netzwerkadapter und MAC-Adressen, sodass Aufträge, Überwachung und das Netzwerk des Gasts weiter funktionieren.</p>
+<p id="restore-staging">Vor dem Stoppen der ursprünglichen VM oder dem Zusammenführen ihrer Prüfpunkte stellt BackupZit alle Datenträger in einem eindeutigen Unterordner <code>backupzit-restore-*</code> des gewählten Datenträgerordners wieder her (standardmäßig des ursprünglichen Ordners). Fehler bei der Vorbereitung lassen die VM unverändert. Alte Datenträger behalten ihre Pfade; löschen Sie sie erst nach Prüfung der wiederhergestellten VM. Fehler nach Beginn der Umschaltung können manuelle Wiederherstellung erfordern: Neue Datenträger bleiben erhalten, ihr Ordner steht in der Fehlermeldung, und Einstellungen sowie Prüfpunkte werden nicht automatisch zurückgesetzt.</p>
+<p>Existiert die Original-VM nicht mehr, wird sie neu erstellt, mit einer neuen Hyper-V-ID.</p>
+
+<h3>Optionen</h3>
+<ul>
+  <li><b>Ordner für die virtuellen Festplatten</b>: der Standardordner des Hosts oder ein beliebiger Ordner mit VM-Festplatten. Eine Wiederherstellung an Ort und Stelle legt die neuen Festplatten in einen neuen Unterordner <code>backupzit-restore-…</code> und lässt die alten, wo sie waren. Seit 0.59 kommen die Datenträger in einen Ordner, den nur das System, Administratoren und Hyper-V-Administratoren ändern dürfen (auf einer SMB-Freigabe behält er die Berechtigungen der Freigabe), und kein Ordner auf dem Weg kann während der Wiederherstellung umbenannt oder ersetzt werden; einer Verknüpfung auf dem Weg wird nur gefolgt, wenn sie dem System gehört, etwa <code>C:\ClusterStorage\Volume1</code>. Gibt es schon einen Ordner mit dem Namen der VM, den andere Benutzer ändern dürfen, kommen die Datenträger in einen neuen Ordner <code>backupzit-restore-…</code> darin.</li>
+  <li><b>VM nach der Wiederherstellung starten</b>.</li>
+</ul>
+
+<h3>Was eine wiederhergestellte VM erhält</h3>
+<ul>
+  <li>Virtuelle Switches werden nach Namen verbunden. Gibt es einen Switch auf dem Host nicht, bleibt der Adapter getrennt.</li>
+  <li>Jede wiederhergestellte VM erhält eine neue Generations-ID, sodass Active-Directory-Domänencontroller die Wiederherstellung sicher erkennen.</li>
+</ul>
+
+<h2 id="cluster">Failovercluster</h2>
+<p>Die VMs eines Hyper-V-Failoverclusters werden mit <b>einem Job für den ganzen Cluster</b> gesichert. Drei Schritte:</p>
+<h3>1. Den Agenten auf jedem Knoten installieren</h3>
+<p>Installieren Sie den Windows-Agenten auf <b>jedem Knoten</b> des Clusters (nicht in den VMs). Eine VM sichert immer der Agent des Knotens, auf dem sie gerade läuft: Nur dort funktionieren die Prüfpunkte und die Änderungsverfolgung von Hyper-V. Solange eine VM auf einem Knoten ohne Agenten läuft, wird sie nicht gesichert; sobald sie auf einen Knoten mit Agenten wechselt, wieder.</p>
+<h3>2. Die Konsole erkennt den Cluster selbst</h3>
+<p>Für den Cluster muss weder in BackupZit noch in Windows etwas eingerichtet werden. Jeder Agent (Version 0.47.0 oder neuer) meldet den Failovercluster seines Knotens und welche VMs geclustert sind. Etwa eine Minute nach der Installation oder Aktualisierung der Agenten:</p>
+<ul>
+  <li>kennzeichnet die Seite <a href="/agents">Agents</a> jeden Knoten mit <i>cluster NAME</i>;</li>
+  <li>erscheint der Cluster im Job-Formular (nächster Schritt), mit der Zahl seiner Knoten.</li>
+</ul>
+<p>Später zum Cluster hinzugefügte Knoten werden ebenso erkannt und kommen automatisch zum Job, sobald ihr Agent installiert ist.</p>
+<h3>3. Den Job für den Cluster anlegen</h3>
+<ol>
+  <li>Öffnen Sie <a href="/jobs">Backup jobs</a> und das Formular <i>New backup job</i>.</li>
+  <li>Öffnen Sie die Liste <b>Agent</b> und gehen Sie an ihr Ende: Wählen Sie unter <i>Hyper-V failover clusters (virtual machines)</i> den Cluster, z. B. <i>HVC01 — 2 nodes</i>. Wählen Sie den Cluster, nicht einen einzelnen Knoten.</li>
+  <li>Die Art ist auf <i>Virtual machines</i> gesetzt. Wählen Sie <i>All clustered VMs</i> (auch später zum Cluster hinzugefügte VMs), <i>All clustered VMs except the ticked ones</i> oder <i>Only these</i>; bei jeder VM steht der Knoten, auf dem sie gerade läuft.</li>
+  <li>Wählen Sie das Speicherziel, den Zeitplan und wie viele Sicherungen bleiben, und klicken Sie auf <i>Create job</i>.</li>
+</ol>
+<p>Die Seite des Jobs zeigt jeden Knoten mit seinem letzten Ergebnis; <i>Run backup now on all agents</i> startet alle. Ein Knoten, auf dem gerade keine VM des Jobs läuft, meldet <i>None of the job's VMs runs on this node now</i> – das ist ein Erfolg.</p>
+<p>Früher angelegte VM-Jobs einzelner Knoten: Deaktivieren oder löschen Sie sie nach der ersten Sicherung des Cluster-Jobs, sonst werden die geclusterten VMs doppelt gesichert; ihre Sicherungen bleiben auf dem Speicher. Nicht geclusterte VMs (sie gehören zu einem Knoten) gehören nicht zum Cluster-Job; sichern Sie sie mit einem Job dieses Knotens.</p>
+<h3>Wie es funktioniert</h3>
+<ul>
+  <li>Jeder Knoten sichert die geclusterten VMs, die gerade auf ihm laufen, alle in <b>ein Repository des Clusters</b> auf dem Speicher.</li>
+  <li>Wechselt eine VM auf einen anderen Knoten (Live-Migration oder Failover), läuft ihr Verlauf dort weiter, und Resilient Change Tracking liest weiterhin nur die geänderten Blöcke: Es gibt keine neue Vollsicherung.</li>
+  <li>Eine VM, die während ihrer Sicherung verschoben wird, wird trotzdem vollständig gesichert. Der Knoten, auf den sie gewechselt ist, entfernt den Prüfpunkt der Sicherung innerhalb weniger Minuten, sobald die Sicherung fertig gelesen hat; der Lauf meldet, dass die VM verschoben wurde.</li>
+</ul>
+<h3>Wiederherstellen</h3>
+<ul>
+  <li><i>Anstelle des Originals</i> läuft auf dem Knoten, dem die VM gerade gehört (die Konsole wählt ihn). Die VM wird über den Cluster gestoppt und gestartet, damit der Cluster das Stoppen nicht für einen Ausfall hält.</li>
+  <li><i>Als neue VM</i>: Wählen Sie einen Ordner auf einem Cluster Shared Volume (<code>C:\ClusterStorage\…</code>). Auch die Konfiguration der VM kommt dorthin, und die VM wird dem Cluster als Rolle hinzugefügt.</li>
+</ul>
+<h2>Einzelne Dateien wiederherstellen</h2>
+<p>Klicken Sie in der VM-Tabelle des Laufs auf <b>Dateien durchsuchen</b>, um die Partitionen und Volumes auf den Festplatten der VM zu sehen. Sie können NTFS, ext2/3/4 und XFS durchsuchen, auch innerhalb von LVM. Von dort laden Sie Dateien herunter oder stellen sie auf einem beliebigen Agenten wieder her. Es funktioniert genau wie bei <a href="/docs/proxmox">Proxmox VE</a>.</p>
+
+<h2>Befehlszeile</h2>
+<p>Führen Sie dies auf dem Hyper-V-Host als Administrator aus:</p>
+<p id="cli-restore-lock">Die Hyper-V-Wiederherstellung über die Befehlszeile erwirbt vor der Auswahl des Snapshots eine gemeinsame Repository-Sperre und hält sie bis zum Ende der Wiederherstellung. Sie wartet auf kollidierende Wartungsarbeiten mit exklusiver Sperre. Kann die Sperre nicht erworben werden, schlägt sie fehl, ohne die VM zu verändern.</p>
+<pre>backupzit-agent hyperv list
+backupzit-agent hyperv backup  --repo ... [--vmid N,N]
+backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<ul>
+  <li><code>--vmid</code> ist die von <code>hyperv list</code> angezeigte Nummer. BackupZit leitet sie aus der GUID der VM ab.</li>
+  <li>Ohne <code>--new</code> wird die VM an Ort und Stelle wiederhergestellt.</li>
+  <li><code>--overwrite</code> bestätigt, dass die Festplatten einer vorhandenen VM ersetzt werden sollen.</li>
+</ul>
+<p>Die Repository-Optionen sind dieselben wie bei allen Befehlen; siehe <a href="/docs/cli">Befehlszeilenreferenz</a>.</p>
+
+<h2>Noch nicht enthalten</h2>
+<ul>
+  <li><b>Einige Festplattentypen.</b> Freigegebene VHDX (Shared VHDX), VHD-Sets und Pass-Through-Festplatten werden nicht gesichert. Der Lauf warnt bei jedem davon, und eine Wiederherstellung am ursprünglichen Ort lässt sie unverändert angehängt.</li>
+</ul>
+<h2 id="rct-diagnostics">Vollständige Datenträgerlesevorgänge untersuchen</h2>
+<p>Das Agentenprotokoll (Agenten → Protokoll abrufen) und die CLI-Ausgabe melden je Datenträger <code>hyperv disk read</code> mit <code>vm_id</code>, <code>disk</code>, <code>mode</code> (full oder incremental), <code>reason</code> und <code>disk_bytes</code>. Nach erfolgreichem Lesen ergänzt <code>hyperv disk read complete</code> den Wert <code>bytes_read</code>: gelesene Quelldaten in ganzen Sicherungsblöcken, nicht übertragene Daten nach Deduplizierung. Die erste Sicherung oder fehlende Änderungsverfolgung können vollständiges Lesen erfordern; eine ausgeschaltete VM wird ab Agent 0.58 inkrementell gelesen (vorher las jede Sicherung erneut alles, was sich geändert hatte, seit die VM zuletzt lief). RCT-API-Fehler erscheinen als <code>error</code> und führen sicher zum vollständigen Lesen; allein dadurch scheitert die Sicherung nicht und erhält keine Warnung. Ein ersetzter Datenträger kann einen RCT-Abfragefehler verursachen, aber dieser Fehler beweist keinen Austausch. Grundcodes:</p>
+<p><code>rct_not_requested</code> · <code>rct_state_failed</code> · <code>rct_disabled</code> · <code>no_previous_backup</code> · <code>disk_size_changed</code> · <code>previous_id_missing</code> · <code>rct_query_failed</code> · <code>rct_changes</code></p>
+{{template "docpager" .}}
+</article></div>{{end}}

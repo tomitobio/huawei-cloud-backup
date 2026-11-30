@@ -1,0 +1,68 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Ransomware protection</h1>
+<p class="lead">Attackers try to delete or encrypt backups before they encrypt production data. BackupZit offers storage where backups cannot be destroyed, even with stolen credentials.</p>
+
+<h2>The layers</h2>
+<table>
+  <tr><th>Layer</th><th>Protects against</th></tr>
+  <tr><td><b>Encryption</b> (AES-256)</td><td>Reading or tampering with backups on the storage. Every change is detected.</td></tr>
+  <tr><td><b>Immutable S3</b> (Object Lock, compliance mode)</td><td>Deleting or overwriting backups — by an attacker with the keys, a rogue admin, or a mistake.</td></tr>
+  <tr><td><b>Hardened repository</b></td><td>The same, on your own Linux server: files are write-once and get the filesystem immutable flag.</td></tr>
+  <tr><td><b>Off-site copy</b></td><td>Fire, theft, total site loss.</td></tr>
+  <tr><td><b>Four-eyes approval</b> (optional)</td><td>One stolen or misused console account deleting jobs and storage targets or shortening retention: a second user must approve. See <a href="/docs/users">Users, roles &amp; LDAP</a>.</td></tr>
+</table>
+
+<h2>Automatic detection of suspicious backups</h2>
+<p>Every backup is compared with the recent history of its job. It is marked <span class="badge failed"><i></i>suspicious</span> when it shows the traces of ransomware or mass deletion:</p>
+<ul>
+  <li>far more files changed than usual (e.g. 95 % instead of the usual 1 %),</li>
+  <li>the new data no longer compresses — encrypted files look like random data,</li>
+  <li>the number of files suddenly dropped by a third or more,</li>
+  <li>a sudden jump in the amount of new data (also for disk images, Linux systems and VMs).</li>
+</ul>
+<p>Then BackupZit sends an alert email (with failure notifications on), shows the backup on the dashboard as <i>suspicious backups to review</i>, and <b>pauses the job's retention</b>: no older backup is deleted, so the last clean backups stay restorable even if the damaged backups keep coming. After checking the machine, click <i>Reviewed — resume retention</i> on the job page.</p>
+
+<h2>Immutable S3 with Object Lock</h2>
+<ol>
+  <li>Create a bucket with <b>Object Lock enabled</b> (AWS, Wasabi, Backblaze B2, MinIO: <code>mc mb --with-lock</code>).</li>
+  <li>Add a lifecycle rule that deletes <i>noncurrent versions</i> after 1 day (MinIO: <code>mc ilm rule add --noncurrent-expire-days 1 --expire-delete-marker</code>).</li>
+  <li>Give the bucket a default retention in compliance mode of at least N days (MinIO: <code>mc retention set --default COMPLIANCE 30d</code>), so objects are locked even if a compromised computer writes them without a lock; <b>Test connection</b> warns when it is missing or shorter.</li>
+  <li>Add the S3 target and tick <b>Immutable backups for N days</b>. Choose N at least as long as the period your backups must stay protected, e.g. 30.</li>
+</ol>
+<p>Each restore point stays locked for at least N days after it was created; after every backup the agent extends the lock of all data the job's retention still keeps.</p>
+<p id="lock-retained">After every backup the agent extends the lock of all data that the job's retention still keeps, not only of the data the new backup reuses: a monthly backup kept for a year stays locked for that year. This applies to S3 Object Lock and to the hardened repository. When you shorten the retention to free space, the space comes back only when the existing locks end, up to one and a half lock periods later. If the storage does not answer for some files even after retries, they keep their current lock, the run warns with their number, and the next backup tries again; all other files are extended anyway.</p>
+
+<h2>Hardened repository</h2>
+<p>A dedicated Linux server running <code>backupzit-repo</code>:</p>
+<ul>
+  <li>Agents and the console can only <b>add</b> files; existing files are never overwritten.</li>
+  <li>Every file gets the <code>chattr +i</code> attribute for the period set on that server. Not even root can delete it without removing the flag first.</li>
+  <li>Deletes from clients only <b>hide</b> files until their period ends.</li>
+  <li>The service runs as an unprivileged user; its only privilege is setting the immutable flag.</li>
+</ul>
+<pre>apt install ./backupzit-repo_*.deb
+vi /etc/backupzit-repo/repo.env        # BACKUPZIT_REPO_LOCK_DAYS=30
+systemctl start backupzit-repo
+backupzit-repo add-key office-console
+backupzit-repo fingerprint</pre>
+<div class="callout warn"><p>After setup, <b>disable SSH and other remote access</b> on the repository server and protect its local console / iDRAC / iLO / hypervisor access. The protection is only as strong as that machine's root account.</p></div>
+<p id="hardened-keys-limit">Bind each access key to one repository path and limit it (see <a href="/docs/storage">Storage targets</a>), so a compromised computer can neither read nor fill the backups of other computers.</p>
+<p id="hardened-metrics">For monitoring set <code>BACKUPZIT_REPO_METRICS_TOKEN</code> in <code>repo.env</code>. The server then offers Prometheus metrics per access key at <code>https://&lt;server&gt;:8500/metrics</code> (header <code>Authorization: Bearer &lt;token&gt;</code>): new files and bytes, new bytes today, deletes, retention requests, refused requests by reason (path, quota, daily, rate) and used space. These numbers come from the server, so a compromised computer cannot fake them: alert, for example, on a sudden jump in deletes or new data.</p>
+
+<h2>Recovering after an attack</h2>
+<p>If an attacker deleted or overwrote backups, read the storage <b>as it was before the attack</b> — this is read-only and changes nothing:</p>
+<pre>backupzit-agent snapshots --repo &lt;repository&gt; --as-of 2026-10-01T14:30
+backupzit-agent restore   --repo &lt;repository&gt; --as-of 2026-10-01T14:30 --target D:\Restore latest</pre>
+<p>On a hardened repository the administrator can also bring hidden files back so backups continue normally:</p>
+<pre>backupzit-repo status
+backupzit-repo undelete --since 2026-10-01T14:00</pre>
+
+<h2>Recommendations</h2>
+<ul>
+  <li>Use a separate account for the storage that is not part of your Windows domain.</li>
+  <li>Keep at least one immutable copy (S3 Object Lock or hardened repository).</li>
+  <li>Keep the recovery sheets offline (printed, in a safe).</li>
+  <li>Enable email alerts — a sudden change in failures or in uploaded data volume is often the first sign of an attack.</li>
+</ul>
+{{template "docpager" .}}
+</article></div>{{end}}

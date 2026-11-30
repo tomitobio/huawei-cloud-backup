@@ -1,0 +1,192 @@
+package server
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"strconv"
+	"time"
+
+	"github.com/jackc/pgx/v5"
+	"github.com/tomitobio/huawei-cloud-backup/internal/api"
+	"github.com/tomitobio/huawei-cloud-backup/internal/pve"
+)
+
+const settingRestoreTests = "restore_tests"
+
+// RestoreTestSettings control automatic restore tests: periodically each
+// job's newest backup is partly restored and verified by its agent.
+type RestoreTestSettings struct {
+	Enabled bool   `json:"enabled"`
+	Every   string `json:"every"`  // "weekly" | "monthly"
+	Files   int    `json:"files"`  // random files per test
+	MaxMB   int    `json:"max_mb"` // size limit of the sample
+	Blocks  int    `json:"blocks"` // random blocks for disk images
+	// BootVMs starts the Proxmox VMs of VM backups isolated from the network
+	// and waits up to BootMinutes for their guest agent.
+	BootVMs     bool `json:"boot_vms"`
+	BootMinutes int  `json:"boot_minutes"`
+	// CheckEvery reads all stored data of every repository: "off",
+	// "monthly" or "quarterly"; CheckCloud includes S3 and Azure targets
+	// (downloading everything costs there).
+	CheckEvery string `json:"check_every"`
+	CheckCloud bool   `json:"check_cloud"`
+}
+
+var defaultRestoreTests = RestoreTestSettings{Enabled: true, Every: "weekly", Files: 10, MaxMB: 100, Blocks: 100, BootMinutes: 5, CheckEvery: "monthly"}
+
+func (x RestoreTestSettings) Validate() error {
+	if x.Every != "weekly" && x.Every != "monthly" {
+		return errors.New("choose weekly or monthly")
+	}
+	if x.Files < 1 || x.Files > 1000 || x.MaxMB < 1 || x.MaxMB > 100000 || x.Blocks < 1 || x.Blocks > 100000 {
+		return errors.New("sample sizes are out of range")
+	}
+	if x.CheckEvery != "off" && x.CheckEvery != "monthly" && x.CheckEvery != "quarterly" {
+		return errors.New("choose how often the stored data is checked")
+	}
+	if x.BootMinutes < 1 || x.BootMinutes > 60 {
+		return errors.New("the boot test waits between 1 and 60 minutes")
+	}
+	return nil
+}
+
+func (x RestoreTestSettings) interval() time.Duration {
+	if x.Every == "monthly" {
+		return 30 * 24 * time.Hour
+	}
+	return 7 * 24 * time.Hour
+}
+
+func (s *Store) restoreTestSettings(ctx context.Context) RestoreTestSettings {
+	x := defaultRestoreTests
+	err := s.GetSetting(ctx, settingRestoreTests, &x)
+	if x.BootMinutes == 0 {
+		x.BootMinutes = defaultRestoreTests.BootMinutes // saved before boot tests existed
+	}
+	if err != nil || x.Validate() != nil {
+		return defaultRestoreTests
+	}
+	return x
+}
+
+// QueueRestoreTest creates a restore test of the newest usable backup of
+// a job (for copy jobs: of the newest copy).
+func (s *Store) QueueRestoreTest(ctx context.Context, jobID int64, trigger string) (int64, error) {
+	var b struct {
+		agentID, targetID int64
+		repoURL, snapshot string
+	}
+	// On the job's agent (M-N4): the newest run may be a part of a further
+	// VMware proxy that is offline or removed now; the test reads the backup
+	// from the repository, which every proxy of the connection can.
+	err := s.db.QueryRow(ctx, `SELECT j.agent_id, r.target_id, r.repo_url, r.snapshot_id FROM runs r JOIN jobs j ON j.id=r.job_id
+		WHERE r.job_id=$1 AND r.kind IN ('backup','image-backup','vm-backup','system-backup','copy','sql-backup','sql-log') AND r.status IN ('success','warning')
+		AND r.snapshot_id<>'' AND NOT r.expired AND r.target_id IS NOT NULL
+		ORDER BY r.finished_at DESC LIMIT 1`, jobID).Scan(&b.agentID, &b.targetID, &b.repoURL, &b.snapshot)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, errors.New("the job has no backup to test yet")
+	}
+	if err != nil {
+		return 0, err
+	}
+	var id int64
+	err = s.db.QueryRow(ctx, `INSERT INTO runs(agent_id, job_id, kind, trigger, repo_url, target_id, snapshot_id)
+		SELECT $1,$2,'verify',$3,$4,$5,$6
+		WHERE NOT EXISTS (SELECT 1 FROM runs WHERE job_id=$2 AND kind='verify' AND status IN ('queued','running'))
+		RETURNING id`, b.agentID, jobID, trigger, b.repoURL, b.targetID, b.snapshot).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return 0, ErrRunActive
+	}
+	return id, err
+}
+
+// queueDueRestoreTests queues tests for jobs not tested within the interval.
+func (s *Store) queueDueRestoreTests(ctx context.Context, now time.Time) ([]int64, error) {
+	x := s.restoreTestSettings(ctx)
+	if !x.Enabled {
+		return nil, nil
+	}
+	rows, err := s.db.Query(ctx, `SELECT j.id FROM jobs j WHERE j.enabled
+		AND EXISTS (SELECT 1 FROM runs b WHERE b.job_id=j.id AND b.kind IN ('backup','image-backup','vm-backup','system-backup','copy','sql-backup','sql-log')
+			AND b.status IN ('success','warning') AND b.snapshot_id<>'' AND NOT b.expired)
+		AND NOT EXISTS (SELECT 1 FROM runs v WHERE v.job_id=j.id AND v.kind='verify' AND v.queued_at > $1)`,
+		now.Add(-x.interval()))
+	if err != nil {
+		return nil, err
+	}
+	ids, err := pgx.CollectRows(rows, pgx.RowTo[int64])
+	if err != nil {
+		return nil, err
+	}
+	var queued []int64
+	for _, id := range ids {
+		rid, err := s.QueueRestoreTest(ctx, id, "schedule")
+		if err != nil {
+			continue
+		}
+		queued = append(queued, rid)
+	}
+	return queued, nil
+}
+
+func (s *Server) handleJobTest(w http.ResponseWriter, r *http.Request, _ string) {
+	id, _ := pathID(r)
+	back := fmt.Sprintf("/jobs/%d", id)
+	rid, err := s.store.QueueRestoreTest(r.Context(), id, "manual")
+	if errors.Is(err, ErrRunActive) {
+		redirectErr(w, r, back, errors.New("a restore test of this job is already queued"))
+		return
+	}
+	if err != nil {
+		redirectErr(w, r, back, err)
+		return
+	}
+	s.audit(r, "job.test", "job %d, run %d", id, rid) // as the API does (L-7)
+	redirectMsg(w, r, fmt.Sprintf("/runs/%d", rid), "Restore test queued.")
+}
+
+func (s *Server) handleSettingsRestoreTests(w http.ResponseWriter, r *http.Request, _ string) {
+	atoi := func(k string) int { n, _ := strconv.Atoi(r.FormValue(k)); return n }
+	x := RestoreTestSettings{Enabled: r.FormValue("enabled") == "on", Every: r.FormValue("every"),
+		Files: atoi("files"), MaxMB: atoi("max_mb"), Blocks: atoi("blocks"),
+		BootVMs: r.FormValue("boot_vms") == "on", BootMinutes: atoi("boot_minutes"),
+		CheckEvery: r.FormValue("check_every"), CheckCloud: r.FormValue("check_cloud") == "on"}
+	if r.FormValue("check_every") == "" { // a form without the data check keeps it
+		cur := s.store.restoreTestSettings(r.Context())
+		x.CheckEvery, x.CheckCloud = cur.CheckEvery, cur.CheckCloud
+	}
+	if err := x.Validate(); err != nil {
+		redirectErr(w, r, "/settings/tests", err)
+		return
+	}
+	if err := s.store.SetSetting(r.Context(), settingRestoreTests, x); err != nil {
+		s.serverError(w, err)
+		return
+	}
+	s.audit(r, "settings.restore_tests", "enabled=%v every=%s files=%d", x.Enabled, x.Every, x.Files)
+	redirectMsg(w, r, "/settings/tests", "Restore test settings saved.")
+}
+
+// addVerifyParams sets the sample size of a restore test run.
+func (s *Server) addVerifyParams(ctx context.Context, ar *api.Run) {
+	x := s.store.restoreTestSettings(ctx)
+	ar.VerifyFiles, ar.VerifyMaxBytes, ar.VerifyBlocks = x.Files, uint64(x.MaxMB)<<20, x.Blocks // #nosec G115 -- sizes and counts for display and statistics, not negative
+	if x.BootVMs {
+		ar.VerifyBootSeconds = x.BootMinutes * 60
+	}
+}
+
+// bootTests are the VM boot results of a restore test run.
+func bootTests(run Run) []pve.BootResult {
+	if run.Kind != api.KindVerify || len(run.Details) == 0 {
+		return nil
+	}
+	var d struct {
+		Boot []pve.BootResult `json:"boot"`
+	}
+	_ = json.Unmarshal(run.Details, &d)
+	return d.Boot
+}

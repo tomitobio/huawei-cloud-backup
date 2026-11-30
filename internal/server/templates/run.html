@@ -1,0 +1,400 @@
+{{define "content"}}
+{{with .Data.Run}}
+<h1>{{kindtitle .Kind}} #{{.ID}} {{template "status" .Status}}</h1>
+{{if and (or (eq .Status "queued") (eq .Status "running")) (ne .Kind "agent-update")}}{{if .CancelReason}}<div class="callout warn"><p><b>{{T "Stopping:"}}</b> {{deref .CancelReason}}. {{T "The agent stops the run within a few seconds."}}</p></div>{{else if $.Me.Can "run"}}<div class="actions"><form method="post" action="/runs/{{.ID}}/cancel" class="inline" data-confirm="{{T "Stop this run? A backup stopped halfway is not used for restores."}}"><button class="danger">{{template "icon" "stop"}}{{if eq .Status "queued"}}{{T "Cancel"}}{{else}}{{T "Stop run"}}{{end}}</button></form></div>{{end}}{{end}}
+{{if .Anomaly}}<div class="callout warn"><p><b>{{T "Suspicious backup — possible ransomware or mass deletion:"}}</b> {{.Anomaly}}.</p><p>{{T "Check the machine. Retention of the job is paused so older backups are kept; resume it on the"}} <a href="/jobs/{{.JobID}}">{{T "job page"}}</a> {{T "after review."}}</p></div>{{end}}
+<div class="panel" {{if or (eq .Status "queued") (eq .Status "running")}}data-autorefresh{{end}}>
+  <dl class="kv">
+    <dt>{{T "Agent"}}</dt><dd>{{.Hostname}}{{if .AgentRemoved}} <span class="badge">{{T "removed"}}</span>{{end}}</dd>
+    {{if .JobID}}<dt>{{T "Job"}}</dt><dd><a href="/jobs/{{.JobID}}">{{deref .JobName}}</a></dd>{{end}}
+    <dt>{{T "Trigger"}}</dt><dd>{{T .Trigger}}</dd>
+    <dt>{{T "Queued"}}</dt><dd>{{ts .QueuedAt}}</dd>
+    <dt>{{T "Started"}}</dt><dd>{{ts .StartedAt}}</dd>
+    {{with .Progress}}<dt>{{T "Progress"}}</dt><dd><div class="runprog">{{if ge .Percent 0}}<progress max="100" value="{{.Percent}}"></progress> <b>{{if .Estimated}}≈{{end}}{{.Percent}}%</b> {{end}}<span class="muted">{{if .Total}}{{.Done}} / {{.Total}}{{else}}{{.Done}}{{end}}{{if .Files}} · {{T "%d files" .Files}}{{end}}{{if eq .Stage "locks"}} · {{T "Extending object locks %d / %d" .StageDone .StageTotal}}{{end}}{{if eq .Stage "locks-read"}} · {{T "Reading the kept backups for the object locks: %d read" .StageDone}}{{end}}{{if .VM}} · {{T "VM %d of %d: %s" .VMNumber .VMsTotal .VM}}{{end}}</span></div>{{with .VMsFinished}}<div class="muted">{{T "Finished"}}: {{range $i, $v := .}}{{if $i}}, {{end}}{{$v.Name}} {{if $v.Failed}}<span class="badge failed"><i></i>{{T "failed"}}</span>{{else}}<span class="badge success"><i></i>{{T "done"}}</span>{{end}}{{end}}</div>{{end}}</dd>{{end}}
+    <dt>{{T "Finished"}}</dt><dd>{{ts .FinishedAt}}</dd>
+    {{if .StartedAt}}<dt>{{T "Duration"}}</dt><dd>{{.Duration}}</dd>{{end}}
+    {{if .RepoURL}}<dt>{{T "Repository"}}</dt><dd class="mono">{{.RepoURL}}</dd>{{end}}
+    {{if .SnapshotID}}<dt>{{T "Snapshot"}}</dt><dd class="mono">{{.SnapshotID}}</dd>{{end}}
+    {{if eq .Kind "backup"}}
+      <dt>{{T "Paths"}}</dt><dd class="mono">{{join .Paths "\n"}}</dd>
+    {{else if eq .Kind "verify"}}
+      <dt>{{T "Tested backup"}}</dt><dd class="mono">{{.SnapshotID}}</dd>
+    {{else if eq .Kind "copy"}}
+      <dt>{{T "Copied from"}}</dt><dd class="mono">{{.SourceRepoURL}}</dd>
+    {{else if eq .Kind "image-backup"}}
+      <dt>{{T "Backs up"}}</dt><dd>{{imagesel .ImageDisk .ImagePartitions}}</dd>
+    {{else if or (eq .Kind "sql-backup") (eq .Kind "sql-log")}}
+      <dt>{{T "Backs up"}}</dt><dd>{{if eq .Kind "sql-log"}}{{T "the logs of the databases"}}{{else}}{{T "databases"}}{{end}} {{T "(listed below)"}}</dd>
+    {{else if eq .Kind "sql-restore"}}
+      {{with $.Data.SQLRestore}}{{with .Restore}}<dt>{{T "Database"}}</dt><dd>{{.Database}}{{if .Target}} {{T "as"}} {{.Target}}{{end}}{{if .Replace}}{{T ", replacing an existing database"}}{{end}}</dd>
+      <dt>{{T "State"}}</dt><dd>{{if not .StopAt.IsZero}}{{T "at"}} {{ts .StopAt}}{{else if .LogSnapshots}}{{T "latest (with log backups)"}}{{else}}{{T "as of the full backup"}}{{end}}</dd>{{end}}
+      <dt>{{T "Instance"}}</dt><dd>{{if .Instance}}{{.Instance}}{{else}}{{T "default instance"}}{{end}}</dd>{{end}}
+    {{else if eq .Kind "system-backup"}}
+      <dt>{{T "Backs up"}}</dt><dd>{{T "Whole Linux system"}}</dd>
+    {{else if eq .Kind "system-restore"}}
+      {{with $.Data.SystemRestore}}<dt>{{T "Restore to"}}</dt><dd>{{if eq .Mode "pve-vm"}}{{T "new Proxmox VM"}}{{if gt .VMID 0}} {{.VMID}}{{end}} {{T "on storage"}} {{.Storage}}{{if .Start}}{{T ", started afterwards"}}{{end}}{{else}}{{T "disk"}} <span class="mono">{{.Device}}</span>{{if .NewHardware}}{{T ", adapted to new hardware"}}{{end}}{{end}}</dd>{{end}}
+    {{else if eq .Kind "image-export"}}
+      {{with $.Data.Export}}<dt>{{T "Image"}}</dt><dd class="mono">{{.URL}}/{{.Name}}</dd>{{end}}
+    {{else if eq .Kind "vm-backup"}}
+      <dt>{{T "Backs up"}}</dt><dd>{{vmsel .Paths .Excludes}}</dd>
+    {{else if eq .Kind "vm-restore"}}
+      {{with $.Data.VMRestore}}<dt>{{T "Guest"}}</dt><dd>{{if ge .VMID 1000000000}}{{T "VM"}}{{else}}{{.VMID}}{{end}} {{T "from backup"}} {{short $.Data.Run.SnapshotID}} <span class="muted small">{{T "(name in the message below)"}}</span></dd>
+      <dt>{{T "Restored as"}}</dt><dd>{{if eq .NewVMID 0}}{{T "original ID"}}{{if .Overwrite}}{{T ", replacing the existing guest"}}{{end}}{{else if lt .NewVMID 0}}{{T "next free ID"}}{{else}}{{T "ID"}} {{.NewVMID}}{{end}}{{if .Name}}{{T ", name"}} {{.Name}}{{end}}</dd>
+      <dt>{{T "Storage"}}</dt><dd>{{if .Storage}}{{.Storage}}{{else}}{{T "original storage"}}{{end}}</dd>{{end}}
+    {{else if eq .Kind "vm-instant"}}
+      {{with $.Data.VMRestore}}<dt>{{T "Guest"}}</dt><dd>{{.VMID}} {{T "from backup"}} {{short $.Data.Run.SnapshotID}}{{T ", started with the next free ID"}}{{if .Name}}{{T ", name"}} {{.Name}}{{end}}</dd>{{end}}
+      {{with $.Data.Instant}}<dt>{{T "Instant VM"}}</dt><dd>{{.InstantVMID}} {{T "on node"}} {{.Node}} — {{if eq .State "running"}}<b>{{T "running from the backup"}}</b>{{else}}{{.State}}{{end}}</dd>
+      {{if .Disks}}<dt>{{T "Disks"}}</dt><dd class="mono">{{join .Disks "\n"}}</dd>{{end}}{{end}}
+    {{else if or (eq .Kind "vm-instant-finish") (eq .Kind "vm-instant-discard")}}
+      {{with $.Data.VMRestore}}<dt>{{T "Instant VM"}}</dt><dd>{{.InstantVMID}}{{T ", started by"}} <a href="/runs/{{.InstantRun}}">{{T "run #"}}{{.InstantRun}}</a>{{if .Storage}}{{T "; disks move to storage"}} {{.Storage}}{{end}}</dd>{{end}}
+    {{else if eq .Kind "image-file-restore"}}
+      <dt>{{T "From"}}</dt><dd>{{T "partition"}} {{index .ImagePartitions 0}} {{T "of image"}} {{short .SnapshotID}}</dd>
+      <dt>{{T "Paths"}}</dt><dd class="mono">{{join .Paths "\n"}}</dd>
+      <dt>{{T "Restore to"}}</dt><dd class="mono">{{if .RestoreTarget}}{{.RestoreTarget}}{{else}}{{T "original location"}}{{end}}</dd>
+    {{else if or (eq .Kind "agent-log") (eq .Kind "agent-update") (eq .Kind "repo-check") (eq .Kind "repo-repair")}}
+    {{else if eq .Kind "image-restore"}}
+      <dt>{{T "Target disk"}}</dt><dd>{{if .TargetDisk}}{{T "Disk"}} {{deref2 .TargetDisk}}{{end}}{{if .KeepOffline}} {{T "(left offline)"}}{{end}}</dd>
+      {{if .NewHardware}}<dt>{{T "New hardware"}}</dt><dd>{{T "prepared for different hardware"}}{{if .DriverPath}}{{T ", drivers from"}} <span class="mono">{{.DriverPath}}</span>{{end}}</dd>{{end}}
+    {{else}}
+      <dt>{{T "Restore to"}}</dt><dd class="mono">{{if .RestoreTarget}}{{.RestoreTarget}}{{else}}{{T "original location"}}{{end}}</dd>
+      <dt>{{T "Only"}}</dt><dd class="mono">{{if .Paths}}{{join .Paths "\n"}}{{else}}{{T "everything"}}{{end}}</dd>
+      <dt>{{T "Verify"}}</dt><dd>{{.RestoreVerify}}</dd>
+    {{end}}
+    {{if .Message}}<dt>{{T "Message"}}</dt><dd>{{.Message}}</dd>{{end}}
+  </dl>
+</div>
+{{end}}
+
+{{with .Data.Instant}}{{if and (eq .State "running") ($.Me.Can "restore")}}
+<div class="card">
+  <h2>{{T "VM"}} {{.InstantVMID}} {{T "runs from the backup"}}</h2>
+  {{if eq .Platform "vmware"}}
+  <p class="muted">{{T "It runs on ESXi host"}} {{.Node}} {{T "from a datastore that the proxy agent serves over NFS: its disks are read from the backup, its changes are kept on the agent. Retention keeps this backup while the VM runs from it. When the VM works as it should,"}} <b>{{T "finish"}}</b>{{T ": the VM is shut down, its disks are copied to the datastore and it starts again from there (downtime depends on the disk size). Or"}} <b>{{T "discard"}}</b> {{T "it: the VM is stopped and deleted with its changes."}}</p>
+  {{else}}
+  <p class="muted">{{T "Its disks are read from the backup, and its changes are kept on storage"}} <span class="mono">{{T "backupzit-instant"}}</span> {{T "of node"}} {{.Node}}{{T ". Retention keeps this backup while the VM runs from it. When the VM works as it should,"}} <b>{{T "finish"}}</b>{{T ": its disks are moved to their storage while it keeps running, then the backup is no longer used. Or"}} <b>{{T "discard"}}</b> {{T "it: the VM is stopped and deleted with its changes."}}</p>
+  {{end}}
+  <form method="post" action="/runs/{{$.Data.Run.ID}}/instant" class="row">
+    <input type="hidden" name="action" value="finish">
+    <label>{{if eq .Platform "vmware"}}{{T "Copy the disks to datastore"}}{{else}}{{T "Move the disks to storage"}}{{end}}
+      <select name="storage">{{range $.Data.InstantStorage}}<option>{{.}}</option>{{end}}</select>
+    </label>
+    <div><button>{{T "Finish"}}</button></div>
+  </form>
+  <form method="post" action="/runs/{{$.Data.Run.ID}}/instant" class="mt" data-confirm="{{T "Stop VM %v and delete it with all changes made since it started?" .InstantVMID}}">
+    <input type="hidden" name="action" value="discard">
+    <button class="danger">{{T "Discard VM"}}</button>
+  </form>
+</div>
+{{end}}{{end}}
+
+{{if .Data.VM}}
+  {{$pve := not (or (eq $.Data.VMPlatform "hyperv") (eq $.Data.VMPlatform "vmware"))}}
+  {{$cts := $.Data.VM.Containers}}
+  {{with .Data.BackupStats}}
+  <div class="grid">
+    {{if and $pve $cts}}
+    {{with $.Data.VM.VMs}}<div class="stat"><b>{{len .}}</b><span>{{T "VMs backed up"}}</span></div>{{end}}
+    <div class="stat"><b>{{len $cts}}</b><span>{{T "containers backed up"}}</span></div>
+    <div class="stat"><b>{{bytes .BytesRead}}</b><span>{{T "data read"}}</span></div>
+    {{else}}
+    <div class="stat"><b>{{.Files}}</b><span>{{T "guests backed up"}}</span></div>
+    <div class="stat"><b>{{bytes .BytesRead}}</b><span>{{T "disks read"}}</span></div>
+    {{end}}
+    <div class="stat"><b>{{bytes .BytesAdded}}</b><span>{{T "new data"}}</span></div>
+    <div class="stat"><b>{{bytes .BytesStored}}</b><span>{{T "uploaded (compressed)"}}</span></div>
+  </div>
+  {{template "savings" .}}
+  {{end}}
+  {{if $pve}}
+  {{with $.Data.VM.VMs}}
+  <div class="panel">
+    <h2>{{T "Proxmox virtual machines (QEMU)"}}</h2>
+    <div class="table-wrap"><table>
+      <tr><th>{{T "ID"}}</th><th>{{T "Name"}}</th><th>{{T "Disks"}}</th><th>{{T "With data"}}</th><th>{{T "Captured"}}</th><th></th></tr>
+      {{range .}}
+      <tr><td>{{.VMID}}</td><td>{{.Name}}</td><td>{{.Disks}} · {{bytes .Size}}</td><td>{{bytes .Stored}}</td><td class="small">{{.Consistency}}{{if .Changed}}<br><span class="muted">{{T "changed blocks only: %d of %d disks" .Changed .Disks}}</span>{{end}}{{if .Excluded}}<br><span class="muted">{{T "excluded by the job:"}} <span class="mono">{{join .Excluded ", "}}</span></span>{{end}}</td><td>{{if and $.Data.Run.SnapshotID (not $.Data.Run.Expired) ($.Me.Can "restore")}}<a href="/runs/{{$.Data.Run.ID}}/vmbrowse?vmid={{.VMID}}">{{T "Browse files"}}</a>{{end}}</td></tr>
+      {{end}}
+    </table></div>
+  </div>
+  {{end}}
+  {{with $cts}}
+  <div class="panel">
+    <h2>{{T "Proxmox containers (LXC)"}}</h2>
+    <div class="table-wrap"><table>
+      <tr><th>{{T "ID"}}</th><th>{{T "Name"}}</th><th>{{T "Volumes"}}</th><th>{{T "Stored as"}}</th><th>{{T "Data"}}</th><th>{{T "Captured"}}</th><th></th></tr>
+      {{range .}}
+      <tr><td>{{.VMID}}</td><td>{{.Name}}</td><td>{{.Disks}}{{if .Size}} · {{bytes .Size}}{{end}}</td><td>{{if eq .Files .Disks}}{{T "files (ZFS subvolume)"}}{{else if .Files}}{{T "files and disk images"}}{{else}}{{T "disk images"}}{{end}}</td><td>{{bytes .Stored}}</td><td class="small">{{.Consistency}}{{if .Changed}}<br><span class="muted">{{T "changed blocks only: %d of %d disks" .Changed .Disks}}</span>{{end}}</td><td>{{if and $.Data.Run.SnapshotID (not $.Data.Run.Expired) ($.Me.Can "restore")}}{{if .Files}}<a href="/runs/{{$.Data.Run.ID}}/files?path={{.Path}}">{{T "Browse files"}}</a>{{else}}<a href="/runs/{{$.Data.Run.ID}}/vmbrowse?vmid={{.VMID}}">{{T "Browse files"}}</a>{{end}}{{end}}</td></tr>
+      {{end}}
+    </table></div>
+    {{if $.Data.VM.HasFiles}}<p class="muted small">{{T "Containers on ZFS are backed up file by file from a snapshot of their subvolumes: only files changed since the previous backup are read, and single files are browsed and restored like those of a file backup."}}</p>{{end}}
+  </div>
+  {{end}}
+  {{else}}
+  <div class="panel">
+    <h2>{{if eq $.Data.VMPlatform "hyperv"}}{{T "Hyper-V virtual machines"}}{{else}}{{T "VMware virtual machines"}}{{end}}</h2>
+    <div class="table-wrap"><table>
+      <tr><th>{{T "Name"}}</th><th>{{T "Disks"}}</th><th>{{T "With data"}}</th><th>{{T "Captured"}}</th><th></th></tr>
+      {{range .Data.VM.Guests}}
+      <tr><td>{{.Name}}</td><td>{{.Disks}} · {{bytes .Size}}</td><td>{{bytes .Stored}}</td><td class="small">{{.Consistency}}{{if .Changed}}<br><span class="muted">{{T "changed blocks only: %d of %d disks" .Changed .Disks}}</span>{{end}}{{if .HotAdd}}<br><span class="muted">{{T "read through hot-add: %d of %d disks" .HotAdd .Disks}}</span>{{end}}{{if .Excluded}}<br><span class="muted">{{T "excluded by the job:"}} <span class="mono">{{join .Excluded ", "}}</span></span>{{end}}</td><td>{{if and $.Data.Run.SnapshotID (not $.Data.Run.Expired) ($.Me.Can "restore")}}<a href="/runs/{{$.Data.Run.ID}}/vmbrowse?vmid={{.VMID}}">{{T "Browse files"}}</a>{{end}}</td></tr>
+      {{end}}
+    </table></div>
+  </div>
+  {{end}}
+{{else if .Data.Image}}
+  {{with .Data.BackupStats}}
+  <div class="grid">
+    <div class="stat"><b>{{bytes .BytesRead}}</b><span>{{T "used blocks read"}}</span></div>
+    <div class="stat"><b>{{bytes .BytesAdded}}</b><span>{{T "new data"}}</span></div>
+    <div class="stat"><b>{{bytes .BytesStored}}</b><span>{{T "uploaded (compressed)"}}</span></div>
+  </div>
+  {{template "savings" .}}
+  {{end}}
+  {{range .Data.Image}}{{$img := .}}
+  <div class="panel">
+    <h2>{{T "Disk"}} {{.Number}} — {{.Model}}, {{bytes .Size}}, {{upper .Style}}</h2>
+    <div class="table-wrap"><table>
+      <tr><th>#</th><th>{{T "Size"}}</th><th>{{T "Volume"}}</th><th>{{T "File system"}}</th><th>{{T "Imaged"}}</th><th>{{T "Stored"}}</th><th></th></tr>
+      {{range .Partitions}}
+      <tr>
+        <td>{{.Number}}</td>
+        <td>{{bytes .Length}}</td>
+        <td>{{join .MountPoints " "}}{{if .Label}} “{{.Label}}”{{end}} <span class="muted">{{partkind .GPTType .MBRType}}</span></td>
+        <td>{{.FileSystem}}</td>
+        <td>{{if .Included}}{{if eq .Source "vss"}}{{T "VSS snapshot"}}{{else}}{{T "live"}}{{end}}, {{if eq .Method "used-blocks"}}{{T "used blocks"}}{{else if eq .Method "changed-blocks"}}{{T "changed blocks"}}{{else}}{{T "all blocks"}}{{end}}{{else}}<span class="muted">{{T "layout only"}}</span>{{end}}</td>
+        <td>{{if .Included}}{{bytes .StoredBytes}}{{end}}</td>
+        <td>{{if and .Included (eq .FileSystem "NTFS") $.Data.Run.SnapshotID (not $.Data.Run.Expired) ($.Me.Can "restore")}}<a href="/runs/{{$.Data.Run.ID}}/browse?part={{partref $img.Index .Number}}">{{T "Browse files"}}</a>{{end}}</td>
+      </tr>
+      {{end}}
+    </table></div>
+  </div>
+  {{end}}
+{{else}}
+  {{with .Data.BackupStats}}
+  <div class="grid">
+    <div class="stat"><b>{{.Files}}</b><span>{{T "files ("}}{{.Dirs}} {{T "folders)"}}</span></div>
+    <div class="stat"><b>{{bytes .Bytes}}</b><span>{{T "total size"}}</span></div>
+    <div class="stat"><b>{{.FilesNew}} / {{.FilesChanged}}</b><span>{{T "new / changed files"}}</span></div>
+    <div class="stat"><b>{{bytes .BytesRead}}</b><span>{{T "read"}}</span></div>
+    <div class="stat"><b>{{bytes .BytesStored}}</b><span>{{T "uploaded (new data)"}}</span></div>
+  </div>
+  {{template "savings" .}}
+  {{end}}
+{{end}}
+{{with .Data.TestStats}}
+<div class="grid">
+  {{if .Blocks}}<div class="stat ok"><b>{{.Blocks}}</b><span>{{T "random blocks verified"}}</span></div>{{else}}<div class="stat ok"><b>{{.Files}}</b><span>{{T "random files restored and verified"}}</span></div>{{end}}
+  <div class="stat"><b>{{bytes .Bytes}}</b><span>{{T "data checked"}}</span></div>
+  <div class="stat"><b>{{.Candidates}}</b><span>{{if .Blocks}}{{T "blocks"}}{{else}}{{T "files"}}{{end}} {{T "in the backup"}}</span></div>
+  <div class="stat {{if .Errors}}bad{{end}}"><b>{{len .Errors}}</b><span>{{T "problems"}}</span></div>
+</div>
+{{end}}
+{{with .Data.BootTests}}
+<div class="panel">
+  <h2>{{T "Boot test"}}</h2>
+  <p class="muted small">{{T "Each VM was started from the backup with its network cards disconnected and deleted afterwards."}}</p>
+  <table>
+    <tr><th>{{T "VM"}}</th><th>{{T "Result"}}</th><th>{{T "Time"}}</th></tr>
+    {{range .}}<tr><td>{{.VMID}} — {{.Name}}</td><td>{{if .Booted}}<span class="badge success"><i></i>{{T "booted"}}</span> {{T "QEMU guest agent answered"}}{{else if .Running}}<span class="badge warning"><i></i>{{T "running"}}</span> {{T "kept running; no QEMU guest agent to confirm the boot"}}{{else}}<span class="badge failed"><i></i>{{T "failed"}}</span> {{.Error}}{{end}}</td><td>{{if .Seconds}}{{.Seconds}} s{{end}}</td></tr>{{end}}
+  </table>
+</div>
+{{end}}
+{{with .Data.CopyStats}}
+<div class="grid">
+  <div class="stat"><b>{{.Snapshots}}</b><span>{{T "backups copied"}}</span></div>
+  <div class="stat"><b>{{.Skipped}}</b><span>{{T "already copied earlier"}}</span></div>
+  <div class="stat"><b>{{bytes .BytesRead}}</b><span>{{T "new data copied"}}</span></div>
+  <div class="stat"><b>{{bytes .BytesStored}}</b><span>{{T "uploaded (compressed)"}}</span></div>
+</div>
+{{end}}
+{{with .Data.RestoreStats}}
+<div class="grid">
+  <div class="stat"><b>{{.Files}}</b><span>{{T "files restored"}}</span></div>
+  <div class="stat"><b>{{.Dirs}}</b><span>{{T "folders"}}</span></div>
+  <div class="stat"><b>{{bytes .Bytes}}</b><span>{{T "restored"}}</span></div>
+  <div class="stat"><b>{{.FilesVerified}}</b><span>{{T "files verified"}}</span></div>
+</div>
+{{end}}
+
+{{with .Data.AgentLog}}
+<div class="panel">
+  <h2>{{T "Log of the agent"}}</h2>
+  <p><a class="btn" href="/runs/{{$.Data.Run.ID}}/log">{{template "icon" "download"}}{{T "Download the log"}}</a> <small class="muted">{{T "the end of the agent's log file and the newest installer logs; kept for 30 days"}}</small></p>
+  <p class="muted small">{{T "The last 200 lines:"}}</p>
+  <pre class="mono small scroll">{{.}}</pre>
+</div>
+{{end}}
+
+{{with .Data.Run}}
+{{with .CommandResults}}
+<div class="panel">
+  <h2>{{T "Commands before and after the backup"}}</h2>
+  {{range .}}
+  <h3>{{if eq .Stage "pre"}}{{T "Before the backup"}}{{else}}{{T "After the backup"}}{{end}} {{if .Error}}<span class="badge failed"><i></i>{{T "failed"}}</span> <span class="small muted">{{.Error}}</span>{{else}}<span class="badge success"><i></i>{{T "succeeded"}}</span>{{end}}</h3>
+  {{if .Output}}<pre>{{.Output}}</pre>{{else}}<p class="muted small">{{T "The command wrote no output."}}</p>{{end}}
+  {{end}}
+</div>
+{{end}}
+{{if and (or $.Data.Damaged $.Data.DamagedIndex) ($.Me.Can "jobs")}}
+<div class="panel">
+  <h2>{{T "Repair"}}</h2>
+  {{if $.Data.DamagedIndex}}<p>{{T "The check found %d damaged index files. Backups and restores go on, but retention and freeing space wait until Repair has written a new index. Repair reads the storage again under an exclusive lock, verifies the data packs the damaged files listed, also takes out data packs proven damaged, and lists the backups that need lost data." $.Data.DamagedIndex}} <a href="/docs/troubleshooting#damaged-index">{{T "More"}}</a></p>{{end}}
+  {{if $.Data.Damaged}}<p>{{T "The check found %d damaged data packs. As long as they are in the index, new backups keep reusing their lost data. Repair takes them out of the index, so that the next backups store that data again, and lists the backups that need the lost data (they stay and restore what is left)." $.Data.Damaged}} <a href="/docs/troubleshooting#repair">{{T "More"}}</a></p>{{end}}
+  <form method="post" action="/runs/{{$.Data.Run.ID}}/repair" data-confirm="{{if $.Data.DamagedIndex}}{{T "Write a new index for this repository? The storage is read again first."}}{{else}}{{T "Take the damaged data packs out of the index? The storage is checked again first."}}{{end}}"><label class="check"><input type="checkbox" name="forget"> {{T "Also remove the backups that need the lost data"}} <small>{{T "They cannot be restored completely. As long as they exist, every data check reports the missing data again."}}</small></label> {{template "reauth" $.Me}} <button>{{if $.Data.DamagedIndex}}{{T "Repair: write a new index"}}{{else}}{{T "Repair: take the damaged data out of the index"}}{{end}}</button></form>
+</div>
+{{end}}
+{{if .Errors}}
+<div class="panel">
+  <h2>{{T "Errors and warnings ("}}{{len .Errors}})</h2>
+  <pre>{{join .Errors "\n"}}</pre>
+</div>
+{{end}}
+
+{{if .Expired}}
+<div class="panel"><p class="muted">{{T "This backup was removed by the job's retention policy and can no longer be restored."}}</p></div>
+{{end}}
+
+{{if and (or (eq .Kind "backup") (eq .Kind "system-backup") $.Data.CopyOfFiles) .SnapshotID (not .Expired)}}
+{{if $.Me.Can "restore"}}<div class="panel">
+  <h2>{{T "Restore files from this backup"}}</h2>
+  {{if or (eq .Kind "backup") (eq .Kind "system-backup")}}<p><a class="btn secondary-link" href="/runs/{{.ID}}/files">{{template "icon" "folder"}} {{T "Browse files — download or restore selected ones"}}</a></p>{{end}}
+  {{template "restore_files" $}}
+</div>{{end}}
+{{end}}
+
+{{with $.Data.System}}
+<div class="panel">
+  <h2>{{T "System layout —"}} {{.OS}}, {{if .UEFI}}{{T "UEFI"}}{{else}}{{T "BIOS"}}{{end}} {{T "boot"}}</h2>
+  <div class="table-wrap"><table>
+    <tr><th>{{T "Mount point"}}</th><th>{{T "File system"}}</th><th>{{T "Device"}}</th><th>{{T "Size"}}</th><th>{{T "Used"}}</th></tr>
+    {{range .FileSystems}}<tr><td class="mono">{{.MountPoint}}</td><td>{{.Type}}</td><td class="mono">{{.Device}}</td><td>{{bytes .Size}}</td><td>{{bytes .Used}}</td></tr>{{end}}
+  </table></div>
+  <p class="muted small mt">{{range $i, $d := .Disks}}{{if $i}}; {{end}}{{T "disk"}} {{$d.Name}}: {{bytes $d.Size}}, {{upper $d.Table}}, {{$d.Partitions}} {{T "partitions"}}{{end}}{{if .VGs}}{{T "; LVM volume groups"}} {{join .VGs ", "}}{{end}}</p>
+</div>
+{{end}}
+
+{{if and (eq .Kind "system-backup") .SnapshotID (not .Expired) ($.Me.Can "restore") $.Data.System}}
+<div class="panel">
+  <h2>{{T "Restore the whole system"}}</h2>
+  {{template "restore_system" $}}
+</div>
+{{end}}
+
+{{if and (eq .Kind "system-backup") .SnapshotID (not .Expired) ($.Me.Can "restore") $.Data.ExportBase}}
+<div class="panel">
+  <h2>{{T "Export as cloud image to OBS"}}</h2>
+  <form method="post" action="/runs/{{.ID}}/export-image" class="stack">
+    <div class="row">
+      <label>{{T "On agent"}} <small>{{T "a Linux machine with free disk space for the image"}}</small>
+        <select name="agent_id">{{range $.Data.LinuxAgents}}<option value="{{.ID}}">{{.Label}}</option>{{end}}</select>
+      </label>
+      <label>{{T "File name"}} <input name="name" value="{{$.Data.DefaultExportName}}" required></label>
+    </div>
+    <div class="row">
+      <label>{{T "Size (GiB)"}} <small>{{T "empty: automatic (40 GiB or the backup's disk size)"}}</small><input name="size_gib" type="number" min="1" max="1024"></label>
+      <label>{{T "Upload with"}}
+        <select name="uploader">
+          <option value="auto">{{T "Automatic (obsutil if installed)"}}</option>
+          <option value="obsutil">obsutil</option>
+          <option value="native">{{T "Built-in OBS client"}}</option>
+        </select>
+      </label>
+    </div>
+    <label class="check"><input type="checkbox" name="keep_temp"> {{T "Keep the intermediate raw image on the agent"}}</label>
+    <p class="muted small">{{T "Destination:"}} <span class="mono">{{$.Data.ExportBase}}</span></p>
+    <p class="muted small">{{T "The backup is rebuilt and uploaded as a qcow2 image, ready to import in IMS."}}</p>
+    <div><button>{{T "Export to OBS"}}</button></div>
+  </form>
+</div>
+{{end}}
+
+{{with $.Data.SQL}}
+<div class="panel">
+  <h2>{{if eq .Kind "log"}}{{T "Transaction log backups"}}{{else}}{{T "Databases"}}{{end}}{{with .Instance}} <span class="muted small">{{T "instance"}} {{.}}</span>{{end}}</h2>
+  <div class="table-wrap"><table>
+    <tr><th>{{T "Database"}}</th><th>{{if eq .Engine "postgres"}}{{T "Server"}}{{else if eq .Engine ""}}{{T "Recovery model"}}{{end}}</th><th>{{T "Backup size"}}</th><th>{{T "Taken"}}</th><th class="small">{{T "LSN"}}</th></tr>
+    {{range .Databases}}<tr><td>{{.Name}}</td><td>{{.Recovery}}</td><td>{{bytes .Size}}</td><td>{{ts .Finish}}</td><td class="small mono">{{.FirstLSN}} – {{.LastLSN}}</td></tr>{{end}}
+  </table></div>
+</div>
+{{end}}
+{{if and (eq .Kind "sql-backup") .SnapshotID (not .Expired) ($.Me.Can "restore") $.Data.SQLPoints}}
+<div class="panel" id="restore-sql">
+  <h2>{{T "Restore a database"}}</h2>
+  {{template "restore_sql" $}}
+</div>
+{{end}}
+{{if and .SnapshotID (not .Expired) ($.Me.Can "restore") $.Data.VM}}
+<div class="panel">
+  <h2>{{if eq $.Data.VMPlatform "hyperv"}}{{T "Restore a Hyper-V VM"}}{{else if eq $.Data.VMPlatform "vmware"}}{{T "Restore a VMware VM"}}{{else}}{{T "Restore a VM or container"}}{{end}}</h2>
+  {{template "restore_vm" $}}
+</div>
+{{end}}
+
+{{if and (eq .Kind "image-backup") .SnapshotID (not .Expired) ($.Me.Can "restore")}}
+<div class="panel">
+  <h2>{{T "Restore this image to a disk"}}</h2>
+  {{template "restore_image" $}}
+</div>
+{{end}}
+
+{{if eq .Kind "image-export"}}
+{{with $.Data.CloudImage}}
+<div class="panel">
+  <h2>{{T "IMS image"}}</h2>
+  <p><b>{{T "Status:"}}</b> {{.Status}}{{if .ImageID}} · <span class="mono">{{.ImageID}}</span>{{end}}{{if .Percent}} · {{printf "%.0f" .Percent}}%{{end}}</p>
+  {{if .Error}}<p class="callout warn">{{.Error}}</p>{{end}}
+  {{if eq .Status "active"}}
+    {{if .ECSID}}
+      <p><b>{{T "ECS:"}}</b> {{.ECSName}} · <span class="mono">{{.ECSID}}</span></p>
+    {{else}}
+    <h3 class="mt">{{T "Create an ECS from this image"}}</h3>
+    <form method="post" action="/runs/{{$.Data.Run.ID}}/create-ecs" class="stack">
+      <div class="row">
+        <label>{{T "Name"}}<input name="ecs_name" required value="{{.Name}}-ecs"></label>
+        <label>{{T "Flavor"}} <small>{{T "e.g. s6.large.2"}}</small><input name="flavor" required></label>
+      </div>
+      <div class="row">
+        <label>{{T "VPC ID"}}<input name="vpc_id" required></label>
+        <label>{{T "Subnet ID"}}<input name="subnet_id" required></label>
+      </div>
+      <div class="row">
+        <label>{{T "Security group ID"}}<input name="security_group_id"></label>
+        <label>{{T "Availability zone"}} <small>{{T "optional"}}</small><input name="az"></label>
+      </div>
+      <div class="row">
+        <label>{{T "Administrator password"}}<input name="admin_pass" type="password" autocomplete="new-password"></label>
+        <label>{{T "Key pair"}} <small>{{T "optional"}}</small><input name="key_name"></label>
+      </div>
+      <div class="row">
+        <label>{{T "Root disk (GiB)"}}<input name="root_disk_gb" type="number" min="1" value="40"></label>
+        <label>{{T "Disk type"}}<select name="system_disk_type"><option>GPSSD</option><option>SSD</option><option>SAS</option><option>SATA</option><option>ESSD</option></select></label>
+        <label>{{T "EIP bandwidth (Mbit/s)"}}<input name="eip_mbps" type="number" min="0" value="5"></label>
+      </div>
+      <label class="check"><input type="checkbox" name="keep_hostname" checked> {{T "Keep the restored hostname (cloud-init)"}}</label>
+      <label class="check"><input type="checkbox" name="disable_agent" checked> {{T "Disable the previous backup agent on first boot"}}</label>
+      <div><button>{{T "Create ECS"}}</button></div>
+    </form>
+    {{end}}
+  {{end}}
+</div>
+{{else}}
+{{if eq $.Data.Run.Status "success"}}
+<div class="panel">
+  <h2>{{T "Create IMS image"}}</h2>
+  <form method="post" action="/runs/{{$.Data.Run.ID}}/create-ims-image" class="stack">
+    <div class="row">
+      <label>{{T "Image name"}}<input name="image_name" value="{{with $.Data.Export}}{{.Name}}{{end}}" required></label>
+      <label>{{T "OS version"}}<input name="os_version" value="Ubuntu 24.04 server 64bit"></label>
+    </div>
+    <div class="row">
+      <label>{{T "Minimum disk (GiB)"}}<input name="min_disk" type="number" min="1" value="40"></label>
+      <label>{{T "Boot mode"}}<select name="firmware"><option value="bios">BIOS</option><option value="uefi">UEFI</option></select></label>
+    </div>
+    <p class="muted small">{{T "The image is created by IMS from the OBS object of this export."}}</p>
+    <div><button>{{T "Create IMS image"}}</button></div>
+  </form>
+</div>
+{{end}}
+{{end}}
+{{end}}
+{{end}}
+{{end}}

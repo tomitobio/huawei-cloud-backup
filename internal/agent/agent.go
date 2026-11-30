@@ -1,0 +1,950 @@
+// Package agent connects a machine to the management server: it enrolls,
+// polls for work and executes backup and restore runs.
+package agent
+
+import (
+	"bytes"
+	"context"
+	"crypto/rand"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+	"time"
+
+	"github.com/tomitobio/huawei-cloud-backup/internal/api"
+	"github.com/tomitobio/huawei-cloud-backup/internal/archiver"
+	"github.com/tomitobio/huawei-cloud-backup/internal/backend"
+	"github.com/tomitobio/huawei-cloud-backup/internal/fsutil"
+	"github.com/tomitobio/huawei-cloud-backup/internal/leftover"
+	"github.com/tomitobio/huawei-cloud-backup/internal/repo"
+	"github.com/tomitobio/huawei-cloud-backup/internal/restorer"
+	"github.com/tomitobio/huawei-cloud-backup/internal/tlsutil"
+	"github.com/tomitobio/huawei-cloud-backup/internal/vmware"
+)
+
+// Config is persisted after enrollment.
+type Config struct {
+	ServerURL   string `json:"server_url"`
+	Fingerprint string `json:"server_fingerprint"`
+	AgentUUID   string `json:"agent_uuid"`
+	Secret      string `json:"secret"`
+}
+
+// DefaultConfigPath is where the service keeps its configuration.
+func DefaultConfigPath() string {
+	if runtime.GOOS == "windows" {
+		pd := os.Getenv("ProgramData")
+		if pd == "" {
+			pd = `C:\ProgramData`
+		}
+		return filepath.Join(pd, "backupzit", "agent.json")
+	}
+	if runtime.GOOS == "darwin" {
+		// macOS keeps /etc for the system (a link into /private):
+		// system-wide application data belongs in /Library/Application
+		// Support, which only root can write to.
+		return "/Library/Application Support/BackupZit/agent.json"
+	}
+	return "/etc/backupzit/agent.json"
+}
+
+// LogPath is the agent's log file for a configuration file: with the
+// default configuration /var/log/backupzit/agent.log on Linux and
+// /Library/Logs/BackupZit/agent.log on macOS (where Console.app lists it),
+// otherwise agent.log next to the configuration (C:\ProgramData\backupzit
+// on Windows). Rotated files end in .1 to .3.
+func LogPath(cfgPath string) string {
+	if runtime.GOOS == "darwin" && cfgPath == DefaultConfigPath() {
+		return "/Library/Logs/BackupZit/agent.log"
+	}
+	if runtime.GOOS != "windows" && cfgPath == DefaultConfigPath() {
+		return "/var/log/backupzit/agent.log"
+	}
+	return filepath.Join(filepath.Dir(cfgPath), "agent.log")
+}
+
+func LoadConfig(path string) (*Config, error) {
+	b, err := os.ReadFile(path) // #nosec G304 -- the agent's own configuration, update or work file
+	if err != nil {
+		return nil, err
+	}
+	var c Config
+	if err := json.Unmarshal(b, &c); err != nil {
+		return nil, fmt.Errorf("%s: %w", path, err)
+	}
+	if c.ServerURL == "" || c.AgentUUID == "" || c.Secret == "" {
+		return nil, fmt.Errorf("%s: incomplete configuration, enroll the agent again", path)
+	}
+	return &c, nil
+}
+
+func (c *Config) Save(path string) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	if path == DefaultConfigPath() {
+		if err := protectDir(filepath.Dir(path)); err != nil {
+			return fmt.Errorf("protect configuration directory: %w", err)
+		}
+	}
+	defer func() {
+		if path == DefaultConfigPath() {
+			MarkEnrolled()
+		}
+	}()
+	b, err := json.MarshalIndent(c, "", "  ") // #nosec G117 -- the agent's configuration file, written with mode 0600
+	if err != nil {
+		return err
+	}
+	tmp := path + ".tmp"
+	if err := os.WriteFile(tmp, b, 0o600); err != nil {
+		return err
+	}
+	return os.Rename(tmp, path)
+}
+
+// httpClient pins the server certificate by SHA-256 fingerprint. The
+// server uses a self-signed certificate, so normal CA validation is
+// replaced by the pin obtained at enrollment.
+func httpClient(fingerprint string) *http.Client {
+	tr := &http.Transport{
+		TLSClientConfig:     tlsutil.PinnedConfig(fingerprint),
+		Proxy:               http.ProxyFromEnvironment,
+		TLSHandshakeTimeout: 15 * time.Second,
+	}
+	return &http.Client{Transport: tr, Timeout: 60 * time.Second}
+}
+
+// reportOSEnv overrides the operating system a macOS agent reports to the
+// console. Development aid: a Mac set to e.g. "Debian GNU/Linux 12" is
+// handled by a console that does not know macOS agents yet exactly like a
+// Linux agent. macOS only: the reported system decides which jobs and
+// updates the console offers, and nothing but testing a Mac against an
+// older console needs to change it.
+const reportOSEnv = "BACKUPZIT_REPORT_OS"
+
+func hostInfo(version string) (hostname, osName, arch string) {
+	hostname, _ = os.Hostname()
+	return hostname, reportedOS(runtime.GOOS, osDescription(), os.Getenv(reportOSEnv)), runtime.GOARCH
+}
+
+// reportedOS is the system the agent reports: the real one, or on macOS
+// the override when one is set.
+func reportedOS(goos, real, override string) string {
+	if v := strings.TrimSpace(override); goos == "darwin" && v != "" {
+		return v
+	}
+	return real
+}
+
+// Enroll registers this machine with the server and returns the config to save.
+func Enroll(ctx context.Context, serverURL, token, fingerprint, version string) (*Config, error) {
+	return enroll(ctx, serverURL, token, fingerprint, version, false)
+}
+
+// EnrollRecovery registers a temporary agent running from recovery media.
+func EnrollRecovery(ctx context.Context, serverURL, token, fingerprint, version string) (*Config, error) {
+	return enroll(ctx, serverURL, token, fingerprint, version, true)
+}
+
+func enroll(ctx context.Context, serverURL, token, fingerprint, version string, recovery bool) (*Config, error) {
+	serverURL = strings.TrimRight(serverURL, "/")
+	if !strings.HasPrefix(serverURL, "https://") {
+		return nil, errors.New("server URL must start with https://")
+	}
+	if !strings.HasPrefix(fingerprint, "SHA256:") {
+		return nil, errors.New("server fingerprint must look like SHA256:...")
+	}
+	host, osName, arch := hostInfo(version)
+	c := &Client{cfg: &Config{ServerURL: serverURL, Fingerprint: fingerprint}, http: httpClient(fingerprint)}
+	var resp api.EnrollResponse
+	req := api.EnrollRequest{Token: token, Hostname: host, OS: osName, Arch: arch, Version: version, Recovery: recovery}
+	err := c.post(ctx, api.PathEnroll, req, &resp, false)
+	if err != nil && errors.Is(err, tlsutil.ErrFingerprintMismatch) {
+		// Codes made by consoles before 0.33.6 on their web port (443,
+		// another certificate) name that port. The pinned certificate is
+		// the agents' port: try it there, still pinned.
+		if alt := agentPortURL(serverURL); alt != "" {
+			c2 := &Client{cfg: &Config{ServerURL: alt, Fingerprint: fingerprint}, http: httpClient(fingerprint)}
+			if err2 := c2.post(ctx, api.PathEnroll, req, &resp, false); err2 == nil {
+				serverURL, err = alt, nil
+			}
+		}
+	}
+	if err != nil {
+		return nil, err
+	}
+	return &Config{ServerURL: serverURL, Fingerprint: fingerprint, AgentUUID: resp.AgentUUID, Secret: resp.Secret}, nil
+}
+
+// Client talks to the management server.
+type Client struct {
+	cfg  *Config
+	http *http.Client
+}
+
+func NewClient(cfg *Config) *Client {
+	return &Client{cfg: cfg, http: httpClient(cfg.Fingerprint)}
+}
+
+func (c *Client) post(ctx context.Context, path string, in, out any, auth bool) error {
+	body, err := json.Marshal(in)
+	if err != nil {
+		return err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.cfg.ServerURL+path, bytes.NewReader(body))
+	if err != nil {
+		return err
+	}
+	req.Header.Set("Content-Type", "application/json")
+	if auth {
+		req.Header.Set("Authorization", "Bearer "+c.cfg.AgentUUID+":"+c.cfg.Secret)
+	}
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(io.LimitReader(resp.Body, 8<<20))
+	if resp.StatusCode/100 != 2 {
+		var e api.Error
+		if json.Unmarshal(b, &e) == nil && e.Error != "" {
+			return fmt.Errorf("server: %s", e.Error)
+		}
+		return fmt.Errorf("server: HTTP %d", resp.StatusCode)
+	}
+	if out != nil {
+		return json.Unmarshal(b, out)
+	}
+	return nil
+}
+
+// Agent runs the poll loop.
+type Agent struct {
+	client  *Client
+	log     *slog.Logger
+	version string
+	// VSS makes files backups read from a snapshot: shadow copies on
+	// Windows, an APFS local snapshot on macOS (default on both).
+	VSS bool
+	// InventoryInterval is how often disks are reported (default 15 min).
+	InventoryInterval time.Duration
+
+	mu sync.Mutex
+	// running counts the runs in progress (the console may hand out several
+	// at once when the agent allows it).
+	running int
+	// active holds the IDs of the runs in progress, reported with each poll so
+	// the console can fail runs this process no longer knows (it restarted).
+	active map[int64]bool
+	// LogPath is the agent's log file, sent to the console on request.
+	LogPath string
+	// cancels stops a running run when the console cancels it.
+	cancels map[int64]context.CancelFunc
+	// inventoryAt is when the disk inventory was last sent.
+	inventoryAt time.Time
+	wg          sync.WaitGroup
+
+	localOnce sync.Once
+	// machineUUID is the BIOS UUID of this machine (VMware proxies), read once.
+	machineOnce sync.Once
+	machineUUID string
+	ls          *localState
+
+	// instance identifies this agent process; the console sees two
+	// machines using one enrollment (a clone) by two live instances.
+	instance string
+
+	// checkpointsAt: last look for leftover Hyper-V backup checkpoints.
+	checkpointsAt time.Time
+	// janitorAt and janitorRunning: the last clean-up of leftovers (S-2);
+	// leftoversSent is the list the console got last.
+	janitorAt      time.Time
+	janitorRunning bool
+	leftoversSent  json.RawMessage
+}
+
+func New(cfg *Config, log *slog.Logger, version string) *Agent {
+	return &Agent{client: NewClient(cfg), log: log, version: version, VSS: readsSnapshots, instance: newInstanceID()}
+}
+
+// PollOnce sends one heartbeat and starts a run if one was assigned.
+// It returns the server's requested poll interval.
+func (a *Agent) PollOnce(ctx context.Context) (time.Duration, error) {
+	a.mu.Lock()
+	busy, running := a.running > 0, a.running
+	active := make([]int64, 0, len(a.active))
+	for id := range a.active {
+		active = append(active, id)
+	}
+	invAt := a.inventoryAt
+	a.mu.Unlock()
+	host, osName, arch := hostInfo(a.version)
+	var resp api.PollResponse
+	req := api.PollRequest{Hostname: host, OS: osName, Arch: arch, Version: a.version, Busy: busy, Running: running, Parallel: true, IPs: localIPs(), Instance: a.instance, Progress: a.runProgress()}
+	req.WantStatus = a.wantStatus()
+	req.ConfigurableVMBlocks = true
+	req.Runs, req.ReportsRuns = active, true
+	a.machineOnce.Do(func() {
+		if ids := vmware.MachineUUIDs(); len(ids) > 0 {
+			a.machineUUID = ids[0]
+		}
+	})
+	req.MachineUUID = a.machineUUID
+	invEvery := a.InventoryInterval
+	if invEvery <= 0 {
+		invEvery = inventoryInterval
+	}
+	sendInventory := !busy && time.Since(invAt) > invEvery
+	if !busy {
+		a.cleanupCheckpoints(ctx)
+	}
+	a.janitor(ctx)
+	if sendInventory {
+		req.Disks = a.diskInventory()
+		req.Hypervisor = a.hypervisorInventory(ctx)
+	}
+	req.Leftovers = a.leftoverReport(sendInventory)
+	req.Time = time.Now().UnixMilli()
+	err := a.client.post(ctx, api.PathPoll, req, &resp, true)
+	a.recordPoll(err, resp.Status)
+	if err != nil {
+		return 30 * time.Second, err
+	}
+	if sendInventory {
+		a.mu.Lock()
+		a.inventoryAt = time.Now()
+		a.mu.Unlock()
+	}
+	if req.Leftovers != nil {
+		a.mu.Lock()
+		a.leftoversSent = req.Leftovers
+		a.mu.Unlock()
+	}
+	if resp.SendInventory {
+		a.mu.Lock()
+		a.inventoryAt = time.Time{}
+		a.mu.Unlock()
+		a.pollSoon()
+	}
+	for _, id := range resp.Cancel {
+		a.mu.Lock()
+		stop := a.cancels[id]
+		a.mu.Unlock()
+		if stop != nil {
+			a.log.Info("run cancelled in the console", "run", id)
+			stop()
+		}
+	}
+	if resp.Run != nil {
+		a.mu.Lock()
+		a.running++
+		if a.active == nil {
+			a.active = map[int64]bool{}
+		}
+		a.active[resp.Run.ID] = true
+		a.mu.Unlock()
+		a.wg.Add(1)
+		go func(run api.Run) {
+			defer a.wg.Done()
+			a.execute(ctx, run)
+			a.mu.Lock()
+			a.running--
+			delete(a.active, run.ID)
+			if strings.HasPrefix(run.Kind, "vm-") {
+				// Guests may have come or gone: the console sees them at
+				// the next idle poll, not after up to 15 minutes.
+				a.inventoryAt = time.Time{}
+			}
+			a.mu.Unlock()
+		}(*resp.Run)
+		// Ask again at once: the console may hand out another run.
+		a.pollSoon()
+	}
+	iv := time.Duration(resp.PollIntervalSec) * time.Second
+	if iv <= 0 {
+		iv = 30 * time.Second
+	}
+	return iv, nil
+}
+
+// Wait blocks until running work has finished.
+func (a *Agent) Wait() { a.wg.Wait() }
+
+// Run polls until ctx is cancelled. While a run is in progress, polling
+// continues as a heartbeat.
+func (a *Agent) Run(ctx context.Context) {
+	a.log.Info("agent started", "server", a.client.cfg.ServerURL, "version", a.version)
+	failed := 0
+	for {
+		iv, err := a.PollOnce(ctx)
+		switch {
+		case err != nil && ctx.Err() == nil:
+			a.log.Warn("poll failed", "err", err)
+			failed++
+		case err == nil && failed > 0:
+			a.log.Info("connected to the console again", "failed_polls", failed)
+			failed = 0
+		}
+		a.mu.Lock()
+		if a.running > 0 && iv > 15*time.Second {
+			iv = 15 * time.Second
+		}
+		a.mu.Unlock()
+		select {
+		case <-ctx.Done():
+			a.Wait()
+			return
+		case <-time.After(iv):
+		case <-a.local().pollNow:
+		}
+	}
+}
+
+func (a *Agent) execute(ctx context.Context, run api.Run) {
+	ctx = withRunID(ctx, run.ID)
+	ctx = leftover.WithRun(ctx, run.ID) // what the run creates on a hypervisor is recorded with it
+	a.log.Info("run started", "run", run.ID, "kind", run.Kind, "job", run.JobName)
+	a.runStarted(run)
+	// The console can cancel the run; the command after the backup still runs
+	// (with the agent's context), e.g. to restart services stopped before.
+	parent := ctx
+	ctx, stop := context.WithCancel(ctx)
+	defer stop()
+	a.mu.Lock()
+	if a.cancels == nil {
+		a.cancels = map[int64]context.CancelFunc{}
+	}
+	a.cancels[run.ID] = stop
+	a.mu.Unlock()
+	defer func() {
+		a.mu.Lock()
+		delete(a.cancels, run.ID)
+		a.mu.Unlock()
+	}()
+	var res api.RunResult
+	var after func() // runs once the result is reported
+	if run.Limit != nil {
+		limit := run.Limit
+		ctx = backend.WithLimiter(ctx, backend.NewLimiter(func() int64 {
+			if limit.Active(time.Now().Hour()) {
+				return limit.BytesPerSec
+			}
+			return 0
+		}))
+	}
+	kind := run.Kind
+	var commands []api.CommandResult
+	if run.PreCommand != "" && backupKind(run.Kind) {
+		out, err := a.jobCommand(ctx, run, "pre", run.PreCommand, "")
+		commands = append(commands, commandResult("pre", out, err))
+		if err != nil {
+			res = api.RunResult{Status: api.StatusFailed, Message: "The command before the backup failed (" + err.Error() + "); the backup did not run", Errors: commandOutput(out)}
+			kind = "" // skip the backup
+		}
+	}
+	switch kind {
+	case "":
+		// The command before the backup failed.
+	case api.KindBackup:
+		res = a.backup(ctx, run)
+	case api.KindRestore:
+		res = a.restore(ctx, run)
+	case api.KindImageBackup:
+		res = a.imageBackup(ctx, run)
+	case api.KindImageFileRestore:
+		res = a.imageFileRestore(ctx, run)
+	case api.KindCopy:
+		res = a.copyRun(ctx, run)
+	case api.KindVerify:
+		res = a.verifyRun(ctx, run)
+	case api.KindSystemBackup:
+		res = a.systemBackup(ctx, run)
+	case api.KindSystemRestore:
+		res = a.systemRestore(ctx, run)
+	case api.KindImageExport:
+		res = a.imageExport(ctx, run)
+	case api.KindVMFileRestore:
+		res = a.vmFileRestore(ctx, run)
+	case api.KindAgentUpdate:
+		res, after = a.selfUpdate(ctx, run)
+	case api.KindAgentLog:
+		res = a.sendLog(ctx, run)
+	case api.KindAgentUninstall:
+		res, after = a.uninstall()
+	case api.KindRepoCheck:
+		res = a.repoCheck(ctx, run)
+	case api.KindRepoRepair:
+		res = a.repoRepair(ctx, run)
+	case api.KindRepoScan:
+		res = a.repoScan(ctx, run)
+	case api.KindLeftoverCleanup:
+		res = a.leftoverCleanup(ctx, run)
+	case api.KindVMwareProbe:
+		res = a.vmwareProbe(ctx, run)
+	case api.KindVMBackup:
+		res = a.vmBackup(ctx, run)
+	case api.KindVMRestore:
+		res = a.vmRestore(ctx, run)
+		a.mu.Lock()
+		a.inventoryAt = time.Time{} // guest list changed
+		a.mu.Unlock()
+	case api.KindSQLBackup, api.KindSQLLog:
+		res = a.sqlBackup(ctx, run)
+	case api.KindSQLRestore:
+		res = a.sqlRestore(ctx, run)
+	case api.KindVMReplica, api.KindVMReplicaStart:
+		res = a.vmReplica(ctx, run)
+		a.mu.Lock()
+		a.inventoryAt = time.Time{}
+		a.mu.Unlock()
+	case api.KindVMInstant, api.KindVMInstantFinish, api.KindVMInstantDiscard:
+		res = a.vmInstant(ctx, run)
+		a.mu.Lock()
+		a.inventoryAt = time.Time{}
+		a.mu.Unlock()
+	case api.KindImageRestore:
+		res = a.imageRestore(ctx, run)
+		a.mu.Lock()
+		a.inventoryAt = time.Time{} // disk layout changed
+		a.mu.Unlock()
+	default:
+		res = api.RunResult{Status: api.StatusFailed, Message: "unsupported run kind " + run.Kind}
+	}
+	if run.PostCommand != "" && backupKind(run.Kind) {
+		// Runs also after failures, e.g. to restart services the command
+		// before the backup stopped.
+		out, err := a.jobCommand(parent, run, "post", run.PostCommand, res.Status)
+		commands = append(commands, commandResult("post", out, err))
+		if err != nil {
+			if res.Status == api.StatusSuccess {
+				res.Status = api.StatusWarning
+			}
+			res.Message = strings.TrimSpace(res.Message + ". The command after the backup failed (" + err.Error() + ")")
+			res.Errors = append(res.Errors, commandOutput(out)...)
+		}
+	}
+	res.Commands = commands
+	if strings.HasPrefix(run.Repository.URL, "usb://") && res.Status != api.StatusFailed && (run.Kind == api.KindBackup || run.Kind == api.KindImageBackup || run.Kind == api.KindVMBackup || run.Kind == api.KindSystemBackup || run.Kind == api.KindCopy) {
+		// Record which of the rotating disks holds this backup.
+		if _, loc, err := backend.ResolveUSB(run.Repository.URL); err == nil {
+			res.RepoURL = loc
+			res.Message = strings.TrimSpace("Disk " + backend.USBLabel(loc) + ". " + res.Message)
+		}
+	}
+	// The agent's own context ends when the service stops (shutdown,
+	// reboot, update): say so instead of a bare "context canceled".
+	if res.Status == api.StatusFailed && parent.Err() != nil && strings.Contains(res.Message, context.Canceled.Error()) {
+		res.Message = agentStoppedMessage
+	}
+	a.log.Info("run finished", "run", run.ID, "status", res.Status, "message", res.Message, "errors", len(res.Errors))
+	a.runFinished(run.ID, res)
+	// Report with a fresh context: the result must reach the server even
+	// when the agent is shutting down. Retry for a while on network errors:
+	// for two hours while the agent runs (the console may be restarting or
+	// updating its appliance; it still takes the result), for a minute when
+	// the agent itself is stopping.
+	stopping := parent.Err() != nil
+	deadline := time.Now().Add(2 * time.Hour)
+	if stopping {
+		deadline = time.Now().Add(time.Minute)
+	}
+	trimmed := false
+	for i := 0; time.Now().Before(deadline); i++ {
+		rctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		err := a.client.post(rctx, fmt.Sprintf("%s%d/finish", api.PathRunsPrefix, run.ID), res, nil, true)
+		cancel()
+		if err == nil {
+			if after != nil {
+				after()
+			}
+			return
+		}
+		a.log.Warn("report run result", "run", run.ID, "err", err)
+		if strings.Contains(err.Error(), "not found or not running") {
+			return
+		}
+		// The console refused the result itself (too large, not readable):
+		// once more with the long lists cut, then give up (the console marks
+		// the run failed) instead of keeping the job blocked for hours.
+		if strings.Contains(err.Error(), "server: invalid request") {
+			if trimmed {
+				return
+			}
+			trimmed = true
+			res = trimResult(res)
+			continue
+		}
+		// The service is stopping (update, reboot): a minute more at most,
+		// so the stop does not wait for hours.
+		if !stopping && parent.Err() != nil {
+			stopping = true
+			if soon := time.Now().Add(time.Minute); soon.Before(deadline) {
+				deadline = soon
+			}
+		}
+		wait := min(time.Duration(i+1)*3*time.Second, time.Minute)
+		if stopping {
+			time.Sleep(min(wait, 10*time.Second))
+			continue
+		}
+		select {
+		case <-time.After(wait):
+		case <-parent.Done():
+		}
+	}
+}
+
+// trimResult shortens what can make a run result too large for the console.
+func trimResult(res api.RunResult) api.RunResult {
+	if len(res.Errors) > 100 {
+		res.Errors = append(res.Errors[:100:100], fmt.Sprintf("... and %d more", len(res.Errors)-100))
+	}
+	if len(res.Message) > 4000 {
+		res.Message = res.Message[:4000] + " …"
+	}
+	return res
+}
+
+func (a *Agent) openRepo(ctx context.Context, rs api.Repository, create bool) (*repo.Repository, func(), error) {
+	opts := backend.Options{SFTPPassword: rs.SFTPPassword, SFTPHostKey: rs.SFTPHostKey,
+		S3AccessKey: rs.S3AccessKey, S3SecretKey: rs.S3SecretKey, S3Region: rs.S3Region, S3LockDays: rs.S3LockDays,
+		SMBPassword: rs.SMBPassword, SMBDomain: rs.SMBDomain,
+		HardenedKey: rs.HardenedKey, HardenedFingerprint: rs.HardenedFingerprint,
+		AzureKey: rs.AzureKey, AzureSAS: rs.AzureSAS}
+	var cleanup = func() {}
+	if rs.SFTPKey != "" {
+		f, err := os.CreateTemp("", "bz-key-*")
+		if err != nil {
+			return nil, nil, err
+		}
+		_, _ = f.Write([]byte(rs.SFTPKey))
+		_ = f.Close()
+		opts.SFTPKeyFile = f.Name()
+		cleanup = func() { _ = os.Remove(f.Name()) }
+	}
+	be, err := backend.Open(ctx, rs.URL, opts)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	// Uploads honor the speed limit of the run (backend.WithLimiter).
+	be = backend.Throttle(be)
+	r, err := repo.Open(ctx, be, repo.Password(rs.Password), repo.IndexProgress(a.indexProgress(be.Location())))
+	if errors.Is(err, repo.ErrNotInitialized) && create {
+		r, err = repo.Init(ctx, be, repo.Password(rs.Password))
+	}
+	if err != nil {
+		_ = be.Close()
+		cleanup()
+		return nil, nil, err
+	}
+	if rs.Compression != "" {
+		if err := r.SetCompression(rs.Compression); err != nil {
+			a.log.Warn("compression level ignored", "err", err)
+		}
+	}
+	if err := r.SetVMBlockSizeKiB(rs.VMBlockSizeKiB); err != nil {
+		_ = r.Close()
+		cleanup()
+		return nil, nil, err
+	}
+	return r, func() { _ = r.Close(); cleanup() }, nil
+}
+
+func failed(err error) api.RunResult {
+	msg := err.Error()
+	// SFTP servers answer a full disk or quota with a bare "Failure".
+	if m := strings.ToLower(msg); strings.Contains(m, "ssh_fx_failure") || strings.Contains(m, "no space left") || strings.Contains(m, "quota exceeded") {
+		msg += " (the storage may be full or over its quota)"
+	}
+	return api.RunResult{Status: api.StatusFailed, Message: msg}
+}
+
+func (a *Agent) backup(ctx context.Context, run api.Run) api.RunResult {
+	if run.M365 != nil {
+		return a.m365Backup(ctx, run)
+	}
+	if run.NAS != nil {
+		return a.withNAS(ctx, run, false, func(paths []string) api.RunResult {
+			return a.backupPaths(ctx, run, paths, false, "")
+		})
+	}
+	// {users} and wildcards become the folders that exist now, so new users
+	// and new folders are included without editing the job.
+	paths, unmatched := fsutil.ExpandSources(run.Paths)
+	note := ""
+	if len(unmatched) > 0 {
+		note = "Nothing matched " + strings.Join(unmatched, ", ") + "."
+	}
+	if len(paths) == 0 {
+		return api.RunResult{Status: api.StatusFailed, Message: "Nothing to back up: no folder or file matches " + strings.Join(unmatched, ", ")}
+	}
+	return a.backupPaths(ctx, run, a.withPVEConfigCopy(paths), a.VSS, note)
+}
+
+// backupPaths backs up local paths (or those of a mounted NAS share). note
+// is added to the message of the result.
+func (a *Agent) backupPaths(ctx context.Context, run api.Run, paths []string, useVSS bool, note string) api.RunResult {
+	r, closeRepo, err := a.openRepo(ctx, run.Repository, true)
+	if err != nil {
+		return failed(fmt.Errorf("open repository: %w", err))
+	}
+	defer closeRepo()
+	lock, err := r.Lock(ctx, false, lockWait)
+	if err != nil {
+		return failed(err)
+	}
+	defer lock.Unlock()
+	sn, err := archiver.Run(ctx, r, archiver.Options{
+		Paths:    paths,
+		Excludes: run.Excludes,
+		Version:  a.version,
+		Tags:     []string{fmt.Sprintf("run:%d", run.ID), jobTag(run.JobID)},
+		VSS:      useVSS,
+		Progress: func(_ string, s *repo.SnapshotStats) { a.progressScanned(ctx, s.BytesRead, 0, s.Files, s.Bytes) },
+	})
+	if err != nil {
+		return failed(err)
+	}
+	stats, _ := json.Marshal(sn.Stats)
+	res := api.RunResult{Status: api.StatusSuccess, SnapshotID: sn.ID.String(), Stats: stats, Errors: sn.Stats.Errors}
+	if len(sn.VSSVolumes) > 0 {
+		res.Message = snapshotMessage(sn.VSSVolumes)
+	}
+	if len(sn.Stats.Errors) > 0 {
+		res.Status = api.StatusWarning
+		res.Message = strings.TrimSpace(fmt.Sprintf("%d files or folders could not be read. %s", len(sn.Stats.Errors), res.Message))
+	}
+	if run.NAS == nil {
+		// Local files only: a share's access does not depend on it.
+		if w := permissionWarning(paths); w != "" {
+			res.Status = api.StatusWarning
+			res.Message = strings.TrimSpace(w + " " + res.Message)
+		}
+	}
+	res.Message = strings.TrimSpace(res.Message + " " + note)
+	_ = lock.Unlock() // retention needs an exclusive lock
+	return a.withRetention(ctx, r, run, res)
+}
+
+func (a *Agent) restore(ctx context.Context, run api.Run) api.RunResult {
+	if run.NAS != nil && run.RestoreTarget == "" {
+		// Back to the share: mount it where the backup read it, writable.
+		share := api.Run{NAS: run.NAS}
+		run.NAS = nil
+		return a.withNAS(ctx, share, true, func([]string) api.RunResult { return a.restore(ctx, run) })
+	}
+	r, closeRepo, err := a.openRepo(ctx, run.Repository, false)
+	if err != nil {
+		return failed(fmt.Errorf("open repository: %w", err))
+	}
+	defer closeRepo()
+	lock, err := r.Lock(ctx, false, lockWait)
+	if err != nil {
+		return failed(err)
+	}
+	defer lock.Unlock()
+	sn, err := r.LoadSnapshot(ctx, run.SnapshotID)
+	if err != nil {
+		return failed(err)
+	}
+	// The size is known when the whole backup is restored; a part shows
+	// the bytes and files restored so far.
+	var total uint64
+	if len(run.Includes) == 0 {
+		total = sn.Stats.Bytes
+	}
+	st, err := restorer.Run(ctx, r, sn, restorer.Options{
+		Target:  run.RestoreTarget,
+		Include: run.Includes,
+		Verify:  run.Verify,
+		Progress: func(_ string, s *restorer.Stats) {
+			a.progress(ctx, s.Bytes, max(total, s.Bytes), s.Files)
+		},
+	})
+	if err != nil {
+		return failed(err)
+	}
+	stats, _ := json.Marshal(st)
+	res := api.RunResult{Status: api.StatusSuccess, Stats: stats, Errors: st.Errors}
+	if len(st.Errors) > 0 {
+		res.Status = api.StatusWarning
+		res.Message = fmt.Sprintf("%d items could not be restored", len(st.Errors))
+	}
+	return res
+}
+
+// FetchFingerprint connects to serverURL and returns the fingerprint of the
+// certificate it presents, for trust-on-first-use confirmation by a human.
+func FetchFingerprint(ctx context.Context, serverURL string) (string, error) {
+	u := strings.TrimPrefix(strings.TrimRight(serverURL, "/"), "https://")
+	if !strings.Contains(u, ":") {
+		u += ":443"
+	}
+	return tlsutil.FetchFingerprint(ctx, u)
+}
+
+// SecureConfigDir restricts access to the directory of the default
+// configuration to administrators. The service calls it on start, which
+// also fixes installations made by older versions.
+func SecureConfigDir(path string) error {
+	if path != DefaultConfigPath() {
+		return nil
+	}
+	return protectDir(filepath.Dir(path))
+}
+
+// pendingEnrollment is kept when an installer could not reach the console;
+// the service retries until enrollment succeeds.
+type pendingEnrollment struct {
+	Server, Token, Fingerprint string
+}
+
+func pendingPath(cfgPath string) string {
+	return filepath.Join(filepath.Dir(cfgPath), "pending-enrollment.json")
+}
+
+// SavePendingEnrollment stores enrollment data for later retries.
+func SavePendingEnrollment(cfgPath, server, token, fingerprint string) error {
+	if err := os.MkdirAll(filepath.Dir(cfgPath), 0o700); err != nil {
+		return err
+	}
+	if err := SecureConfigDir(cfgPath); err != nil {
+		return err
+	}
+	b, _ := json.Marshal(pendingEnrollment{server, token, fingerprint})
+	return os.WriteFile(pendingPath(cfgPath), b, 0o600)
+}
+
+// TryPendingEnrollment enrolls with stored data if there is any. It returns
+// true when the agent is now enrolled.
+func TryPendingEnrollment(ctx context.Context, cfgPath, version string) (bool, error) {
+	b, err := os.ReadFile(pendingPath(cfgPath))
+	if err != nil {
+		return false, nil
+	}
+	var p pendingEnrollment
+	if err := json.Unmarshal(b, &p); err != nil {
+		_ = os.Remove(pendingPath(cfgPath))
+		return false, err
+	}
+	cfg, err := Enroll(ctx, p.Server, p.Token, p.Fingerprint, version)
+	if err != nil {
+		return false, err
+	}
+	if err := cfg.Save(cfgPath); err != nil {
+		return false, err
+	}
+	_ = os.Remove(pendingPath(cfgPath))
+	return true, nil
+}
+
+// localIPs lists this machine's addresses for the console (no loopback or
+// link-local addresses).
+func localIPs() []string {
+	addrs, err := net.InterfaceAddrs()
+	if err != nil {
+		return nil
+	}
+	var out []string
+	for _, a := range addrs {
+		ipn, ok := a.(*net.IPNet)
+		if !ok || ipn.IP.IsLoopback() || ipn.IP.IsLinkLocalUnicast() || ipn.IP.IsMulticast() {
+			continue
+		}
+		out = append(out, ipn.IP.String())
+	}
+	return out
+}
+
+// ProbeServer checks that a console answers at serverURL with the pinned
+// certificate (any HTTP response counts).
+func ProbeServer(ctx context.Context, serverURL, fingerprint string) error {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, strings.TrimRight(serverURL, "/")+"/login", nil)
+	if err != nil {
+		return err
+	}
+	resp, err := httpClient(fingerprint).Do(req)
+	if err != nil {
+		return err
+	}
+	_ = resp.Body.Close()
+	return nil
+}
+
+// newInstanceID is a random identifier of this agent process.
+func newInstanceID() string {
+	b := make([]byte, 8)
+	rand.Read(b)
+	return hex.EncodeToString(b)
+}
+
+// PendingServer is the console of a stored, not yet completed enrollment
+// ("" if there is none).
+func PendingServer(cfgPath string) string {
+	b, err := os.ReadFile(pendingPath(cfgPath))
+	if err != nil {
+		return ""
+	}
+	var p pendingEnrollment
+	if json.Unmarshal(b, &p) != nil {
+		return ""
+	}
+	return p.Server
+}
+
+// agentPortURL is serverURL on the console's default agent port (8443),
+// or "" when it already uses that port.
+func agentPortURL(serverURL string) string {
+	u, err := url.Parse(serverURL)
+	if err != nil || u.Hostname() == "" || u.Port() == defaultAgentPort {
+		return ""
+	}
+	u.Host = net.JoinHostPort(u.Hostname(), defaultAgentPort)
+	return strings.TrimRight(u.String(), "/")
+}
+
+// defaultAgentPort is where consoles listen for agents (tests change it).
+var defaultAgentPort = "8443"
+
+// indexProgress logs the loading of a large repository index (thousands of
+// files at a distant object store can take minutes before a backup starts):
+// a line when it starts, every 30 seconds, and when it is done.
+func (a *Agent) indexProgress(location string) func(done, total int) {
+	var mu sync.Mutex
+	var start, last time.Time
+	return func(done, total int) {
+		if total < 200 {
+			return
+		}
+		mu.Lock()
+		defer mu.Unlock()
+		now := time.Now()
+		switch {
+		case start.IsZero():
+			start, last = now, now
+			a.log.Info("loading the repository index", "repository", location, "files", total)
+		case done == total:
+			a.log.Info("repository index loaded", "repository", location, "files", total, "duration", now.Sub(start).Round(time.Second).String())
+		case now.Sub(last) >= 30*time.Second:
+			last = now
+			a.log.Info("loading the repository index", "repository", location, "done", done, "files", total)
+		}
+	}
+}
+
+// agentStoppedMessage is the result of a run cut short because the agent
+// itself stopped (service stop, shutdown or reboot, e.g. Windows Update).
+const agentStoppedMessage = "The agent was stopped during the run (service stop, shutdown or reboot); the next run starts as scheduled"

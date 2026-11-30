@@ -1,0 +1,1443 @@
+// Package server implements the BackupZit management console: the web UI
+// for administrators and the HTTPS API that agents poll.
+package server
+
+import (
+	"context"
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"embed"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"html/template"
+	"io/fs"
+	"log/slog"
+	"net/http"
+	"net/url"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"time"
+
+	"github.com/tomitobio/huawei-cloud-backup/internal/api"
+	"github.com/tomitobio/huawei-cloud-backup/internal/imaging"
+	"github.com/tomitobio/huawei-cloud-backup/internal/pve"
+	"github.com/tomitobio/huawei-cloud-backup/internal/repo"
+	"github.com/tomitobio/huawei-cloud-backup/internal/restorer"
+)
+
+//go:embed templates/*.html templates/docs
+var templateFS embed.FS
+
+//go:embed static
+var staticFS embed.FS
+
+const sessionCookie = "bz_session"
+
+// Server is the management console.
+type Server struct {
+	seen  seenURL // the address users open the console with (ConsoleURL)
+	store *Store
+	// dups finds agent enrollments used by two machines at once.
+	dups *dupTracker
+	// deploys are agent installations started from the console.
+	deploys    *deployer
+	deployOnce sync.Once
+	// shaCache holds SHA-256 sums of installers offered as agent updates.
+	shaCache sync.Map
+	guard    *loginGuard
+	web      *webTLS
+	upd      *updater
+	access   webAccessCache
+	// syslog sends audit entries out; auditState is the last chain check.
+	syslog     *syslogSender
+	auditState atomic.Pointer[AuditIntegrity]
+	dataDir    string
+	log        *slog.Logger
+	// AgentPort is the port agents connect to (of the main listener).
+	AgentPort string
+	// InitialPasswordFile holds the generated first password of "admin"
+	// (removed when the password is changed).
+	InitialPasswordFile string
+	// CertFingerprint is shown in enrollment instructions.
+	CertFingerprint string
+	// PublicURL is how agents reach the server, e.g. https://backup.example.com:8443
+	PublicURL string
+	// DistDir holds agent installers offered for download.
+	DistDir      string
+	PollInterval int
+	Version      string
+	// LogFile is the server's rotated log file ("" when it logs to stdout
+	// only).
+	LogFile string
+	// UpdatedFrom is the version this console ran before a new container
+	// image started on it ("" otherwise).
+	UpdatedFrom string
+
+	// pageSrc is the source of each page per language (language -> page ->
+	// file); pages holds those parsed so far. A page is parsed the first time
+	// it is shown in a language: all 14 languages parsed at start took about
+	// 440 MB, most of it for languages nobody uses.
+	pageSrc map[string]map[string]string
+	pagesMu sync.Mutex
+	pages   map[string]map[string]*template.Template
+	// inventoryWanted holds the agents asked to send their inventory with
+	// their next poll (Refresh on the Agents page).
+	inventoryWanted sync.Map
+	// Notifier is triggered when a run finishes (optional).
+	Notifier *Notifier
+	cache    *repoCache
+	// cleanups are running deletions of a removed agent's backups.
+	cleanups sync.WaitGroup
+	// live is the progress of running runs reported by the agents.
+	live liveProgress
+	// clocks is how far the agents' clocks are off.
+	clocks    clockTracker
+	sessCache sessionCache
+	clock     func() time.Time // replaceable in tests
+}
+
+// New creates a server.
+func New(store *Store, log *slog.Logger) (*Server, error) {
+	s := &Server{store: store, log: log, PollInterval: 30, Version: "dev", cache: newRepoCache(), clock: time.Now, dups: newDupTracker()}
+	s.guard = newLoginGuard(store, func() time.Time { return s.clock() })
+	s.guard.onBlock = s.notifyBlock
+	if err := s.loadTemplates(); err != nil {
+		return nil, err
+	}
+	return s, nil
+}
+
+var funcs = template.FuncMap{
+	// zone names the console server's time zone, e.g. "CEST, UTC+02:00".
+	"zone": func() string { return time.Now().Format("MST, UTC-07:00") },
+	// clock is the console server's current time for the sidebar clock;
+	// app.js keeps it ticking (data-ms: Unix ms, data-off: zone offset in s).
+	"clock": func() map[string]any {
+		now := time.Now()
+		_, off := now.Zone()
+		return map[string]any{"Text": now.Format("2006-01-02 15:04:05"), "MS": now.UnixMilli(), "Off": off}
+	},
+	"ago": func(t any) string {
+		var tm time.Time
+		switch v := t.(type) {
+		case time.Time:
+			tm = v
+		case *time.Time:
+			if v == nil {
+				return "never"
+			}
+			tm = *v
+		default:
+			return ""
+		}
+		d := time.Since(tm)
+		switch {
+		case d < time.Minute:
+			return "just now"
+		case d < time.Hour:
+			return fmt.Sprintf("%d min ago", int(d.Minutes()))
+		case d < 48*time.Hour:
+			return fmt.Sprintf("%d h ago", int(d.Hours()))
+		}
+		return fmt.Sprintf("%d days ago", int(d.Hours()/24))
+	},
+	"canDecide": canDecide,
+	"ts": func(t any) string {
+		switch v := t.(type) {
+		case time.Time:
+			return v.Local().Format("2006-01-02 15:04:05")
+		case *time.Time:
+			if v == nil {
+				return "—"
+			}
+			return v.Local().Format("2006-01-02 15:04:05")
+		}
+		return ""
+	},
+	"bytes": humanBytes,
+	"ratio": compressionRatio,
+	"saved": dedupSaved,
+	"signedbytes": func(f float64) string {
+		if f < 0 {
+			return "−" + humanBytes(uint64(-f))
+		}
+		return "+" + humanBytes(uint64(f))
+	},
+	"join": strings.Join,
+	"days": days,
+	"sub":  func(a, b int) int { return a - b },
+	"pct":  func(f float64) string { return fmt.Sprintf("%.1f", f) },
+	"fx":   func(f float64) string { return fmt.Sprintf("%.1f", f) },
+	"dur": func(d time.Duration) string {
+		if d < time.Minute {
+			return d.Round(time.Second).String()
+		}
+		return d.Round(time.Minute).String()
+	},
+	"initial": func(s string) string {
+		for _, r := range s {
+			return strings.ToUpper(string(r))
+		}
+		return "?"
+	},
+	"derefID": derefID,
+	"deref": func(p *string) string {
+		if p == nil {
+			return ""
+		}
+		return *p
+	},
+	"short": func(s string) string {
+		if len(s) > 8 {
+			return s[:8]
+		}
+		return s
+	},
+	"nextrun": func(stored string) string {
+		t := NextRun(stored, time.Now())
+		if t.IsZero() {
+			return "—"
+		}
+		return t.Local().Format("Mon 2006-01-02 15:04")
+	},
+	"schedule": DescribeSchedule,
+	"imagesel": DescribeImageSelection,
+	"vmsel": func(paths []string, exclude ...[]string) string {
+		return describeVMSelection(languages[0], paths, exclude...)
+	},
+	// guests of one kind: "lxc" for Proxmox containers, "vm" for the others.
+	"guestsof": func(kind string, gs []pve.Guest) []pve.Guest {
+		var out []pve.Guest
+		for _, g := range gs {
+			if (g.Type == "lxc") == (kind == "lxc") {
+				out = append(out, g)
+			}
+		}
+		return out
+	},
+	"bytes64": func(n int64) string { return humanBytes(uint64(n)) },
+	"upper":   strings.ToUpper,
+	"seq":     func(n int) []int { return make([]int, n) },
+	"deref64": func(p *int64) int64 {
+		if p == nil {
+			return 0
+		}
+		return *p
+	},
+	"deref2": func(p *int) int {
+		if p == nil {
+			return 0
+		}
+		return *p
+	},
+	"markdown": markdownHTML,
+	// partref addresses a partition of disk image img of a backup (browse links).
+	"partref": imaging.PartRef,
+	"partkind": func(gpt string, mbr uint8) string {
+		return imaging.Partition{GPTType: gpt, MBRType: mbr}.Kind()
+	},
+	"kindtitle":    kindTitleEN,
+	"skew":         func(d time.Duration) string { return skewShort(languageByCode("en"), d) },
+	"groupscope":   groupScopeTitle,
+	"everyChoices": everyChoices, "minutesText": minutesText, "jobkind": jobKindTitle,
+	"has": func(list []string, v string) bool { return slices.Contains(list, v) },
+	// list makes a slice of its arguments, e.g. for option lists.
+	"list":  func(v ...int) []int { return v },
+	"hasID": func(ids []int64, id int64) bool { return slices.Contains(ids, id) },
+	"hours": func() []int {
+		h := make([]int, 24)
+		for i := range h {
+			h[i] = i
+		}
+		return h
+	},
+	"monthdays": func() []int {
+		d := make([]int, 28)
+		for i := range d {
+			d[i] = i + 1
+		}
+		return d
+	},
+	// weekdays in display order, Monday first.
+	"weekdays": func() []struct {
+		Num  int
+		Name string
+	} {
+		return []struct {
+			Num  int
+			Name string
+		}{{1, "Mon"}, {2, "Tue"}, {3, "Wed"}, {4, "Thu"}, {5, "Fri"}, {6, "Sat"}, {0, "Sun"}}
+	},
+}
+
+// scheduleFromForm builds a schedule from the job form fields.
+func scheduleFromForm(r *http.Request) (string, error) {
+	sc := Schedule{Kind: r.FormValue("sched_kind")}
+	if sc.Kind == "" {
+		sc.Kind = SchedManual
+	}
+	for _, d := range r.Form["sched_days"] {
+		if n, err := strconv.Atoi(d); err == nil {
+			sc.Days = append(sc.Days, n)
+		}
+	}
+	switch sc.Kind {
+	case SchedDaily:
+		for _, t := range r.Form["sched_time"] {
+			if t = strings.TrimSpace(t); t != "" {
+				sc.Times = append(sc.Times, t)
+			}
+		}
+		if len(sc.Days) == 0 {
+			return "", errors.New("select at least one day")
+		}
+	case SchedInterval:
+		sc.EveryMinutes, _ = strconv.Atoi(r.FormValue("sched_every"))
+		if r.FormValue("sched_window") == "on" {
+			sc.FromHour, _ = strconv.Atoi(r.FormValue("sched_from"))
+			sc.ToHour, _ = strconv.Atoi(r.FormValue("sched_to"))
+		}
+		if len(sc.Days) == 0 {
+			return "", errors.New("select at least one day")
+		}
+	case SchedMonthly:
+		sc.DayOfMonth, _ = strconv.Atoi(r.FormValue("sched_dom"))
+		sc.Times = []string{r.FormValue("sched_month_time")}
+	case SchedChain:
+		sc.AfterJob, _ = strconv.ParseInt(r.FormValue("sched_after_job"), 10, 64)
+		sc.AfterAny = r.FormValue("sched_after_any") == "on"
+	}
+	if err := sc.Validate(); err != nil {
+		return "", err
+	}
+	return sc.Encode(), nil
+}
+
+// fileExists reports whether the embedded templates hold a file.
+func fileExists(name string) bool {
+	_, err := fs.Stat(templateFS, name)
+	return err == nil
+}
+
+func (s *Server) loadTemplates() error {
+	s.pageSrc = map[string]map[string]string{}
+	s.pages = map[string]map[string]*template.Template{}
+	entries, err := fs.ReadDir(templateFS, "templates")
+	if err != nil {
+		return err
+	}
+	// One set per language: T and the text helpers are bound to it.
+	for _, l := range languages {
+		s.pageSrc[l.Code] = map[string]string{}
+		s.pages[l.Code] = map[string]*template.Template{}
+		for _, e := range entries {
+			name := e.Name()
+			if e.IsDir() {
+				continue // docs/<language>: translated guide pages
+			}
+			// Files starting with "_" hold templates shared by several pages.
+			if name == "layout.html" || strings.HasPrefix(name, "_") {
+				continue
+			}
+			src := "templates/" + name
+			// The user guide is translated page by page; a page without a
+			// translation is shown in English.
+			if strings.HasPrefix(name, "doc_") && l.Code != "en" {
+				if tr := "templates/docs/" + l.Code + "/" + name; fileExists(tr) {
+					src = tr
+				}
+			}
+			s.pageSrc[l.Code][strings.TrimSuffix(name, ".html")] = src
+		}
+	}
+	// The login page is parsed now, so that a broken template set shows at
+	// start, not at the first sign-in.
+	if _, err := s.parsePage("en", "login"); err != nil {
+		return err
+	}
+	return nil
+}
+
+// page returns the template of a page in a language, parsing it the first
+// time it is needed.
+func (s *Server) page(lang, name string) (*template.Template, bool) {
+	t, err := s.parsePage(lang, name)
+	if err != nil {
+		if s.log != nil {
+			s.log.Error("page template", "page", name, "language", lang, "err", err)
+		}
+		return nil, false
+	}
+	return t, t != nil
+}
+
+func (s *Server) parsePage(lang, name string) (*template.Template, error) {
+	s.pagesMu.Lock()
+	defer s.pagesMu.Unlock()
+	if t := s.pages[lang][name]; t != nil {
+		return t, nil
+	}
+	src, ok := s.pageSrc[lang][name]
+	if !ok {
+		return nil, nil
+	}
+	l := languageByCode(lang)
+	t, err := template.New("layout.html").Funcs(funcs).Funcs(langFuncs(l)).ParseFS(templateFS, "templates/layout.html", "templates/_*.html", src)
+	if err != nil {
+		return nil, fmt.Errorf("template %s: %w", src, err)
+	}
+	s.pages[lang][name] = t
+	return t, nil
+}
+
+// Handler returns the HTTP handler for UI and agent API.
+// Handler serves the console on the web port.
+func (s *Server) Handler() http.Handler { return s.handler(false) }
+
+// MainHandler serves the agents' port (8443), which also has the web
+// console unless Settings → Sign-in & security limits it to agents.
+func (s *Server) MainHandler() http.Handler { return s.handler(true) }
+
+func (s *Server) handler(main bool) http.Handler {
+	mux := http.NewServeMux()
+
+	s.registerAPI(mux)
+
+	// Agent API
+	mux.HandleFunc("POST "+api.PathEnroll, s.handleEnroll)
+	mux.HandleFunc("POST "+api.PathPoll, s.agentAuth(s.handlePoll))
+	mux.HandleFunc("GET /api/deploy/{token}/{name}", s.handleDeployDownload)
+	mux.HandleFunc("GET "+api.PathDownloadPrefix+"{file}", s.agentAuth(s.handleAgentDownload))
+	mux.HandleFunc("POST "+api.PathJobRunPrefix+"{id}/run", s.agentAuth(s.handleAgentJobRun))
+	mux.HandleFunc("POST "+api.PathRunsPrefix+"{id}/finish", s.agentAuth(s.handleRunFinish))
+	mux.HandleFunc("POST "+api.PathRunsPrefix+"{id}/log", s.agentAuth(s.handleAgentLogUpload))
+
+	// UI
+	static, _ := fs.Sub(staticFS, "static")
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.FS(static))))
+	mux.HandleFunc("GET /login", s.handleLoginPage)
+	mux.HandleFunc("POST /login", s.handleLogin)
+	mux.HandleFunc("POST /lang", s.handleLanguage)
+	mux.HandleFunc("GET /login/2fa", s.handleLogin2FA)
+	mux.HandleFunc("POST /login/2fa", s.handleLogin2FA)
+	mux.HandleFunc("GET /login/sso", s.handleSSOStart)
+	mux.HandleFunc("GET /login/sso/callback", s.handleOIDCCallback)
+	mux.HandleFunc("POST /login/sso/acs", s.handleSAMLACS)
+	mux.HandleFunc("GET /login/sso/metadata", s.handleSAMLMetadata)
+	mux.HandleFunc("POST /logout", s.ui("", s.handleLogout))
+	mux.HandleFunc("GET /{$}", s.ui(PermView, s.handleDashboard))
+	mux.HandleFunc("GET /agents", s.ui(PermView, s.handleAgents))
+	mux.HandleFunc("POST /agents/token", s.ui(PermStorage, s.handleAgentToken))
+	mux.HandleFunc("POST /agents/install", s.ui(PermStorage, s.handleDeployStart))
+	mux.HandleFunc("GET /agents/install/{id}", s.ui(PermStorage, s.handleDeployPage))
+	mux.HandleFunc("GET /agents/remove/{id}", s.ui(PermAgents, s.handleAgentRemovePage))
+	mux.HandleFunc("POST /agents/{id}/delete", s.ui(PermAgents, s.handleAgentDelete))
+	mux.HandleFunc("POST /agents/{id}/adopt", s.ui(PermAgents, s.handleAgentAdopt))
+	mux.HandleFunc("POST /agents/{id}/update", s.ui(PermAgents, s.handleAgentUpdate))
+	mux.HandleFunc("POST /agents/{id}/max-runs", s.ui(PermAgents, s.handleAgentMaxRuns))
+	mux.HandleFunc("GET /agents/{id}", s.ui(PermView, s.handleAgentPage))
+	mux.HandleFunc("POST /agents/{id}/labels", s.ui(PermAgents, s.handleAgentLabels))
+	mux.HandleFunc("POST /agents/{id}/log", s.ui(PermAgents, s.handleAgentLogRequest))
+	mux.HandleFunc("POST /agents/{id}/inventory", s.ui(PermAgents, s.handleAgentInventoryRequest))
+	mux.HandleFunc("POST /leftovers/clean", s.ui(PermAgents, s.handleLeftoverClean))
+	mux.HandleFunc("GET /runs/{id}/log", s.ui(PermAgents, s.handleAgentLogDownload))
+	mux.HandleFunc("POST /agents/update-all", s.ui(PermAgents, s.handleAgentUpdateAll))
+	mux.HandleFunc("POST /vmware", s.ui(PermStorage, s.handleVMwareCreate))
+	mux.HandleFunc("POST /vmware/{id}/refresh", s.ui(PermAgents, s.handleVMwareRefresh))
+	mux.HandleFunc("POST /vmware/{id}/proxy", s.ui(PermStorage, s.handleVMwareProxy))
+	mux.HandleFunc("POST /vmware/{id}/method", s.ui(PermAgents, s.handleVMwareMethod))
+	mux.HandleFunc("POST /vmware/{id}/hotadd", s.ui(PermAgents, s.handleVMwareHotAdd))
+	mux.HandleFunc("POST /vmware/{id}/connection", s.ui(PermStorage, s.handleVMwareConnection))
+	mux.HandleFunc("POST /vmware/{id}/proxies", s.ui(PermStorage, s.handleVMwareProxies))
+	mux.HandleFunc("POST /vmware/{id}/certificate", s.ui(PermAgents, s.handleVMwareCertificate))
+	mux.HandleFunc("POST /vmware/{id}/delete", s.ui(PermAgents, s.handleVMwareDelete))
+	mux.HandleFunc("GET /targets", s.ui(PermView, s.handleTargets))
+	mux.HandleFunc("POST /targets", s.ui(PermStorage, s.handleTargetCreate))
+	mux.HandleFunc("POST /targets/{id}/delete", s.ui(PermStorage, s.handleTargetDelete))
+	mux.HandleFunc("POST /targets/{id}/test", s.ui(PermStorage, s.handleTargetTest))
+	mux.HandleFunc("GET /targets/{id}/scan", s.ui(PermStorage, s.handleTargetScan))
+	mux.HandleFunc("POST /targets/{id}/scan", s.ui(PermStorage, s.handleTargetScanStart))
+	mux.HandleFunc("POST /targets/{id}/import", s.ui(PermStorage, s.handleTargetImport))
+	mux.HandleFunc("POST /targets/{id}/recovery-key", s.ui(PermStorage, s.handleRecoveryKey))
+	mux.HandleFunc("POST /targets/{id}/recovery-sheet", s.ui(PermStorage, s.handleRecoverySheet))
+	mux.HandleFunc("GET /jobs", s.ui(PermView, s.handleJobs))
+	mux.HandleFunc("POST /jobs", s.ui(PermJobs, s.handleJobCreate))
+	mux.HandleFunc("GET /job-groups/{id}", s.ui(PermView, s.handleGroup))
+	mux.HandleFunc("GET /job-groups/{id}/edit", s.ui(PermJobs, s.handleGroupEditPage))
+	mux.HandleFunc("POST /job-groups/{id}/edit", s.ui(PermJobs, s.handleGroupEdit))
+	mux.HandleFunc("POST /job-groups/{id}/run", s.ui(PermRun, s.handleGroupRun))
+	mux.HandleFunc("POST /job-groups/{id}/enable", s.ui(PermJobs, s.handleGroupEnable(true)))
+	mux.HandleFunc("POST /job-groups/{id}/disable", s.ui(PermJobs, s.handleGroupEnable(false)))
+	mux.HandleFunc("POST /job-groups/{id}/delete", s.ui(PermJobs, s.handleGroupDelete))
+	mux.HandleFunc("GET /jobs/{id}", s.ui(PermView, s.handleJob))
+	mux.HandleFunc("POST /jobs/{id}/run", s.ui(PermRun, s.handleJobRun))
+	mux.HandleFunc("POST /jobs/{id}/test", s.ui(PermRun, s.handleJobTest))
+	mux.HandleFunc("POST /jobs/{id}/check", s.ui(PermRun, s.handleJobCheck))
+	mux.HandleFunc("POST /runs/{id}/repair", s.ui(PermJobs, s.handleRepoRepair))
+	mux.HandleFunc("POST /jobs/{id}/release-hold", s.ui(PermJobs, s.handleJobReleaseHold))
+	mux.HandleFunc("POST /jobs/{id}/enable", s.ui(PermJobs, s.handleJobEnable(true)))
+	mux.HandleFunc("POST /jobs/{id}/disable", s.ui(PermJobs, s.handleJobEnable(false)))
+	mux.HandleFunc("POST /jobs/{id}/delete", s.ui(PermJobs, s.handleJobDelete))
+	mux.HandleFunc("GET /jobs/{id}/edit", s.ui(PermJobs, s.handleJobEditPage))
+	mux.HandleFunc("POST /jobs/{id}/edit", s.ui(PermJobs, s.handleJobEdit))
+	mux.HandleFunc("POST /jobs/m365-directory", s.ui(PermJobs, s.handleM365Directory))
+	mux.HandleFunc("POST /jobs/{id}/replica-start", s.ui(PermRestore, s.handleReplicaStart))
+	mux.HandleFunc("GET /restore", s.ui(PermRestore, s.handleRestoreWizard))
+	mux.HandleFunc("GET /runs", s.ui(PermView, s.handleRuns))
+	mux.HandleFunc("GET /runs/{id}", s.ui(PermView, s.handleRun))
+	mux.HandleFunc("POST /runs/{id}/restore", s.ui(PermRestore, s.handleRestore))
+	mux.HandleFunc("POST /runs/{id}/cancel", s.ui(PermRun, s.handleRunCancel))
+	mux.HandleFunc("POST /runs/cancel-all", s.ui(PermRun, s.handleRunsCancelAll))
+	mux.HandleFunc("GET /runs/{id}/files", s.ui(PermRestore, s.handleFileBrowse))
+	mux.HandleFunc("POST /runs/{id}/files-download", s.ui(PermRestore, s.handleFileDownload))
+	mux.HandleFunc("POST /runs/{id}/files-pick-restore", s.ui(PermRestore, s.handleFilePickRestore))
+	mux.HandleFunc("POST /runs/{id}/instant", s.ui(PermRestore, s.handleInstantEnd))
+	mux.HandleFunc("GET /runs/{id}/browse", s.ui(PermRestore, s.handleBrowse))
+	mux.HandleFunc("POST /runs/{id}/files-restore", s.ui(PermRestore, s.handleFilesRestore))
+	mux.HandleFunc("POST /runs/{id}/export-image", s.ui(PermRestore, s.handleImageExport))
+	mux.HandleFunc("POST /runs/{id}/create-ims-image", s.ui(PermStorage, s.handleCreateIMSImage))
+	mux.HandleFunc("POST /runs/{id}/create-ecs", s.ui(PermRestore, s.handleCreateECS))
+	mux.HandleFunc("POST /runs/{id}/image-download", s.ui(PermRestore, s.handleImageDownload))
+	mux.HandleFunc("GET /runs/{id}/vmbrowse", s.ui(PermRestore, s.handleVMBrowse))
+	mux.HandleFunc("POST /runs/{id}/vmdownload", s.ui(PermRestore, s.handleVMDownload))
+	mux.HandleFunc("POST /runs/{id}/vmfiles-restore", s.ui(PermRestore, s.handleVMFilesRestore))
+	mux.HandleFunc("GET /downloads/{file}", s.ui(PermView, s.handleDownload))
+	mux.HandleFunc("GET /reports", s.ui(PermView, s.handleReports))
+	mux.HandleFunc("GET /reports/csv", s.ui(PermView, s.handleReportCSV))
+	mux.HandleFunc("GET /reports/pdf", s.ui(PermView, s.handleReportPDF))
+	mux.HandleFunc("POST /reports/email", s.ui(PermJobs, s.handleReportEmail))
+	mux.HandleFunc("POST /reports/schedules", s.ui(PermJobs, s.handleReportScheduleCreate))
+	mux.HandleFunc("POST /reports/schedules/{id}/delete", s.ui(PermJobs, s.handleReportScheduleDelete))
+	mux.HandleFunc("GET /calendar", s.ui(PermView, s.handleCalendar))
+	mux.HandleFunc("GET /docs", s.ui(PermView, s.handleDocs))
+	mux.HandleFunc("GET /docs/search", s.ui(PermView, s.handleDocsSearch))
+	mux.HandleFunc("GET /docs/{page}", s.ui(PermView, s.handleDocs))
+	mux.HandleFunc("POST /settings/ldap", s.ui(PermSettings, s.handleSettingsLDAP))
+	mux.HandleFunc("POST /settings/sso", s.ui(PermSettings, s.handleSettingsSSO))
+	mux.HandleFunc("GET /users", s.ui(PermUsers, s.handleUsers))
+	mux.HandleFunc("POST /users", s.ui(PermUsers, s.handleUserCreate))
+	mux.HandleFunc("GET /users/{id}", s.ui(PermUsers, s.handleUser))
+	mux.HandleFunc("POST /users/{id}", s.ui(PermUsers, s.handleUserUpdate))
+	mux.HandleFunc("POST /users/{id}/password", s.ui(PermUsers, s.handleUserPassword))
+	mux.HandleFunc("POST /users/{id}/delete", s.ui(PermUsers, s.handleUserDelete))
+	mux.HandleFunc("GET /audit", s.ui(PermUsers, s.handleAudit))
+	mux.HandleFunc("POST /audit/verify", s.ui(PermUsers, s.handleAuditVerify))
+	mux.HandleFunc("GET /account", s.ui("", s.handleAccount))
+	mux.HandleFunc("POST /account/password", s.ui("", s.handleAccountPassword))
+	mux.HandleFunc("POST /account/tokens", s.ui(PermView, s.handleTokenCreate))
+	mux.HandleFunc("POST /account/tokens/{id}/delete", s.ui(PermView, s.handleTokenDelete))
+	mux.HandleFunc("GET /account/2fa", s.ui("", s.handleAccount2FA))
+	mux.HandleFunc("POST /account/2fa/enable", s.ui("", s.handleAccount2FAEnable))
+	mux.HandleFunc("POST /account/2fa/codes", s.ui("", s.handleAccount2FACodes))
+	mux.HandleFunc("POST /account/2fa/disable", s.ui("", s.handleAccount2FADisable))
+	mux.HandleFunc("POST /users/{id}/2fa-reset", s.ui(PermUsers, s.handleUser2FAReset))
+	mux.HandleFunc("GET /recovery", s.ui(PermView, s.handleRecovery))
+	mux.HandleFunc("GET /settings", s.ui(PermSettings, s.handleSettings))
+	mux.HandleFunc("GET /settings/{tab}", s.ui(PermSettings, s.handleSettings))
+	mux.HandleFunc("GET /settings/diagnostics/bundle", s.ui(PermSettings, s.handleDiagnosticsBundle))
+	mux.HandleFunc("POST /settings/email", s.ui(PermSettings, s.handleSettingsEmail))
+	mux.HandleFunc("POST /settings/chat", s.ui(PermSettings, s.handleSettingsChat))
+	mux.HandleFunc("POST /settings/sessions", s.ui(PermSettings, s.handleSettingsSessions))
+	mux.HandleFunc("POST /settings/certificate", s.ui(PermSettings, s.handleSettingsCertificate))
+	mux.HandleFunc("POST /settings/certificate/renew", s.ui(PermSettings, s.handleCertificateRenew))
+	mux.HandleFunc("POST /settings/updates", s.ui(PermSettings, s.handleUpdateSettings))
+	mux.HandleFunc("POST /settings/updates/check", s.ui(PermSettings, s.handleUpdateCheck))
+	mux.HandleFunc("POST /settings/updates/install", s.ui(PermSettings, s.handleUpdateInstall))
+	mux.HandleFunc("POST /settings/updates/upload", s.ui(PermSettings, s.handleUpdateUpload))
+	mux.HandleFunc("POST /settings/updates/hide-banner", s.ui(PermSettings, s.handleUpdateBannerHide))
+	mux.HandleFunc("POST /settings/os", s.ui(PermSettings, s.handleOSAction))
+	mux.HandleFunc("POST /settings/network", s.ui(PermSettings, s.handleNetworkSettings))
+	mux.HandleFunc("POST /settings/ssh", s.ui(PermSettings, s.handleSSHSettings))
+	mux.HandleFunc("POST /settings/timezone", s.ui(PermSettings, s.handleTimeZoneSettings))
+	mux.HandleFunc("POST /settings/console", s.ui(PermSettings, s.handleConsoleBackupSettings))
+	mux.HandleFunc("POST /settings/console/run", s.ui(PermSettings, s.handleConsoleBackupRun))
+	mux.HandleFunc("POST /settings/login-protection", s.ui(PermSettings, s.handleSettingsLoginProtection))
+	mux.HandleFunc("POST /settings/web-access", s.ui(PermSettings, s.handleSettingsWebAccess))
+	mux.HandleFunc("POST /settings/audit-syslog", s.ui(PermSettings, s.handleSettingsAuditSyslog))
+	mux.HandleFunc("POST /settings/unblock", s.ui(PermSettings, s.handleUnblockAddress))
+	mux.HandleFunc("POST /settings/tests", s.ui(PermSettings, s.handleSettingsRestoreTests))
+	mux.HandleFunc("POST /settings/four-eyes", s.ui(PermSettings, s.handleSettingsFourEyes))
+	mux.HandleFunc("GET /approvals", s.ui(PermView, s.handleApprovals))
+	mux.HandleFunc("POST /approvals/{id}/{decision}", s.ui(PermView, s.handleApprovalDecision))
+	mux.HandleFunc("POST /recovery/token", s.ui(PermAgents, s.handleRecoveryToken))
+	mux.HandleFunc("POST /recovery/recovery.json", s.ui(PermAgents, s.handleRecoveryJSON))
+
+	return securityHeaders(s.limitAccess(mux, main))
+}
+
+func securityHeaders(h http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("X-Frame-Options", "DENY")
+		w.Header().Set("X-Content-Type-Options", "nosniff")
+		w.Header().Set("Referrer-Policy", "same-origin")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+		w.Header().Set("Cross-Origin-Opener-Policy", "same-origin")
+		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
+		w.Header().Set("Cross-Origin-Embedder-Policy", "require-corp")
+		w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+		h.ServeHTTP(w, r)
+	})
+}
+
+// ---- UI plumbing
+
+type pageData struct {
+	Title   string
+	Nav     string
+	User    string
+	Flash   string
+	Error   string
+	Version string
+	Data    any
+	// Me is the signed-in user (set by render).
+	Me *User
+	// FourEyes and Approvals (pending requests) are set by render.
+	FourEyes  bool
+	Approvals int
+	// SSO is the sign-in button text when single sign-on is set up (login page).
+	SSO string
+	// Update is the "new version available" banner (set by render).
+	Update *updateBanner
+}
+
+// ui requires a signed-in user whose role has perm, and rejects
+// cross-site form posts.
+func (s *Server) ui(perm Perm, h func(w http.ResponseWriter, r *http.Request, user string)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		c, err := r.Cookie(sessionCookie)
+		if err != nil {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
+		u, err := s.store.SessionUser(r.Context(), c.Value, s.sessionSettings(r.Context()).Idle())
+		if err != nil {
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+			return
+		}
+		if r.Method == http.MethodPost && !sameOrigin(r) {
+			http.Error(w, "cross-site request rejected", http.StatusForbidden)
+			return
+		}
+		// Pages of a signed-in user stay out of browser and proxy caches.
+		w.Header().Set("Cache-Control", "no-store")
+		r = r.WithContext(context.WithValue(r.Context(), userCtxKey, &u))
+		if !u.TwoFactor && s.sessionSettings(r.Context()).mustUse2FA(&u) && !strings.HasPrefix(r.URL.Path, "/account") && r.URL.Path != "/logout" && !strings.HasPrefix(r.URL.Path, "/docs") {
+			redirectErr(w, r, "/account/2fa", errors.New("set up two-factor authentication to continue — it is required for your account"))
+			return
+		}
+		if perm != "" && !u.Can(string(perm)) {
+			s.log.Warn("permission denied", "user", u.Username, "role", u.Role, "path", r.URL.Path)
+			w.WriteHeader(http.StatusForbidden)
+			s.render(w, r, "forbidden", pageData{Title: "Not allowed", User: u.Username})
+			return
+		}
+		h(w, r, u.Username)
+	}
+}
+
+func sameOrigin(r *http.Request) bool {
+	src := r.Header.Get("Origin")
+	if src == "" || src == "null" {
+		src = r.Header.Get("Referer")
+	}
+	if src == "" {
+		return false
+	}
+	u, err := url.Parse(src)
+	return err == nil && u.Host == r.Host
+}
+
+func (s *Server) render(w http.ResponseWriter, r *http.Request, page string, d pageData) {
+	if d.User != "" {
+		s.noteConsoleURL(r)
+	}
+	lang := requestLanguage(r)
+	t, ok := s.page(lang.Code, page)
+	if page == "login" {
+		if c := s.ssoSettings(r.Context()); c.Protocol != "" {
+			d.SSO = c.label()
+		}
+	}
+	if !ok {
+		http.Error(w, "unknown page", http.StatusInternalServerError)
+		return
+	}
+	// Messages from redirects are signed, so a crafted link cannot make the
+	// console display arbitrary text.
+	q := r.URL.Query()
+	if d.Flash == "" && validFlash(q.Get("msg"), q.Get("sig")) {
+		d.Flash = q.Get("msg")
+	}
+	if d.Error == "" && validFlash(q.Get("err"), q.Get("sig")) {
+		d.Error = q.Get("err")
+	}
+	// Fixed messages are translated; ones with names or numbers stay English.
+	d.Flash, d.Error = lang.T(d.Flash), lang.T(d.Error)
+	if d.Me == nil {
+		d.Me = currentUser(r)
+	}
+	if d.Me != nil {
+		d.FourEyes = s.store.fourEyes(r.Context())
+		d.Approvals = s.store.PendingApprovals(r.Context())
+		d.Update = s.updateBannerFor(r.Context(), d.Me, r.URL.Path)
+	}
+	if d.User != "" {
+		w.Header().Set("Cache-Control", "no-store")
+	}
+	d.Version = s.Version
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	if err := t.Execute(w, d); err != nil {
+		s.log.Error("render", "page", page, "err", err)
+	}
+}
+
+func redirectMsg(w http.ResponseWriter, r *http.Request, to, msg string) {
+	redirectFlash(w, r, to, "msg", msg)
+}
+
+func redirectErr(w http.ResponseWriter, r *http.Request, to string, err error) {
+	redirectFlash(w, r, to, "err", err.Error())
+}
+
+func redirectFlash(w http.ResponseWriter, r *http.Request, to, kind, text string) {
+	to, frag, _ := strings.Cut(to, "#")
+	sep := "?"
+	if strings.Contains(to, "?") {
+		sep = "&"
+	}
+	v := url.Values{kind: {text}, "sig": {flashSig(text)}}
+	if frag != "" {
+		frag = "#" + frag
+	}
+	http.Redirect(w, r, to+sep+v.Encode()+frag, http.StatusSeeOther) // #nosec G710 -- callers pass fixed paths or paths checked by localPath
+}
+
+// flashKey signs redirect messages; it changes on every start, which only
+// hides messages of links from before a restart.
+var flashKey = func() []byte {
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		panic(err)
+	}
+	return b
+}()
+
+func flashSig(text string) string {
+	m := hmac.New(sha256.New, flashKey)
+	m.Write([]byte(text))
+	return base64.RawURLEncoding.EncodeToString(m.Sum(nil)[:16])
+}
+
+func validFlash(text, sig string) bool {
+	return text != "" && hmac.Equal([]byte(sig), []byte(flashSig(text)))
+}
+
+func (s *Server) serverError(w http.ResponseWriter, err error) {
+	s.log.Error("request failed", "err", err)
+	http.Error(w, "internal error", http.StatusInternalServerError)
+}
+
+func pathID(r *http.Request) (int64, error) {
+	return strconv.ParseInt(r.PathValue("id"), 10, 64)
+}
+
+func formID(r *http.Request, name string) int64 {
+	id, _ := strconv.ParseInt(r.FormValue(name), 10, 64)
+	return id
+}
+
+// lines splits a textarea into trimmed, non-empty lines.
+func lines(s string) []string {
+	var out []string
+	for _, l := range strings.Split(s, "\n") {
+		if l = strings.TrimSpace(l); l != "" {
+			out = append(out, l)
+		}
+	}
+	return out
+}
+
+// ---- auth pages
+
+func (s *Server) handleLoginPage(w http.ResponseWriter, r *http.Request) {
+	s.render(w, r, "login", pageData{Title: "Sign in"})
+}
+
+func (s *Server) handleLogin(w http.ResponseWriter, r *http.Request) {
+	if !sameOrigin(r) {
+		http.Error(w, "cross-site request rejected", http.StatusForbidden)
+		return
+	}
+	username := r.FormValue("username")
+	if wait := s.guard.Blocked(r, username); wait > 0 {
+		s.log.Warn("sign-in refused: too many failed attempts", "user", username, "remote", s.guard.ClientIP(r))
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.WriteHeader(http.StatusTooManyRequests)
+		s.render(w, r, "login", pageData{Title: "Sign in",
+			Error: fmt.Sprintf("Too many failed sign-ins. Try again in %d minutes.", int(wait.Minutes())+1)})
+		return
+	}
+	u, err := s.authenticate(r.Context(), username, r.FormValue("password"))
+	if err != nil {
+		s.guard.Fail(r, username, "sign-ins")
+		s.log.Warn("failed login", "user", username, "remote", s.guard.ClientIP(r), "err", err)
+		s.auditAs(r, clip(username, 64), "login.failed", "")
+		msg := errBadLogin.Error()
+		if errors.Is(err, errNoRole) {
+			msg = err.Error()
+		}
+		s.render(w, r, "login", pageData{Title: "Sign in", Error: msg})
+		return
+	}
+	if u.TwoFactor {
+		// Failure counters are reset only after the second factor.
+		http.SetCookie(w, &http.Cookie{Name: mfaCookie, Value: mfaToken(u.ID, s.clock().Add(5*time.Minute)), Path: "/login", // #nosec G124 -- Secure is set when the console is reached over HTTPS (guard.Secure); HttpOnly and SameSite are set
+			HttpOnly: true, Secure: s.guard.Secure(r), SameSite: http.SameSiteStrictMode, MaxAge: 300})
+		http.Redirect(w, r, "/login/2fa", http.StatusSeeOther)
+		return
+	}
+	s.startSession(w, r, u, "password")
+}
+
+func (s *Server) handleLogout(w http.ResponseWriter, r *http.Request, _ string) {
+	if c, err := r.Cookie(sessionCookie); err == nil {
+		_ = s.store.Logout(r.Context(), c.Value)
+	}
+	http.SetCookie(w, &http.Cookie{Name: sessionCookie, Value: "", Path: "/", MaxAge: -1, HttpOnly: true, Secure: s.guard.Secure(r), SameSite: http.SameSiteStrictMode}) // #nosec G124 -- Secure is set when the console is reached over HTTPS (guard.Secure); HttpOnly and SameSite are set
+	http.Redirect(w, r, "/login", http.StatusSeeOther)
+}
+
+// ---- dashboard
+
+func (s *Server) handleDashboard(w http.ResponseWriter, r *http.Request, user string) {
+	sum, err := s.store.Summary(r.Context())
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	runs, err := s.store.ListRuns(r.Context(), RunFilter{Limit: 15})
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	instant, _ := s.store.RunningInstantVMs(r.Context())
+	s.render(w, r, "dashboard", pageData{Title: "Dashboard", Nav: "dashboard", User: user,
+		Data: map[string]any{"Summary": sum, "Runs": s.withProgress(r.Context(), runs), "Instant": instant, "Attention": s.attention(r.Context(), time.Now(), requestLanguage(r)), "Protection": s.protection(r.Context()), "RPO": s.rpoSummary(r.Context(), time.Now())}})
+}
+
+// ---- agents
+
+type enrollInfo struct {
+	Code        string // all of the below in one string for the installer
+	Token       string
+	Expires     time.Time
+	ServerURL   string
+	Fingerprint string
+}
+
+func (s *Server) agentsPage(w http.ResponseWriter, r *http.Request, user string, enroll *enrollInfo) {
+	agents, err := s.store.ListAgents(r.Context())
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	allAgents, allTags := agents, agentTags(agents)
+	tag := strings.TrimSpace(r.URL.Query().Get("tag"))
+	if tag != "" {
+		var sel []Agent
+		for _, a := range agents {
+			if a.HasTag(tag) {
+				sel = append(sel, a)
+			}
+		}
+		agents = sel
+	}
+	removed, _ := s.store.listRemovedAgents(r.Context())
+	hosts, err := s.store.ListVMwareHosts(r.Context())
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	unprotected := map[int64]bool{}
+	if jobs, err := s.store.ListJobs(r.Context()); err == nil {
+		for _, a := range unprotectedAgents(agents, jobs, s.clock()) {
+			unprotected[a.ID] = true
+		}
+	}
+	s.render(w, r, "agents", pageData{Title: "Agents", Nav: "agents", User: user, Data: map[string]any{
+		"Agents": agents, "Enroll": enroll, "Downloads": s.downloads(), "Updates": s.availableUpdates(allAgents), "VMwareHosts": hosts, "Duplicates": s.dups.current(s.clock()), "ClockSkew": s.clocks.skewed(s.clock()), "Removed": removed,
+		"Unprotected": unprotected, "AllTags": allTags, "Tag": tag, "ProxyChoices": s.store.proxyChoices(r.Context(), hosts, allAgents),
+	}})
+}
+
+func (s *Server) handleAgents(w http.ResponseWriter, r *http.Request, user string) {
+	s.agentsPage(w, r, user, nil)
+}
+
+func (s *Server) handleAgentToken(w http.ResponseWriter, r *http.Request, user string) {
+	tok, exp, err := s.store.CreateEnrollmentToken(r.Context(), 7*24*time.Hour)
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	pub := s.publicURL(r)
+	s.agentsPage(w, r, user, &enrollInfo{Token: tok, Expires: exp, ServerURL: pub, Fingerprint: s.CertFingerprint,
+		Code: api.EncodeEnrollCode(pub, tok, s.CertFingerprint)})
+}
+
+func (s *Server) handleDownload(w http.ResponseWriter, r *http.Request, _ string) {
+	name := r.PathValue("file")
+	if s.DistDir == "" || name != filepath.Base(name) || strings.HasPrefix(name, ".") {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Disposition", "attachment; filename="+strconv.Quote(name))
+	http.ServeFile(w, r, filepath.Join(s.DistDir, name))
+}
+
+// ---- targets
+
+func (s *Server) handleTargets(w http.ResponseWriter, r *http.Request, user string) {
+	targets, err := s.store.ListTargets(r.Context())
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	usage, err := s.store.storageUsage(r.Context(), time.Now())
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	s.render(w, r, "targets", pageData{Title: "Storage", Nav: "targets", User: user,
+		Data: map[string]any{"Targets": targets, "Usage": usage}})
+}
+
+func (s *Server) handleTargetCreate(w http.ResponseWriter, r *http.Request, _ string) {
+	t := Target{
+		Name:         r.FormValue("name"),
+		Kind:         r.FormValue("kind"),
+		URL:          r.FormValue("url"),
+		SFTPPassword: r.FormValue("sftp_password"),
+		SFTPKey:      strings.TrimSpace(r.FormValue("sftp_key")),
+		SFTPHostKey:  r.FormValue("sftp_host_key"),
+		Encrypted:    r.FormValue("encrypted") == "on",
+	}
+	if t.Kind == "s3" {
+		u, err := s3Location(r.FormValue("s3_endpoint"), r.FormValue("s3_bucket"), r.FormValue("s3_prefix"), r.FormValue("s3_http") == "on")
+		if err != nil {
+			redirectErr(w, r, "/targets", err)
+			return
+		}
+		t.URL = u
+		t.S3AccessKey = r.FormValue("s3_access_key")
+		t.S3SecretKey = r.FormValue("s3_secret_key")
+		t.S3Region = r.FormValue("s3_region")
+		if r.FormValue("s3_immutable") == "on" {
+			t.S3LockDays = atoiDefault(r.FormValue("s3_lock_days"))
+			if t.S3LockDays < 1 || t.S3LockDays > 3650 {
+				redirectErr(w, r, "/targets", errors.New("immutability period must be 1 to 3650 days"))
+				return
+			}
+		}
+	}
+	if t.Kind == "usb" {
+		u, err := usbLocation(r.FormValue("usb_label"), r.FormValue("usb_path"))
+		if err != nil {
+			redirectErr(w, r, "/targets", err)
+			return
+		}
+		t.URL = u
+	}
+	if t.Kind == "azure" {
+		u, err := azureLocation(r.FormValue("azure_account"), r.FormValue("azure_container"), r.FormValue("azure_path"), r.FormValue("azure_endpoint"))
+		if err != nil {
+			redirectErr(w, r, "/targets", err)
+			return
+		}
+		t.URL = u
+		if r.FormValue("azure_auth") == "sas" {
+			t.AzureSAS = strings.TrimPrefix(strings.TrimSpace(r.FormValue("azure_secret")), "?")
+		} else {
+			t.AzureKey = strings.TrimSpace(r.FormValue("azure_secret"))
+		}
+	}
+	if t.Kind == "hardened" {
+		u, err := hardenedLocation(r.FormValue("hardened_host"), r.FormValue("hardened_path"))
+		if err != nil {
+			redirectErr(w, r, "/targets", err)
+			return
+		}
+		t.URL = u
+		t.HardenedKey = strings.TrimSpace(r.FormValue("hardened_key"))
+		t.HardenedFingerprint = strings.TrimSpace(r.FormValue("hardened_fingerprint"))
+	}
+	if t.Kind == "smb" {
+		u, err := smbLocation(r.FormValue("smb_host"), r.FormValue("smb_share"), r.FormValue("smb_path"), r.FormValue("smb_user"))
+		if err != nil {
+			redirectErr(w, r, "/targets", err)
+			return
+		}
+		t.URL = u
+		t.SMBPassword = r.FormValue("smb_password")
+		t.SMBDomain = r.FormValue("smb_domain")
+	}
+	if k := r.FormValue("recovery_key"); t.Encrypted && strings.TrimSpace(k) != "" {
+		key, err := parseRecoveryKey(k)
+		if err != nil {
+			redirectErr(w, r, "/targets", err)
+			return
+		}
+		t.RecoveryKey = key
+	}
+	id, err := s.store.CreateTarget(r.Context(), t)
+	if err != nil {
+		redirectErr(w, r, "/targets", err)
+		return
+	}
+	s.audit(r, "storage.create", "%s (%s) %s", t.Name, t.Kind, t.URL)
+	// Test it right away, so a typo shows now and not at the first backup.
+	if saved, err := s.store.GetTarget(r.Context(), id); err == nil && saved.Kind != "local" && saved.Kind != "usb" {
+		l := requestLanguage(r)
+		ok, note, terr := testTargetLock(r.Context(), saved)
+		if msg, terr := targetTestMessage(l, saved.Name, ok, terr); terr != nil {
+			redirectErr(w, r, "/targets", fmt.Errorf("%s %w", l.T("Storage target added."), terr))
+		} else {
+			redirectMsg(w, r, "/targets", l.T("Storage target added.")+" "+msg+note.text(l))
+		}
+		return
+	}
+	redirectMsg(w, r, "/targets", "Storage target added.")
+}
+
+func (s *Server) handleTargetDelete(w http.ResponseWriter, r *http.Request, _ string) {
+	id, _ := pathID(r)
+	t, err := s.store.GetTarget(r.Context(), id)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	if s.needsApproval(w, r, "/targets", "storage.delete", id, t.Name, nil) {
+		return
+	}
+	if err := s.store.DeleteTarget(r.Context(), id); err != nil {
+		redirectErr(w, r, "/targets", err)
+		return
+	}
+	s.audit(r, "storage.delete", "target %d", id)
+	redirectMsg(w, r, "/targets", "Storage target removed. Data on the storage was not deleted.")
+}
+
+// ---- jobs
+
+func (s *Server) handleJobs(w http.ResponseWriter, r *http.Request, user string) {
+	ctx := r.Context()
+	jobs, err := s.store.ListJobs(ctx)
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	groups, err := s.store.ListJobGroups(ctx)
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	agents, err := s.store.ListAgents(ctx)
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	targets, err := s.store.ListTargets(ctx)
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	hosts, err := s.store.ListVMwareHosts(ctx)
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	vmInv := pveInventories(agents)
+	clusters := hvClusters(agents)
+	for _, c := range clusters {
+		vmInv["hvcluster:"+c.Name] = c.Guests
+	}
+	var usable []VMwareHost
+	for _, h := range hosts {
+		if h.ProxyAgentID == nil {
+			continue
+		}
+		usable = append(usable, h)
+		gs := []pve.Guest{}
+		if inv := h.Inv(); inv != nil && inv.Guests != nil {
+			gs = inv.Guests
+		}
+		vmInv["vmware:"+strconv.FormatInt(h.ID, 10)] = gs
+	}
+	s.render(w, r, "jobs", pageData{Title: "Backup jobs", Nav: "jobs", User: user,
+		Data: map[string]any{"Jobs": jobs, "Agents": agents, "Targets": targets, "Inventory": inventories(agents), "SourceJobs": sourceJobs(jobs),
+			"PVE": vmInv, "VMwareHosts": usable, "HVClusters": clusters, "Form": s.jobForm(r, Job{}, false, agents),
+			"Coverage": s.coverageMap(ctx), "JobKinds": jobKindCounts(jobs), "FailedJobs": failedJobs(jobs),
+			"Groups": groups, "GroupCounts": groupCounts(jobs)}})
+}
+
+func (s *Server) handleJobCreate(w http.ResponseWriter, r *http.Request, _ string) {
+	_ = r.ParseForm()
+	sched, err := scheduleFromForm(r)
+	if err != nil {
+		redirectErr(w, r, "/jobs", err)
+		return
+	}
+	if a := r.FormValue("agent_id"); strings.HasPrefix(a, "group:") || strings.HasPrefix(a, "hvcluster:") {
+		s.handleGroupCreate(w, r, sched)
+		return
+	}
+	job := Job{
+		Kind:      r.FormValue("kind"),
+		Retention: retentionFromForm(r),
+		Options:   optionsFromForm(r, JobOptions{}, canCommands(r)),
+		AgentID:   formID(r, "agent_id"),
+		TargetID:  formID(r, "target_id"),
+		Name:      r.FormValue("name"),
+		Paths:     lines(r.FormValue("paths")),
+		Excludes:  lines(r.FormValue("excludes")),
+		Schedule:  sched,
+		Enabled:   true,
+	}
+	if job.Kind == JobSQL {
+		job.Paths, job.Excludes = lines(r.FormValue("sql_databases")), nil
+	}
+	if job.Kind == JobM365 {
+		job.Paths, job.Excludes = m365FormUsers(r), nil
+	}
+	if job.Kind == JobCopy {
+		job.SourceJobID = optionalID(r.FormValue("source_job"))
+		job.Paths, job.Excludes = nil, nil
+	}
+	if id, ok := strings.CutPrefix(r.FormValue("agent_id"), "vmware:"); ok {
+		hid, _ := strconv.ParseInt(id, 10, 64)
+		job.VMwareHostID = &hid
+		if job.Kind != JobVM {
+			redirectErr(w, r, "/jobs", errors.New("a VMware ESXi host can only be backed up with a virtual machines job"))
+			return
+		}
+	}
+	if job.Kind == JobVM {
+		job.Paths, job.Excludes = vmFormSelection(r)
+	}
+	if job.Kind == JobImage {
+		if d, err := strconv.Atoi(r.FormValue("image_disk")); err == nil {
+			job.ImageDisk = &d
+			if d != imaging.AllDisks {
+				job.ImagePartitions = s.partitionSelection(r, formID(r, "agent_id"), d)
+			}
+		}
+	}
+	note, err := s.m365Precheck(r.Context(), requestLanguage(r), job)
+	if err != nil {
+		redirectErr(w, r, "/jobs", err)
+		return
+	}
+	id, err := s.store.CreateJob(r.Context(), job)
+	if err != nil {
+		redirectErr(w, r, "/jobs", err)
+		return
+	}
+	s.audit(r, "job.create", "#%d %s%s", id, job.Name, commandsAudit(JobOptions{}, job.Options))
+	redirectMsg(w, r, fmt.Sprintf("/jobs/%d", id), joinNote(requestLanguage(r), "Job created.", note))
+}
+
+func (s *Server) handleJob(w http.ResponseWriter, r *http.Request, user string) {
+	id, err := pathID(r)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	j, err := s.store.GetJob(r.Context(), id)
+	if errors.Is(err, ErrNotFound) {
+		http.NotFound(w, r)
+		return
+	} else if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	runs, err := s.store.ListRuns(r.Context(), RunFilter{JobID: id, Limit: 50})
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	data := map[string]any{"Job": j, "Runs": s.withProgress(r.Context(), runs), "Coverage": s.coverageMap(r.Context())[j.ID], "Protected": nil, "ProtectedSQL": nil, "ProtectedRun": nil,
+		"Replicas": s.jobReplicas(r.Context(), j), "Active": activeRuns(runs), "RPO": rpoState(j, s.coverageMap(r.Context())[j.ID], time.Now()), "AfterJob": s.afterJob(r.Context(), j)}
+	if pr, err := s.store.newestBackup(r.Context(), j.ID); err == nil && pr != nil {
+		data["ProtectedRun"] = pr
+		if d := vmDetails(*pr); d != nil {
+			// A split VMware backup: the VMs of all its parts (C11).
+			if pr.Batch != nil {
+				for _, o := range s.store.batchRuns(r.Context(), *pr.Batch) {
+					if od := vmDetails(o); o.ID != pr.ID && od != nil && (o.Status == api.StatusSuccess || o.Status == api.StatusWarning) {
+						for _, g := range od.Guests {
+							g.RunID = o.ID
+							d.Guests = append(d.Guests, g)
+						}
+					}
+				}
+			}
+			data["Protected"] = d
+		}
+		if d := sqlDetails(*pr); d != nil {
+			data["ProtectedSQL"] = d
+		}
+	}
+	s.render(w, r, "job", pageData{Title: j.Name, Nav: "jobs", User: user, Data: data})
+}
+
+// handleJobEditPage serves GET /jobs/{id}/edit. It is a page of its own so
+// it does not reload while a run of the job is active.
+func (s *Server) handleJobEditPage(w http.ResponseWriter, r *http.Request, user string) {
+	id, err := pathID(r)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	j, err := s.store.GetJob(r.Context(), id)
+	if errors.Is(err, ErrNotFound) {
+		http.NotFound(w, r)
+		return
+	} else if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	if s.memberOfGroup(w, r, j) {
+		return
+	}
+	data := map[string]any{"Job": j, "Form": s.jobForm(r, j, true, nil), "Guests": s.jobGuests(r.Context(), j)}
+	s.render(w, r, "jobedit", pageData{Title: j.Name, Nav: "jobs", User: user, Data: data})
+}
+
+func (s *Server) handleJobRun(w http.ResponseWriter, r *http.Request, _ string) {
+	id, _ := pathID(r)
+	back := fmt.Sprintf("/jobs/%d", id)
+	rid, err := s.store.QueueBackup(r.Context(), id, "manual")
+	if err != nil {
+		redirectErr(w, r, back, err)
+		return
+	}
+	s.audit(r, "job.run", "job %d, run %d", id, rid) // as the API does (L-7)
+	redirectMsg(w, r, back, "Backup queued. The agent picks it up on its next poll.")
+}
+
+func (s *Server) handleJobEnable(enabled bool) func(http.ResponseWriter, *http.Request, string) {
+	return func(w http.ResponseWriter, r *http.Request, _ string) {
+		id, _ := pathID(r)
+		back := fmt.Sprintf("/jobs/%d", id)
+		j, err := s.store.GetJob(r.Context(), id)
+		if err != nil {
+			http.NotFound(w, r)
+			return
+		}
+		// A disabled job silently stops backing up.
+		if !enabled && s.needsApproval(w, r, back, "job.disable", id, j.Name, nil) {
+			return
+		}
+		if err := s.store.SetJobEnabled(r.Context(), id, enabled); err != nil {
+			redirectErr(w, r, back, err)
+			return
+		}
+		s.audit(r, map[bool]string{true: "job.enable", false: "job.disable"}[enabled], "job %d %s", id, j.Name)
+		redirectMsg(w, r, back, map[bool]string{true: "Job enabled.", false: "Job disabled."}[enabled])
+	}
+}
+
+func (s *Server) handleJobDelete(w http.ResponseWriter, r *http.Request, _ string) {
+	id, _ := pathID(r)
+	j, err := s.store.GetJob(r.Context(), id)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	if s.memberOfGroup(w, r, j) {
+		return
+	}
+	if s.needsApproval(w, r, fmt.Sprintf("/jobs/%d", id), "job.delete", id, j.Name, nil) {
+		return
+	}
+	if err := s.store.DeleteJob(r.Context(), id); err != nil {
+		redirectErr(w, r, "/jobs", err)
+		return
+	}
+	s.audit(r, "job.delete", "job %d", id)
+	redirectMsg(w, r, "/jobs", "Job deleted. Existing backups remain on the storage target.")
+}
+
+// ---- runs
+
+func (s *Server) handleRuns(w http.ResponseWriter, r *http.Request, user string) {
+	runs, err := s.store.ListRuns(r.Context(), RunFilter{AgentID: formID(r, "agent"), Limit: 200})
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	s.render(w, r, "runs", pageData{Title: "Activity", Nav: "runs", User: user, Data: map[string]any{"Runs": s.withProgress(r.Context(), runs), "Cancellable": cancellableRuns(runs)}})
+}
+
+func (s *Server) handleRun(w http.ResponseWriter, r *http.Request, user string) {
+	id, err := pathID(r)
+	if err != nil {
+		http.NotFound(w, r)
+		return
+	}
+	run, err := s.store.GetRun(r.Context(), id)
+	if errors.Is(err, ErrNotFound) {
+		http.NotFound(w, r)
+		return
+	} else if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	run = s.withProgress(r.Context(), []Run{run})[0]
+	var backupStats *repo.SnapshotStats
+	var restoreStats *restorer.Stats
+	var copyStats *CopyRunStats
+	var testStats *restorer.SampleStats
+	if len(run.Stats) > 0 {
+		if isBackupKind(run.Kind) {
+			backupStats = &repo.SnapshotStats{}
+			_ = json.Unmarshal(run.Stats, backupStats)
+		} else if run.Kind == api.KindVerify {
+			testStats = &restorer.SampleStats{}
+			_ = json.Unmarshal(run.Stats, testStats)
+		} else if run.Kind == api.KindCopy {
+			copyStats = &CopyRunStats{}
+			_ = json.Unmarshal(run.Stats, copyStats)
+		} else if run.Kind == api.KindRestore || run.Kind == api.KindImageFileRestore {
+			restoreStats = &restorer.Stats{}
+			_ = json.Unmarshal(run.Stats, restoreStats)
+		}
+	}
+	data, err := s.restoreFormData(r.Context(), run)
+	if err != nil {
+		s.serverError(w, err)
+		return
+	}
+	cloudImage, _ := s.store.CloudImageForRun(r.Context(), run.ID)
+	for k, v := range map[string]any{"BackupStats": backupStats, "RestoreStats": restoreStats, "CopyStats": copyStats, "TestStats": testStats, "CloudImage": cloudImage,
+		"CopyOfFiles": s.store.copyOfFiles(r.Context(), run), "Image": imageDetails(run),
+		"VMRestore": vmRestoreOptions(run), "SystemRestore": systemRestoreOptions(run), "Export": exportOptions(run),
+		"Instant": runInstant(run), "InstantStorage": s.instantStorage(r.Context(), run), "BootTests": bootTests(run)} {
+		data[k] = v
+	}
+	// The log may hold paths, host names and errors of the agent: only
+	// those who may download it (the agents permission) see its tail.
+	if me := currentUser(r); run.Kind == api.KindAgentLog && me.Can(string(PermAgents)) {
+		if text, err := s.store.AgentLog(r.Context(), run.ID); err == nil && text != "" {
+			data["AgentLog"] = logTail(text, 200)
+		}
+	}
+	s.render(w, r, "run", pageData{Title: requestLanguage(r).T("Run #%d", run.ID), Nav: "runs", User: user, Data: data})
+}
+
+// restoreFormData is what the restore forms (templates/_restore.html) need.
+func (s *Server) restoreFormData(ctx context.Context, run Run) (map[string]any, error) {
+	agents, err := s.store.ListAgents(ctx)
+	if err != nil {
+		return nil, err
+	}
+	vm := vmDetails(run)
+	var hosts []VMwareHost
+	if vm.Platform() == "vmware" {
+		all, err := s.store.ListVMwareHosts(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, h := range all {
+			if h.ProxyAgentID != nil {
+				hosts = append(hosts, h)
+			}
+		}
+	}
+	exportBase := s.store.exportTargetFor(ctx, run)
+	defaultName := ""
+	if exportBase != "" {
+		defaultName = defaultExportName(run.Hostname, run.SnapshotID)
+	}
+	return map[string]any{
+		"ExportBase": exportBase, "DefaultExportName": defaultName,
+		"Run": run, "Agents": agents, "Inventory": inventories(agents), "VMwareHosts": hosts, "Damaged": damagedPacks(run), "DamagedIndex": damagedIndexFiles(run),
+		"VM": vm, "PVEAgents": pveAgents(agents), "VMAgents": hypervisorAgents(agents, vm.Platform()), "VMPlatform": vm.Platform(),
+		"System": sysDetails(run), "LinuxAgents": linuxAgents(agents), "SelectedVMID": 0,
+		"SQL": sqlDetails(run), "SQLPoints": s.store.sqlRestorePoints(ctx, run), "WindowsAgents": sqlRestoreAgents(agents, sqlDetails(run)),
+		"SQLInstance": s.store.jobSQLInstance(ctx, run), "SelectedDB": "", "SQLRestore": sqlRestoreOptions(run),
+		"M365": s.store.isM365Run(ctx, run), "Containers": containerFiles(run),
+	}, nil
+}
+
+func (s *Server) handleRestore(w http.ResponseWriter, r *http.Request, _ string) {
+	id, _ := pathID(r)
+	back := fmt.Sprintf("/runs/%d", id)
+	// The restore wizard returns to its own page on errors.
+	if b := r.FormValue("back"); strings.HasPrefix(b, "/restore?") {
+		back = b
+	}
+	if r.FormValue("kind") == "sql" {
+		s.handleSQLRestore(w, r, id, back)
+		return
+	}
+	if r.FormValue("kind") == "image" {
+		s.handleImageRestore(w, r, id, back)
+		return
+	}
+	if r.FormValue("kind") == "vm" {
+		s.handleVMRestore(w, r, id, back)
+		return
+	}
+	if r.FormValue("kind") == "system" {
+		s.handleSystemRestore(w, r, id, back)
+		return
+	}
+	target := strings.TrimSpace(r.FormValue("target"))
+	if r.FormValue("mode") == "original" {
+		target = ""
+	} else if target == "" {
+		redirectErr(w, r, back, errors.New("enter a folder to restore into, or choose original location"))
+		return
+	}
+	rid, err := s.store.QueueRestore(r.Context(), id, formID(r, "agent_id"), target,
+		lines(r.FormValue("includes")), r.FormValue("verify") == "on")
+	if err != nil {
+		redirectErr(w, r, back, err)
+		return
+	}
+	s.audit(r, "restore.files", "run #%d from backup #%d to %q", rid, id, target)
+	redirectMsg(w, r, fmt.Sprintf("/runs/%d", rid), "Restore queued.")
+}
+
+func humanBytes(b uint64) string {
+	const unit = 1024
+	if b < unit {
+		return fmt.Sprintf("%d B", b)
+	}
+	div, exp := uint64(unit), 0
+	for n := b / unit; n >= unit; n /= unit {
+		div *= unit
+		exp++
+	}
+	return fmt.Sprintf("%.1f %ciB", float64(b)/float64(div), "KMGTPE"[exp])
+}
+
+// Shutdown helper for graceful stop.
+func Shutdown(srv *http.Server) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_ = srv.Shutdown(ctx)
+}
+
+// kindTitleEN names a run kind for people (English).
+func kindTitleEN(k string) string {
+	return map[string]string{"backup": "Backup", "restore": "Restore", "image-backup": "Image backup", "image-restore": "Image restore", "image-file-restore": "File restore from image", "copy": "Backup copy", "verify": "Restore test", "vm-backup": "VM backup", "vm-restore": "VM restore", "agent-update": "Agent update", "agent-log": "Agent log", "repo-check": "Data check", "repo-repair": "Data repair", "repo-scan": "Find backups", "system-backup": "System backup", "system-restore": "System restore", "vm-file-restore": "File restore from VM", "vm-instant": "Instant VM recovery", "vm-instant-finish": "Instant recovery finish", "vm-instant-discard": "Instant recovery discard", "vm-replica": "Replication", "vm-replica-start": "Replica start", "sql-backup": "Database backup", "sql-log": "Database log backup", "sql-restore": "Database restore", "leftover-cleanup": "Leftover clean-up", "image-export": "Image export"}[k]
+}

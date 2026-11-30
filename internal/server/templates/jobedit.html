@@ -1,0 +1,34 @@
+{{define "content"}}
+{{with .Data.Job}}
+<p class="muted"><a href="/jobs/{{.ID}}">← {{.Name}}</a></p>
+<h1>{{T "Edit job"}}</h1>
+<div class="panel">
+  <form method="post" action="/jobs/{{.ID}}/edit" class="stack">
+    <label>{{T "Name"}} <input name="name" required value="{{.Name}}"></label>
+    {{if eq .Kind "files"}}
+    <label>{{T "Folders and files to back up"}} <small>{{T "one path per line"}}</small><textarea name="paths" required>{{join .Paths "\n"}}</textarea></label>
+    {{template "userfolders"}}
+    <label>{{T "Exclude"}} <small>{{T "one per line: a name pattern (*.tmp, node_modules) or a full path (C:\\Data\\Temp, /srv/cache)"}}</small><textarea name="excludes">{{join .Excludes "\n"}}</textarea></label>
+    {{else if eq .Kind "system"}}
+    <label>{{T "Exclude"}} <small>{{T "one per line: a name pattern (*.tmp, node_modules) or a full path (C:\\Data\\Temp, /srv/cache)"}}</small><textarea name="excludes">{{join .Excludes "\n"}}</textarea></label>
+    {{else if eq .Kind "sql"}}{{template "job_sql" $.Data.Form}}
+    {{else if eq .Kind "nas"}}{{template "job_nas" $.Data.Form}}
+    {{else if eq .Kind "m365"}}{{template "job_m365" $.Data.Form}}
+    {{else if eq .Kind "vm"}}{{$all := eq (join .Paths ",") "*"}}{{$sel := .Paths}}{{if $all}}{{$sel = .Excludes}}{{end}}
+    <label class="check"><input type="radio" name="vm_mode" value="all" {{if and $all (not .Excludes)}}checked{{end}}> {{T "All VMs on the host"}} <small>{{T "VMs created later are included automatically"}}</small></label>
+    <label class="check"><input type="radio" name="vm_mode" value="except" {{if and $all .Excludes}}checked{{end}}> {{T "All VMs on the host except the ticked ones"}} <small>{{T "e.g. the VM of this console; VMs created later are included automatically"}}</small></label>
+    <label class="check"><input type="radio" name="vm_mode" value="selected" {{if not $all}}checked{{end}}> {{T "Only these:"}}</label>
+    <div class="disks vmlist">{{$vms := guestsof "vm" $.Data.Guests}}{{$cts := guestsof "lxc" $.Data.Guests}}
+    {{with $vms}}{{if $cts}}<p class="small muted">{{T "Virtual machines (QEMU)"}} · {{len $vms}}</p>{{end}}{{range .}}<label class="check"><input type="checkbox" name="vms" value="{{.VMID}}" {{if has $sel (print .VMID)}}checked{{end}}> {{.Name}}{{if lt .VMID 1000000000}} ({{.VMID}}){{end}}</label>{{end}}{{end}}
+    {{with $cts}}<p class="small muted">{{T "Containers (LXC)"}} · {{len $cts}}</p>{{range .}}<label class="check"><input type="checkbox" name="vms" value="{{.VMID}}" {{if has $sel (print .VMID)}}checked{{end}}> {{.Name}} ({{.VMID}})</label>{{end}}{{end}}
+    {{if not $.Data.Guests}}<p class="muted">{{T "The host has not reported its VMs yet."}}</p>{{end}}</div>
+    {{else if eq .Kind "image"}}
+    <p class="muted small">{{T "The disk and partitions of an image job cannot be changed; create a new job for another disk."}}</p>
+    {{end}}
+    {{template "job_common" $.Data.Form}}
+    <p class="muted small">{{T "The agent and the storage cannot be changed: backups stay where they are. To move a job, create a new one (and a copy job to bring older backups along)."}}</p>
+    <div class="actions"><button>{{T "Save changes"}}</button> <a class="btn secondary-link" href="/jobs/{{.ID}}">{{T "Cancel"}}</a></div>
+  </form>
+</div>
+{{end}}
+{{end}}

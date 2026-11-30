@@ -1,0 +1,209 @@
+{{/* Retention, schedule and options of the job forms (new job and edit). The dot is a jobForm. */}}
+{{define "job_common"}}
+    <fieldset class="sched">
+      <legend>{{T "Keep backups"}}</legend>
+      <div class="keep">
+        <label>{{T "Most recent"}} <input type="number" name="keep_last" min="0" max="999" value="{{.J.Retention.KeepLast}}"></label>
+        <label>{{T "Daily"}} <input type="number" name="keep_daily" min="0" max="999" value="{{.J.Retention.KeepDaily}}"></label>
+        <label>{{T "Weekly"}} <input type="number" name="keep_weekly" min="0" max="999" value="{{.J.Retention.KeepWeekly}}"></label>
+        <label>{{T "Monthly"}} <input type="number" name="keep_monthly" min="0" max="999" value="{{.J.Retention.KeepMonthly}}"></label>
+      </div>
+      <small class="muted">{{T "A backup is kept if any rule selects it, e.g. 7 daily keeps the newest backup of each of the last 7 days. Older backups are removed after each run and their space is freed. All zeros keeps everything."}}</small>
+    </fieldset>
+    <fieldset class="sched">
+      <legend>{{T "Schedule"}}</legend>
+      <label>{{T "Run"}}
+        <select name="sched_kind" id="sched_kind" data-switch="sched">
+          <option value="daily" {{if eq .S.Kind "daily"}}selected{{end}}>{{T "At specific times"}}</option>
+          <option value="interval" {{if eq .S.Kind "interval"}}selected{{end}}>{{T "Repeatedly, every few hours or minutes"}}</option>
+          <option value="monthly" {{if eq .S.Kind "monthly"}}selected{{end}}>{{T "Once a month"}}</option>
+          {{if or (not .Edit) (eq .J.Kind "copy")}}<option value="after" {{if not .Edit}}data-jobkind-opt="copy"{{end}} {{if eq .S.Kind "after"}}selected{{end}}>{{T "After each backup of the source job"}}</option>{{end}}
+          {{if .ChainJobs}}<option value="chain" {{if eq .S.Kind "chain"}}selected{{end}}>{{T "After another job"}}</option>{{end}}
+          <option value="manual" {{if eq .S.Kind "manual"}}selected{{end}}>{{T "Manually only"}}</option>
+        </select>
+      </label>
+      {{if .ChainJobs}}<div data-sched="chain" {{if ne .S.Kind "chain"}}hidden{{end}} class="row">
+        <label>{{T "Start after the job"}} <small>{{T "e.g. first the database, then the file server"}}</small>{{$a := .S.AfterJob}}
+          <select name="sched_after_job">{{range .ChainJobs}}<option value="{{.ID}}" {{if eq .ID $a}}selected{{end}}>{{.Name}} ({{.Hostname}})</option>{{end}}</select></label>
+        <label class="check"><input type="checkbox" name="sched_after_any" {{if .S.AfterAny}}checked{{end}}> {{T "also when that job failed"}}</label>
+      </div>{{end}}
+
+      <div data-sched="daily" {{if ne .S.Kind "daily"}}hidden{{end}}>
+        <label>{{T "At"}} <small>{{T "add up to three times a day"}}</small></label>
+        <div class="times">
+          <input type="time" name="sched_time" value="{{index .Times 0}}" required>
+          <input type="time" name="sched_time" value="{{index .Times 1}}">
+          <input type="time" name="sched_time" value="{{index .Times 2}}">
+        </div>
+      </div>
+
+      <div data-sched="interval" {{if ne .S.Kind "interval"}}hidden{{end}}>
+        <div class="row">
+          <label>{{T "Every"}}
+            <select name="sched_every">{{$e := .S.EveryMinutes}}
+              {{range $m := everyChoices}}<option value="{{$m}}" {{if eq $m $e}}selected{{end}}>{{minutesText $m}}</option>{{end}}
+            </select>
+          </label>
+          <div class="window-line">{{$f := .From}}{{$t := .To}}
+            <label class="check"><input type="checkbox" name="sched_window" {{if .Window}}checked{{end}}> {{T "Only between"}}</label>
+              <select name="sched_from">{{range $h := hours}}<option value="{{$h}}" {{if eq $h $f}}selected{{end}}>{{printf "%02d:00" $h}}</option>{{end}}</select>
+              <span>{{T "and"}}</span>
+              <select name="sched_to">{{range $h := hours}}{{if $h}}<option value="{{$h}}" {{if eq $h $t}}selected{{end}}>{{printf "%02d:00" $h}}</option>{{end}}{{end}}<option value="24" {{if eq $t 24}}selected{{end}}>24:00</option></select>
+          </div>
+        </div>
+      </div>
+
+      <div data-sched="daily interval" {{if and (ne .S.Kind "daily") (ne .S.Kind "interval")}}hidden{{end}}>
+        <label>{{T "On these days"}}</label>
+        <div class="days">{{$days := .Days}}
+          {{range $i, $d := weekdays}}<label class="check"><input type="checkbox" name="sched_days" value="{{$d.Num}}" {{if index $days $d.Num}}checked{{end}}> {{$d.Name}}</label>{{end}}
+        </div>
+      </div>
+
+      <div data-sched="monthly" {{if ne .S.Kind "monthly"}}hidden{{end}} class="row">
+        <label>{{T "On day"}}{{$dom := .S.DayOfMonth}}
+          <select name="sched_dom">{{range $d := monthdays}}<option value="{{$d}}" {{if eq $d $dom}}selected{{end}}>{{$d}}.</option>{{end}}</select>
+        </label>
+        <label>{{T "At"}} <input type="time" name="sched_month_time" value="{{.MonthTime}}"></label>
+      </div>
+      <div class="window-line mt">
+      {{$wf := .J.Options.WindowFrom}}{{$wt := .J.Options.WindowTo}}{{if not .J.Options.Window}}{{$wf = 22}}{{$wt = 6}}{{end}}
+        <label class="check"><input type="checkbox" name="window" {{if .J.Options.Window}}checked{{end}}> {{T "Backup window: start only between"}}</label>
+        <select name="window_from" class="narrow" aria-label="{{T "from"}}">{{range $h := hours}}<option value="{{$h}}" {{if eq $h $wf}}selected{{end}}>{{printf "%02d:00" $h}}</option>{{end}}</select>
+        <span>{{T "and"}}</span>
+        <select name="window_to" class="narrow" aria-label="{{T "to"}}">{{range $h := hours}}<option value="{{$h}}" {{if eq $h $wt}}selected{{end}}>{{printf "%02d:00" $h}}</option>{{end}}</select>
+      </div>
+      <p class="muted small">{{T "Scheduled and chained runs that could not start within the window (e.g. because the night's jobs took longer) are cancelled when it closes, so they do not start during working hours. Starting a job by hand ignores the window."}}</p>
+    </fieldset>
+    <label>{{T "Recovery point objective (RPO), hours"}} <small>{{T "the newest good backup should never be older; the dashboard and a notification tell you when it is. Empty or 0: no RPO. Example: 26 for a daily backup"}}</small><input type="number" name="rpo_hours" min="0" max="8760" value="{{if .J.Options.RPOHours}}{{.J.Options.RPOHours}}{{end}}" class="narrow"></label>
+    {{if or (not .Edit) .HyperV}}
+    <label class="check" {{if not .Edit}}data-jobkind="vm" data-hvonly hidden{{end}}><input type="checkbox" name="app_consistent" {{if .J.Options.AppConsistent}}checked{{end}}> {{T "Require application-consistent checkpoints"}} <small>{{T "Hyper-V: back up a running VM only from a checkpoint made with VSS inside the guest (Active Directory, SQL Server, Exchange). If that is not possible, the VM is not backed up and the run fails instead of taking a crash-consistent checkpoint; the other VMs of the job are still backed up."}}</small></label>
+    <label {{if not .Edit}}data-jobkind="vm" data-hvonly hidden{{end}}>{{T "Exclude disks"}} <small>{{T "Hyper-V: disk files left out of the backup, one per line: a file name pattern (*-data.vhdx) or a full path (D:\\VMs\\SQL01\\data.vhdx). Use it for data disks that are backed up another way: a VM restored as a new VM does not get them, a restore in place leaves them attached unchanged."}}</small><textarea name="exclude_disks" rows="2">{{join .J.Options.ExcludeDisks "\n"}}</textarea></label>
+    <label {{if not .Edit}}data-jobkind="vm" data-hvonly hidden{{end}}>{{T "VMs that may be crash-consistent"}} <small>{{T "Hyper-V: one per line, a VM name or a pattern (legacy-*), for guests that cannot prepare a checkpoint themselves (e.g. old Linux without the Hyper-V daemons). A crash-consistent checkpoint is then no warning for them; the run still shows it. Require application-consistent checkpoints wins."}}</small><textarea name="crash_consistent_ok" rows="2">{{join .J.Options.CrashConsistentOK "\n"}}</textarea></label>
+    {{end}}
+    {{if or (not .Edit) .VMware}}
+    <label class="check" {{if not .Edit}}data-jobkind="vm" data-vmwonly hidden{{end}}><input type="checkbox" name="vmware_no_quiesce" {{if .J.Options.VMwareNoQuiesce}}checked{{end}}> {{T "Crash-consistent snapshots (no VMware Tools quiescing)"}} <small>{{T "VMware: take the snapshots of running VMs without asking VMware Tools to prepare the guest (VSS). Only for guests whose quiescing fails or misbehaves: their backups are then crash-consistent, like after a power cut, also for databases and domain controllers. Off (the default): running VMs with VMware Tools get application-consistent snapshots."}}</small></label>
+    {{end}}
+    <details class="sched" {{if or .J.Options.LimitMBps .J.Options.HasCommands .J.Options.Compression .J.Options.VMBlockSizeKiB}}open{{end}}>
+      <summary>{{T "Advanced: speed limit, compression"}}{{if and .CanCommands (ne .J.Kind "copy")}}{{T ", commands before and after the backup"}}{{end}}</summary>
+      <div class="row">
+        <label>{{T "Limit the upload speed to (MB/s)"}} <small>{{T "0 or empty: no limit"}}</small><input type="number" name="limit_mbps" min="0" max="100000" value="{{if .J.Options.LimitMBps}}{{.J.Options.LimitMBps}}{{end}}"></label>
+        <div class="window-line">{{$lf := .LimitFrom}}{{$lt := .LimitTo}}
+          <label class="check"><input type="checkbox" name="limit_window" {{if ne .J.Options.LimitFrom .J.Options.LimitTo}}checked{{end}}> {{T "Only between"}}</label>
+            <select name="limit_from">{{range $h := hours}}<option value="{{$h}}" {{if eq $h $lf}}selected{{end}}>{{printf "%02d:00" $h}}</option>{{end}}</select>
+            <span>{{T "and"}}</span>
+            <select name="limit_to">{{range $h := hours}}{{if $h}}<option value="{{$h}}" {{if eq $h $lt}}selected{{end}}>{{printf "%02d:00" $h}}</option>{{end}}{{end}}<option value="24" {{if eq $lt 24}}selected{{end}}>24:00</option></select>
+        </div>
+      </div>
+      <small class="muted">{{T "For example 10 MB/s from 08:00 to 18:00 keeps the office line usable during working hours; outside the window the backup runs at full speed. Times are the agent's local time."}}</small>
+      <label class="mt">{{T "Time limit of a run (hours)"}} <small>{{T "a backup or copy that runs longer is stopped and marked as failed; empty or 0 for no limit"}}</small><input type="number" name="max_hours" min="0" max="720" value="{{if .J.Options.MaxHours}}{{.J.Options.MaxHours}}{{end}}" class="narrow"></label>
+      <label class="mt">{{T "Compression"}} <small>{{T "of new data; existing backups stay as they are"}}</small>
+        <select name="compression">
+          <option value="" {{if eq .J.Options.Compression ""}}selected{{end}}>{{T "Standard (recommended)"}}</option>
+          <option value="fast" {{if eq .J.Options.Compression "fast"}}selected{{end}}>{{T "Fast — less CPU, slightly larger"}}</option>
+          <option value="max" {{if eq .J.Options.Compression "max"}}selected{{end}}>{{T "Maximum — smallest, several times slower; for slow uplinks and cloud storage"}}</option>
+          <option value="off" {{if eq .J.Options.Compression "off"}}selected{{end}}>{{T "Off — for data that is already compressed (video, archives)"}}</option>
+        </select></label>
+      {{if or (not .Edit) (eq .J.Kind "vm")}}
+      <label class="mt" {{if not .Edit}}data-jobkind="vm" hidden{{end}}>{{T "VM deduplication block size"}}
+        <select name="vm_block_size_kib">
+          <option value="256" {{if eq .J.Options.VMBlockSizeKiB 256}}selected{{end}}>{{T "256 KiB"}}</option>
+          <option value="512" {{if eq .J.Options.VMBlockSizeKiB 512}}selected{{end}}>{{T "512 KiB"}}</option>
+          <option value="0" {{if or (eq .J.Options.VMBlockSizeKiB 0) (eq .J.Options.VMBlockSizeKiB 1024)}}selected{{end}}>{{T "1 MiB (default)"}}</option>
+        </select>
+        <small>{{T "Smaller blocks may save space but increase metadata. Changing size reads each disk in full once; existing backups remain restorable. Update agents before choosing a smaller size."}}</small>
+      </label>
+      {{end}}
+      {{if and .ReplicaAgents (or (not .Edit) (and (eq .J.Kind "vm") (not .J.VMwareHostID)))}}{{$ra := .J.Options.ReplicaAgentID}}{{$rs := .J.Options.ReplicaStorage}}
+      <div {{if not .Edit}}data-jobkind="vm" hidden{{end}} class="stack">
+        <label class="check"><input type="checkbox" name="replicate" {{if $ra}}checked{{end}}> {{T "Keep replicas of the VMs"}} <small>{{T "Proxmox VE: after each backup, a stopped copy of every guest on the chosen node is brought up to date (only changed blocks are written). If a guest is lost, start its replica from the job page instead of restoring."}}</small></label>
+        <div class="row">
+          <label>{{T "On node"}} <select name="replica_agent">{{range .ReplicaAgents}}<option value="{{.ID}}" {{if eq .ID $ra}}selected{{end}}>{{.Inv.Node}}{{if ne .Inv.Node .Hostname}} ({{.Hostname}}){{end}}</option>{{end}}</select></label>
+          <label>{{T "Storage"}} <select name="replica_storage"><option value="">{{T "Original storage of each disk"}}</option>{{range .ReplicaAgents}}<optgroup label="{{.Inv.Node}}">{{range .Inv.Storage}}{{if ne . "backupzit-instant"}}<option value="{{.}}" {{if eq . $rs}}selected{{end}}>{{.}}</option>{{end}}{{end}}</optgroup>{{end}}</select></label>
+        </div>
+      </div>
+      {{end}}
+      {{if ne .J.Kind "copy"}}<div data-notkind="copy" class="stack">{{if .CanCommands}}
+      <label>{{T "Command before the backup"}} <small>{{T "runs on the agent as its service account (root / SYSTEM) with"}} <code>sh</code> {{T "on Linux and"}} <code>cmd</code> {{T "on Windows, e.g."}} <code>pg_dump -U postgres app &gt; /var/backups/app.sql</code>{{T ". If it fails, the backup does not run."}}</small>
+        <textarea name="pre_command" class="mono" rows="3">{{.J.Options.PreCommand}}</textarea>
+      </label>
+      <label>{{T "Command after the backup"}} <small>{{T "runs also when the backup failed;"}} <code>BACKUPZIT_STATUS</code> {{T "is success, warning or failed. If it fails, the run ends with a warning."}}</small>
+        <textarea name="post_command" class="mono" rows="3">{{.J.Options.PostCommand}}</textarea>
+      </label>
+      <label>{{T "Time limit per command (minutes)"}} <input type="number" name="command_minutes" min="1" max="1440" value="{{if .J.Options.CommandMinutes}}{{.J.Options.CommandMinutes}}{{else}}30{{end}}"></label>
+      {{else if .J.Options.HasCommands}}
+      <p class="muted small">{{T "This job runs commands before or after the backup. Only administrators can see and change them."}}</p>
+      {{end}}</div>{{end}}
+    </details>
+{{end}}
+
+{{/* SQL Server job fields; the dot is a jobForm. */}}
+{{define "job_sql"}}{{$e := .J.Options.SQLEngine}}
+    <label>{{T "Database server"}}
+      <select name="sql_engine" {{if .Edit}}disabled{{end}}>
+        <option value="" {{if eq $e ""}}selected{{end}}>{{T "Microsoft SQL Server (Windows)"}}</option>
+        <option value="postgres" {{if eq $e "postgres"}}selected{{end}}>{{T "PostgreSQL (Linux)"}}</option>
+        <option value="mysql" {{if eq $e "mysql"}}selected{{end}}>{{T "MySQL / MariaDB (Linux)"}}</option>
+      </select>
+    </label>
+    {{if .Edit}}<input type="hidden" name="sql_engine" value="{{$e}}">{{end}}
+    <div class="row">
+      <label>{{T "Instance or port"}} <small>{{T "SQL Server: instance name, empty for the default instance (e.g. SQLEXPRESS). PostgreSQL: port, empty for 5432. MySQL/MariaDB: not used (local socket)"}}</small><input name="sql_instance" value="{{.J.Options.SQLInstance}}" placeholder="{{T "default"}}"></label>
+      <label>{{T "Back up the logs every (minutes)"}} <small>{{T "transaction logs (SQL Server), archived WAL (PostgreSQL) or binary logs (MySQL); empty: never. With log backups, databases can be restored to any point in time"}}</small><input type="number" name="sql_log_minutes" min="0" max="1440" value="{{if .J.Options.SQLLogMinutes}}{{.J.Options.SQLLogMinutes}}{{end}}" placeholder="e.g. 15"></label>
+    </div>
+    <label>{{T "Databases"}} <small>{{T "one name per line; empty: all user databases, also those created later"}}</small><textarea name="sql_databases">{{if eq .J.Kind "sql"}}{{join .J.Paths "\n"}}{{end}}</textarea></label>
+    <label class="check"><input type="checkbox" name="sql_system" {{if .J.Options.SQLSystem}}checked{{end}}> {{T "Also back up the system databases master, model and msdb"}} <small>{{T "when all databases are backed up"}}</small></label>
+    <p class="muted small">{{T "Full backups follow the schedule below and use the database server's own tools: BACKUP DATABASE (SQL Server; the agent connects as NT AUTHORITY\\SYSTEM, which needs the sysadmin role), pg_basebackup and pg_dump (PostgreSQL), mysqldump (MySQL/MariaDB). See"}} <a href="/docs/sql">{{T "Databases"}}</a> {{T "for the setup."}}</p>
+{{end}}
+{{define "job_nas"}}{{$o := .J.Options}}
+<label>{{T "Share"}} <small>{{T "smb://host/share or nfs://host/export — read by the agent selected above; nothing is installed on the NAS"}}</small>
+  <input name="nas_url" value="{{$o.NASURL}}" placeholder="smb://nas01/data" required>
+</label>
+<div class="row">
+  <label>{{T "Username"}} <small>{{T "SMB; empty: guest access"}}</small><input name="nas_user" value="{{$o.NASUser}}" autocomplete="off"></label>
+  <label>{{T "Domain"}} <small>{{T "optional, for domain accounts"}}</small><input name="nas_domain" value="{{$o.NASDomain}}"></label>
+  <label>{{T "Password"}} <small>{{if $o.NASPassword}}{{T "stored — leave empty to keep it"}}{{else}}{{T "stored encrypted"}}{{end}}</small><input type="password" name="nas_password" autocomplete="new-password"></label>
+</div>
+<label>{{T "Folders in the share"}} <small>{{T "one per line, relative to the share, e.g. Projects or Scans/2026; empty: the whole share"}}</small>
+  <textarea name="paths">{{join .J.Paths "\n"}}</textarea>
+</label>
+<label>{{T "Exclude"}} <small>{{T "one name pattern per line, e.g. *.tmp, #recycle, .snapshot"}}</small>
+  <textarea name="excludes">{{join .J.Excludes "\n"}}</textarea>
+</label>
+<p class="muted small">{{T "NFS shares need a Linux agent with nfs-common (or nfs-utils); SMB works from Windows agents and Linux agents with cifs-utils. The agent mounts the share read-only for each backup."}}</p>
+{{end}}
+{{define "job_m365"}}{{$o := .J.Options}}
+<input type="hidden" name="m365_form" value="1">
+<p class="muted small">{{T "Needs an app registration in Microsoft Entra ID with Microsoft Graph application permissions (User.Read.All, Mail.Read, Files.Read.All; for calendars and contacts also Calendars.Read and Contacts.Read, for SharePoint Sites.Read.All) and admin consent — see"}} <a href="/docs/m365">{{T "Microsoft 365"}}</a>. {{T "The agent selected above downloads the data; it only needs internet access."}}</p>
+<div class="row">
+  <label>{{T "Directory (tenant) ID"}}<input name="m365_tenant" value="{{$o.M365Tenant}}" placeholder="0244a840-1973-4553-901c-ead0f5823b22" required autocomplete="off"></label>
+  <label>{{T "Application (client) ID"}}<input name="m365_client" value="{{$o.M365Client}}" placeholder="6be64ab9-0b80-44b4-a37e-5dd8fb5644db" required autocomplete="off"></label>
+  <label>{{T "Client secret"}} <small>{{if $o.M365Secret}}{{T "stored — leave empty to keep it"}}{{else}}{{T "the secret's Value; stored encrypted"}}{{end}}</small><input type="password" name="m365_secret" autocomplete="new-password" {{if not $o.M365Secret}}required{{end}}></label>
+</div>
+<div class="row">
+  <label class="check"><input type="checkbox" name="m365_mail" {{if not $o.M365NoMail}}checked{{end}}> {{T "Mail (Exchange Online)"}} <small>{{T "all mail folders, each message as an .eml file"}}</small></label>
+  <label class="check"><input type="checkbox" name="m365_onedrive" {{if not $o.M365NoOneDrive}}checked{{end}}> {{T "OneDrive"}} <small>{{T "all files and folders"}}</small></label>
+  <label class="check"><input type="checkbox" name="m365_calendar" {{if $o.M365Calendar}}checked{{end}}> {{T "Calendars and contacts"}} <small>{{T "events as .ics, contacts as .vcf files; needs Calendars.Read and Contacts.Read"}}</small></label>
+  <label class="check"><input type="checkbox" name="m365_sharepoint" {{if $o.M365SharePoint}}checked{{end}}> {{T "SharePoint sites"}} <small>{{T "all document libraries of the sites; needs Sites.Read.All"}}</small></label>
+</div>
+{{$users := ""}}{{if eq .J.Kind "m365"}}{{$users = join .J.Paths "\n"}}{{end}}
+<fieldset class="sched" data-m365-group="users">
+  <legend>{{T "Accounts"}}</legend>
+  <label class="check"><input type="radio" name="m365_users_mode" value="all" {{if not $users}}checked{{end}}> {{T "All accounts with a mailbox or OneDrive"}} <small>{{T "accounts added later are included automatically"}}</small></label>
+  <label data-m365-mode="all">{{T "Except"}} <small>{{T "one address per line; these accounts are not backed up"}}</small><textarea name="m365_users_exclude">{{join $o.M365ExcludeUsers "\n"}}</textarea></label>
+  <label class="check"><input type="radio" name="m365_users_mode" value="list" {{if $users}}checked{{end}}> {{T "Only these accounts"}}</label>
+  <label data-m365-mode="list">{{T "Accounts"}} <small>{{T "one address per line, e.g. ana@contoso.com"}}</small><textarea name="m365_users">{{$users}}</textarea></label>
+</fieldset>
+<fieldset class="sched" data-m365-group="sites">
+  <legend>{{T "SharePoint sites"}}</legend>
+  <label class="check"><input type="radio" name="m365_sites_mode" value="all" {{if not $o.M365Sites}}checked{{end}}> {{T "All sites of the tenant"}} <small>{{T "sites added later are included automatically"}}</small></label>
+  <label data-m365-mode="all">{{T "Except"}} <small>{{T "one site address per line; these sites are not backed up"}}</small><textarea name="m365_sites_exclude">{{join $o.M365ExcludeSites "\n"}}</textarea></label>
+  <label class="check"><input type="radio" name="m365_sites_mode" value="list" {{if $o.M365Sites}}checked{{end}}> {{T "Only these sites"}}</label>
+  <label data-m365-mode="list">{{T "SharePoint sites"}} <small>{{T "one site address per line, e.g. https://contoso.sharepoint.com/sites/sales"}}</small><textarea name="m365_sites">{{join $o.M365Sites "\n"}}</textarea></label>
+</fieldset>
+<div class="m365-pick" data-m365-pick data-job="{{.J.ID}}" data-loading="{{T "Reading the accounts and sites of the tenant…"}}" data-accounts="{{T "Accounts"}}" data-sites="{{T "SharePoint sites"}}" data-filter="{{T "Filter"}}" data-hint-all="{{T "All are backed up, also those added later. Untick the ones to leave out."}}" data-hint-list="{{T "Only the ticked ones are backed up."}}" data-select-all="{{T "Select all"}}" data-select-none="{{T "Select none"}}" data-empty="{{T "None found."}}">
+  <button type="button" class="secondary" data-m365-load>{{T "Choose from the list"}}</button> <small class="muted">{{T "reads the accounts and SharePoint sites of the tenant with the app above"}}</small>
+  <div data-m365-list hidden></div>
+</div>
+{{end}}
+{{define "userfolders"}}<p class="small muted userfolders">{{T "For every user of the computer:"}} <button type="button" class="link" data-userpath="{users}/Desktop">{{T "Desktop"}}</button> · <button type="button" class="link" data-userpath="{users}/Documents">{{T "Documents"}}</button> · <button type="button" class="link" data-userpath="{users}/Downloads">{{T "Downloads"}}</button> · <button type="button" class="link" data-userpath="{users}/Pictures">{{T "Pictures"}}</button> · <button type="button" class="link" data-userpath="{users}">{{T "Whole user profile"}}</button> · <a href="/docs/jobs#users">{{T "help"}}</a></p>{{end}}

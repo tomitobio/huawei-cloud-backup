@@ -1,0 +1,130 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Macchine virtuali Hyper-V</h1>
+<p class="lead">BackupZit esegue il backup delle macchine virtuali Hyper-V tramite l'agente sull'host Hyper-V; nelle VM non viene installato nulla. I guest Windows e Linux vengono acquisiti mentre continuano a funzionare. Puoi ripristinarli come nuova VM o al posto dell'originale.</p>
+
+<h2>Configurazione</h2>
+<ol>
+  <li>Installa l'MSI dell'<b>Agente Windows</b> da <a href="/agents">Agenti</a> sull'host Hyper-V e registralo. Host supportati: Windows Server 2016 o successivo con il ruolo Hyper-V, oppure Windows 10/11 con Hyper-V. In un cluster installa l'agente su ogni host.</li>
+  <li>Entro un minuto l'host compare nella pagina Agenti con il badge <b>Hyper-V · N VMs</b>.</li>
+  <li>In <a href="/jobs">Job di backup</a> seleziona quell'agente e scegli <b>Macchine virtuali (Proxmox VE, Hyper-V, VMware)</b>. Poi scegli:
+    <ul>
+      <li><b>Tutte le VM (e i container) dell’host</b>, che include anche le VM create in seguito;</li>
+      <li><b>Tutte le VM dell’host tranne quelle selezionate</b>, ad es. senza la VM della console BackupZit; anche le VM create in seguito sono incluse;</li>
+      <li>singole VM, selezionandole.</li>
+    </ul>
+  </li>
+</ol>
+<p>L'agente lavora tramite le interfacce proprie di Hyper-V: il modulo PowerShell di Hyper-V e la Virtual Disk API di Windows. La console non memorizza credenziali Hyper-V.</p>
+
+<h2>Come viene salvata una VM</h2>
+<ol>
+  <li>Viene creato un <b>checkpoint di ripristino</b> temporaneo (<code>backupzit_…</code>). È il tipo di checkpoint che Hyper-V fornisce alle applicazioni di backup. Hyper-V chiede al guest di prepararsi:
+    <ul>
+      <li>I guest Windows svuotano i buffer delle applicazioni tramite VSS.</li>
+      <li>I guest Linux congelano i file system, se sono installati i daemon Hyper-V (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
+    </ul>
+    Se il guest non può fare né l'una né l'altra cosa, il checkpoint viene preso in modalità crash-consistent. La pagina dell'esecuzione mostra quale tipo è stato usato.</li>
+  <li>Il checkpoint di ripristino attiva il <b>Resilient Change Tracking</b> (RCT) per i dischi della VM; accanto a essi vedrai file <code>.rct</code> e <code>.mrt</code>. Il primo backup legge i dischi interi. In seguito RCT indica quali blocchi sono cambiati dal backup precedente, e <b>vengono letti solo quelli</b>. Un disco ingrandito (per esempio con <code>Resize-VHD</code>) viene letto allo stesso modo: i blocchi modificati e lo spazio nuovo. Un disco ridotto viene letto per intero una volta.</li>
+  <li>I dischi vengono letti allo stato del checkpoint, tramite la Virtual Disk API, in blocchi da 1 MiB. Ciò comprende file VHDX e VHD, incluse le catene di checkpoint precedenti. I blocchi vuoti non vengono memorizzati e i blocchi già presenti nel repository non vengono ricaricati. È la dimensione di blocco predefinita; un job può usare invece 256 o 512 KiB (vedete <a href="/docs/jobs#compression">Job</a>).</li>
+  <li>Il checkpoint viene rimosso e Hyper-V lo unisce in background.</li>
+  <li>La configurazione della VM viene salvata con il backup: generazione, CPU, memoria, schede di rete (switch, VLAN, indirizzo MAC), controller disco, avvio protetto e TPM.</li>
+</ol>
+<p>Anche le VM spente ricevono un checkpoint di ripristino (agente 0.58), così il tracciamento delle modifiche legge solo ciò che è cambiato dal loro backup precedente, anche finché restano spente; dove Hyper-V non può crearne uno (per esempio nelle VM Replica), i loro dischi vengono letti direttamente. Sugli host senza checkpoint di ripristino si crea un checkpoint normale (di produzione quando possibile, altrimenti crash-consistent) e ogni backup legge i dischi interi.</p>
+<p id="checkpoint-concurrency">I backup sovrapposti della stessa VM attendono il proprio turno su ogni host, sia dal servizio sia dalla riga di comando. Un backup elimina solo il proprio checkpoint temporaneo. L’agente rimuove un checkpoint rimasto quando il suo backup è terminato su un altro nodo (dopo una migrazione in tempo reale) o quando ha più di 48 ore (un backup interrotto da un arresto anomalo o da un’interruzione di corrente). Tutti i processi di backup sovrapposti devono usare programmi aggiornati.</p>
+<p id="leftovers"><b>Checkpoint rimasti.</b> L'agente registra ogni checkpoint di backup prima di crearlo e cancella la registrazione solo quando il checkpoint non c'è più (dopo la rimozione elenca di nuovo i checkpoint della VM, fino a tre tentativi nell'arco di una decina di minuti). I checkpoint registrati vengono rimossi subito dopo un arresto anomalo o una rimozione non riuscita, all'avvio dell'agente e ogni 15 minuti, non solo dopo 48 ore; una VM usata da un backup non viene toccata. Se la VM è stata spostata su un altro nodo, il checkpoint lo rimuove l'agente di quel nodo. Se un backup viene annullato mentre Hyper-V sta ancora creando il suo checkpoint e ciò richiede più di cinque minuti, Hyper-V può aggiungerlo con il nome predefinito (il nome della VM e la data): l'agente rimuove quell'unico checkpoint di ripristino quando compare. Ciò che non si può rimuovere compare nella dashboard in <i>Richiede attenzione</i> con <b>Rimuovi ora</b> e viene notificato una volta.</p>
+<p id="appconsistent"><b>Solo coerente con le applicazioni.</b> Per Active Directory, SQL Server, Exchange e altri database, spunta <i>Richiedi checkpoint coerenti con le applicazioni</i> nel job (anche in un job per un cluster). Una VM in esecuzione viene allora salvata solo da un checkpoint preparato dal guest con VSS; se fallisce, la VM non viene salvata e l'esecuzione fallisce (con una notifica) invece di creare un checkpoint coerente con l'arresto anomalo. Le altre VM del job vengono comunque salvate e si possono ripristinare da quell'esecuzione. Controlla il servizio di integrazione <i>Backup (volume shadow copy)</i> nelle impostazioni della VM e VSS nel guest (<code>vssadmin list writers</code>). Richiede agenti 0.48.0 o successivi; con agenti più vecchi l'esecuzione fallisce chiedendo di aggiornarli.</p>
+<p id="crash-ok"><b>Coerente con l’arresto, previsto.</b> I guest che non possono preparare da soli un checkpoint (per esempio un vecchio Linux senza i demoni Hyper-V) si possono elencare nel job in <i>VM per cui basta un checkpoint coerente con l’arresto</i>, per nome o modello (<code>legacy-*</code>): il loro checkpoint coerente con l’arresto non è più un avviso, e la pagina dell’esecuzione indica comunque che lo era. <i>Richiedi checkpoint coerenti con le applicazioni</i> ha la precedenza. Richiede agenti 0.53.0 o successivi; quelli più vecchi continuano ad avvisare.</p>
+<p id="vtpm"><b>vTPM e BitLocker.</b> Per le VM di generazione 2 con TPM virtuale il backup conserva anche il vTPM (il file di stato guest e la protezione della chiave). Ripristinata come nuova VM sullo stesso host, o su un host con il certificato guardian dell'host originale, la VM riottiene il suo vTPM e BitLocker non chiede la chiave di ripristino. Su altri host la VM riceve un vTPM nuovo e vuoto e il ripristino lo segnala; per evitarlo importa prima lì il certificato <i>UntrustedGuardian</i> dell'host originale. Il ripristino sopra la VM esistente ne conserva il vTPM. Le VM schermate (Host Guardian Service) non sono supportate. Conserva comunque le chiavi di ripristino di BitLocker.</p>
+<p id="vtpm-integrity">Il controllo di integrità del repository verifica anche lo stato salvato del sistema guest. Dopo l’aggiornamento, controllare i repository e le copie esistenti: un aggiornamento non può recuperare uno stato guest già eliminato. Se manca, utilizzare una copia integra o creare un nuovo backup.</p>
+<p>Esempio dal laboratorio di test: una VM Linux con un disco da 3 GB. Il primo backup ha letto 3 GB. Il successivo, dopo 64 MB di nuovi dati, ha letto 96 MB.</p>
+<p>Su Windows 10/11 Hyper-V crea un checkpoint automatico all'avvio di una VM, a meno che l'opzione non sia disattivata nelle impostazioni della VM. BackupZit gestisce questi checkpoint, ma per i server conviene disattivare i checkpoint automatici (impostazioni della VM → Checkpoint).</p>
+
+<h2 id="exclude-disks">Escludere dischi</h2>
+<p id="exclude-disks-1">I dischi dati salvati in altro modo possono essere esclusi: indicarli nel job in <b>Escludi dischi</b>, uno per riga, come modello di nome file (<code>*-data.vhdx</code>) o percorso completo (<code>D:\VMs\SQL01\data.vhdx</code>); maiuscole e minuscole non contano. La pagina dell’esecuzione mostra i dischi esclusi di ogni VM. Una VM ripristinata come nuova VM riceve solo i dischi salvati; un ripristino sul posto lascia i dischi esclusi collegati senza modifiche. Una VM con tutti i dischi esclusi non viene salvata. Gli agenti precedenti alla 0.49 non possono escludere dischi, quindi la console non avvia un job di questo tipo su di essi.</p>
+
+<h2>Ripristinare una VM</h2>
+<p>Apri l'esecuzione del backup della VM (dalla pagina del job o da <a href="/runs">Attività</a>) e usa <b>Ripristina una VM Hyper-V</b>.</p>
+
+<h3>Come nuova VM accanto all'originale</h3>
+<p>Crea una seconda VM con nuovi indirizzi MAC, così può girare sulla stessa rete dell'originale. Per impostazione predefinita prende il nome dell'originale più "restored" e la data. I checkpoint automatici vengono disattivati su di essa (Windows li attiva per le nuove VM), così avviarla non lascia file di checkpoint. Se la copia gira accanto all'originale e contiene l'agente BackupZit, vedi <a href="/docs/agents#duplicate">Due macchine che usano lo stesso agente</a>.</p>
+<p>Le impostazioni di rete del guest legate a un indirizzo MAC non si applicano alle nuove schede. Un esempio è <code>match: macaddress</code> di netplan, usato dalle immagini cloud Linux.</p>
+
+<h3>Al posto della VM originale</h3>
+<p>Seleziona <i>spegnila e sostituisci i suoi dischi</i>. BackupZit quindi:</p>
+<ul>
+  <li>spegne la VM esistente;</li>
+  <li>unisce i suoi checkpoint;</li>
+  <li>sostituisce i suoi dischi con quelli ripristinati.</li>
+</ul>
+<p>La VM mantiene ID, schede di rete e indirizzi MAC, quindi job, monitoraggio e rete del guest continuano a funzionare.</p>
+<p id="restore-staging">Prima di arrestare la VM originale o unire i suoi checkpoint, BackupZit ricostruisce tutti i dischi in una sottocartella univoca <code>backupzit-restore-*</code> della cartella scelta (quella originale dei dischi per impostazione predefinita). Gli errori di preparazione lasciano la VM invariata. I vecchi dischi mantengono i percorsi; eliminarli solo dopo aver verificato la VM ripristinata. Un errore dopo l’inizio della sostituzione può richiedere il recupero manuale: i dischi ricostruiti vengono conservati, l’errore indica la cartella e impostazioni e checkpoint non vengono ripristinati automaticamente.</p>
+<p>Se la VM originale non esiste più, viene ricreata, con un nuovo ID Hyper-V.</p>
+
+<h3>Opzioni</h3>
+<ul>
+  <li><b>Cartella per i dischi virtuali</b>: la cartella predefinita dell'host o qualsiasi cartella che contenga dischi di VM. Un ripristino sul posto mette i nuovi dischi in una nuova sottocartella <code>backupzit-restore-…</code> e lascia quelli vecchi dove si trovavano. Dalla 0.59 i dischi vanno in una cartella che possono modificare solo il sistema, gli amministratori e gli amministratori di Hyper-V (su una condivisione SMB mantiene le autorizzazioni della condivisione), e nessuna cartella del percorso può essere rinominata o sostituita durante il ripristino; un collegamento sul percorso viene seguito solo se appartiene al sistema, come <code>C:\ClusterStorage\Volume1</code>. Se esiste già una cartella con il nome della VM che altri utenti possono modificare, i dischi vanno in una nuova cartella <code>backupzit-restore-…</code> al suo interno.</li>
+  <li><b>Avvia la VM dopo il ripristino</b>.</li>
+</ul>
+
+<h3>Cosa riceve una VM ripristinata</h3>
+<ul>
+  <li>Gli switch virtuali vengono collegati per nome. Se uno switch non esiste sull'host, la scheda resta scollegata.</li>
+  <li>Ogni VM ripristinata riceve un nuovo ID di generazione, così i controller di dominio Active Directory rilevano il ripristino in sicurezza.</li>
+</ul>
+
+<h2 id="cluster">Cluster di failover</h2>
+<p>Le VM di un cluster di failover Hyper-V si salvano con <b>un unico job per tutto il cluster</b>. Tre passaggi:</p>
+<h3>1. Installare l'agente su ogni nodo</h3>
+<p>Installa l'agente Windows su <b>ogni nodo</b> del cluster (non dentro le VM). Una VM viene sempre salvata dall'agente del nodo su cui è in esecuzione in quel momento: i checkpoint e il tracciamento delle modifiche di Hyper-V funzionano solo lì. Finché una VM gira su un nodo senza agente non viene salvata; torna a esserlo appena passa a un nodo con l'agente.</p>
+<h3>2. La console riconosce il cluster da sola</h3>
+<p>Per il cluster non va configurato nulla, né in BackupZit né in Windows. Ogni agente (versione 0.47.0 o successiva) segnala il cluster di failover del suo nodo e quali VM sono in cluster. Circa un minuto dopo l'installazione o l'aggiornamento degli agenti:</p>
+<ul>
+  <li>la pagina <a href="/agents">Agents</a> contrassegna ogni nodo con <i>cluster NOME</i>;</li>
+  <li>il cluster compare nel modulo del job (passo successivo), con il numero dei suoi nodi.</li>
+</ul>
+<p>I nodi aggiunti in seguito al cluster vengono riconosciuti allo stesso modo ed entrano nel job automaticamente appena il loro agente è installato.</p>
+<h3>3. Creare il job per il cluster</h3>
+<ol>
+  <li>Apri <a href="/jobs">Backup jobs</a> e il modulo <i>New backup job</i>.</li>
+  <li>Apri l'elenco <b>Agent</b> e vai in fondo: sotto <i>Hyper-V failover clusters (virtual machines)</i> scegli il cluster, ad es. <i>HVC01 — 2 nodes</i>. Scegli il cluster, non un singolo nodo.</li>
+  <li>Il tipo è impostato su <i>Virtual machines</i>. Scegli <i>All clustered VMs</i> (anche le VM aggiunte in seguito al cluster), <i>All clustered VMs except the ticked ones</i> oppure <i>Only these</i>; accanto a ogni VM c'è il nodo su cui è in esecuzione ora.</li>
+  <li>Scegli lo storage, la pianificazione e quanti backup conservare, poi fai clic su <i>Create job</i>.</li>
+</ol>
+<p>La pagina del job mostra ogni nodo con il suo ultimo risultato; <i>Run backup now on all agents</i> li avvia tutti. Un nodo che in quel momento non esegue nessuna VM del job segnala <i>None of the job's VMs runs on this node now</i>: è un successo.</p>
+<p>Job di VM creati prima per singoli nodi: disattivali o eliminali dopo il primo backup del job del cluster, altrimenti le VM del cluster vengono salvate due volte; i loro backup restano sullo storage. Le VM fuori dal cluster (appartengono a un nodo) non fanno parte del job del cluster; salvale con un job di quel nodo.</p>
+<h3>Come funziona</h3>
+<ul>
+  <li>Ogni nodo salva le VM del cluster che sta eseguendo in quel momento, tutte in <b>un unico repository del cluster</b> sullo storage.</li>
+  <li>Quando una VM passa a un altro nodo (migrazione live o failover), la sua cronologia continua lì e Resilient Change Tracking legge ancora solo i blocchi modificati: nessun nuovo backup completo.</li>
+  <li>Una VM spostata durante il backup viene comunque salvata per intero. Il nodo su cui è stata spostata rimuove il checkpoint del backup entro pochi minuti, quando il backup ha finito di leggere; l'esecuzione segnala che la VM è stata spostata.</li>
+</ul>
+<h3>Ripristino</h3>
+<ul>
+  <li><i>Al posto dell'originale</i> viene eseguito sul nodo che possiede la VM in quel momento (la console lo sceglie). La VM viene arrestata e avviata tramite il cluster, così il cluster non scambia l'arresto per un guasto.</li>
+  <li><i>Come nuova VM</i>: scegli una cartella su un Cluster Shared Volume (<code>C:\ClusterStorage\…</code>). Anche la configurazione della VM va lì e la VM viene aggiunta al cluster come ruolo.</li>
+</ul>
+<h2>Ripristinare singoli file</h2>
+<p>Nella tabella delle VM dell'esecuzione, fai clic su <b>Sfoglia file</b> per vedere partizioni e volumi sui dischi della VM. Puoi sfogliare NTFS, ext2/3/4 e XFS, anche dentro LVM. Da lì puoi scaricare file o ripristinarli su qualsiasi agente. Funziona esattamente come per <a href="/docs/proxmox">Proxmox VE</a>.</p>
+
+<h2>Riga di comando</h2>
+<p>Esegui questi comandi sull'host Hyper-V, come amministratore:</p>
+<p id="cli-restore-lock">Il ripristino Hyper-V dalla riga di comando acquisisce un blocco condiviso del repository prima di selezionare lo snapshot e lo mantiene fino alla fine del ripristino. Attende il completamento della manutenzione con blocco esclusivo; se non riesce ad acquisire il blocco, termina con un errore senza modificare la VM.</p>
+<pre>backupzit-agent hyperv list
+backupzit-agent hyperv backup  --repo ... [--vmid N,N]
+backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<ul>
+  <li><code>--vmid</code> è il numero mostrato da <code>hyperv list</code>. BackupZit lo ricava dal GUID della VM.</li>
+  <li>Senza <code>--new</code>, la VM viene ripristinata sul posto.</li>
+  <li><code>--overwrite</code> conferma che i dischi di una VM esistente vanno sostituiti.</li>
+</ul>
+<p>Le opzioni del repository sono le stesse di tutti i comandi; vedi <a href="/docs/cli">Riferimento della riga di comando</a>.</p>
+
+<h2>Non ancora incluso</h2>
+<ul>
+  <li><b>Alcuni tipi di disco.</b> VHDX condivisi, VHD Set e dischi pass-through non vengono salvati. L'esecuzione avvisa per ciascuno, e un ripristino sul posto li lascia collegati senza modifiche.</li>
+</ul>
+<h2 id="rct-diagnostics">Diagnosi delle letture complete</h2>
+<p>Il registro dell’agente (Agenti → Ottieni registro) e l’output CLI riportano <code>hyperv disk read</code> per ogni disco con <code>vm_id</code>, <code>disk</code>, <code>mode</code> (full o incremental), <code>reason</code> e <code>disk_bytes</code>. Dopo una lettura riuscita, <code>hyperv disk read complete</code> aggiunge <code>bytes_read</code>: byte letti dalla sorgente in blocchi interi, non trasferiti dopo la deduplicazione. Il primo backup o il tracciamento non disponibile possono richiedere una lettura completa; una VM spenta viene letta in modo incrementale dall’agente 0.58 in poi (prima, ogni backup rileggeva tutto ciò che era cambiato dall’ultima volta in cui la VM era in esecuzione). Gli errori dell’API RCT compaiono in <code>error</code> e causano una lettura completa sicura; questo da solo non fa fallire il backup né aggiunge un avviso. Un disco sostituito può causare un errore di query RCT, ma l’errore non prova la sostituzione. Codici motivo:</p>
+<p><code>rct_not_requested</code> · <code>rct_state_failed</code> · <code>rct_disabled</code> · <code>no_previous_backup</code> · <code>disk_size_changed</code> · <code>previous_id_missing</code> · <code>rct_query_failed</code> · <code>rct_changes</code></p>
+{{template "docpager" .}}
+</article></div>{{end}}

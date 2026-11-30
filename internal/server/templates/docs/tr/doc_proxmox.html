@@ -1,0 +1,116 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Proxmox VE sanal makineleri</h1>
+<p class="lead">BackupZit, Proxmox VE sanal makinelerini (QEMU) ve kapsayıcılarını (LXC) konukların içine hiçbir şey kurmadan yedekler. Aracı Proxmox ana bilgisayarında çalışır, her konuğun anlık görüntüsünü alır, disklerini okur ve tekilleştirilmiş olarak herhangi bir depolama hedefine kaydeder. VM diskleri disk görüntüsü olarak saklanır; ZFS üzerindeki kapsayıcılar dosya dosya yedeklenir (bkz. <a href="#lxc-zfs">ZFS üzerinde kapsayıcılar (LXC)</a>).</p>
+
+<h2>Kurulum</h2>
+<ol>
+  <li><a href="/agents">Aracılar</a> sayfasından <b>Linux aracısı — Debian / Ubuntu</b> paketini her Proxmox düğümüne kurun (Proxmox VE 7, 8 ve 9 Debian tabanlıdır):
+<pre>apt install ./backupzit-agent_*.deb
+backupzit-agent enroll --code "BZ1-..."
+systemctl enable --now backupzit-agent</pre></li>
+  <li>Bir dakika içinde düğüm Aracılar sayfasında <b>Proxmox VE · N guests</b> rozetiyle görünür.</li>
+  <li><a href="/jobs">Yedekleme işleri</a> içinde bu aracıyı seçin ve <b>Sanal makineler (Proxmox VE, Hyper-V, VMware)</b>'ı seçin. Sonra <b>Ana bilgisayardaki tüm VM'ler (ve kapsayıcılar)</b> seçeneğini seçin (sonradan oluşturulan konuklar otomatik dahil edilir) veya tek tek işaretleyin.</li>
+</ol>
+<p id="pve-except">Tek tek konukları, ör. BackupZit konsolunun VM'ini dışarıda bırakmak için <b>İşaretlenenler dışında konaktaki tüm VM'ler (ve kapsayıcılar)</b> seçeneğini seçin ve onları işaretleyin.</p>
+<p>Aracı düğümün kendi araçlarını kullanır (<code>qm</code>, <code>pct</code>, <code>pvesm</code>, LVM, ZFS, Ceph); konsolda hiçbir API belirteci veya parola saklanmaz.</p>
+
+<h2>Bir konuk nasıl yedeklenir</h2>
+<ol>
+  <li>Geçici bir Proxmox anlık görüntüsü alınır (<code>backupzit_…</code>, birkaç saniye ile birkaç dakika arasında <i>Snapshots</i> altında görünür). Konuk çalışmaya devam eder.</li>
+  <li>VM'de <b>QEMU konuk aracısı</b> çalışıyorsa (ve VM seçeneklerinde etkinse), Proxmox anlık görüntü için dosya sistemlerini dondurur — yedek bu durumda uygulama tutarlıdır. Bu olmadan yedek, elektrik kesintisindeki gibi çökme tutarlıdır. Linux VM'lere <code>qemu-guest-agent</code>, Windows VM'lere VirtIO konuk araçlarını kurun.</li>
+  <li>Her disk anlık görüntüden 1 MiB'lik bloklar halinde okunur. Boş bloklar saklanmaz ve depoda zaten bulunan bloklar yeniden yüklenmez; böylece ilk yedekten sonra yalnızca değişen veriler aktarılır.  Diskleri LVM-thin, ZFS, Ceph RBD veya qcow2 dosyalarında olan çalışan VM'ler ayrıca <b>değişen blok takibi</b> (QEMU dirty bitmap) alır: ikinci yedekten itibaren yalnızca önceki yedekten sonra yazılan alanlar okunur; bu dakikalar yerine saniyeler sürer. VM durdurulduktan, yeniden başlatıldıktan veya başka bir düğüme taşındıktan ya da bir diskin boyutu değiştirildikten sonra sonraki yedek disklerini bir kez tamamen okur; çalıştırma sayfası hangi disklerin yalnızca değişen bloklar olarak okunduğunu gösterir. Bu varsayılan blok boyutudur; bir iş bunun yerine 256 veya 512 KiB kullanabilir (bkz. <a href="/docs/jobs#compression">İşler</a>).</li>
+  <li>Anlık görüntü kaldırılır. Konuk yapılandırması (CPU, bellek, ağ, diskler) yedekle birlikte saklanır.</li>
+</ol>
+<p>Çalıştırma sayfası her konuğu, disklerini ve nasıl yakalandığını listeler. Geri yükleme testleri VM yedeklerinin rastgele bloklarını disk görüntülerindeki gibi denetler ve <a href="/docs/restore">önyükleme testi</a> açıkken her VM'yi ağdan yalıtılmış olarak yedekten başlatıp önyüklendiğini kanıtlar. ZFS üzerindeki kapsayıcılar rastgele dosyalar geri yüklenerek sınanır.</p>
+
+<h3>Desteklenen depolama</h3>
+<table>
+  <tr><th>Depolama türü</th><th>Çalışan konuklar</th><th>Durdurulmuş konuklar</th></tr>
+  <tr><td>LVM-thin (varsayılan <code>local-lvm</code>)</td><td>evet, anlık görüntü</td><td>evet</td></tr>
+  <tr><td>ZFS (VM diskleri / zvol'lar)</td><td>evet, anlık görüntü</td><td>evet</td></tr>
+  <tr><td>Ceph RBD</td><td>evet, anlık görüntü</td><td>evet</td></tr>
+  <tr><td><b>qcow2</b> diskli dizin, NFS, CIFS</td><td>evet, anlık görüntü</td><td>evet</td></tr>
+  <tr><td>Ham (raw) diskli dizin, NFS, CIFS, kalın LVM</td><td>hayır — konuğu durdurun veya diski taşıyın</td><td>evet</td></tr>
+  <tr><td>Kapsayıcıların (LXC) ZFS alt birimleri</td><td>evet, anlık görüntü, dosya dosya</td><td>evet, dosya dosya</td></tr>
+</table>
+<p>Proxmox'ta <i>Backup: no</i> (<code>backup=0</code>) olarak işaretlenmiş diskler, doğrudan aktarılan fiziksel diskler ve bind bağlamaları atlanır ve uyarı olarak listelenir. Cloud-init sürücüleri saklanmaz; geri yüklemede yapılandırmadan yeniden oluşturulur. Diskleri anlık görüntü olmadan okunan durdurulmuş bir konuk, bu sırada vzdump'taki gibi Proxmox VE yedekleme kilidini taşır: diskleri okunana kadar (HA ile de) başlatılamaz.</p>
+<p id="leftovers"><b>Geride kalan anlık görüntüler ve kilitler.</b> Aracı her yedekleme anlık görüntüsünü almadan önce, durdurulmuş bir konuğun yedekleme kilidini de konduğu anda kaydeder ve kaydı ancak konuğun yapılandırması bunların gittiğini gösterdiğinde siler (normal kaldırma başarısız olursa anlık görüntü <code>--force</code> ile kaldırılır; yaklaşık on dakika içinde en fazla üç deneme). Aracı çökmesi veya elektrik kesintisinden sonra aracı bunları başlangıçta ve 15 dakikada bir kendisi kaldırır:</p>
+<ul>
+  <li>Aracının bir yedeklemesinin veya geri yüklemesinin üzerinde çalıştığı konuklara ve Proxmox VE'nin bir görev (vzdump yedeği, geçiş) yürüttüğü konuklara dokunulmaz.</li>
+  <li>Yarıda kalan bir oluşturmanın bıraktığı anlık görüntü kilidi (<code>lock: snapshot</code>) anlık görüntüyle birlikte kaldırılır; anlık görüntünün Ceph RBD aygıtlarının eşlemesi önce kaldırılır (unmap).</li>
+  <li>Aracının kaydı olmayan, bir günden eski <code>backupzit_…</code> anlık görüntüleri (örneğin eski sürümlerden) de kaldırılır. Kendi anlık görüntülerinize asla dokunulmaz.</li>
+  <li>Bir yedekleme kilidi yalnızca kayıt onu BackupZit'in koyduğunu gösteriyorsa kaldırılır. BackupZit'in koymadığı bir kilit, vzdump aynı kilidi kullandığı için, onu kaldıran komutla (<code>qm unlock</code>, <code>pct unlock</code>) birlikte bildirilir.</li>
+  <li>Kaldırılamayanlar panoda <i>İlgi gerekiyor</i> altında <b>Şimdi kaldır</b> ile listelenir ve bir kez bildirilir.</li>
+</ul>
+
+<h3 id="lxc-zfs">ZFS üzerinde kapsayıcılar (LXC)</h3>
+<p>Bir ZFS depolamasında Proxmox, bir kapsayıcının (LXC) birimlerini veri kümeleri olarak tutar (<code>subvol-&lt;ID&gt;-disk-N</code>): bir VM'nin (QEMU) zvol'leri gibi sanal diskler değil, dosya sistemleri. Bu yüzden BackupZit bu kapsayıcıları dosya dosya yedekler:</p>
+<ul>
+  <li>Geçici anlık görüntü aynıdır; kapsayıcı çalışmaya devam ederken ajan dosyaları her alt birimin ZFS anlık görüntüsünden (<code>.zfs/snapshot</code>, gizli olsa da) okur.</li>
+  <li>Sahipler (ayrıcalıksız kapsayıcıların kaydırılmış kimlikleri de), izinler, zamanlar, genişletilmiş öznitelikler ve ACL'ler, sabit ve sembolik bağlantılar ve aygıt dosyaları korunur. Soketler vzdump'taki gibi atlanır; kapsayıcıdaki hizmetler bunları yeniden oluşturur.</li>
+  <li>İkinci yedeklemeden itibaren yalnızca boyutu veya değiştirilme zamanı değişen dosyalar okunur; diğerleri önceki yedekten alınır.</li>
+  <li>Böyle bir kapsayıcı bir ZFS depolamasına, özgün birimlerin boyutunda (kota) yeni alt birimler olarak geri yüklenir.</li>
+</ul>
+<p>LVM-thin veya Ceph RBD üzerindeki kapsayıcıların sanal diskleri vardır ve VM'ler gibi blok blok yedeklenir. Çalıştırma sayfası VM'leri (QEMU) ve kapsayıcıları (LXC) ayrı tablolarda listeler ve her kapsayıcının nasıl saklandığını gösterir. 0.53 veya daha yeni ajanlar gerekir.</p>
+
+<h2>Bir VM veya kapsayıcıyı geri yükleme</h2>
+<p>Bir VM yedeği çalıştırmasını açın (iş sayfasından veya <a href="/runs">Etkinlik</a>'ten) ve <b>Bir VM veya kapsayıcıyı geri yükle</b>'yi kullanın:</p>
+<ul>
+  <li><b>Konuk</b> — o yedekteki konuklardan biri.</li>
+  <li><b>Proxmox düğümünde geri yükle</b> — BackupZit aracısı olan herhangi bir düğüm; başka bir kümenin düğümü de olabilir.</li>
+  <li><b>Sonraki boş kimlikle yeni bir konuk olarak</b> (varsayılan) veya <b>şu kimlikle …</b> — orijinal çalışmaya devam eder. İkisi birden var olduğundan kopyanın ağ kartları yeni MAC adresleri alır.</li>
+  <li><b>Özgün kimliğiyle</b> — konuk silindikten sonra. Hâlâ varsa, onu yedekle değiştirmek için <b>durdur ve sil</b>'i işaretleyin. 0.59'dan beri mevcut konuk, yedeğin diskleri yazılırken çalışmaya devam eder ve ancak tümü geri yüklendiğinde durdurulup diskleriyle birlikte silinir: geri yükleme daha önce başarısız olursa (depolama dolu, veri eksik) konuk olduğu gibi kalır ve yeni diskler kaldırılır. Bu nedenle bir süre ikisi için de yer gerekir; <b>Diskler yazılmadan önce sil</b> ile konuk, 0.59 öncesinde olduğu gibi önce silinir (0.59'dan önceki ajanlar hep böyle yapar). Yazmadan önce geri yükleme, depolamada yeni diskler için yer olduğunu ve ardından hâlâ %5 (en az 1 GiB) boş kalacağını denetler, böylece bir thin havuz dolmaz; aksi halde bir iletiyle durur ve konuk değiştirilmez.</li>
+  <li><b>Ad</b> ve <b>Diskler için depolama</b> — ör. orijinalden farklı bir depolamaya geri yükleme.</li>
+  <li><b>Geri yüklemeden sonra konuğu başlat</b>.</li>
+</ul>
+<p>Her geri yükleme VM'lere yeni bir nesil kimliği (<code>vmgenid</code>) verir; böylece Windows etki alanı denetleyicileri ve diğer yazılımlar geri dönüşü güvenle algılar. Diskler seçilen depolamada <code>pvesm</code> ile ayrılır; dizin depolamada ham dosya olarak geri yüklenir. Depolama listesi yalnızca seçilen konuğa uyan depolamaları sunar: bir VM için VM diskleri, bir kapsayıcı için kapsayıcı birimleri ve dosya dosya yedeklenmiş bir kapsayıcı için ZFS.</p>
+
+<h2>Anında kurtarma</h2>
+<p>Büyük bir VM'yi geri yüklemek, disklerini kopyalamak kadar sürer. Geri yükleme formunda <b>Anında, yedekten çalışarak</b> seçeneğiyle VM, diskleri hâlâ yedekteyken birkaç saniye içinde çalışır:</p>
+<ol>
+  <li>Aracı, VM'nin disklerini yedekten salt okunur olarak sunar (systemd birimi <code>backupzit-instant-&lt;ID&gt;</code> olarak çalışan küçük bir NBD sunucusu) ve diskleri <code>backupzit-instant</code> dizin depolamasında (<code>/var/lib/backupzit-instant</code>, otomatik eklenir) qcow2 katmanları olan, sonraki boş kimliğe sahip yeni bir VM oluşturur. Veriler istendikçe yedekten okunur; VM'nin yazdığı her şey katmanlarda kalır. Ürün yazılımı değişkenleri (EFI diski) ve TPM durumu küçüktür ve kopyalanır.</li>
+  <li>VM başlar. Denetleyin — her kopya gibi yeni MAC adresleri alır. Pano, hâlâ bir yedekten çalışan her VM'yi listeler.</li>
+  <li>Çalıştırma sayfasında ya <b>Tamamla</b>: VM çalışmaya devam ederken diskler seçilen depolamaya taşınır (<code>qm disk move</code>), ardından yedek artık kullanılmaz. Ya da <b>At</b>: VM durdurulur ve değişiklikleriyle birlikte silinir.</li>
+</ol>
+<p>Bir VM bir yedekten çalıştığı sürece saklama kuralı o yedeği asla kaldırmaz. VM, yedek depolamasının izin verdiği kadar hızlıdır: yerel diskte veya hızlı bir ağ paylaşımında bulunan bir depo en iyi sonucu verir; uzaktan SFTP veya S3 üzerinden okumalar, tamamlanana kadar onu yavaşlatır. Anında kurtarma VM'ler içindir (kapsayıcılar için değil) ve yeni bir VM oluşturur — yerinde geri yükleme için normal geri yüklemeyi kullanın. EFI diski VM çalışırken taşınamaz; bu durumda <code>backupzit-instant</code> üzerinde kalır (çalıştırma mesajına bakın) ve VM kapatıldıktan sonra taşınabilir: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
+
+<h2>Çoğaltma</h2>
+<p>Dakikalar içinde geri gelmesi gereken konuklar için bir VM işi <b>replikalar</b> tutabilir: iş formunda <b>Gelişmiş</b> altında <b>VM'lerin replikalarını tut</b>'u işaretleyin ve düğümü (BackupZit aracısı olan herhangi bir düğüm, başka bir kümede de olabilir) ve depolamayı seçin. Her yedekten sonra o düğümdeki aracı, işin her konuğunun <b>durdurulmuş bir kopyasını</b> günceller:</p>
+<ul>
+  <li>İlk seferde replika yeni bir konuk gibi geri yüklenir (sonraki boş kimlik, ad <i>original-replica</i>, yeni MAC adresleri, düğümle asla başlatılmaz).</li>
+  <li>Sonrasında yalnızca replikanın tuttuğu yedekten bu yana değişen bloklar yazılır — genellikle yedek başına birkaç saniye.</li>
+  <li>İş sayfası replikaları, her birinin tuttuğu yedeği ve durumlarını listeler. Bir konuk kaybolursa <b>Replikayı başlat</b>'a tıklayın: geri yükleme olmadan son yedeğin verileriyle çalışır. Yalnızca orijinal gerçekten yok olduğunda başlatın — ikisinin aynı anda ağda olması çakışmaya yol açabilir. Bir kopya başlatıldıktan sonra (Proxmox VE arayüzünde de, örneğin bir yük devri testi için), sonraki güncelleme yalnızca değişiklikleri yazmak yerine her bloğu karşılaştırır; böylece kopya yeniden yedekle eşleşir. Aynısı yarıda kalan bir güncellemeden sonra (aracı veya düğüm çökmesi) ve replikanın başlatılıp başlatılmadığı Proxmox VE görev günlüğünden okunamadığında da olur.</li>
+  <li>Bir replika çalışırken artık güncellenmez (çalıştırma bunu bildirir). Yeniden çoğaltmak için replika konuğunu Proxmox'ta silin; sonraki yedek yenisini oluşturur. Proxmox anlık görüntüleri olan replikalar da güncellenmez.</li>
+  <li>Bir konuğa sonradan eklenen diskler çoğaltılmaz (baştan başlamak için replikayı silin); büyüyen diskler replikada da büyütülür. Yapılandırma değişiklikleri (bellek, CPU) replika oluşturulurken alınır.</li>
+  <li>Çoğaltma, yedekleri bir geri yükleme gibi okur: replika düğümünün depolamaya erişebilmesi gerekir. Çoğaltmayı kapatmak replikaları olduğu gibi bırakır.</li>
+</ul>
+
+<h2>Komut satırı</h2>
+<pre>backupzit-agent pve list
+backupzit-agent pve backup  --repo ... [--vmid 100,200] [--exclude 300]
+backupzit-agent pve show    --repo ... latest
+backupzit-agent pve restore --repo ... --vmid 100 [--new-vmid -1|N] [--name copy] [--storage local-lvm] [--overwrite [--remove-first]] [--start] SNAPSHOT|latest
+backupzit-agent pve instant --repo ... --vmid 100 [--new-vmid N] [--name X] SNAPSHOT|latest
+backupzit-agent pve instant-finish --vmid 101 --storage local-lvm
+backupzit-agent pve instant-discard --vmid 101</pre>
+<p>Depo seçenekleri tüm komutlardakiyle aynıdır (bkz. <a href="/docs/cli">Komut satırı başvurusu</a>). Komut satırı konsol olmadan da çalışır; örneğin bir felaketten sonra bütün bir düğümü geri yüklemek için.</p>
+
+<h2>Kümeler</h2>
+<p>Aracıyı her düğüme kurun. Bir iş, aracısının düğümünde çalışan konukları yedekler; bir işte listelenen ve başka bir düğüme taşınmış bir konuk, o düğümün adıyla uyarı olarak bildirilir — her düğümü kendi işiyle yedekleyin veya her düğümde <i>Ana bilgisayardaki tüm VM'ler (ve kapsayıcılar)</i> seçeneğini kullanın; böylece taşınan konuklar her zaman kapsanır.</p>
+
+<h2>Tek tek dosyaları geri yükleme</h2>
+<p>Bir VM yedeği çalıştırmasının konuk tablosunda <b>Dosyalara göz at</b>'a tıklayın. Konsol diski doğrudan yedekten okur — önce hiçbir şey geri yüklenmez — ve bölümlerini ve LVM mantıksal birimlerini gösterir; NTFS (Windows), ext2/3/4 ve XFS'e (Linux), LVM içinde de göz atılabilir. Dosya ve klasörleri işaretleyip:</p>
+<ul>
+  <li><b>İndir</b> — tek bir dosyayı olduğu gibi, birden fazla dosya veya klasörü ZIP arşivi olarak doğrudan tarayıcınıza;</li>
+  <li><b>Aracıda geri yükle</b> — bunları herhangi bir aracıdaki bir klasöre kopyalayın; ör. VM'ye geri (içinde BackupZit aracısı çalışıyorsa) veya bir dosya sunucusuna.</li>
+</ul>
+<p>Komut satırında: <code>backupzit-agent pve ls --vmid 100 latest /etc</code> ve <code>backupzit-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> bir bölüm veya mantıksal birim seçer (yol olmadan <code>pve ls</code> bunları listeler). Konsolda göz atmak için yedeğin ağ depolamasında (SFTP, S3, SMB, Azure, güçlendirilmiş depo) olması gerekir.</p>
+<p>ZFS üzerindeki kapsayıcılarda (LXC) <b>Dosyalara göz at</b>, bir dosya yedeğindeki gibi doğrudan dosyalarını açar; <code>rootfs</code>, <code>mp0</code>, <code>mp1</code>… klasörleri kapsayıcının birimleridir. Bir ajana geri yüklenen dosyalar sahiplerini ve izinlerini korur. Bunlar özgün konuma değil, bir klasöre geri yüklenir: yedekteki yollar ana makinedeki değil, kapsayıcının içindeki yollardır. Sembolik bağlantı yalnızca kendi birimi içinde izlenir. Dosya dosya yedeklenen kapsayıcıların replikaları henüz desteklenmiyor; bunun yerine onları geri yükleyin.</p>
+
+<h2 id="host">Ana makine yapılandırmasını yedekleme</h2><p>Konuklar bir Proxmox düğümünün yalnızca yarısıdır: depolama tanımları, ağ, kullanıcılar, güvenlik duvarı, sertifikalar ve her VM ile kapsayıcının ayarları onun yapılandırmasındadır. Bunu düğümün aracısında sıradan bir dosya işiyle yedekleyin: <a href="/jobs">Yedekleme işleri</a> sayfasında düğümün aracısını ve <b>Dosyalar ve klasörler</b> seçeneğini seçin, ardından <b>Ana makine yapılandırmasını doldur</b> düğmesine tıklayın. Bu, <code>/etc</code> (<code>/etc/pve</code>, ağ ve <code>/etc/hosts</code> ile), <code>/var/lib/pve-cluster</code> (yapılandırma veritabanı <code>config.db</code>) ve <code>/root</code> yollarını girer; işi örneğin her gün çalıştırın. Veritabanı düğüm çalışırken değişir; bu yüzden aracı önce onun tutarlı bir kopyasını oluşturur ve yedek bunu <code>/var/lib/backupzit/pve-config/config.db</code> olarak içerir; ek paket gerekmez.</p><p>Arızalanan bir düğümü yeniden kurmak için: aynı Proxmox VE sürümünü aynı ana makine adı ve adresle kurun, aracıyı kurun, <code>/etc/network/interfaces</code> ve <code>/etc/hosts</code> dosyalarını yerlerine geri yükleyin, ardından küme hizmetini durdurun (<code>systemctl stop pve-cluster</code>), varsa <code>/var/lib/pve-cluster</code> içindeki <code>config.db-wal</code> ve <code>config.db-shm</code> dosyalarını silin, tutarlı kopyayı <code>/var/lib/backupzit/pve-config</code> konumundan <code>/var/lib/pve-cluster</code> içine geri yükleyin (<code>config.db</code> ve yedekte varsa <code>config.db-wal</code>), hizmeti yeniden başlatın ve konukları geri yükleyin. Bir kümede, <code>config.db</code> geri yüklemek yerine yeniden kurulan düğümü kümeye tekrar ekleyin.</p>
+<h2>Henüz dahil olmayanlar</h2>
+<ul>
+  <li>XCP-ng ana bilgisayarları. Hyper-V ve VMware ESXi için bkz. <a href="/docs/hyperv">Hyper-V</a> ve <a href="/docs/vmware">VMware ESXi</a>.</li>
+</ul>
+{{template "docpager" .}}
+</article></div>{{end}}

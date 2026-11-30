@@ -1,0 +1,67 @@
+package server
+
+import (
+	"context"
+	"time"
+
+	"github.com/tomitobio/huawei-cloud-backup/internal/api"
+	"github.com/tomitobio/huawei-cloud-backup/internal/netcfg"
+	"github.com/tomitobio/huawei-cloud-backup/internal/update"
+)
+
+// EnableUpdateHelper pretends the root update helper is installed (tests).
+func (s *Server) EnableUpdateHelper() { s.upd.helper = true }
+
+// PackageFormat is the package type the update installs on this machine.
+var PackageFormat = packageFormat
+
+// QueueDueSQLLogs is queueDueSQLLogs for tests.
+func (s *Store) QueueDueSQLLogs(ctx context.Context, now time.Time) ([]int64, error) {
+	return s.queueDueSQLLogs(ctx, now)
+}
+
+// APIRun is what the agent gets for a run (tests).
+func (s *Server) APIRun(ctx context.Context, runID int64) (*api.Run, error) {
+	run, err := s.store.GetRun(ctx, runID)
+	if err != nil {
+		return nil, err
+	}
+	return s.toAPIRun(ctx, &run)
+}
+
+// UseNetSystem replaces the system whose network settings the console shows.
+func UseNetSystem(s *netcfg.System) func() {
+	saved := netSystem
+	netSystem = s
+	return func() { netSystem = saved }
+}
+
+// SetAvailableUpdate pretends the release check found version (tests).
+func (s *Server) SetAvailableUpdate(version string) {
+	s.upd.mu.Lock()
+	s.upd.available = &update.Manifest{Version: version}
+	s.upd.mu.Unlock()
+}
+
+// SetOrphanGrace changes how long a run may be missing from the agent's
+// list before it is failed (tests); it returns the old value.
+func SetOrphanGrace(d time.Duration) time.Duration {
+	old := orphanGrace
+	orphanGrace = d
+	return old
+}
+
+// ChainAfterRun is chainAfterRun for tests.
+func (s *Store) ChainAfterRun(ctx context.Context, runID int64) ([]int64, error) {
+	return s.chainAfterRun(ctx, runID)
+}
+
+// AgentRepoURLs are the repositories agent removal treats as the agent's.
+func (s *Store) AgentRepoURLs(ctx context.Context, agentID int64) []string {
+	repos, _ := s.agentRepos(ctx, agentID)
+	var out []string
+	for _, r := range repos {
+		out = append(out, r.URL)
+	}
+	return out
+}

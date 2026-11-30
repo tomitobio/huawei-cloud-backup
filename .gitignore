@@ -1,0 +1,20 @@
+/bin/
+*.exe
+*.msi
+*.test
+*.out
+.gotmp/
+.devdata/
+/dist/
+.zapdata/
+/.zapdata/
+/packaging/appliance/vmdkstream
+
+# test reports may contain cloud resource IDs and addresses
+/docs/test-report-*.md
+
+# local binaries built in the repo root
+/hcb-agent
+/hcb-server
+/hcb-repo
+/hcb-tray

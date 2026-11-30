@@ -1,0 +1,63 @@
+name: backupzit-server
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+section: admin
+priority: optional
+maintainer: BackupZit <support@backupzit.example>
+description: |
+  BackupZit management server: web console and API for BackupZit agents.
+vendor: BackupZit
+homepage: https://github.com/Max-Zit/backupzit
+license: AGPL-3.0-only
+recommends:
+  - postgresql
+  - postgresql-client
+contents:
+  - src: ./LICENSE
+    dst: /usr/share/doc/backupzit-server/copyright
+  - src: ./THIRD_PARTY_LICENSES.txt
+    dst: /usr/share/doc/backupzit-server/THIRD_PARTY_LICENSES.txt
+  - src: ./bin/linux/agents/*
+    dst: /usr/share/backupzit/dist/
+  - src: ./bin/linux/backupzit-server
+    dst: /usr/bin/backupzit-server
+    file_info:
+      mode: 0755
+  - src: ./packaging/linux/backupzit-server.service
+    dst: /usr/lib/systemd/system/backupzit-server.service
+  - src: ./packaging/linux/backupzit-update.path
+    dst: /usr/lib/systemd/system/backupzit-update.path
+  - src: ./packaging/linux/backupzit-update.service
+    dst: /usr/lib/systemd/system/backupzit-update.service
+  - src: ./packaging/appliance/backupzit-menu.sh
+    dst: /usr/share/backupzit/appliance/backupzit-menu.sh
+  - src: ./packaging/appliance/sudoers-backupzit-setup
+    dst: /usr/share/backupzit/appliance/sudoers-backupzit-setup
+  - src: ./packaging/appliance/sshd-backupzit.conf
+    dst: /usr/share/backupzit/appliance/sshd-backupzit.conf
+  - src: ./packaging/appliance/modprobe-backupzit.conf
+    dst: /usr/share/backupzit/appliance/modprobe-backupzit.conf
+  - src: ./packaging/appliance/sysctl-backupzit.conf
+    dst: /usr/share/backupzit/appliance/sysctl-backupzit.conf
+  - src: ./packaging/appliance/icmp-timestamp.nft
+    dst: /usr/share/backupzit/appliance/icmp-timestamp.nft
+  - src: ./packaging/appliance/backupzit-icmp.service
+    dst: /usr/share/backupzit/appliance/backupzit-icmp.service
+  - src: ./packaging/appliance/backupzit-appliance-boot
+    dst: /usr/share/backupzit/appliance/backupzit-appliance-boot
+    file_info:
+      mode: 0755
+  - src: ./packaging/appliance/backupzit-dns.path
+    dst: /usr/share/backupzit/appliance/backupzit-dns.path
+  - src: ./packaging/appliance/backupzit-dns.service
+    dst: /usr/share/backupzit/appliance/backupzit-dns.service
+  - src: ./packaging/appliance/backupzit-appliance-boot.service
+    dst: /usr/share/backupzit/appliance/backupzit-appliance-boot.service
+  - src: ./packaging/linux/server.env
+    dst: /etc/backupzit/server.env
+    type: config|noreplace
+    file_info:
+      mode: 0640
+scripts:
+  postinstall: ./packaging/linux/server-postinstall.sh
