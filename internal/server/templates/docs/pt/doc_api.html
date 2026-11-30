@@ -1,0 +1,75 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>REST API</h1>
+<p class="lead">Integre o BackupZit a plataformas RMM, monitoramento (PRTG, Zabbix, Nagios, Uptime Kuma…) e seus próprios scripts.</p>
+
+<h2>Tokens</h2>
+<p>Crie um token em <a href="/account#tokens">Minha conta → Tokens de API</a>. Dê a ele a função mais baixa que seja suficiente — <b>Visualizador</b> para monitoramento, <b>Operador de restauração</b> para também iniciar backups e testes de restauração. O token é mostrado uma única vez; envie-o em cada requisição:</p>
+<pre>Authorization: Bearer bzt_...</pre>
+<p>Tokens podem expirar, ser revogados pelo dono ou por um administrador (<a href="/users">Usuários</a>) e param de funcionar quando o dono é desativado. Ações feitas com um token aparecem no log de auditoria com o nome do token. Uma nova senha definida por um administrador também revoga os tokens do proprietário.</p>
+
+<h2>Endpoints</h2>
+<p>Todas as respostas são JSON. URL base: <code>https://&lt;console&gt;:8443</code>.</p>
+<table>
+  <tr><th>Método e caminho</th><th>Função</th><th>Retorna</th></tr>
+  <tr><td><code>GET /api/v1/status</code></td><td>Visualizador</td><td>Estado geral: agentes online, falhas e avisos em 24 h, execuções ativas, backups suspeitos não revisados, <code>"ok": true|false</code></td></tr>
+  <tr><td><code>GET /api/v1/agents</code></td><td>Visualizador</td><td>Agentes com sistema operacional, versão, estado online e último contato</td></tr>
+  <tr><td><code>GET /api/v1/jobs</code>, <code>GET /api/v1/jobs/{id}</code></td><td>Visualizador</td><td>Tarefas com agendamento, próxima execução e último resultado</td></tr>
+  <tr><td><code>POST /api/v1/jobs/{id}/run</code></td><td>Operador de restauração</td><td>Inicia a tarefa agora: <code>{"run_id": 123}</code> (202), ou 409 se já houver uma execução ativa</td></tr>
+  <tr><td><code>POST /api/v1/jobs/{id}/test</code></td><td>Operador de restauração</td><td>Inicia um teste de restauração do backup mais recente da tarefa</td></tr>
+  <tr><td><code>GET /api/v1/runs?job=&amp;agent=&amp;status=&amp;limit=</code></td><td>Visualizador</td><td>Execuções recentes, da mais nova (padrão 100, máximo 1000)</td></tr>
+  <tr><td><code>GET /api/v1/runs/{id}</code></td><td>Visualizador</td><td>Uma execução com mensagem, erros e estatísticas</td></tr>
+  <tr><td><code>GET /api/v1/report?period=&amp;from=&amp;to=&amp;agent=&amp;job=</code></td><td>Visualizador</td><td>O <a href="/docs/monitoring">relatório</a> de um período: totais, taxa de sucesso e detalhes por tarefa</td></tr>
+  <tr><td><code>GET /api/v1/targets</code></td><td>Visualizador</td><td>Destinos de armazenamento (sem credenciais)</td></tr>
+  <tr><td><code>GET /api/v1/agents/{id}</code></td><td>Visualizador</td><td>Um agente</td></tr>
+  <tr><td><code>POST /api/v1/agents/{id}/log</code></td><td>Operador de backup</td><td>Pede o log ao agente: <code>{"run_id": 124}</code>; leia-o com o próximo endpoint quando o agente o tiver enviado (agentes 0.38.0 ou mais novos)</td></tr>
+  <tr><td><code>GET /api/v1/runs/{id}/log</code></td><td>Operador de backup</td><td>O log enviado pelo agente: <code>{"log": "..."}</code>, ou 404 até que chegue</td></tr>
+  <tr><td><code>POST /api/v1/runs/{id}/cancel</code></td><td>Operador de restauração</td><td>Cancela uma execução na fila ou para uma em andamento: <code>{"state": "cancelled"}</code> ou <code>"stopping"</code>; 409 se já terminou</td></tr>
+  <tr><td><code>POST /api/v1/jobs/{id}/enable</code>, <code>/disable</code></td><td>Operador de backup</td><td>Liga ou desliga o agendamento da tarefa; com a aprovação de quatro olhos, desativar só é possível no console (409)</td></tr>
+  <tr><td><code>GET /api/v1/storage</code></td><td>Visualizador</td><td>Espaço usado por destino de armazenamento, capacidade e espaço livre quando conhecidos, crescimento por dia e dias até encher</td></tr>
+  <tr><td><code>GET /api/v1/metrics</code></td><td>Visualizador</td><td>Métricas no formato de texto do Prometheus (veja abaixo)</td></tr>
+  <tr><td><code>POST /api/v1/runs/{id}/restore</code></td><td>Operador de restauração</td><td>Restaura arquivos de um backup com um agente: corpo <code>{"target": "D:/Restore"}</code> ou <code>{"original": true}</code>, opcionalmente <code>"paths"</code>, <code>"agent_id"</code> e <code>"verify": true</code>; retorna <code>{"run_id": 125}</code></td></tr>
+  <tr><td><code>GET /api/v1/openapi.json</code></td><td>sem token</td><td>A especificação OpenAPI 3 desta API, para ferramentas e geradores de clientes (também no repositório: <code>internal/server/openapi.json</code>)</td></tr>
+</table>
+<p>Períodos: <code>today</code>, <code>yesterday</code>, <code>last7</code>, <code>last30</code>, <code>last90</code>, <code>thisweek</code>, <code>lastweek</code>, <code>thismonth</code>, <code>lastmonth</code>, ou <code>custom</code> com <code>from=2026-09-01&amp;to=2026-09-30</code>.</p>
+<p>Erros retornam <code>{"error": "..."}</code> com 400 (requisição inválida), 401 (token ausente, inválido ou expirado), 403 (função insuficiente), 404 (não encontrado), 409 (não é possível agora: a tarefa já está em execução, o agente é antigo demais para a requisição ou a aprovação de quatro olhos está ativada), 429 (muitas tentativas de token com falha a partir do endereço; aguarde o fim do bloqueio) ou 500 (erro interno; veja o log do console).</p>
+
+<h2>Exemplos</h2>
+<h3>curl</h3>
+<pre>curl -sk -H "Authorization: Bearer $BZ_TOKEN" https://backup.example.local:8443/api/v1/status
+curl -sk -X POST -H "Authorization: Bearer $BZ_TOKEN" https://backup.example.local:8443/api/v1/jobs/7/run</pre>
+<h3>PowerShell</h3>
+<pre>$h = @{ Authorization = "Bearer $env:BZ_TOKEN" }
+$s = Invoke-RestMethod -Uri https://backup.example.local:8443/api/v1/status -Headers $h -SkipCertificateCheck
+if (-not $s.ok) { Write-Warning "BackupZit needs attention: $($s.failed_24h) failed backups" }</pre>
+<p>Use <code>-k</code> / <code>-SkipCertificateCheck</code> somente com o certificado autoassinado do console em uma rede confiável, ou instale o certificado do console no host de monitoramento.</p>
+<h3>Verificação de monitoramento</h3>
+<p>Consulte <code>/api/v1/status</code> a cada poucos minutos e alerte quando <code>ok</code> for false. Para verificar cada tarefa use <code>/api/v1/jobs</code> e alerte quando <code>last_status</code> for <code>failed</code> ou <code>last_finished</code> for mais antigo que o esperado.</p>
+<p>Tarefas com RPO também retornam <code>rpo_hours</code>, <code>rpo_met</code> e <code>last_good_backup</code>; os agentes retornam <code>max_runs</code> (tarefas ao mesmo tempo). A métrica <code>backupzit_job_rpo_met</code> é 1 para uma tarefa dentro do RPO e 0 para uma que não o cumpriu.</p>
+<h3>Prometheus e Grafana</h3>
+<p><code>/api/v1/metrics</code> retorna o estado no formato de texto do Prometheus: agentes online, execuções ativas, falhas e avisos das últimas 24 horas, backups suspeitos e, por agente, tarefa e destino, <code>backupzit_agent_online</code>, <code>backupzit_job_last_status</code> (0 sucesso, 1 aviso, 2 falha), <code>backupzit_job_last_success_timestamp_seconds</code>, <code>backupzit_storage_used_bytes</code> e <code>backupzit_storage_free_bytes</code>. Um job de coleta com um token de Visualizador:</p>
+<pre>- job_name: backupzit
+  scheme: https
+  metrics_path: /api/v1/metrics
+  authorization:
+    credentials: bzt_...
+  static_configs:
+    - targets: ['backup.example.local:8443']</pre>
+<table id="metrics">
+  <tr><th>Métrica</th><th>Rótulos</th><th>Significado</th></tr>
+  <tr><td><code>backupzit_info</code></td><td><code>version</code></td><td>sempre 1; a versão do console</td></tr>
+  <tr><td><code>backupzit_agents</code></td><td><code>state</code> (online, offline)</td><td>número de agentes</td></tr>
+  <tr><td><code>backupzit_runs_active</code></td><td></td><td>execuções na fila ou em andamento</td></tr>
+  <tr><td><code>backupzit_runs_24h</code></td><td><code>status</code> (failed, warning, all)</td><td>execuções das últimas 24 horas</td></tr>
+  <tr><td><code>backupzit_suspicious_backups</code></td><td></td><td>backups suspeitos ainda não revisados</td></tr>
+  <tr><td><code>backupzit_agent_online</code></td><td><code>agent_id</code>, <code>agent</code>, <code>version</code></td><td>1 se o agente consultou o console recentemente</td></tr>
+  <tr><td><code>backupzit_agent_last_seen_timestamp_seconds</code></td><td><code>agent_id</code>, <code>agent</code></td><td>quando o agente consultou o console pela última vez</td></tr>
+  <tr><td><code>backupzit_job_enabled</code></td><td><code>job_id</code>, <code>job</code>, <code>kind</code>, <code>agent</code></td><td>1 se a tarefa roda no seu agendamento</td></tr>
+  <tr><td><code>backupzit_job_last_status</code></td><td>como acima</td><td>última execução concluída: 0 sucesso, 1 aviso, 2 falha</td></tr>
+  <tr><td><code>backupzit_job_last_success_timestamp_seconds</code></td><td>como acima</td><td>último backup com sucesso ou com avisos</td></tr>
+  <tr><td><code>backupzit_job_rpo_met</code></td><td>como acima, <code>rpo_hours</code></td><td>1 dentro do RPO, 0 não cumprido (tarefas com RPO)</td></tr>
+  <tr><td><code>backupzit_storage_used_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>espaço ocupado pelos repositórios</td></tr>
+  <tr><td><code>backupzit_storage_free_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>espaço livre, quando o armazenamento o informa</td></tr>
+</table>
+<p>Alerte, por exemplo, quando <code>time() - backupzit_job_last_success_timestamp_seconds &gt; 2*86400</code> (dois dias sem um backup bom).</p>
+{{template "docpager" .}}
+</article></div>{{end}}

@@ -1,0 +1,16 @@
+{{define "content"}}
+{{with .Data}}
+{{if not .Done}}<meta http-equiv="refresh" content="3">{{end}}
+<h1>{{T "Installing the agent on"}} {{.Host}}</h1>
+<div class="panel">
+  <dl class="kv">
+    <dt>{{T "Machine"}}</dt><dd>{{.Host}} ({{if eq .OS "windows"}}{{T "Windows, WinRM"}}{{else}}{{T "Linux, SSH"}}{{end}}){{if .Hostname}} — {{.Hostname}}{{end}}</dd>
+    <dt>{{T "Started"}}</dt><dd>{{ts .Started}} {{T "by"}} {{.By}}</dd>
+    <dt>{{T "Status"}}</dt><dd>{{if not .Done}}<span class="badge running"><i></i>{{T "running"}}</span>{{else if .Err}}<span class="badge failed"><i></i>{{T "failed"}}</span> {{.Err}}{{else}}<span class="badge success"><i></i>{{T "installed"}}</span> {{if .AgentID}}<a href="/agents#agent-{{.AgentID}}">{{T "the agent"}}</a> {{T "is enrolled and appears under Agents"}}{{end}}{{end}}</dd>
+  </dl>
+  <pre class="code-box mt">{{range .Log}}{{.}}
+{{end}}</pre>
+  <p class="mt"><a href="/agents">{{T "Back to Agents"}}</a>{{if .Done}} · <a href="/agents#install">{{T "Install on another machine"}}</a>{{end}}</p>
+</div>
+{{end}}
+{{end}}

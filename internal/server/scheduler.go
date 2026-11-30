@@ -1,0 +1,191 @@
+package server
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"log/slog"
+	"time"
+
+	"github.com/robfig/cron/v3"
+)
+
+var cronParser = cron.NewParser(cron.Minute | cron.Hour | cron.Dom | cron.Month | cron.Dow | cron.Descriptor)
+
+// NextRun returns the next scheduled time after t for a stored schedule,
+// or zero for manual jobs.
+func NextRun(stored string, t time.Time) time.Time {
+	s, err := ParseSchedule(stored)
+	if err != nil {
+		return time.Time{}
+	}
+	return s.Next(t)
+}
+
+// DescribeSchedule renders a stored schedule for humans.
+func DescribeSchedule(stored string) string { return describeSchedule(languages[0], stored) }
+
+func describeSchedule(l *language, stored string) string {
+	s, err := ParseSchedule(stored)
+	if err != nil {
+		return l.T("invalid schedule")
+	}
+	return s.DescribeIn(l)
+}
+
+// nextRunText is the next scheduled run, e.g. "Mon 2026-10-05 22:00".
+func nextRunText(l *language, stored string) string {
+	t := NextRun(stored, time.Now())
+	if t.IsZero() {
+		return "—"
+	}
+	t = t.Local()
+	return l.T(t.Format("Mon")) + " " + t.Format("2006-01-02 15:04")
+}
+
+// Scheduler queues scheduled backups and fails runs of vanished agents.
+type Scheduler struct {
+	store    *Store
+	log      *slog.Logger
+	interval time.Duration
+	// StaleAfter is how long an agent may be silent while a run is in progress.
+	StaleAfter time.Duration
+	// Notifier, if set, sends alerts and daily reports on every tick.
+	Notifier *Notifier
+	// started is when the console started: no agent could poll before
+	// (FailStaleRuns).
+	started time.Time
+}
+
+func NewScheduler(store *Store, log *slog.Logger) *Scheduler {
+	return &Scheduler{store: store, log: log, interval: 20 * time.Second, StaleAfter: 10 * time.Minute, started: time.Now()}
+}
+
+// Run loops until ctx is done.
+func (s *Scheduler) Run(ctx context.Context) {
+	t := time.NewTicker(s.interval)
+	defer t.Stop()
+	for {
+		s.Tick(ctx, time.Now())
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
+}
+
+// Tick performs one scheduling pass.
+func (s *Scheduler) Tick(ctx context.Context, now time.Time) {
+	if s.Notifier != nil {
+		defer s.Notifier.Pass(ctx, now)
+	}
+	s.store.refreshVMware(ctx, now)
+	s.store.autoLeftoverCleanup(ctx, now)
+	if ids, err := s.store.FailStaleRuns(ctx, s.StaleAfter, s.started); err != nil {
+		s.log.Error("fail stale runs", "err", err)
+	} else if len(ids) > 0 {
+		s.log.Warn("marked runs of unresponsive agents as failed", "count", len(ids))
+		s.chainAfter(ctx, ids)
+	}
+	if ids, err := s.store.failStaleParts(ctx, time.Hour); err != nil {
+		s.log.Error("fail stale parts", "err", err)
+	} else if len(ids) > 0 {
+		s.log.Warn("failed queued parts of proxies that went away", "count", len(ids))
+		s.chainAfter(ctx, ids)
+	}
+	if stopped, err := s.store.enforceTimeLimits(ctx, now); err != nil {
+		s.log.Error("job time limits", "err", err)
+	} else {
+		for _, r := range stopped {
+			s.log.Warn("stopping a run over its job's time limit", "run", r.ID, "job", deref(r.JobName))
+			if _, err := s.store.AppendAudit(ctx, "", "run.cancel", fmt.Sprintf("run %d stopped: over the job's time limit", r.ID), ""); err != nil {
+				s.log.Error("audit log", "err", err)
+			}
+		}
+	}
+	if err := s.store.pruneAgentLogs(ctx); err != nil {
+		s.log.Error("prune agent logs", "err", err)
+	}
+	if n, err := s.store.expireWindowRuns(ctx, now); err != nil {
+		s.log.Error("expire runs outside their backup window", "err", err)
+	} else if n > 0 {
+		s.log.Warn("runs not started within their backup window were cancelled", "count", n)
+	}
+	if names, err := s.store.RemoveStaleRecoveryAgents(ctx, now); err != nil {
+		s.log.Error("remove old recovery agents", "err", err)
+	} else {
+		for _, n := range names {
+			s.log.Info("removed recovery agent offline for a week", "host", n)
+			if _, err := s.store.AppendAudit(ctx, "", "agent.delete", "recovery agent "+n+" removed automatically after a week offline", ""); err != nil {
+				s.log.Error("audit log", "err", err)
+			}
+		}
+	}
+
+	// Agents that joined since: members of the group jobs that cover them.
+	if err := s.store.syncGroups(ctx); err != nil {
+		s.log.Error("group jobs", "err", err)
+	}
+	jobs, err := s.store.ListJobs(ctx)
+	if err != nil {
+		s.log.Error("list jobs", "err", err)
+		return
+	}
+	for _, j := range jobs {
+		if !j.Enabled || j.Schedule == "" {
+			continue
+		}
+		from := j.CreatedAt
+		if j.LastSched != nil {
+			from = *j.LastSched
+		}
+		next := NextRun(j.Schedule, from)
+		if next.IsZero() || next.After(now) {
+			continue
+		}
+		// Advance the marker first so a missed window is not queued repeatedly.
+		if _, err := s.store.db.Exec(ctx, `UPDATE jobs SET last_scheduled_at=$2 WHERE id=$1`, j.ID, now); err != nil {
+			s.log.Error("update job schedule", "job", j.ID, "err", err)
+			continue
+		}
+		id, err := s.store.QueueBackup(ctx, j.ID, "schedule")
+		switch {
+		case errors.Is(err, ErrRunActive):
+			s.log.Warn("skipping scheduled backup, previous run still active", "job", j.Name)
+		case err != nil:
+			s.log.Error("queue scheduled backup", "job", j.ID, "err", err)
+		default:
+			s.log.Info("queued scheduled backup", "job", j.Name, "run", id)
+		}
+	}
+	if ids, err := s.store.queueDueSQLLogs(ctx, now); err != nil {
+		s.log.Error("queue SQL log backups", "err", err)
+	} else if len(ids) > 0 {
+		s.log.Info("queued SQL log backups", "runs", ids)
+	}
+	// Restore tests after backups, so backups go first.
+	if ids, err := s.store.queueDueRestoreTests(ctx, now); err != nil {
+		s.log.Error("queue restore tests", "err", err)
+	} else if len(ids) > 0 {
+		s.log.Info("queued restore tests", "runs", ids)
+	}
+	if ids, err := s.store.queueDueRepoChecks(ctx, now); err != nil {
+		s.log.Error("queue data checks", "err", err)
+	} else if len(ids) > 0 {
+		s.log.Info("queued checks of the stored data", "runs", ids)
+	}
+}
+
+// chainAfter decides the chained jobs (and, for split starts, the copies)
+// after runs the console ended itself: a single run chains once as before,
+// a split start once its last part ended (L-14, L-N20, M-N3).
+func (s *Scheduler) chainAfter(ctx context.Context, ids []int64) {
+	for _, id := range ids {
+		if queued, err := s.store.chainAfterRun(ctx, id); err != nil {
+			s.log.Error("chain after run", "run", id, "err", err)
+		} else if len(queued) > 0 {
+			s.log.Info("chained jobs queued", "after", id, "runs", queued)
+		}
+	}
+}

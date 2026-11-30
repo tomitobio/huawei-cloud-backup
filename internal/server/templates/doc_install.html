@@ -1,0 +1,213 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Installing the server</h1>
+<p class="lead">The console runs on Linux (Debian, Ubuntu, AlmaLinux, Rocky Linux) with PostgreSQL. Each organization runs its own console on its own network.</p>
+
+<h2>Requirements</h2>
+<ul>
+  <li>A Linux VM or server: 2 vCPU, 2–4 GB RAM, 20 GB disk is plenty for hundreds of agents (backup data is not stored on it).</li>
+  <li>PostgreSQL 13 or newer (local or on another server).</li>
+  <li>Network: agents must reach the console on TCP <b>8443</b> (HTTPS). Agents must also reach the storage directly.</li>
+</ul>
+
+<h2>Choose how to install</h2>
+<table>
+  <tr><th>Way</th><th>Best for</th><th>Needs</th></tr>
+  <tr><td><b>1. Ready-made VM image</b> (OVA, qcow2, VHDX)</td><td>Fastest: import, start, sign in</td><td>VMware, Proxmox/KVM or Hyper-V; no internet access needed</td></tr>
+  <tr><td><b>2. Appliance ISO</b></td><td>A new VM or a physical server, unattended installation</td><td>internet access during the installation (Debian packages)</td></tr>
+  <tr><td><b>3. Install script</b></td><td>An existing Debian, Ubuntu, AlmaLinux or Rocky Linux server</td><td>root and internet access</td></tr>
+  <tr><td><b>4. Packages by hand</b></td><td>Your own PostgreSQL, configuration management, no internet access</td><td>the server package from the release</td></tr>
+  <tr><td><b>5. Docker</b> (container image)</td><td>A Docker host, NAS or homelab you already run</td><td>Docker with the compose plugin; internet access to pull the image</td></tr>
+</table>
+
+<h2>Downloads</h2>
+<p>Every release is on <a href="https://github.com/Max-Zit/backupzit/releases" target="_blank" rel="noopener">github.com/Max-Zit/backupzit/releases</a>. These links always point to the newest release:</p>
+<table>
+  <tr><th>File</th><th>What</th></tr>
+  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/backupzit-appliance.ova">backupzit-appliance.ova</a></td><td>VM image for VMware ESXi, Workstation, VirtualBox</td></tr>
+  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/backupzit-appliance.qcow2">backupzit-appliance.qcow2</a></td><td>VM image for Proxmox VE and KVM</td></tr>
+  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/backupzit-appliance-vhdx.zip">backupzit-appliance-vhdx.zip</a></td><td>VM image for Hyper-V (unzip; generation 1)</td></tr>
+  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/backupzit-appliance.iso">backupzit-appliance.iso</a></td><td>appliance installer ISO</td></tr>
+  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh">install.sh</a></td><td>install script for an existing Linux server</td></tr>
+  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/SHA256SUMS">SHA256SUMS</a></td><td>checksums of the images and the ISO</td></tr>
+</table>
+<p>The packages (<code>backupzit-server_X_amd64.deb</code>, <code>backupzit-server-X.x86_64.rpm</code>, agents) are listed on the release page. The images are about 1.5 GB each. Check a download with <code>sha256sum -c SHA256SUMS --ignore-missing</code> (Linux) or <code>Get-FileHash file -Algorithm SHA256</code> (Windows).</p>
+<p>To check that the checksums themselves come from BackupZit, verify the signature <code>SHA256SUMS.sig</code> with the release key first (OpenSSL 3); <code>release-files.sha256</code> and <code>release-files.sha256.sig</code> do the same for <code>install.sh</code>, <code>build-winpe.ps1</code> and the recovery ISO.</p>
+<pre>printf -- '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA+ad/LUTVtGXwVv4qyca7QgmSErAbXTFmje1iWyFlmGo=\n-----END PUBLIC KEY-----\n' &gt; backupzit-release.pem
+base64 -d SHA256SUMS.sig &gt; SHA256SUMS.sig.bin
+openssl pkeyutl -verify -pubin -inkey backupzit-release.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
+sha256sum -c SHA256SUMS --ignore-missing</pre>
+
+<h2>1. Ready-made VM image</h2>
+<p>A finished appliance (Debian, PostgreSQL, the console, automatic security updates) that starts in under a minute and needs no internet access:</p>
+<table>
+  <tr><th>Hypervisor</th><th>How</th></tr>
+  <tr><td>VMware ESXi</td><td>Host client: <i>Create / Register VM → Deploy a virtual machine from an OVF or OVA file</i>, choose <code>backupzit-appliance.ova</code>. vSphere: <i>Deploy OVF Template</i>. Workstation and VirtualBox: <i>File → Open / Import</i>.</td></tr>
+  <tr><td>Proxmox VE</td><td>Copy <code>backupzit-appliance.qcow2</code> to the node, create a VM without a disk (2 vCPU, 2–4 GB RAM, VirtIO network), then<br><code>qm importdisk &lt;vmid&gt; backupzit-appliance.qcow2 local-lvm</code><br>attach the imported disk as SCSI, make it the boot disk and enable the QEMU guest agent.</td></tr>
+  <tr><td>Hyper-V</td><td>Unzip <code>backupzit-appliance-vhdx.zip</code>, then <i>New → Virtual Machine</i>, <b>generation 1</b>, 2–4 GB RAM, <i>Use an existing virtual hard disk</i>: the VHDX.</td></tr>
+</table>
+<p>Start the VM. Its screen shows the address of the web console and the initial password of <b>admin</b> (see <a href="#first">First sign-in</a>). Give the VM 2 vCPU and 2–4 GB RAM; you can enlarge the 16 GB disk at any time — the appliance takes the new space into use at its next start (the root file system grows while running). At the first start every copy creates its own SSH keys, database password and secrets key, so one image can be deployed many times. The network adapter gets its address by DHCP.</p>
+
+<h2>2. Appliance ISO</h2>
+<p>The <b>appliance ISO</b> installs everything without questions: Debian, PostgreSQL, the console and automatic security updates.</p>
+<ol>
+  <li>Create a VM (or use a server) with 2 vCPU, 2–4 GB RAM and a 16 GB or larger disk. Use VirtIO or the hypervisor's default devices, BIOS or UEFI.</li>
+  <li>Boot it from <code>backupzit-appliance.iso</code>. After 5 seconds the installation starts by itself, <b>erases the first disk</b> and installs. It downloads the operating system packages, so the server needs internet access during installation. This takes about 10–20 minutes, and the server then restarts.</li>
+  <li>The server's screen shows the address of the web console and the initial password of <b>admin</b>. Open the address, sign in and change the password.</li>
+</ol>
+<h3>The appliance (image or ISO)</h3>
+<p>The appliance has two separate accounts:</p>
+<ul>
+  <li><b>admin</b> in the web console (<code>https://&lt;address&gt;:8443</code>) for everyday work. Its initial password is shown on the server's screen after the first start; change it under <b>My account</b>.</li>
+  <li><b>bzadmin</b> on the server itself (its screen in the hypervisor console, or SSH), initial password shown on the server's screen (random for each appliance since 0.56; before, <code>backupzit</code>). You must change it at the first sign-in; the user can use <code>sudo</code>. Root cannot sign in.</li>
+</ul>
+<p>Updates of BackupZit and of the operating system are managed from the console (see below). VMware Tools and the QEMU guest agent are included, so hypervisors show the appliance's address.</p>
+<h3 id="setup-menu">Setup menu on the server's screen</h3>
+<p>When bzadmin signs in on the server's own screen (not over SSH), a menu opens:</p>
+<table>
+  <tr><th>Item</th><th>What it does</th></tr>
+  <tr><td>1 Network</td><td>DHCP or a static address with prefix length (e.g. <code>192.168.1.20/24</code>), gateway and up to three DNS servers. With DHCP the DNS servers come from the DHCP server; to use your own with DHCP, set them later under Settings → Network.</td></tr>
+  <tr><td>2 Server name</td><td>The host name (letters, digits and -).</td></tr>
+  <tr><td>3 SSH</td><td>Switch the SSH server on or off and change its port. The ports of the console (80, 443, 8443), PostgreSQL (5432) and instant recovery (111, 2049) cannot be used.</td></tr>
+  <tr><td>4 Reset the password of "admin"</td><td>For a forgotten web console password; also lifts sign-in blocks. The screen then stops showing the generated initial password (it also does once admin's password is changed in the web console, from the next start).</td></tr>
+  <tr><td>5 Lift sign-in blocks and web console limits</td><td>When too many failed sign-ins blocked an address, or the web console is limited to addresses you can no longer use (see <a href="/docs/security#web-access">Security</a>).</td></tr>
+  <tr><td>6–8</td><td>Restart the web console, reboot or shut down the server.</td></tr>
+  <tr><td>9 Time zone</td><td>The appliance starts in UTC. Set your zone, e.g. <code>Europe/Belgrade</code>: the console shows all times, runs the schedules and reads restore points (also the point in time of a database restore) in it. The console restarts to use it.</td></tr>
+  <tr><td>0 Command line</td><td>Leaves the menu. Open it again with <code>sudo backupzit-server --setup</code> (also over SSH).</td></tr>
+</table>
+<p>The same network, server name, SSH and time zone settings are under <b>Settings → Network</b> in the web console (administrators only). There, a static address whose gateway does not answer within half a minute is undone automatically, so a typo cannot cut the appliance off the network; if the console still cannot be reached, use the menu on the server's screen, which works even with SSH off.</p>
+<p>Agents remember the console's certificate, not its address. If they reach the console by its IP address and the address changes, point them at the new one with <code>backupzit-agent set-server</code> (see <a href="/docs/agents#new-address">Agents</a>), or use a DNS name from the start. With DHCP, reserve the appliance's address in the DHCP server so it does not change.</p>
+<p>The appliance's SSH server offers only AES-GCM/CTR ciphers and SHA-2 MACs (no chacha20-poly1305 or 64-bit MACs, which vulnerability scanners report as weak). It allows no tunnels (port, agent or X11 forwarding) through the appliance and three password tries per connection.</p>
+
+<h2>3. Install script</h2>
+<p>On an existing server with <b>Debian 12+, Ubuntu 22.04+, AlmaLinux or Rocky Linux 9+</b> (x86-64), as root:</p>
+<pre>curl -fsSL https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh | sudo sh</pre>
+<p>The script installs PostgreSQL, downloads the newest release, <b>checks its signature</b> with the BackupZit release key and the package checksum, installs the console, creates the database with a random password, writes <code>/etc/backupzit/server.env</code>, switches on automatic security updates, opens port 8443 in firewalld or ufw if they are active, starts the console and prints its address and the initial admin password. Options (after <code>sh -s --</code>):</p>
+<table>
+  <tr><th>Option</th><th>Effect</th></tr>
+  <tr><td><code>--version 0.32.0</code></td><td>install this release instead of the newest</td></tr>
+  <tr><td><code>--db postgres://user:pw@host:5432/db</code></td><td>use an existing PostgreSQL database instead of a local one</td></tr>
+  <tr><td><code>--hosts backup.example.local,10.0.0.10</code></td><td>names and addresses for the console's certificate (default: the server's address and name)</td></tr>
+  <tr><td><code>--no-auto-updates</code></td><td>leave automatic security updates as they are</td></tr>
+</table>
+<p>Example: <code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>. Running the script again on an installed console updates BackupZit and keeps the configuration and data. To read the script before running it, download it first: <code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>.</p>
+
+<h2>4. Packages by hand</h2>
+<h3>Debian / Ubuntu</h3>
+<pre>apt install postgresql
+apt install ./backupzit-server_*.deb</pre>
+<h3>AlmaLinux / Rocky Linux</h3>
+<pre>dnf install postgresql-server &amp;&amp; postgresql-setup --initdb &amp;&amp; systemctl enable --now postgresql
+dnf install ./backupzit-server-*.rpm</pre>
+<p>On AlmaLinux and Rocky Linux, change <code>ident</code> to <code>scram-sha-256</code> for the 127.0.0.1 and ::1 lines in <code>/var/lib/pgsql/data/pg_hba.conf</code> and restart PostgreSQL, so the console can sign in with a password.</p>
+
+<h3>Create the database</h3>
+<pre>sudo -u postgres psql -c "SET password_encryption = 'scram-sha-256'; CREATE USER backupzit WITH PASSWORD 'choose-a-strong-password'"
+sudo -u postgres psql -c "CREATE DATABASE backupzit OWNER backupzit"</pre>
+<p>Put the connection string into <code>/etc/backupzit/server.env</code>:</p>
+<pre>BACKUPZIT_DB=postgres://backupzit:choose-a-strong-password@localhost:5432/backupzit?sslmode=disable
+BACKUPZIT_PUBLIC_URL=https://backup.example.local:8443
+BACKUPZIT_TLS_HOSTS=backup.example.local,10.0.0.10</pre>
+<pre>systemctl start backupzit-server</pre>
+
+<h2 id="docker">5. Docker</h2>
+<p>The console is also available as a container image, <code>ghcr.io/max-zit/backupzit</code>, built from the same signed server package as the other ways and run together with PostgreSQL by Docker Compose. Download <a href="https://github.com/Max-Zit/backupzit/tree/main/packaging/docker">docker-compose.yml and .env.example</a> into a folder, copy <code>.env.example</code> to <code>.env</code>, set a database password (letters and digits) and the console's address, then:</p>
+<pre>docker compose up -d
+docker compose exec backupzit backupzit-server --initial-password</pre>
+<p>Open <code>https://&lt;host&gt;:8443</code> and sign in as <code>admin</code> with that password. The database and the console's data (secrets key, certificate, agent installers) live in the volumes <code>db</code> and <code>data</code>; back up both, or use <a href="#console-backup">the console backup</a>. Agents are installed on the computers as usual and connect to the host's port 8443. For a local disk target, mount a host folder into the container (see the comment in the file) and use the path inside the container.</p>
+<p><b>Updates:</b> the console checks for new versions and shows them under Settings → Updates with the commands to run in the folder of the file: <code>docker compose pull</code> and <code>docker compose up -d</code> (the tag <code>latest</code> follows the official releases, <code>testing</code> the release candidates; set <code>BACKUPZIT_TAG</code> in <code>.env</code> to stay on one version). Before a new version changes the database, it keeps a copy of the console in <code>pre-upgrade</code> in the data volume (the last three). To go back: set <code>BACKUPZIT_TAG</code> to the previous version, run <code>docker compose run --rm backupzit --restore-pre-upgrade &lt;folder&gt;</code> with the folder of the copy, then <code>docker compose up -d</code>. Agents are updated from the console as always. In the container, the settings of the appliance (network, operating system updates, SSH) are not shown: they belong to the Docker host.</p>
+<p id="docker-logs"><b>Logs:</b> <code>docker compose logs -f backupzit</code> shows the console's log. The same log is kept as <code>logs/server.log</code> in the data volume and is part of the download under <a href="/settings/diagnostics">Settings → Diagnostics</a>. The image has no shell; <code>docker compose run --rm backupzit --restore-pre-upgrade list</code> shows the copies made before updates, newest first.</p>
+
+<h2 id="first">First sign-in</h2>
+<p>Open <code>https://&lt;server&gt;:8443</code>. The initial administrator is <b>admin</b>; the password is in <code>/var/lib/backupzit/initial-admin-password.txt</code> (or set <code>BACKUPZIT_ADMIN_PASSWORD</code> before the first start). Change it after signing in. To reset a forgotten password on the server:</p>
+<pre>set -a; . /etc/backupzit/server.env; set +a
+backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
+
+<h2>The certificate</h2>
+<p>On first start the console creates a self-signed certificate. Your browser will warn about it once; agents do not rely on certificate authorities at all — they <b>pin the certificate fingerprint</b> shown on the <a href="/agents">Agents</a> page when they enroll. That protects agents against a fake server even on an untrusted network.</p>
+<div class="callout warn"><p>Do not replace that certificate (<code>cert.pem</code>/<code>key.pem</code> in the data directory): agents enrolled earlier would refuse to connect until they are enrolled again. For browsers, add a trusted certificate as described below instead.</p></div>
+
+<h3>A trusted certificate for browsers</h3>
+<p>To avoid the browser warning, open <a href="/settings/certificate">Settings → Certificate</a>. The console then also answers at a DNS name, for example <code>https://backup.example.com</code> on port 443, with a trusted certificate. Agents keep using port 8443 and the pinned certificate, so they are not affected.</p>
+<ul>
+  <li><b>Upload a certificate</b> from your company CA or a public CA, also a wildcard certificate such as <code>*.example.com</code>. Paste the certificate (with its intermediate certificates) and the private key as PEM, or choose the files. The console checks that the key belongs to the certificate, that it is valid now and that it covers the DNS name. Without internal DNS, enter the console's IP address instead and use a certificate issued for that IP address (subject alternative name <code>IP:192.168.1.20</code>); give the console a fixed address then. You get an email 21 days before it expires.</li>
+  <li><b>Let's Encrypt</b>: free certificates, renewed automatically 30 days before they expire. Let's Encrypt has to verify that you control the name, in one of two ways:
+    <ul>
+      <li><b>DNS check via Cloudflare</b>, recommended for consoles that are not reachable from the internet. BackupZit creates a temporary TXT record with a Cloudflare API token. In Cloudflare, go to My Profile → API Tokens → Create Token, use the template <i>Edit zone DNS</i> and limit it to your zone.</li>
+      <li><b>HTTP check</b>: port 80 of the console must be reachable from the internet under the DNS name. This is rarely wanted for a backup server.</li>
+    </ul>
+    Try the setup first with <i>Use the Let's Encrypt test system</i>. Its certificates are not trusted by browsers, but it has no rate limits.</li>
+  <li><b>Serve port 80</b> redirects <code>http://</code> to <code>https://</code>.</li>
+</ul>
+<p>The DNS name must point to the console's IP address, usually through an A record in your internal DNS. The certificate files are kept in <code>/var/lib/backupzit/web</code>, and the key is readable only by the service. On Linux the service may use ports 80 and 443 (<code>CAP_NET_BIND_SERVICE</code>); open them in the firewall if browsers connect from other networks.</p>
+
+<h2>Firewall</h2>
+<table>
+  <tr><th>Port</th><th>From</th><th>To</th><th>Purpose</th></tr>
+  <tr><td>8443/tcp</td><td>agents, admins</td><td>console</td><td>agent API and web console</td></tr>
+  <tr><td>443/tcp, 80/tcp</td><td>admins</td><td>console</td><td>optional: web console with a trusted certificate, and the redirect to HTTPS</td></tr>
+  <tr><td>22/tcp</td><td>agents, console</td><td>SFTP storage</td><td>SFTP targets</td></tr>
+  <tr><td>443 or 9000/tcp</td><td>agents, console</td><td>S3 storage</td><td>S3 targets</td></tr>
+  <tr><td>445/tcp</td><td>agents, console</td><td>NAS / file server</td><td>SMB targets</td></tr>
+  <tr><td>8500/tcp</td><td>agents, console</td><td>hardened repository</td><td>hardened targets</td></tr>
+  <tr><td>443/tcp</td><td>agents, console</td><td>Azure / cloud storage</td><td>Azure Blob, AWS, Wasabi, Google Cloud …</td></tr>
+  <tr><td>636/tcp (389 with StartTLS)</td><td>console</td><td>domain controllers</td><td>LDAP / Active Directory sign-in</td></tr>
+  <tr><td>587/465/25</td><td>console</td><td>mail server</td><td>email notifications</td></tr>
+  <tr><td>443/tcp (22/tcp on the free license)</td><td>console, proxy agent</td><td>ESXi hosts, vCenter</td><td>VMware: inventory, snapshots, disk reads and restores</td></tr>
+  <tr><td>2049/tcp, 111/tcp+udp</td><td>ESXi hosts</td><td>proxy agent</td><td>VMware instant recovery (the agent serves the backup as an NFS datastore)</td></tr>
+  <tr><td>443/tcp</td><td>agent of a Microsoft 365 job</td><td>graph.microsoft.com, login.microsoftonline.com</td><td>Microsoft 365 backups</td></tr>
+  <tr><td>514/udp or tcp, 6514/tcp (TLS)</td><td>console</td><td>syslog server / SIEM</td><td>optional: audit log export (the port you enter)</td></tr>
+  <tr><td>443/tcp</td><td>console</td><td>github.com and its download servers</td><td>update checks and downloads from the default update source; agents get their updates from the console</td></tr>
+</table>
+<p>The console also connects to the storage itself to let you browse files inside disk images and VM backups (and download them), so it needs the same storage access as the agents.</p>
+
+<h2>Updating BackupZit</h2>
+<p>By default the console takes updates from the official BackupZit releases on GitHub (<code>https://github.com/Max-Zit/backupzit/releases</code>). Under <a href="/settings/updates">Settings → Updates</a> you can enter another <b>update source</b> instead — your own HTTPS mirror or a folder on the server. Whatever the source, every release must carry a valid BackupZit signature. The console checks every day for new releases and emails the administrators when one is available. To install it, click <b>Install</b>:</p>
+<p><b>Release candidates:</b> each version is first published as a <i>pre-release</i> and tested; only then does it become the official release, with the same files. The update source <code>https://github.com/Max-Zit/backupzit/releases/download/testing</code> always holds the newest candidate — use it only on a test console, as a candidate can still be replaced by a corrected one. Consoles with the default source only get approved releases.</p>
+<ol>
+  <li>The console checks the release signature and the package checksum, and refuses to start the update while a backup or restore is running; install it when they have finished.</li>
+  <li>A system service (<code>backupzit-update</code>, running as root) checks the signature again with the release keys built into BackupZit. Even a compromised console cannot get any other package installed.</li>
+  <li>It backs up the database (<code>pg_dump</code>), keeps the current program, installs the package and restarts the console.</li>
+  <li>If the new version does not answer within two minutes, the previous program and the database as it was are restored automatically. The result, with the log of the failed start, is shown on the Updates page, recorded in the audit log and emailed.</li>
+  <li>After a successful update the agents are updated too: each one installs the new version when it is idle. Turn this off on the same page if you prefer to update them yourself.</li>
+</ol>
+<p>The console is unavailable for about a minute. The database backups and previous programs of the last three updates are kept in <code>/var/lib/backupzit-update</code>.</p>
+<p id="update-banner"><b>Notice in the console:</b> users who may install updates (administrators) also see a new version at the top of every page, with <i>Install</i> (opens this Updates page) and <i>Release notes</i>. <b>×</b> hides it for that user for five days, in every browser; a still newer version shows it again at once. Other roles do not see it. On a Docker console the notice points to the commands for pulling the new image instead.</p>
+<p><b>Without internet access:</b> download the release files (<code>manifest.json</code>, <code>manifest.json.sig</code> and the server package) on another computer. Then upload them under <i>Install an update from files</i>, or copy them into a folder on the server and use that folder as the update source.</p>
+<p>You can still update with the package manager (<code>apt install ./backupzit-server_….deb</code>); the database is migrated when the new version starts.</p>
+
+<h2>Operating system updates</h2>
+<p>The same page (<a href="/settings/updates#os">Settings → Updates</a>) shows the operating system of the console server: how many updates are available, how many of them are security fixes, whether a restart is needed, and whether automatic security updates are on. The status is refreshed daily, or with <i>Check now</i>. You can:</p>
+<ul>
+  <li><b>Switch on automatic security updates</b> (recommended). The system's own tool installs only security fixes, daily: <code>unattended-upgrades</code> on Debian and Ubuntu, <code>dnf-automatic</code> on AlmaLinux and Rocky Linux.</li>
+  <li><b>Install all updates now</b>. Services such as PostgreSQL may restart briefly, and the console reconnects by itself.</li>
+  <li><b>Restart the server</b>, for example after a kernel update. The console refuses while backups or restores are running. Backups whose scheduled time passes during the restart start once the console is back.</li>
+</ul>
+<p>These tasks run through the same root service as console updates. They are recorded in the audit log, and the output of the last task is shown on the page.</p>
+
+<h2 id="console-backup">Backing up the console itself</h2>
+<p>Backups on your storage stay readable without the console, using the recovery sheets. To also get back the console itself after losing its server, switch on <a href="/settings/console">Settings → Console backup</a>. That includes jobs, schedules, agents, users, settings, run history and stored credentials. The console then backs itself up every day to a network storage target, into the folder <code>backupzit-console</code>.</p>
+<p>A console backup holds:</p>
+<ul>
+  <li>the whole database, exported table by table, so no particular <code>pg_dump</code> version is needed;</li>
+  <li>the secrets key that decrypts the stored credentials;</li>
+  <li>the console's certificate, which agents pin.</li>
+</ul>
+<p>It is encrypted with the target's recovery key and deduplicated. The newest backups are kept: 14 by default.</p>
+<p id="console-backup-page">On the page choose the <i>Storage target</i> (network storage only: SFTP, S3, SMB, Azure or a hardened repository; the backup goes into the folder <code>backupzit-console</code> there), the hour of the daily backup (<i>At</i>, console time) and how many backups to <i>Keep</i>. <i>Back up now</i> makes one at once. The page shows the last backup with its size and the repository address you need for a restore.</p>
+<h3>Restoring the console</h3>
+<ol>
+  <li>Install a new console with the same or a newer version, for example from the appliance ISO.</li>
+  <li>On the new server, as root, run the following. The credentials are the ones from the storage target's recovery sheet, and the repository address is shown on the Console backup page.
+<pre>systemctl stop backupzit-server
+set -a; . /etc/backupzit/server.env; set +a
+export BACKUPZIT_PASSWORD='&lt;recovery key&gt;'
+export BACKUPZIT_SFTP_PASSWORD='…' BACKUPZIT_SFTP_HOSTKEY='SHA256:…'   # or BACKUPZIT_S3_ACCESS_KEY/_SECRET_KEY, _SMB_PASSWORD, _AZURE_KEY, _HARDENED_KEY/_FINGERPRINT
+backupzit-server --restore-console --repo 'sftp://backup@nas:22/backups/backupzit-console'
+systemctl start backupzit-server</pre></li>
+  <li>Give the new server the old server's IP address or DNS name. The agents trust the restored certificate and reconnect by themselves.</li>
+</ol>
+<p>The restore replaces the new console's database with the backup and brings the database up to the installed version. <code>--snapshot ID</code> restores an older backup instead of the newest one.</p>
+<p>Also keep a copy of the <b>recovery sheets</b> and of <code>secrets.key</code> outside the server, for example in your password manager.</p>
+
+{{template "docpager" .}}
+</article></div>{{end}}

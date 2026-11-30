@@ -1,0 +1,75 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>REST API</h1>
+<p class="lead">Integrate BackupZit with RMM platforms, monitoring (PRTG, Zabbix, Nagios, Uptime Kuma …) and your own scripts.</p>
+
+<h2>Tokens</h2>
+<p>Create a token under <a href="/account#tokens">My account → API tokens</a>. Give it the lowest role that is enough — <b>Viewer</b> for monitoring, <b>Restore operator</b> to also start backups and restore tests. The token is shown once; send it in every request:</p>
+<pre>Authorization: Bearer bzt_...</pre>
+<p>Tokens can expire, can be revoked by their owner or an administrator (<a href="/users">Users</a>), and stop working when the owner is disabled. Actions done with a token appear in the audit log with the token's name. A new password set by an administrator also revokes the owner's tokens.</p>
+
+<h2>Endpoints</h2>
+<p>All responses are JSON. Base URL: <code>https://&lt;console&gt;:8443</code>.</p>
+<table>
+  <tr><th>Method and path</th><th>Role</th><th>Returns</th></tr>
+  <tr><td><code>GET /api/v1/status</code></td><td>Viewer</td><td>Overall health: agents online, failures and warnings in 24 h, active runs, unreviewed suspicious backups, <code>"ok": true|false</code></td></tr>
+  <tr><td><code>GET /api/v1/agents</code></td><td>Viewer</td><td>Agents with OS, version, online state and last contact</td></tr>
+  <tr><td><code>GET /api/v1/jobs</code>, <code>GET /api/v1/jobs/{id}</code></td><td>Viewer</td><td>Jobs with schedule, next run and last result</td></tr>
+  <tr><td><code>POST /api/v1/jobs/{id}/run</code></td><td>Restore operator</td><td>Starts the job now: <code>{"run_id": 123}</code> (202), or 409 if a run is already active</td></tr>
+  <tr><td><code>POST /api/v1/jobs/{id}/test</code></td><td>Restore operator</td><td>Starts a restore test of the job's newest backup</td></tr>
+  <tr><td><code>GET /api/v1/runs?job=&amp;agent=&amp;status=&amp;limit=</code></td><td>Viewer</td><td>Recent runs, newest first (default 100, max 1000)</td></tr>
+  <tr><td><code>GET /api/v1/runs/{id}</code></td><td>Viewer</td><td>One run with message, errors and statistics</td></tr>
+  <tr><td><code>GET /api/v1/report?period=&amp;from=&amp;to=&amp;agent=&amp;job=</code></td><td>Viewer</td><td>The <a href="/docs/monitoring">report</a> for a period: totals, success rate and per-job details</td></tr>
+  <tr><td><code>GET /api/v1/targets</code></td><td>Viewer</td><td>Storage targets (without credentials)</td></tr>
+  <tr><td><code>GET /api/v1/agents/{id}</code></td><td>Viewer</td><td>One agent</td></tr>
+  <tr><td><code>POST /api/v1/agents/{id}/log</code></td><td>Backup operator</td><td>Asks the agent for its log: <code>{"run_id": 124}</code>; read it with the next endpoint once the agent has sent it (agents 0.38.0 or newer)</td></tr>
+  <tr><td><code>GET /api/v1/runs/{id}/log</code></td><td>Backup operator</td><td>The log an agent sent: <code>{"log": "..."}</code>, or 404 until it arrives</td></tr>
+  <tr><td><code>POST /api/v1/runs/{id}/cancel</code></td><td>Restore operator</td><td>Cancels a queued run or stops a running one: <code>{"state": "cancelled"}</code> or <code>"stopping"</code>; 409 if it has finished</td></tr>
+  <tr><td><code>POST /api/v1/jobs/{id}/enable</code>, <code>/disable</code></td><td>Backup operator</td><td>Turns the job's schedule on or off; with four-eyes approval on, disabling works only in the console (409)</td></tr>
+  <tr><td><code>GET /api/v1/storage</code></td><td>Viewer</td><td>Space used per storage target, the capacity and free space when known, the growth per day and the days until full</td></tr>
+  <tr><td><code>GET /api/v1/metrics</code></td><td>Viewer</td><td>Metrics in the Prometheus text format (see below)</td></tr>
+  <tr><td><code>POST /api/v1/runs/{id}/restore</code></td><td>Restore operator</td><td>Restores files of a backup run with an agent: body <code>{"target": "D:/Restore"}</code> or <code>{"original": true}</code>, optionally <code>"paths"</code>, <code>"agent_id"</code> and <code>"verify": true</code>; returns <code>{"run_id": 125}</code></td></tr>
+  <tr><td><code>GET /api/v1/openapi.json</code></td><td>no token</td><td>The OpenAPI 3 specification of this API, for tools and client generators (also in the repository: <code>internal/server/openapi.json</code>)</td></tr>
+</table>
+<p>Periods: <code>today</code>, <code>yesterday</code>, <code>last7</code>, <code>last30</code>, <code>last90</code>, <code>thisweek</code>, <code>lastweek</code>, <code>thismonth</code>, <code>lastmonth</code>, or <code>custom</code> with <code>from=2026-09-01&amp;to=2026-09-30</code>.</p>
+<p>Errors return <code>{"error": "..."}</code> with 400 (bad request), 401 (missing, invalid or expired token), 403 (role too low), 404 (not found), 409 (not possible now: the job is already running, the agent is too old for the request, or four-eyes approval is on), 429 (too many failed token attempts from the address; wait until the block ends) or 500 (internal error; see the console's log).</p>
+
+<h2>Examples</h2>
+<h3>curl</h3>
+<pre>curl -sk -H "Authorization: Bearer $BZ_TOKEN" https://backup.example.local:8443/api/v1/status
+curl -sk -X POST -H "Authorization: Bearer $BZ_TOKEN" https://backup.example.local:8443/api/v1/jobs/7/run</pre>
+<h3>PowerShell</h3>
+<pre>$h = @{ Authorization = "Bearer $env:BZ_TOKEN" }
+$s = Invoke-RestMethod -Uri https://backup.example.local:8443/api/v1/status -Headers $h -SkipCertificateCheck
+if (-not $s.ok) { Write-Warning "BackupZit needs attention: $($s.failed_24h) failed backups" }</pre>
+<p>Use <code>-k</code> / <code>-SkipCertificateCheck</code> only with the console's self-signed certificate on a trusted network, or install the console certificate on the monitoring host.</p>
+<h3>Monitoring check</h3>
+<p>Poll <code>/api/v1/status</code> every few minutes and alert when <code>ok</code> is false. For per-job checks use <code>/api/v1/jobs</code> and alert when <code>last_status</code> is <code>failed</code> or <code>last_finished</code> is older than expected.</p>
+<p>Jobs with an RPO also return <code>rpo_hours</code>, <code>rpo_met</code> and <code>last_good_backup</code>; agents return <code>max_runs</code> (jobs at once). The metric <code>backupzit_job_rpo_met</code> is 1 for a job within its RPO and 0 for one that missed it.</p>
+<h3>Prometheus and Grafana</h3>
+<p><code>/api/v1/metrics</code> returns the state in the Prometheus text format: agents online, active runs, failures and warnings of the last 24 hours, suspicious backups, and per agent, job and storage target <code>backupzit_agent_online</code>, <code>backupzit_job_last_status</code> (0 success, 1 warning, 2 failed), <code>backupzit_job_last_success_timestamp_seconds</code>, <code>backupzit_storage_used_bytes</code> and <code>backupzit_storage_free_bytes</code>. A scrape job with a Viewer token:</p>
+<pre>- job_name: backupzit
+  scheme: https
+  metrics_path: /api/v1/metrics
+  authorization:
+    credentials: bzt_...
+  static_configs:
+    - targets: ['backup.example.local:8443']</pre>
+<table id="metrics">
+  <tr><th>Metric</th><th>Labels</th><th>Meaning</th></tr>
+  <tr><td><code>backupzit_info</code></td><td><code>version</code></td><td>always 1; the console version</td></tr>
+  <tr><td><code>backupzit_agents</code></td><td><code>state</code> (online, offline)</td><td>number of agents</td></tr>
+  <tr><td><code>backupzit_runs_active</code></td><td></td><td>runs queued or running</td></tr>
+  <tr><td><code>backupzit_runs_24h</code></td><td><code>status</code> (failed, warning, all)</td><td>runs of the last 24 hours</td></tr>
+  <tr><td><code>backupzit_suspicious_backups</code></td><td></td><td>suspicious backups not reviewed yet</td></tr>
+  <tr><td><code>backupzit_agent_online</code></td><td><code>agent_id</code>, <code>agent</code>, <code>version</code></td><td>1 if the agent polled the console recently</td></tr>
+  <tr><td><code>backupzit_agent_last_seen_timestamp_seconds</code></td><td><code>agent_id</code>, <code>agent</code></td><td>when the agent last polled</td></tr>
+  <tr><td><code>backupzit_job_enabled</code></td><td><code>job_id</code>, <code>job</code>, <code>kind</code>, <code>agent</code></td><td>1 if the job runs on its schedule</td></tr>
+  <tr><td><code>backupzit_job_last_status</code></td><td>as above</td><td>last finished run: 0 success, 1 warning, 2 failed</td></tr>
+  <tr><td><code>backupzit_job_last_success_timestamp_seconds</code></td><td>as above</td><td>last backup with success or warnings</td></tr>
+  <tr><td><code>backupzit_job_rpo_met</code></td><td>as above, <code>rpo_hours</code></td><td>1 within the RPO, 0 missed (jobs with an RPO)</td></tr>
+  <tr><td><code>backupzit_storage_used_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>space the repositories take</td></tr>
+  <tr><td><code>backupzit_storage_free_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>free space, when the storage reports it</td></tr>
+</table>
+<p>Alert, for example, when <code>time() - backupzit_job_last_success_timestamp_seconds &gt; 2*86400</code> (no good backup for two days).</p>
+{{template "docpager" .}}
+</article></div>{{end}}

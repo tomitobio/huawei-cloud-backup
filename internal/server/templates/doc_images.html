@@ -1,0 +1,47 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Disk images &amp; bare-metal recovery</h1>
+<p class="lead">An image backup captures a whole disk — partition table, boot partitions, system and data — so a machine can be brought back on an empty or new disk exactly as it was.</p>
+<div class="callout"><p>Disk image backup is available for <b>Windows</b> machines (NTFS volumes, GPT and MBR disks). For Linux machines use a <a href="/docs/linux-system">Linux system</a> job.</p></div>
+
+<h2>Creating an image job</h2>
+<ol>
+  <li>In <a href="/jobs">Backup jobs</a> choose <b>Disk image</b>.</li>
+  <li>The agent reports its disks automatically. Choose <b>All disks</b> to image every internal disk of the machine in one job, or tick a single disk — whole, or only some partitions (e.g. skip a large data partition that a file job already covers).</li>
+  <li>Set retention and schedule as for any job; a weekly image plus daily file backups is a common combination.</li>
+</ol>
+<h3 id="all-disks">All disks</h3>
+<p>An <b>All disks</b> job backs up every internal disk with a partition table into one backup, also disks added later. All volumes of all disks are read from one VSS snapshot, so the disks are consistent with each other (e.g. a database on D: with its logs on E:). USB and SD disks, mounted VHD/VHDX files and removable media are left out — an external backup disk must not image itself; choose such a disk on its own if you need it. The run page lists every disk with its partitions; files can be browsed and restored from each. Restoring writes one disk at a time: in the restore form choose the <b>Disk of the backup</b> and the target disk, then repeat for the next disk (for bare metal: restore the system disk first, from the recovery ISO). The agent must be 0.33.7 or newer; an older one reports that it has to be updated.</p>
+<p>Only used blocks are read (NTFS allocation map), the image is taken from a VSS snapshot so the running system is consistent, and unchanged blocks are deduplicated against earlier images — the second image of the same machine usually uploads only a few percent.</p>
+
+<h2>Restoring an image to a disk</h2>
+<p>On the image backup run, use <b>Restore this image to a disk</b>:</p>
+<ul>
+  <li><b>Restore on agent</b> — the Windows machine that has the target disk. This can be a running machine with a spare disk, or a machine booted from the recovery ISO; the disk Windows is running from cannot be chosen, so restoring the system disk of a machine needs the recovery ISO.</li>
+  <li><b>Target disk</b> — must reach at least the end of the original disk's last partition (partitions are recreated with their original sizes, not shrunk) and have the same sector size (512 or 4096 bytes). <b>All data on it is destroyed.</b></li>
+  <li><b>Leave the disk offline afterwards</b> — tick this when the original disk is in the same machine, so Windows does not change the disk IDs of the copy.</li>
+</ul>
+<p>GPT and MBR disks, EFI and BIOS boot are supported. The partition layout and IDs are recreated, so the restored disk boots as before.</p>
+
+<h2>Bare-metal recovery with the recovery ISO</h2>
+<ol>
+  <li>Build the Windows recovery ISO once (see <a href="/docs/restore#recovery-iso">Recovery ISOs</a>; Windows PE may not be redistributed), or download it from <a href="/recovery">Recovery media</a> if it was copied into the console. Write it to a USB stick (Rufus in <b>ISO</b> mode, so you can add the folder below) or attach it to a virtual machine.</li>
+  <li>Optionally create a <b>recovery code</b> and download <code>recovery.json</code>; copy it to a <code>backupzit</code> folder on the stick so the machine connects without typing.</li>
+  <li>Boot the machine to restore from the stick. It starts the agent in recovery mode and connects to the console (or asks for the server address and recovery code).</li>
+  <li>The machine appears as a <span class="badge">recovery</span> agent with its disks.</li>
+  <li>Open the image backup in Activity, choose <b>Restore this image to a disk</b>, select the recovery agent and its disk, confirm.</li>
+  <li>When the run is finished, remove the stick and reboot.</li>
+</ol>
+<h2>Restoring to different hardware</h2>
+<p>Windows starts only with a driver for the disk controller it boots from, and Windows Setup disables the drivers it did not need. An image of a PC with an Intel controller therefore stops with <i>INACCESSIBLE_BOOT_DEVICE</i> on an AMD board, an NVMe drive, in Hyper-V or in a Proxmox VM. Tick <b>Restore to different hardware</b> in the restore form and BackupZit prepares the restored Windows after writing the image:</p>
+<ol>
+  <li>The drivers for common disk controllers that are part of Windows start at boot again: AHCI/SATA, NVMe, Intel RST, LSI/Broadcom/Dell PERC SAS and RAID, HPE Smart Array, Hyper-V and VMware.</li>
+  <li>Additional drivers are added with DISM: the drivers on the recovery ISO (it carries the VirtIO drivers for Proxmox/KVM) and the folders you enter under <b>Additional drivers</b> — e.g. the storage and network drivers of the new mainboard, extracted to a USB stick (<code>E:\Drivers</code>; subfolders are searched).</li>
+  <li>The boot files are rebuilt for the new machine (<code>bcdboot</code>).</li>
+</ol>
+<p>The run page lists the drivers enabled and added. Windows detects the remaining new devices at the first start; activation may ask to be repeated on new hardware. Restoring between UEFI and legacy BIOS is not possible — the target must boot the same way as the original.</p>
+<p><b>Physical PC or server to Proxmox VE:</b> create a VM with OVMF (UEFI) for GPT disks or SeaBIOS for MBR disks, a VirtIO SCSI disk at least as large as the original and a VirtIO network card, attach the recovery ISO, and restore with <i>Restore to different hardware</i>. The recovery ISO sees VirtIO disks and network cards itself.</p>
+
+<h2>Restoring to a virtual machine</h2>
+<p>Create an empty VM disk at least as large as the original, boot the VM from the recovery ISO and follow the steps above. This is also the easiest way to test that your images really boot.</p>
+{{template "docpager" .}}
+</article></div>{{end}}

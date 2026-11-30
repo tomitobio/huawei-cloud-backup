@@ -1,0 +1,130 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Hyper-V virtuele machines</h1>
+<p class="lead">BackupZit maakt back-ups van virtuele Hyper-V-machines via de agent op de Hyper-V-host; in de VM's wordt niets geïnstalleerd. Windows- en Linux-gasten worden vastgelegd terwijl ze blijven draaien. U kunt ze herstellen als nieuwe VM of in plaats van het origineel.</p>
+
+<h2>Instellen</h2>
+<ol>
+  <li>Installeer de MSI van de <b>Windows-agent</b> vanuit <a href="/agents">Agents</a> op de Hyper-V-host en registreer hem. Ondersteunde hosts: Windows Server 2016 of nieuwer met de Hyper-V-rol, of Windows 10/11 met Hyper-V. Installeer in een cluster de agent op elke host.</li>
+  <li>Binnen een minuut verschijnt de host op de pagina Agents met het label <b>Hyper-V · N VMs</b>.</li>
+  <li>Selecteer in <a href="/jobs">Back-uptaken</a> die agent en kies <b>Virtuele machines (Proxmox VE, Hyper-V, VMware)</b>. Kies daarna:
+    <ul>
+      <li><b>Alle VM's (en containers) op de host</b>, wat ook later gemaakte VM's omvat;</li>
+      <li><b>Alle VM's op de host behalve de aangevinkte</b>, bijv. zonder de VM van de BackupZit-console; later gemaakte VM's worden ook meegenomen;</li>
+      <li>afzonderlijke VM's, door ze aan te vinken.</li>
+    </ul>
+  </li>
+</ol>
+<p>De agent werkt via de eigen interfaces van Hyper-V: de Hyper-V PowerShell-module en de Windows Virtual Disk API. De console slaat geen Hyper-V-inloggegevens op.</p>
+
+<h2>Hoe een VM wordt geback-upt</h2>
+<ol>
+  <li>Er wordt een tijdelijk <b>herstelcontrolepunt</b> (<code>backupzit_…</code>) gemaakt. Dat is het type controlepunt dat Hyper-V voor back-uptoepassingen biedt. Hyper-V vraagt de gast zich voor te bereiden:
+    <ul>
+      <li>Windows-gasten legen de buffers van hun toepassingen via VSS.</li>
+      <li>Linux-gasten bevriezen hun bestandssystemen, als de Hyper-V-daemons zijn geïnstalleerd (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
+    </ul>
+    Kan de gast geen van beide, dan wordt het controlepunt crash-consistent gemaakt. De runpagina toont welk type is gebruikt.</li>
+  <li>Het herstelcontrolepunt schakelt <b>Resilient Change Tracking</b> (RCT) in voor de schijven van de VM; u ziet <code>.rct</code>- en <code>.mrt</code>-bestanden ernaast. De eerste back-up leest de volledige schijven. Daarna meldt RCT welke blokken sinds de vorige back-up zijn gewijzigd, en <b>alleen die worden gelezen</b>. Een vergrote schijf (bijvoorbeeld met <code>Resize-VHD</code>) wordt op dezelfde manier gelezen: de gewijzigde blokken en de nieuwe ruimte. Een verkleinde schijf wordt één keer helemaal gelezen.</li>
+  <li>De schijven worden in de staat van het controlepunt gelezen, via de Virtual Disk API, in blokken van 1 MiB. Dat omvat VHDX- en VHD-bestanden, inclusief ketens van eerdere controlepunten. Lege blokken worden niet opgeslagen, en blokken die al in de repository staan worden niet opnieuw geüpload. Dit is de standaardblokgrootte; een taak kan in plaats daarvan 256 of 512 KiB gebruiken (zie <a href="/docs/jobs#compression">Taken</a>).</li>
+  <li>Het controlepunt wordt verwijderd en Hyper-V voegt het op de achtergrond samen.</li>
+  <li>De configuratie van de VM wordt met de back-up opgeslagen: generatie, CPU, geheugen, netwerkadapters (switch, VLAN, MAC-adres), schijfcontrollers, secure boot en TPM.</li>
+</ol>
+<p>Ook uitgeschakelde VM's krijgen een herstelcontrolepunt (agent 0.58), zodat wijzigingsregistratie alleen leest wat sinds hun vorige back-up is gewijzigd, ook zolang ze uitgeschakeld blijven; waar Hyper-V er geen kan maken (bijvoorbeeld bij Replica-VM's), worden hun schijven direct gelezen. Op hosts zonder herstelcontrolepunten wordt een gewoon controlepunt gemaakt (waar mogelijk een productiecontrolepunt, anders crash-consistent) en leest elke back-up de volledige schijven.</p>
+<p id="checkpoint-concurrency">Overlappende back-ups van dezelfde VM wachten op elke host op elkaar, zowel via de service als de opdrachtregel. Een back-up verwijdert alleen zijn eigen tijdelijke controlepunt. De agent verwijdert een achtergebleven controlepunt zodra de back-up ervan op een ander knooppunt klaar is (na een livemigratie), of wanneer het ouder is dan 48 uur (een back-up die door een crash of stroomuitval is onderbroken). Alle overlappende back-upprocessen moeten bijgewerkte programma’s gebruiken.</p>
+<p id="leftovers"><b>Achtergebleven controlepunten.</b> De agent legt elk back-upcontrolepunt vast voordat hij het maakt en wist de vastlegging pas als het controlepunt weg is (na het verwijderen vraagt hij de controlepunten van de VM opnieuw op, tot drie pogingen in ongeveer tien minuten). Vastgelegde controlepunten worden na een crash of een mislukte verwijdering meteen verwijderd, bij het starten van de agent en elke 15 minuten, niet pas na 48 uur; een VM die een back-up gebruikt, blijft ongemoeid. Is de VM naar een ander knooppunt verplaatst, dan verwijdert de agent daar het controlepunt. Wordt een back-up geannuleerd terwijl Hyper-V het controlepunt nog maakt en duurt dat langer dan vijf minuten, dan kan Hyper-V het onder zijn standaardnaam toevoegen (de naam van de VM en de datum): de agent verwijdert dat ene herstelcontrolepunt zodra het verschijnt. Wat niet te verwijderen is, staat op het dashboard onder <i>Vraagt aandacht</i> met <b>Nu verwijderen</b> en wordt één keer gemeld.</p>
+<p id="appconsistent"><b>Alleen toepassingsconsistent.</b> Vink voor Active Directory, SQL Server, Exchange en andere databases <i>Toepassingsconsistente controlepunten vereisen</i> aan in de taak (ook in een taak voor een cluster). Een draaiende VM wordt dan alleen geback-upt vanuit een controlepunt dat de gast met VSS heeft voorbereid; mislukt dat, dan wordt de VM niet geback-upt en mislukt de run (met een melding) in plaats van een crashconsistent controlepunt te nemen. De andere VM's van de taak worden wel geback-upt en kunnen uit die run worden hersteld. Controleer de integratieservice <i>Backup (volume shadow copy)</i> in de VM-instellingen en VSS in de gast (<code>vssadmin list writers</code>). Vereist agents 0.48.0 of nieuwer; bij oudere agents mislukt de run met het verzoek ze bij te werken.</p>
+<p id="crash-ok"><b>Verwacht crashconsistent.</b> Gasten die zelf geen controlepunt kunnen voorbereiden (bijvoorbeeld oude Linux zonder de Hyper-V-daemons) kunt u in de taak opgeven onder <i>VM’s waarvoor crashconsistent volstaat</i>, op naam of patroon (<code>legacy-*</code>): hun crashconsistente controlepunt is dan geen waarschuwing, en de runpagina vermeldt nog steeds dat het crashconsistent was. <i>Toepassingsconsistente controlepunten vereisen</i> gaat voor. Vereist agents vanaf 0.53.0; oudere agents blijven waarschuwen.</p>
+<p id="vtpm"><b>vTPM en BitLocker.</b> Bij VM's van generatie 2 met een virtuele TPM bewaart de back-up ook de vTPM (het gaststatusbestand en de sleutelbeveiliging). Hersteld als nieuwe VM op dezelfde host, of op een host met het guardian-certificaat van de oorspronkelijke host, krijgt de VM zijn vTPM terug en vraagt BitLocker niet om de herstelsleutel. Op andere hosts krijgt de VM een nieuwe, lege vTPM en meldt het herstel dat; importeer daar eerst het <i>UntrustedGuardian</i>-certificaat van de oorspronkelijke host om dat te voorkomen. Herstellen over de bestaande VM behoudt zijn vTPM. Afgeschermde VM's (Host Guardian Service) worden niet ondersteund. Bewaar de BitLocker-herstelsleutels toch.</p>
+<p id="vtpm-integrity">De integriteitscontrole van de repository controleert ook de opgeslagen gaststatus. Controleer na het bijwerken bestaande repositories en kopieën; een update kan een al verwijderde gaststatus niet herstellen. Gebruik een intacte kopie of maak een nieuwe back-up als deze ontbreekt.</p>
+<p>Voorbeeld uit het testlab: een Linux-VM met een schijf van 3 GB. De eerste back-up las 3 GB. De volgende, na 64 MB nieuwe gegevens, las 96 MB.</p>
+<p>Op Windows 10/11 maakt Hyper-V een automatisch controlepunt wanneer een VM start, tenzij die optie in de VM-instellingen is uitgeschakeld. BackupZit kan met zulke controlepunten omgaan, maar voor servers wilt u automatische controlepunten uitschakelen (VM-instellingen → Controlepunten).</p>
+
+<h2 id="exclude-disks">Schijven weglaten</h2>
+<p id="exclude-disks-1">Dataschijven die op een andere manier worden geback-upt kunnen worden weggelaten: vermeld ze in de taak onder <b>Schijven uitsluiten</b>, één per regel, als bestandsnaampatroon (<code>*-data.vhdx</code>) of volledig pad (<code>D:\VMs\SQL01\data.vhdx</code>); hoofdletters maken niet uit. De pagina van de uitvoering toont de uitgesloten schijven van elke VM. Een als nieuwe VM teruggezette VM krijgt alleen de geback-upte schijven; bij terugzetten op dezelfde plek blijven de uitgesloten schijven ongewijzigd gekoppeld. Een VM waarvan alle schijven zijn uitgesloten, wordt niet geback-upt. Agents ouder dan 0.49 kunnen geen schijven uitsluiten, dus de console start zo’n taak niet op hen.</p>
+
+<h2>Een VM herstellen</h2>
+<p>Open de run van de VM-back-up (vanaf de taakpagina of <a href="/runs">Activiteit</a>) en gebruik <b>Een Hyper-V-VM herstellen</b>.</p>
+
+<h3>Als nieuwe VM naast het origineel</h3>
+<p>Maakt een tweede VM met nieuwe MAC-adressen, zodat die op hetzelfde netwerk als het origineel kan draaien. Standaard krijgt hij de naam van het origineel plus "restored" en de datum. Automatische controlepunten worden erop uitgeschakeld (Windows schakelt ze in voor nieuwe VM's), zodat het starten geen controlepuntbestanden achterlaat. Als de kopie naast het origineel draait en de BackupZit-agent bevat, zie <a href="/docs/agents#duplicate">Twee machines met één agent</a>.</p>
+<p>Netwerkinstellingen in de gast die aan een MAC-adres gebonden zijn, gelden niet voor de nieuwe adapters. Een voorbeeld is <code>match: macaddress</code> van netplan, dat Linux-cloud-images gebruiken.</p>
+
+<h3>In plaats van de originele VM</h3>
+<p>Vink <i>uitschakelen en de schijven vervangen</i> aan. BackupZit dan:</p>
+<ul>
+  <li>schakelt de bestaande VM uit;</li>
+  <li>voegt de controlepunten samen;</li>
+  <li>verwisselt de schijven voor de herstelde.</li>
+</ul>
+<p>De VM behoudt zijn ID, netwerkadapters en MAC-adressen, zodat taken, monitoring en het netwerk van de gast blijven werken.</p>
+<p id="restore-staging">Voordat de oorspronkelijke VM wordt gestopt of controlepunten worden samengevoegd, reconstrueert BackupZit alle schijven in een unieke submap <code>backupzit-restore-*</code> van de gekozen schijfmap (standaard de oorspronkelijke map). Voorbereidingsfouten laten de VM ongewijzigd. Oude schijven behouden hun paden; verwijder ze pas na controle van de herstelde VM. Een fout na het begin van de omschakeling kan handmatig herstel vereisen: de gereconstrueerde schijven blijven bewaard, de fout vermeldt hun map en instellingen en controlepunten worden niet automatisch teruggezet.</p>
+<p>Bestaat de originele VM niet meer, dan wordt hij opnieuw gemaakt, met een nieuwe Hyper-V-ID.</p>
+
+<h3>Opties</h3>
+<ul>
+  <li><b>Map voor de virtuele schijven</b>: de standaardmap van de host of een willekeurige map met VM-schijven. Een herstel ter plaatse zet de nieuwe schijven in een nieuwe submap <code>backupzit-restore-…</code> en laat de oude staan waar ze waren. Sinds 0.59 komen de schijven in een map die alleen het systeem, beheerders en Hyper-V-beheerders mogen wijzigen (op een SMB-share houdt hij de machtigingen van de share), en geen map onderweg kan tijdens het herstel worden hernoemd of vervangen; een koppeling onderweg wordt alleen gevolgd als ze van het systeem is, zoals <code>C:\ClusterStorage\Volume1</code>. Bestaat er al een map met de naam van de VM die andere gebruikers mogen wijzigen, dan komen de schijven in een nieuwe map <code>backupzit-restore-…</code> daarin.</li>
+  <li><b>De VM na het herstel starten</b>.</li>
+</ul>
+
+<h3>Wat een herstelde VM krijgt</h3>
+<ul>
+  <li>Virtuele switches worden op naam gekoppeld. Bestaat een switch niet op de host, dan blijft de adapter losgekoppeld.</li>
+  <li>Elke herstelde VM krijgt een nieuwe generatie-ID, zodat Active Directory-domeincontrollers het herstel veilig detecteren.</li>
+</ul>
+
+<h2 id="cluster">Failoverclusters</h2>
+<p>De VM's van een Hyper-V-failovercluster worden geback-upt met <b>één taak voor het hele cluster</b>. Drie stappen:</p>
+<h3>1. Installeer de agent op elk knooppunt</h3>
+<p>Installeer de Windows-agent op <b>elk knooppunt</b> van het cluster (niet in de VM's). Een VM wordt altijd geback-upt door de agent van het knooppunt waar hij op dat moment draait: de controlepunten en het bijhouden van wijzigingen van Hyper-V werken alleen daar. Zolang een VM op een knooppunt zonder agent draait, wordt hij niet geback-upt; zodra hij naar een knooppunt met agent gaat, weer wel.</p>
+<h3>2. De console herkent het cluster zelf</h3>
+<p>Voor het cluster hoeft niets te worden ingesteld, niet in BackupZit en niet in Windows. Elke agent (versie 0.47.0 of nieuwer) meldt het failovercluster van zijn knooppunt en welke VM's geclusterd zijn. Ongeveer een minuut na het installeren of bijwerken van de agents:</p>
+<ul>
+  <li>markeert de pagina <a href="/agents">Agents</a> elk knooppunt met <i>cluster NAAM</i>;</li>
+  <li>verschijnt het cluster in het taakformulier (volgende stap), met het aantal knooppunten.</li>
+</ul>
+<p>Knooppunten die later aan het cluster worden toegevoegd, worden op dezelfde manier herkend en doen automatisch mee zodra hun agent is geïnstalleerd.</p>
+<h3>3. Maak de taak voor het cluster</h3>
+<ol>
+  <li>Open <a href="/jobs">Backup jobs</a> en het formulier <i>New backup job</i>.</li>
+  <li>Open de lijst <b>Agent</b> en ga naar het einde: kies onder <i>Hyper-V failover clusters (virtual machines)</i> het cluster, bijv. <i>HVC01 — 2 nodes</i>. Kies het cluster, niet één knooppunt.</li>
+  <li>De soort staat op <i>Virtual machines</i>. Kies <i>All clustered VMs</i> (ook VM's die later aan het cluster worden toegevoegd), <i>All clustered VMs except the ticked ones</i> of <i>Only these</i>; bij elke VM staat het knooppunt waar hij nu draait.</li>
+  <li>Kies de opslag, het schema en hoeveel back-ups bewaard blijven, en klik op <i>Create job</i>.</li>
+</ol>
+<p>De pagina van de taak toont elk knooppunt met zijn laatste resultaat; <i>Run backup now on all agents</i> start ze allemaal. Een knooppunt waarop op dat moment geen VM van de taak draait, meldt <i>None of the job's VMs runs on this node now</i>; dat is een succes.</p>
+<p>VM-taken die eerder voor losse knooppunten zijn gemaakt: schakel ze uit of verwijder ze na de eerste back-up van de clustertaak, anders worden de geclusterde VM's dubbel geback-upt; hun back-ups blijven op de opslag. VM's buiten het cluster (ze horen bij één knooppunt) horen niet bij de clustertaak; maak er een back-up van met een taak van dat knooppunt.</p>
+<h3>Hoe het werkt</h3>
+<ul>
+  <li>Elk knooppunt maakt een back-up van de geclusterde VM's die het op dat moment draait, allemaal in <b>één repository van het cluster</b> op de opslag.</li>
+  <li>Verhuist een VM naar een ander knooppunt (livemigratie of failover), dan loopt de geschiedenis daar door en leest Resilient Change Tracking nog steeds alleen de gewijzigde blokken: er komt geen nieuwe volledige back-up.</li>
+  <li>Een VM die tijdens de back-up verhuist, wordt toch volledig geback-upt. Het knooppunt waarheen hij verhuisde verwijdert het controlepunt van de back-up binnen enkele minuten, zodra de back-up klaar is met lezen; de run meldt dat de VM is verhuisd.</li>
+</ul>
+<h3>Herstellen</h3>
+<ul>
+  <li><i>In plaats van het origineel</i> draait op het knooppunt dat de VM op dat moment heeft (de console kiest het). De VM wordt via het cluster gestopt en gestart, zodat het cluster het stoppen niet als storing ziet.</li>
+  <li><i>Als nieuwe VM</i>: kies een map op een Cluster Shared Volume (<code>C:\ClusterStorage\…</code>). Ook de configuratie van de VM komt daar, en de VM wordt als rol aan het cluster toegevoegd.</li>
+</ul>
+<h2>Losse bestanden herstellen</h2>
+<p>Klik in de VM-tabel van de run op <b>Bestanden bladeren</b> om de partities en volumes op de schijven van de VM te zien. U kunt NTFS, ext2/3/4 en XFS bladeren, ook binnen LVM. Van daaruit kunt u bestanden downloaden of naar elke agent herstellen. Het werkt precies zoals bij <a href="/docs/proxmox">Proxmox VE</a>.</p>
+
+<h2>Opdrachtregel</h2>
+<p>Voer dit uit op de Hyper-V-host, als beheerder:</p>
+<p id="cli-restore-lock">Hyper-V-herstel via de opdrachtregel neemt een gedeeld repositoryslot voordat de snapshot wordt geselecteerd en houdt dit vast tot het herstel is afgelopen. Het wacht op conflicterend onderhoud met een exclusief slot; als het slot niet kan worden verkregen, stopt het met een fout zonder de VM te wijzigen.</p>
+<pre>backupzit-agent hyperv list
+backupzit-agent hyperv backup  --repo ... [--vmid N,N]
+backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<ul>
+  <li><code>--vmid</code> is het nummer dat <code>hyperv list</code> toont. BackupZit leidt het af van de GUID van de VM.</li>
+  <li>Zonder <code>--new</code> wordt de VM ter plaatse hersteld.</li>
+  <li><code>--overwrite</code> bevestigt dat de schijven van een bestaande VM vervangen moeten worden.</li>
+</ul>
+<p>De repository-opties zijn dezelfde als bij alle opdrachten; zie <a href="/docs/cli">Opdrachtregelreferentie</a>.</p>
+
+<h2>Nog niet inbegrepen</h2>
+<ul>
+  <li><b>Sommige schijftypen.</b> Gedeelde VHDX, VHD Sets en pass-through-schijven worden niet geback-upt. De run waarschuwt voor elk ervan, en een herstel op de oorspronkelijke plek laat ze ongewijzigd gekoppeld.</li>
+</ul>
+<h2 id="rct-diagnostics">Volledige schijflezingen onderzoeken</h2>
+<p>Het agentlogboek (Agents → Logboek ophalen) en de CLI-uitvoer melden per schijf <code>hyperv disk read</code> met <code>vm_id</code>, <code>disk</code>, <code>mode</code> (full of incremental), <code>reason</code> en <code>disk_bytes</code>. Na geslaagd lezen voegt <code>hyperv disk read complete</code> de waarde <code>bytes_read</code> toe: gelezen bronbytes in hele back-upblokken, niet overgedragen bytes na deduplicatie. De eerste back-up of ontbrekende wijzigingsregistratie kunnen volledig lezen vereisen; een uitgeschakelde VM wordt vanaf agent 0.58 incrementeel gelezen (daarvoor las elke back-up opnieuw alles wat was gewijzigd sinds de VM voor het laatst draaide). RCT-API-fouten staan in <code>error</code> en leiden veilig tot volledig lezen; alleen deze terugval veroorzaakt geen mislukte back-up of waarschuwing. Een vervangen schijf kan een RCT-queryfout veroorzaken, maar de fout bewijst geen vervanging. Redencodes:</p>
+<p><code>rct_not_requested</code> · <code>rct_state_failed</code> · <code>rct_disabled</code> · <code>no_previous_backup</code> · <code>disk_size_changed</code> · <code>previous_id_missing</code> · <code>rct_query_failed</code> · <code>rct_changes</code></p>
+{{template "docpager" .}}
+</article></div>{{end}}

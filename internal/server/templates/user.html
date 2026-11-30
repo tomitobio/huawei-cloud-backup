@@ -1,0 +1,67 @@
+{{define "content"}}
+{{with .Data.U}}
+<div class="pagehead">
+  <h1><span class="avatar lg" aria-hidden="true">{{initial .Username}}</span>{{.Username}}
+    {{if eq .Source "ldap"}}<span class="badge info-badge">{{T "LDAP"}}</span>{{else if eq .Source "sso"}}<span class="badge info-badge">{{T "SSO"}}</span>{{end}}
+    {{if .Disabled}}{{template "status" "disabled"}}{{end}}</h1>
+  <div class="actions"><a class="btn secondary-link" href="/users">{{template "icon" "chevl"}}{{T "All users"}}</a></div>
+</div>
+
+<div class="row">
+  <div class="panel">
+    <h2>{{T "Profile and role"}}</h2>
+    <form method="post" action="/users/{{.ID}}" class="stack">
+      <label>{{T "Full name"}} <input name="display_name" value="{{.DisplayName}}" {{if ne .Source "local"}}readonly{{end}}></label>
+      <label>{{T "Email"}} <input name="email" type="email" value="{{.Email}}" {{if ne .Source "local"}}readonly{{end}}></label>
+      <label>{{T "Role"}}
+        <select name="role" {{if $.Data.Self}}disabled{{end}}>{{range $.Data.Roles}}<option value="{{.Key}}" {{if eq .Key $.Data.U.Role}}selected{{end}}>{{T .Name}}</option>{{end}}</select>
+        {{if ne .Source "local"}}<small>{{T "Updated from the directory groups at every sign-in."}}</small>{{end}}
+      </label>
+      {{if $.Data.Self}}<input type="hidden" name="role" value="{{.Role}}">{{end}}
+      <label class="check"><input type="checkbox" name="disabled" {{if .Disabled}}checked{{end}} {{if $.Data.Self}}disabled{{end}}> {{T "Account disabled"}} <small>{{T "— the user cannot sign in; open sessions end immediately"}}</small></label>
+      <dl class="kv">
+        <dt>{{T "Created"}}</dt><dd>{{ts .CreatedAt}}</dd>
+        <dt>{{T "Last sign-in"}}</dt><dd>{{if .LastLogin}}{{ts .LastLogin}}{{else}}{{T "never"}}{{end}}</dd>
+        <dt>{{T "Two-factor"}}</dt><dd>{{if .TwoFactor}}<span class="badge success"><i></i>{{T "on"}}</span>{{else}}<span class="badge"><i></i>{{T "off"}}</span>{{end}}</dd>
+      </dl>
+      {{if not $.Data.Self}}{{template "reauth_admin_opt" $.Me}}{{end}}
+      <div><button>{{T "Save"}}</button></div>
+    </form>
+  </div>
+
+  <div>
+    {{if and (eq .Source "local") $.Data.Self}}
+    <div class="panel"><h2>{{T "Password"}}</h2><p class="muted">{{T "Change your own password under My account; it asks for the current one."}} <a href="/account">{{T "My account"}}</a></p></div>
+    {{else if eq .Source "local"}}
+    <div class="panel">
+      <h2>{{template "icon" "lock"}} {{T "Set a new password"}}</h2>
+      <form method="post" action="/users/{{.ID}}/password" class="stack">
+        <label>{{T "New password"}} <small>{{T "at least"}} {{$.Data.MinPassword}} {{T "characters"}}</small><input name="password" type="password" required minlength="{{$.Data.MinPassword}}" autocomplete="new-password"></label>
+        <label>{{T "Repeat"}} <input name="password2" type="password" required minlength="{{$.Data.MinPassword}}" autocomplete="new-password"></label>
+        {{template "reauth_admin" $.Me}}
+        <div><button class="secondary">{{T "Set password"}}</button></div>
+      </form>
+    </div>
+    {{else}}
+    <div class="panel"><h2>{{T "Password"}}</h2><p class="muted">{{T "This user signs in with the directory password; change it in Active Directory / LDAP."}}</p></div>
+    {{end}}
+    {{if and .TwoFactor $.Data.Self}}
+    <div class="panel"><h2>{{T "Two-factor authentication"}}</h2><p class="muted">{{T "Turn off your own two-factor sign-in under My account; it asks for a current code. If you lost it, another administrator can reset it."}} <a href="/account/2fa">{{T "My account"}}</a></p></div>
+    {{else if .TwoFactor}}
+    <div class="panel">
+      <h2>{{T "Two-factor authentication"}}</h2>
+      <p class="muted">{{T "If the user lost their phone and recovery codes, reset it; they can sign in with the password and set it up again."}}</p>
+      <form method="post" action="/users/{{.ID}}/2fa-reset" data-confirm="{{T "Reset two-factor authentication of %v?" .Username}}"><button class="secondary">{{T "Reset two-factor"}}</button></form>
+    </div>
+    {{end}}
+    {{if not $.Data.Self}}
+    <div class="panel">
+      <h2>{{T "Delete user"}}</h2>
+      <p class="muted">{{T "Backups, jobs and history are not affected."}}{{if ne .Source "local"}} {{T "A directory user is added again at the next sign-in — disable the account instead to block access."}}{{end}}</p>
+      <form method="post" action="/users/{{.ID}}/delete" data-confirm="{{T "Delete user %v?" .Username}}"><button class="danger">{{T "Delete user"}}</button></form>
+    </div>
+    {{end}}
+  </div>
+</div>
+{{end}}
+{{end}}

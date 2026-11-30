@@ -1,0 +1,75 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>REST API</h1>
+<p class="lead">Koppel BackupZit aan RMM-platforms, monitoring (PRTG, Zabbix, Nagios, Uptime Kuma …) en uw eigen scripts.</p>
+
+<h2>Tokens</h2>
+<p>Maak een token aan onder <a href="/account#tokens">Mijn account → API-tokens</a>. Geef het de laagste rol die volstaat — <b>Kijker</b> voor monitoring, <b>Herstelmedewerker</b> om ook back-ups en hersteltests te starten. Het token wordt één keer getoond; stuur het mee met elk verzoek:</p>
+<pre>Authorization: Bearer bzt_...</pre>
+<p>Tokens kunnen verlopen, kunnen door hun eigenaar of een beheerder worden ingetrokken (<a href="/users">Gebruikers</a>) en werken niet meer wanneer de eigenaar wordt uitgeschakeld. Acties met een token verschijnen in het auditlogboek met de naam van het token. Een nieuw wachtwoord dat een beheerder instelt, trekt ook de tokens van de eigenaar in.</p>
+
+<h2>Eindpunten</h2>
+<p>Alle antwoorden zijn JSON. Basis-URL: <code>https://&lt;console&gt;:8443</code>.</p>
+<table>
+  <tr><th>Methode en pad</th><th>Rol</th><th>Geeft terug</th></tr>
+  <tr><td><code>GET /api/v1/status</code></td><td>Kijker</td><td>Algemene toestand: agents online, fouten en waarschuwingen in 24 u, actieve runs, niet-gecontroleerde verdachte back-ups, <code>"ok": true|false</code></td></tr>
+  <tr><td><code>GET /api/v1/agents</code></td><td>Kijker</td><td>Agents met besturingssysteem, versie, online-status en laatste contact</td></tr>
+  <tr><td><code>GET /api/v1/jobs</code>, <code>GET /api/v1/jobs/{id}</code></td><td>Kijker</td><td>Taken met schema, volgende run en laatste resultaat</td></tr>
+  <tr><td><code>POST /api/v1/jobs/{id}/run</code></td><td>Herstelmedewerker</td><td>Start de taak nu: <code>{"run_id": 123}</code> (202), of 409 als er al een run actief is</td></tr>
+  <tr><td><code>POST /api/v1/jobs/{id}/test</code></td><td>Herstelmedewerker</td><td>Start een hersteltest van de nieuwste back-up van de taak</td></tr>
+  <tr><td><code>GET /api/v1/runs?job=&amp;agent=&amp;status=&amp;limit=</code></td><td>Kijker</td><td>Recente runs, nieuwste eerst (standaard 100, maximaal 1000)</td></tr>
+  <tr><td><code>GET /api/v1/runs/{id}</code></td><td>Kijker</td><td>Eén run met melding, fouten en statistieken</td></tr>
+  <tr><td><code>GET /api/v1/report?period=&amp;from=&amp;to=&amp;agent=&amp;job=</code></td><td>Kijker</td><td>Het <a href="/docs/monitoring">rapport</a> voor een periode: totalen, slagingspercentage en details per taak</td></tr>
+  <tr><td><code>GET /api/v1/targets</code></td><td>Kijker</td><td>Opslagdoelen (zonder inloggegevens)</td></tr>
+  <tr><td><code>GET /api/v1/agents/{id}</code></td><td>Kijker</td><td>Eén agent</td></tr>
+  <tr><td><code>POST /api/v1/agents/{id}/log</code></td><td>Back-upoperator</td><td>Vraagt de agent om zijn logboek: <code>{"run_id": 124}</code>; lees het met het volgende endpoint zodra de agent het heeft gestuurd (agents 0.38.0 of nieuwer)</td></tr>
+  <tr><td><code>GET /api/v1/runs/{id}/log</code></td><td>Back-upoperator</td><td>Het logboek dat de agent stuurde: <code>{"log": "..."}</code>, of 404 tot het binnen is</td></tr>
+  <tr><td><code>POST /api/v1/runs/{id}/cancel</code></td><td>Herstelmedewerker</td><td>Annuleert een wachtende uitvoering of stopt een lopende: <code>{"state": "cancelled"}</code> of <code>"stopping"</code>; 409 als ze klaar is</td></tr>
+  <tr><td><code>POST /api/v1/jobs/{id}/enable</code>, <code>/disable</code></td><td>Back-upoperator</td><td>Zet het schema van de taak aan of uit; met vier-ogengoedkeuring kan uitschakelen alleen in de console (409)</td></tr>
+  <tr><td><code>GET /api/v1/storage</code></td><td>Kijker</td><td>Gebruikte ruimte per opslagdoel, capaciteit en vrije ruimte indien bekend, groei per dag en dagen tot vol</td></tr>
+  <tr><td><code>GET /api/v1/metrics</code></td><td>Kijker</td><td>Metrics in het Prometheus-tekstformaat (zie hieronder)</td></tr>
+  <tr><td><code>POST /api/v1/runs/{id}/restore</code></td><td>Herstelmedewerker</td><td>Herstelt bestanden van een back-up met een agent: body <code>{"target": "D:/Restore"}</code> of <code>{"original": true}</code>, optioneel <code>"paths"</code>, <code>"agent_id"</code> en <code>"verify": true</code>; geeft <code>{"run_id": 125}</code></td></tr>
+  <tr><td><code>GET /api/v1/openapi.json</code></td><td>geen token</td><td>De OpenAPI 3-specificatie van deze API, voor tools en clientgeneratoren (ook in de repository: <code>internal/server/openapi.json</code>)</td></tr>
+</table>
+<p>Perioden: <code>today</code>, <code>yesterday</code>, <code>last7</code>, <code>last30</code>, <code>last90</code>, <code>thisweek</code>, <code>lastweek</code>, <code>thismonth</code>, <code>lastmonth</code>, of <code>custom</code> met <code>from=2026-09-01&amp;to=2026-09-30</code>.</p>
+<p>Fouten geven <code>{"error": "..."}</code> terug met 400 (ongeldig verzoek), 401 (token ontbreekt, ongeldig of verlopen), 403 (rol te laag), 404 (niet gevonden), 409 (nu niet mogelijk: de taak loopt al, de agent is te oud voor het verzoek, of vier-ogengoedkeuring staat aan), 429 (te veel mislukte tokenpogingen vanaf het adres; wacht tot de blokkade afloopt) of 500 (interne fout; zie het logboek van de console).</p>
+
+<h2>Voorbeelden</h2>
+<h3>curl</h3>
+<pre>curl -sk -H "Authorization: Bearer $BZ_TOKEN" https://backup.example.local:8443/api/v1/status
+curl -sk -X POST -H "Authorization: Bearer $BZ_TOKEN" https://backup.example.local:8443/api/v1/jobs/7/run</pre>
+<h3>PowerShell</h3>
+<pre>$h = @{ Authorization = "Bearer $env:BZ_TOKEN" }
+$s = Invoke-RestMethod -Uri https://backup.example.local:8443/api/v1/status -Headers $h -SkipCertificateCheck
+if (-not $s.ok) { Write-Warning "BackupZit needs attention: $($s.failed_24h) failed backups" }</pre>
+<p>Gebruik <code>-k</code> / <code>-SkipCertificateCheck</code> alleen met het zelfondertekende certificaat van de console op een vertrouwd netwerk, of installeer het consolecertificaat op de monitoringhost.</p>
+<h3>Monitoringcontrole</h3>
+<p>Vraag <code>/api/v1/status</code> om de paar minuten op en geef een melding als <code>ok</code> false is. Voor controles per taak gebruikt u <code>/api/v1/jobs</code> en meldt u wanneer <code>last_status</code> <code>failed</code> is of <code>last_finished</code> ouder is dan verwacht.</p>
+<p>Taken met een RPO geven ook <code>rpo_hours</code>, <code>rpo_met</code> en <code>last_good_backup</code>; agents geven <code>max_runs</code> (taken tegelijk). De metric <code>backupzit_job_rpo_met</code> is 1 voor een taak binnen haar RPO en 0 voor een taak die het heeft gemist.</p>
+<h3>Prometheus en Grafana</h3>
+<p><code>/api/v1/metrics</code> geeft de toestand in het Prometheus-tekstformaat: agents online, actieve uitvoeringen, fouten en waarschuwingen van de laatste 24 uur, verdachte back-ups en per agent, taak en opslagdoel <code>backupzit_agent_online</code>, <code>backupzit_job_last_status</code> (0 geslaagd, 1 waarschuwing, 2 mislukt), <code>backupzit_job_last_success_timestamp_seconds</code>, <code>backupzit_storage_used_bytes</code> en <code>backupzit_storage_free_bytes</code>. Een scrape-job met een Kijker-token:</p>
+<pre>- job_name: backupzit
+  scheme: https
+  metrics_path: /api/v1/metrics
+  authorization:
+    credentials: bzt_...
+  static_configs:
+    - targets: ['backup.example.local:8443']</pre>
+<table id="metrics">
+  <tr><th>Metric</th><th>Labels</th><th>Betekenis</th></tr>
+  <tr><td><code>backupzit_info</code></td><td><code>version</code></td><td>altijd 1; de versie van de console</td></tr>
+  <tr><td><code>backupzit_agents</code></td><td><code>state</code> (online, offline)</td><td>aantal agents</td></tr>
+  <tr><td><code>backupzit_runs_active</code></td><td></td><td>wachtende of lopende runs</td></tr>
+  <tr><td><code>backupzit_runs_24h</code></td><td><code>status</code> (failed, warning, all)</td><td>runs van de laatste 24 uur</td></tr>
+  <tr><td><code>backupzit_suspicious_backups</code></td><td></td><td>verdachte back-ups die nog niet zijn gecontroleerd</td></tr>
+  <tr><td><code>backupzit_agent_online</code></td><td><code>agent_id</code>, <code>agent</code>, <code>version</code></td><td>1 als de agent zich onlangs bij de console heeft gemeld</td></tr>
+  <tr><td><code>backupzit_agent_last_seen_timestamp_seconds</code></td><td><code>agent_id</code>, <code>agent</code></td><td>wanneer de agent zich het laatst meldde</td></tr>
+  <tr><td><code>backupzit_job_enabled</code></td><td><code>job_id</code>, <code>job</code>, <code>kind</code>, <code>agent</code></td><td>1 als de taak volgens haar schema loopt</td></tr>
+  <tr><td><code>backupzit_job_last_status</code></td><td>zoals hierboven</td><td>laatste voltooide run: 0 geslaagd, 1 waarschuwing, 2 mislukt</td></tr>
+  <tr><td><code>backupzit_job_last_success_timestamp_seconds</code></td><td>zoals hierboven</td><td>laatste back-up die geslaagd is of met waarschuwingen</td></tr>
+  <tr><td><code>backupzit_job_rpo_met</code></td><td>zoals hierboven, <code>rpo_hours</code></td><td>1 binnen de RPO, 0 gemist (taken met een RPO)</td></tr>
+  <tr><td><code>backupzit_storage_used_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>ruimte die de repository's innemen</td></tr>
+  <tr><td><code>backupzit_storage_free_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>vrije ruimte, als de opslag die meldt</td></tr>
+</table>
+<p>Alarmeer bijvoorbeeld wanneer <code>time() - backupzit_job_last_success_timestamp_seconds &gt; 2*86400</code> (twee dagen geen goede back-up).</p>
+{{template "docpager" .}}
+</article></div>{{end}}

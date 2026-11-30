@@ -1,0 +1,619 @@
+// Light or dark theme: the system's unless the user picked one with the
+// moon button (remembered in this browser).
+(function () {
+  var root = document.documentElement;
+  var t = null;
+  try { t = localStorage.getItem("bz-theme"); } catch (e) { /* private mode */ }
+  if (t === "light" || t === "dark") root.setAttribute("data-theme", t);
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("[data-theme-toggle]")) return;
+    var cur = root.getAttribute("data-theme") ||
+      (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    var next = cur === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("bz-theme", next); } catch (e) { /* private mode */ }
+  });
+})();
+
+// Confirmation for destructive actions: <form data-confirm="Really?">
+document.addEventListener("submit", function (e) {
+  var msg = e.target.getAttribute("data-confirm");
+  if (msg && !window.confirm(msg)) e.preventDefault();
+});
+
+// Show only the fields of the selected storage type.
+function syncKind() {
+  var sel = document.getElementById("kind");
+  if (!sel) return;
+  document.querySelectorAll("[data-kind]").forEach(function (el) {
+    el.hidden = el.getAttribute("data-kind") !== sel.value;
+    el.querySelectorAll("input,textarea,select").forEach(function (i) { i.disabled = el.hidden; });
+  });
+}
+document.addEventListener("change", function (e) {
+  if (e.target.id === "kind") syncKind();
+});
+document.addEventListener("DOMContentLoaded", syncKind);
+
+// Selects that apply at once (the language switch).
+document.addEventListener("change", function (e) {
+  if (e.target.matches && e.target.matches("select[data-autosubmit]")) e.target.form.submit();
+});
+
+// Copy buttons: <button data-copy="#id">
+document.addEventListener("click", function (e) {
+  var sel = e.target.getAttribute && e.target.getAttribute("data-copy");
+  if (!sel) return;
+  var el = document.querySelector(sel);
+  if (el && navigator.clipboard) {
+    navigator.clipboard.writeText(el.textContent.trim());
+    e.target.textContent = "Copied";
+  }
+});
+
+// Auto-refresh pages with active runs.
+document.addEventListener("DOMContentLoaded", function () {
+  if (document.querySelector("[data-autorefresh]")) {
+    var timer = setTimeout(function () { location.reload(); }, 5000);
+    // A reload must not interrupt a form being sent (e.g. after a confirm).
+    document.addEventListener("submit", function (e) {
+      if (!e.defaultPrevented) clearTimeout(timer);
+    });
+  }
+});
+
+// Sidebar clock: the console server's time, ticking every second. It counts
+// from the server time at page load, so a wrong PC clock does not matter.
+document.addEventListener("DOMContentLoaded", function () {
+  var el = document.getElementById("sideclock");
+  if (!el) return;
+  var delta = Number(el.getAttribute("data-ms")) - Date.now();
+  var off = Number(el.getAttribute("data-off")) * 1000;
+  var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+  var tick = function () {
+    var d = new Date(Date.now() + delta + off); // read in UTC = server zone
+    el.textContent = d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()) + " " +
+      pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes()) + ":" + pad(d.getUTCSeconds());
+  };
+  setInterval(tick, 1000);
+});
+
+// Schedule form: show the fields of the selected schedule type.
+// Elements list the types they belong to in data-sched="daily interval".
+function syncSched() {
+  var sel = document.getElementById("sched_kind");
+  if (!sel) return;
+  document.querySelectorAll("[data-sched]").forEach(function (el) {
+    var on = el.getAttribute("data-sched").split(" ").indexOf(sel.value) >= 0;
+    el.hidden = !on;
+    el.querySelectorAll("input,select").forEach(function (i) { i.disabled = !on; });
+  });
+}
+document.addEventListener("change", function (e) {
+  if (e.target.id === "sched_kind") syncSched();
+});
+document.addEventListener("DOMContentLoaded", syncSched);
+
+// ---- disk image jobs
+
+function inventory() {
+  var el = document.getElementById("inventory");
+  if (!el) return {};
+  try { return JSON.parse(el.textContent) || {}; } catch (e) { return {}; }
+}
+
+function fmtBytes(b) {
+  var u = ["B", "KiB", "MiB", "GiB", "TiB"], i = 0;
+  while (b >= 1024 && i < u.length - 1) { b /= 1024; i++; }
+  return (i ? b.toFixed(1) : b) + " " + u[i];
+}
+
+var partKinds = {
+  "C12A7328-F81F-11D2-BA4B-00A0C93EC93B": "EFI System",
+  "E3C9E316-0B5C-4DB8-817D-F92DF00215AE": "Microsoft Reserved",
+  "EBD0A0A2-B9E5-4433-87C0-68B6B72699C7": "Basic data",
+  "DE94BBA4-06D1-4D40-A16A-BFD50179D6AC": "Recovery"
+};
+
+function partText(p) {
+  var parts = [p.number + ".", fmtBytes(p.length)];
+  if (p.mount_points) parts.push(p.mount_points.map(function (m) { return m.replace(/\\+$/, ""); }).join(" "));
+  if (p.label) parts.push("“" + p.label + "”");
+  if (p.file_system) parts.push(p.file_system);
+  var kind = partKinds[(p.gpt_type || "").toUpperCase()];
+  if (kind) parts.push("(" + kind + ")");
+  return parts.join("  ");
+}
+
+function el(tag, attrs, text) {
+  var e = document.createElement(tag);
+  for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+  if (text) e.textContent = text;
+  return e;
+}
+
+function syncJobKind() {
+  var sel = document.querySelector("input[name=kind]:checked");
+  if (!sel) return;
+  document.querySelectorAll("[data-jobkind]").forEach(function (box) {
+    var on = box.getAttribute("data-jobkind") === sel.value;
+    box.hidden = !on;
+    box.querySelectorAll("input,textarea,select").forEach(function (i) { i.disabled = !on; });
+  });
+  // Checkpoint and excluded-disk options are for Hyper-V only: not for a
+  // Proxmox node or a VMware host.
+  var agentSel = document.getElementById("agent_sel");
+  var agentOpt = agentSel && agentSel.options[agentSel.selectedIndex];
+  var notHV = !!agentOpt && (agentOpt.hasAttribute("data-pvehost") || agentOpt.value.indexOf("vmware:") === 0);
+  document.querySelectorAll("[data-hvonly]").forEach(function (box) {
+    if (!notHV) return;
+    box.hidden = true;
+    box.querySelectorAll("input,textarea,select").forEach(function (i) { i.disabled = true; });
+  });
+  // The quiescing option is for VMware hosts only.
+  var isVMw = !!agentOpt && agentOpt.value.indexOf("vmware:") === 0;
+  document.querySelectorAll("[data-vmwonly]").forEach(function (box) {
+    if (isVMw) return;
+    box.hidden = true;
+    box.querySelectorAll("input,textarea,select").forEach(function (i) { i.disabled = true; });
+  });
+  document.querySelectorAll("[data-notkind]").forEach(function (el) {
+    var off = el.getAttribute("data-notkind") === sel.value;
+    el.hidden = off;
+    el.querySelectorAll("select,input").forEach(function (i) { i.disabled = off; });
+  });
+  document.querySelectorAll("[data-jobkind-opt]").forEach(function (o) {
+    o.hidden = o.disabled = o.getAttribute("data-jobkind-opt") !== sel.value;
+    if (o.disabled && o.selected) { o.parentNode.value = "daily"; syncSched(); }
+  });
+  var after = document.querySelector("option[value=after]");
+  if (sel.value === "copy" && after && !after.dataset.touched) { after.dataset.touched = "1"; after.parentNode.value = "after"; syncSched(); }
+  if (sel.value === "image") syncDiskChoice();
+}
+
+function renderDiskPicker() {
+  var box = document.getElementById("disk-picker");
+  var agentSel = document.getElementById("agent_sel");
+  if (!box || !agentSel) return;
+  box.textContent = "";
+  var disks = inventory()[agentSel.value];
+  if (!disks || !disks.length) {
+    box.appendChild(el("p", { "class": "muted" }, "This agent has not reported its disks yet. Windows agents report them within a few minutes of starting."));
+    return;
+  }
+  var chosen = disks.filter(function (d) { return d.system; })[0] || disks[0];
+  // "All disks": every internal disk in one job, also disks added later.
+  {
+    var all = el("div", { "class": "disk" });
+    var allHead = el("label", { "class": "check" });
+    allHead.appendChild(el("input", { type: "radio", name: "image_disk", value: "-1" }));
+    allHead.appendChild(document.createTextNode(" " + (box.getAttribute("data-all") || "All disks")));
+    all.appendChild(allHead);
+    all.appendChild(el("p", { "class": "muted small" }, box.getAttribute("data-all-hint") || ""));
+    box.appendChild(all);
+  }
+  disks.forEach(function (d) {
+    var wrap = el("div", { "class": "disk" });
+    var head = el("label", { "class": "check" });
+    var radio = el("input", { type: "radio", name: "image_disk", value: d.number });
+    if (d === chosen) radio.checked = true;
+    head.appendChild(radio);
+    head.appendChild(document.createTextNode(" Disk " + d.number + " — " + (d.model || "disk") + ", " + fmtBytes(d.size) + ", " + d.style.toUpperCase() + (d.system ? "  (system disk)" : "") + (d.bus ? "  (" + d.bus + ")" : "")));
+    wrap.appendChild(head);
+    var parts = el("div", { "class": "parts" });
+    (d.partitions || []).forEach(function (p) {
+      var l = el("label", { "class": "check" });
+      var cb = el("input", { type: "checkbox", name: "image_parts", value: p.number, "data-disk": d.number });
+      cb.checked = true;
+      l.appendChild(cb);
+      l.appendChild(document.createTextNode(" " + partText(p)));
+      parts.appendChild(l);
+    });
+    wrap.appendChild(parts);
+    box.appendChild(wrap);
+  });
+  syncDiskChoice();
+}
+
+// Only partitions of the selected disk are submitted.
+function syncDiskChoice() {
+  var r = document.querySelector("input[name=image_disk]:checked");
+  document.querySelectorAll("input[name=image_parts]").forEach(function (cb) {
+    var on = r && cb.getAttribute("data-disk") === r.value;
+    cb.disabled = !on;
+    cb.parentNode.classList.toggle("muted", !on);
+  });
+}
+
+function renderRestoreDisks() {
+  var agentSel = document.getElementById("restore_agent");
+  var diskSel = document.getElementById("restore_disk");
+  if (!agentSel || !diskSel) return;
+  diskSel.textContent = "";
+  var disks = (inventory()[agentSel.value] || []).filter(function (d) { return !d.system; });
+  if (!disks.length) {
+    var o = el("option", { value: "" }, "No other disks reported by this agent");
+    diskSel.appendChild(o);
+    return;
+  }
+  disks.forEach(function (d) {
+    var used = (d.partitions || []).length ? (d.partitions.length + " partitions") : "empty";
+    diskSel.appendChild(el("option", { value: d.number }, "Disk " + d.number + " — " + (d.model || "disk") + ", " + fmtBytes(d.size) + ", " + used));
+  });
+}
+
+// ---- Proxmox VM jobs
+
+function renderVMPicker() {
+  var box = document.getElementById("vm-picker");
+  var agentSel = document.getElementById("agent_sel");
+  var data = document.getElementById("pve-inventory");
+  if (!box || !agentSel || !data) return;
+  var inv = {};
+  try { inv = JSON.parse(data.textContent) || {}; } catch (e) {}
+  box.textContent = "";
+  var guests = inv[agentSel.value];
+  if (!guests) {
+    box.appendChild(el("p", { "class": "muted" }, "This agent is not on a Proxmox VE or Hyper-V host. Select the agent installed on the hypervisor host."));
+    return;
+  }
+  if (!guests.length) {
+    box.appendChild(el("p", { "class": "muted" }, "No VMs or containers on this node yet."));
+    return;
+  }
+  // Proxmox lists virtual machines (QEMU) and containers (LXC) apart.
+  var vms = guests.filter(function (g) { return g.type !== "lxc"; });
+  var cts = guests.filter(function (g) { return g.type === "lxc"; });
+  [[vms, box.getAttribute("data-vms-label") || "Virtual machines (QEMU)"], [cts, box.getAttribute("data-cts-label") || "Containers (LXC)"]].forEach(function (grp) {
+    if (!grp[0].length) return;
+    if (cts.length) box.appendChild(el("p", { "class": "small muted" }, grp[1] + " · " + grp[0].length));
+    grp[0].forEach(function (g) {
+      var l = el("label", { "class": "check" });
+      var cb = el("input", { type: "checkbox", name: "vms", value: g.vmid });
+      l.appendChild(cb);
+      var label = g.id ? (g.name || g.id) : g.vmid + "  " + (g.name || "");
+      l.appendChild(document.createTextNode(" " + label + "  (" + fmtBytes(g.maxdisk || 0) + ", " + g.status + (agentSel.value.indexOf("hvcluster:") === 0 ? ", " + g.node : "") + ")"));
+      box.appendChild(l);
+    });
+  });
+}
+
+// ---- Proxmox host configuration (files job on a Proxmox VE node)
+
+function syncPVEHostHint() {
+  var hint = document.getElementById("pvehost-hint");
+  var agentSel = document.getElementById("agent_sel");
+  if (!hint || !agentSel) return;
+  var opt = agentSel.options[agentSel.selectedIndex];
+  hint.hidden = !(opt && opt.hasAttribute("data-pvehost"));
+}
+
+// A job for several agents backs up files and folders, disk images or Linux
+// systems: show the agent choice and leave out the other kinds.
+function syncGroupChoice() {
+  var sel = document.getElementById("agent_sel");
+  if (!sel) return;
+  var opt = sel.options[sel.selectedIndex];
+  var group = !!(opt && opt.hasAttribute("data-group"));
+  // A Hyper-V cluster is backed up with a virtual machines job only.
+  var cluster = !!(opt && opt.hasAttribute("data-hvcluster"));
+  var box = document.getElementById("group-agents"), hint = document.getElementById("group-hint");
+  if (box) box.hidden = !(group && sel.value === "group:agents");
+  if (hint) hint.hidden = !group;
+  var chint = document.getElementById("hvcluster-hint");
+  if (chint) chint.hidden = !cluster;
+  var nhint = document.getElementById("hvnode-hint");
+  if (nhint) nhint.hidden = !(opt && opt.hasAttribute("data-hvnode"));
+  document.querySelectorAll("[data-hostonly]").forEach(function (n) { n.hidden = cluster; });
+  document.querySelectorAll("[data-clusteronly]").forEach(function (n) { n.hidden = !cluster; });
+  var note = document.getElementById("group-image-note");
+  if (note) note.hidden = !group;
+  document.querySelectorAll("[data-single-agent]").forEach(function (n) { n.hidden = group || cluster; });
+  var form = sel.closest("form");
+  if (!form) return;
+  var allowed = cluster ? ["vm"] : group ? ["files", "image", "system"] : null;
+  form.querySelectorAll("input[name=kind]").forEach(function (k) {
+    var lbl = k.closest("label");
+    if (lbl) lbl.hidden = !!allowed && allowed.indexOf(k.value) < 0;
+  });
+  var cur = form.querySelector("input[name=kind]:checked");
+  if (allowed && cur && allowed.indexOf(cur.value) < 0) {
+    form.querySelector("input[name=kind][value=" + allowed[0] + "]").checked = true;
+    syncJobKind();
+  }
+}
+
+// Edit page of a job for several agents: the checked agents are the ones
+// backed up ("agents") or the ones left out (all of an operating system).
+function syncGroupScope() {
+  var sel = document.getElementById("group_scope");
+  if (!sel) return;
+  var chosen = sel.value === "agents";
+  document.querySelectorAll("[data-groupbox]").forEach(function (b) { b.name = chosen ? "group_agents" : "group_exclude"; });
+  document.querySelectorAll("[data-scope-hint]").forEach(function (h) { h.hidden = (h.getAttribute("data-scope-hint") === "agents") !== chosen; });
+}
+
+// User folder buttons add {users}/… to the paths (once).
+document.addEventListener("click", function (e) {
+  var p = e.target.getAttribute && e.target.getAttribute("data-userpath");
+  if (!p) return;
+  var form = e.target.closest("form");
+  var paths = form && form.querySelector("textarea[name=paths]");
+  if (!paths) return;
+  var have = paths.value.split("\n").map(function (l) { return l.trim(); }).filter(Boolean);
+  if (have.indexOf(p) < 0) have.push(p);
+  paths.value = have.join("\n");
+  paths.focus();
+});
+
+document.addEventListener("click", function (e) {
+  if (e.target.id !== "pvehost-fill") return;
+  var form = e.target.closest("form");
+  var agentSel = document.getElementById("agent_sel");
+  var paths = form && form.querySelector("textarea[name=paths]");
+  if (!paths || !agentSel) return;
+  paths.value = "/etc\n/var/lib/pve-cluster\n/root";
+  var name = form.querySelector("input[name=name]");
+  if (name && !name.value) name.value = e.target.getAttribute("data-name") + " " + agentSel.options[agentSel.selectedIndex].text;
+  paths.focus();
+});
+
+document.addEventListener("change", function (e) {
+  if (e.target.hasAttribute && e.target.hasAttribute("data-kindsel")) syncJobKind();
+  if (e.target.id === "agent_sel") syncPVEHostHint();
+  if (e.target.id === "agent_sel") syncGroupChoice();
+  if (e.target.id === "agent_sel") syncJobKind();
+  if (e.target.id === "group_scope") syncGroupScope();
+  if (e.target.id === "agent_sel") renderDiskPicker();
+  if (e.target.id === "agent_sel") renderVMPicker();
+  // Ticking a VM while "All VMs" is chosen means "only these"; with "all
+  // except" the ticked VMs are the exceptions.
+  if (e.target.name === "vms") { var all = document.querySelector("input[name=vm_mode][value=all]"), s = document.querySelector("input[name=vm_mode][value=selected]"); if (all && all.checked && s) s.checked = true; }
+  if (e.target.name === "image_disk") syncDiskChoice();
+  if (e.target.id === "restore_agent") renderRestoreDisks();
+});
+document.addEventListener("DOMContentLoaded", function () {
+  renderDiskPicker();
+  renderVMPicker();
+  syncPVEHostHint();
+  syncJobKind();
+  syncGroupChoice();
+  syncGroupScope();
+  renderRestoreDisks();
+});
+
+// "Select all" checkbox: <input type="checkbox" data-checkall="name">
+document.addEventListener("change", function (e) {
+  var name = e.target.getAttribute && e.target.getAttribute("data-checkall");
+  if (!name) return;
+  document.querySelectorAll('input[name="' + name + '"]').forEach(function (c) { c.checked = e.target.checked; });
+});
+
+// Sidebar toggle on small screens: <button data-toggle="#side">
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest && e.target.closest("[data-toggle]");
+  if (btn) {
+    var el = document.querySelector(btn.getAttribute("data-toggle"));
+    if (el) el.classList.toggle("open");
+    return;
+  }
+  var side = document.getElementById("side");
+  if (side && side.classList.contains("open") && !side.contains(e.target)) side.classList.remove("open");
+});
+
+// Print buttons: <button data-print>
+document.addEventListener("click", function (e) {
+  if (e.target.closest && e.target.closest("[data-print]")) window.print();
+});
+
+// Selects that submit their form on change: <select data-autosubmit>
+document.addEventListener("change", function (e) {
+  if (e.target.hasAttribute && e.target.hasAttribute("data-autosubmit")) e.target.form.submit();
+});
+
+// Report period: show the date fields only for a custom range.
+function syncPeriod() {
+  var sel = document.getElementById("period");
+  if (!sel) return;
+  document.querySelectorAll("[data-custom]").forEach(function (el) {
+    el.hidden = sel.value !== "custom";
+    el.querySelectorAll("input").forEach(function (i) { i.disabled = el.hidden; });
+  });
+}
+document.addEventListener("change", function (e) { if (e.target.id === "period") syncPeriod(); });
+document.addEventListener("DOMContentLoaded", syncPeriod);
+
+// Calendar: "+N more" shows all entries of a day; click again to collapse.
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest && e.target.closest("[data-expand]");
+  if (!btn) return;
+  var day = btn.closest(".calday");
+  var open = day.classList.toggle("expanded");
+  btn.setAttribute("aria-expanded", open ? "true" : "false");
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  btn.textContent = open ? "show less" : btn.dataset.label;
+});
+
+// Filter bars: text search and kind chips over the rows of a table.
+document.addEventListener("DOMContentLoaded", function () { document.querySelectorAll("[data-filter-table]").forEach(function (bar) {
+  var table = document.getElementById(bar.getAttribute("data-filter-table"));
+  if (!table) return;
+  var input = bar.querySelector("[data-filter-text]");
+  var kind = "";
+  var empty = bar.parentNode.querySelector("[data-filter-empty]");
+  function apply() {
+    var q = (input && input.value || "").trim().toLowerCase();
+    var shown = 0;
+    table.querySelectorAll("tr[data-kind]").forEach(function (tr) {
+      var kinds = tr.getAttribute("data-kind").split(" ");
+      var ok = (!kind || kinds.indexOf(kind) >= 0) && (!q || tr.textContent.toLowerCase().indexOf(q) >= 0);
+      tr.hidden = !ok;
+      if (ok) shown++;
+    });
+    if (empty) empty.hidden = shown > 0;
+  }
+  bar.querySelectorAll("[data-filter-kind]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      kind = b.getAttribute("data-filter-kind");
+      bar.querySelectorAll("[data-filter-kind]").forEach(function (x) { x.classList.toggle("on", x === b); });
+      apply();
+    });
+  });
+  if (input) input.addEventListener("input", apply);
+}); });
+
+// Microsoft 365 jobs: read the accounts and SharePoint sites of the tenant
+// with the app of the form and tick them instead of typing addresses.
+document.addEventListener("click", function (e) {
+  var btn = e.target.closest && e.target.closest("[data-m365-load]");
+  if (!btn) return;
+  var box = btn.closest("[data-m365-pick]");
+  var form = btn.closest("form");
+  var list = box.querySelector("[data-m365-list]");
+  var body = new URLSearchParams();
+  ["m365_tenant", "m365_client", "m365_secret"].forEach(function (n) {
+    var i = form.querySelector("[name=" + n + "]");
+    body.append(n, i ? i.value : "");
+  });
+  body.append("job_id", box.getAttribute("data-job") || "");
+  list.hidden = false;
+  list.textContent = box.getAttribute("data-loading");
+  btn.disabled = true;
+  fetch("/jobs/m365-directory", { method: "POST", body: body, credentials: "same-origin" })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { btn.disabled = false; m365List(box, form, list, d); })
+    .catch(function (err) { btn.disabled = false; list.textContent = String(err); });
+});
+
+function m365List(box, form, list, d) {
+  function el(tag, cls, text) {
+    var x = document.createElement(tag);
+    if (cls) x.className = cls;
+    if (text) x.textContent = text;
+    return x;
+  }
+  function lines(ta) {
+    return ta.value.split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean);
+  }
+  function norm(s) { return s.toLowerCase().replace(/\/+$/, ""); }
+  list.textContent = "";
+  if (d.error) { list.appendChild(el("p", "flash err", d.error)); return; }
+  group(d.accounts, d.accounts_error, "m365_users", box.getAttribute("data-accounts"));
+  group(d.sites, d.sites_error, "m365_sites", box.getAttribute("data-sites"));
+  // Each group follows its choice: with "all", ticks mark what is backed up
+  // and unticked entries go to the exclusions; with "list", only the ticked
+  // ones are backed up.
+  function group(items, err, field, title) {
+    var sec = el("div", "", "");
+    list.appendChild(sec);
+    function mode() {
+      var r = form.querySelector("[name=" + field + "_mode]:checked");
+      return r ? r.value : "list";
+    }
+    form.querySelectorAll("[name=" + field + "_mode]").forEach(function (r) {
+      r.addEventListener("change", render);
+    });
+    render();
+    function render() {
+      sec.textContent = "";
+      sec.appendChild(el("h4", "", title));
+      if (err) { sec.appendChild(el("p", "muted small", err)); return; }
+      if (!items || !items.length) { sec.appendChild(el("p", "muted small", box.getAttribute("data-empty"))); return; }
+      var all = mode() === "all";
+      var ta = form.querySelector("[name=" + field + (all ? "_exclude" : "") + "]");
+      sec.appendChild(el("p", "muted small", box.getAttribute(all ? "data-hint-all" : "data-hint-list")));
+      var bar = el("div", "actions", "");
+      var filter = el("input", "", "");
+      filter.type = "search";
+      filter.placeholder = box.getAttribute("data-filter");
+      var selAll = el("button", "secondary", box.getAttribute("data-select-all"));
+      var selNone = el("button", "secondary", box.getAttribute("data-select-none"));
+      selAll.type = selNone.type = "button";
+      bar.appendChild(selAll);
+      bar.appendChild(selNone);
+      sec.appendChild(filter);
+      sec.appendChild(bar);
+      var wrap = el("div", "disks", "");
+      var known = items.map(function (it) { return norm(it.id); });
+      var listed = lines(ta).map(norm);
+      items.forEach(function (it) {
+        var lab = el("label", "check", "");
+        var cb = el("input", "", "");
+        cb.type = "checkbox";
+        cb.value = it.id;
+        var inList = listed.indexOf(norm(it.id)) >= 0;
+        cb.checked = all ? !inList : inList;
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(" " + it.id + (it.name && it.name.toLowerCase() !== it.id.toLowerCase() ? " — " + it.name : "")));
+        if (it.note) { lab.appendChild(document.createTextNode(" ")); lab.appendChild(el("small", "", it.note)); }
+        cb.addEventListener("change", sync);
+        wrap.appendChild(lab);
+      });
+      sec.appendChild(wrap);
+      // The textarea keeps typed entries that are not in the list.
+      function sync() {
+        var v = lines(ta).filter(function (x) { return known.indexOf(norm(x)) < 0; });
+        wrap.querySelectorAll("input").forEach(function (c) { if (c.checked !== all) v.push(c.value); });
+        ta.value = v.join("\n");
+      }
+      function setVisible(on) {
+        wrap.querySelectorAll("label").forEach(function (l) { if (!l.hidden) l.querySelector("input").checked = on; });
+        sync();
+      }
+      selAll.addEventListener("click", function () { setVisible(true); });
+      selNone.addEventListener("click", function () { setVisible(false); });
+      filter.addEventListener("input", function () {
+        var q = filter.value.toLowerCase();
+        wrap.querySelectorAll("label").forEach(function (l) { l.hidden = !!q && l.textContent.toLowerCase().indexOf(q) < 0; });
+      });
+    }
+  }
+}
+
+// Microsoft 365 jobs: show the exclusions or the list that belong to the
+// chosen "all" or "only these" option.
+function syncM365Modes() {
+  document.querySelectorAll("[data-m365-group]").forEach(function (g) {
+    var r = g.querySelector("input[type=radio]:checked");
+    var m = r ? r.value : "list";
+    g.querySelectorAll("[data-m365-mode]").forEach(function (el) { el.hidden = el.getAttribute("data-m365-mode") !== m; });
+  });
+}
+document.addEventListener("DOMContentLoaded", syncM365Modes);
+document.addEventListener("change", function (e) {
+  if (e.target.closest && e.target.closest("[data-m365-group]")) syncM365Modes();
+});
+
+// ---- Proxmox restore: storages and options that fit the chosen guest
+
+function syncPVERestore(form) {
+  var opt = form.querySelector("select[name=vmid]");
+  opt = opt && opt.options[opt.selectedIndex];
+  if (!opt) return;
+  var lxc = opt.getAttribute("data-type") === "lxc";
+  var files = opt.hasAttribute("data-files");
+  var st = form.querySelector("select[name=storage]");
+  if (st) {
+    Array.prototype.forEach.call(st.options, function (o) {
+      if (!o.value || !o.hasAttribute("data-st")) return; // agents before 0.53 report names only
+      var ok = lxc ? o.hasAttribute("data-cts") && (files ? o.getAttribute("data-st") === "zfspool" : o.getAttribute("data-st") !== "zfspool")
+                   : o.hasAttribute("data-vms");
+      o.disabled = o.hidden = !ok;
+    });
+    if (st.selectedOptions[0] && st.selectedOptions[0].disabled) st.value = "";
+  }
+  form.querySelectorAll("[data-vm-only]").forEach(function (l) {
+    var i = l.querySelector("input");
+    l.hidden = lxc;
+    if (i) { i.disabled = lxc; if (lxc && i.checked) form.querySelector("input[name=id_mode][value=next]").checked = true; }
+  });
+  var hint = form.querySelector("[data-lxc-files-hint]");
+  if (hint) hint.hidden = !files;
+}
+document.addEventListener("change", function (e) {
+  var form = e.target.closest && e.target.closest("form[data-pve-restore]");
+  if (form && e.target.name === "vmid") syncPVERestore(form);
+});
+document.addEventListener("DOMContentLoaded", function () {
+  document.querySelectorAll("form[data-pve-restore]").forEach(syncPVERestore);
+});

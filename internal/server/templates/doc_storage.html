@@ -1,0 +1,104 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Storage targets</h1>
+<p class="lead">A storage target is where agents write their backups. Each agent uses its own repository below the target's location.</p>
+
+<h2>Choosing a storage type</h2>
+<table>
+  <tr><th>Type</th><th>Good for</th><th>Notes</th></tr>
+  <tr><td><b>SFTP</b></td><td>Any Linux server or NAS with SSH</td><td>Encrypted transport; the server's host key is pinned.</td></tr>
+  <tr><td><b>S3 compatible</b></td><td>Off-site / cloud copies: AWS S3, Wasabi, Backblaze B2, MinIO, Ceph, Google Cloud Storage</td><td>Supports immutability with Object Lock.</td></tr>
+  <tr><td><b>Azure Blob Storage</b></td><td>Off-site copies for Microsoft-centric companies</td><td>Account key or SAS token; immutability via Azure's version-level immutability policies.</td></tr>
+  <tr><td><b>SMB share</b></td><td>Windows file servers, Synology/QNAP NAS</td><td>SMB 2/3; agents log in themselves, no drive mapping needed.</td></tr>
+  <tr><td><b>Hardened repository</b></td><td>Ransomware-proof on-premises storage</td><td>A Linux server running <code>backupzit-repo</code>; backups cannot be deleted before their immutability period ends.</td></tr>
+  <tr><td><b>Rotating USB disks</b></td><td>Offline copies for small offices: two or more disks swapped weekly</td><td>Found by volume label (BZBACKUP1, BZBACKUP2 …), not drive letter.</td></tr>
+  <tr><td><b>Local / mounted path</b></td><td>A USB disk, second disk, or an NFS/iSCSI volume mounted on the agent</td><td>Path as seen by the agent, e.g. <code>E:\Backups</code> or <code>/mnt/backup</code>. Below that folder the agent uses only real folders and files: links that lead out of it, links to folders, junctions and mount points inside it are ignored (0.59).</td></tr>
+</table>
+<div class="callout tip"><p><b>3-2-1 rule:</b> keep 3 copies of your data, on 2 different media, 1 of them off-site — for example one job to a local NAS and another to S3 or a hardened repository in another building.</p></div>
+
+<h2 id="test">Testing the connection</h2>
+<p>When a storage target is added, the console tests it right away with the entered credentials: it writes a small file, reads it back and removes it. On immutable storage (S3 with Object Lock, hardened repository) it only signs in and lists, so nothing locked stays behind; for S3 it also checks that the bucket has Object Lock when immutability is requested. The target is saved either way, and the result is shown — a wrong password, host key, bucket or share shows now and not at the first backup. <b>Test connection</b> on the Storage page repeats the test. The console tests from its own network; agents write the backups, so a target only the agents can reach (a local or USB disk) is tested by the first backup.</p>
+
+<h2>SFTP</h2>
+<p>Location: <code>sftp://user@host:22/path</code> (use <code>/~/path</code> for a path relative to the user's home). Enter a password or a private key, and the server's host key fingerprint, which you get on the server with:</p>
+<pre>ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub</pre>
+<p>Create a dedicated user that can only write into the backup folder.</p>
+
+<h2>S3 compatible</h2>
+<p>Enter the endpoint (e.g. <code>s3.eu-central-1.amazonaws.com</code>, <code>s3.wasabisys.com</code>, <code>10.0.0.5:9000</code>), bucket, optional folder and an access key with read/write access to that bucket. Tick <i>Plain HTTP</i> only for a local MinIO without a certificate.</p>
+<p>Object storage answers slowly or with a temporary error now and then. The agent waits up to five minutes for an answer and retries timeouts, dropped connections, short reads, server errors and throttling (<i>SlowDown</i>) several times with growing pauses before a backup or restore gives up. Sending a piece again is safe, also with Object Lock. Every upload carries a checksum (Content-MD5) that the provider verifies, and after each upload the agent checks the size of the stored object: one that arrived short is uploaded again (agents 0.54.2 and newer).</p>
+<p id="parallel">On S3, Azure and hardened repositories the agent uploads up to four packs at once, and VM and disk restores read up to four blocks ahead, which helps most with distant or slow providers. A bandwidth limit still holds for the total. SFTP, SMB and local or USB disks are written and read one piece after another as before. The index of a large repository is read eight files at a time there too; while that takes, the agent log shows "loading the repository index" with its progress.</p>
+<h3>Immutable backups (Object Lock)</h3>
+<p>Create the bucket with <b>Object Lock enabled</b> and tick <i>Immutable backups … for N days</i>. Every file the agents write is locked in <b>compliance mode</b> for N days (+1 day margin): nobody — not an attacker with the keys, not the bucket owner — can delete or overwrite it before then. After each backup, data reused from older backups gets its lock extended, so every restore point is protected for the full period. The agent extends 16 objects at a time and remembers the known lock dates in its own folder, so a restart or an update does not check every object again. First the agent reads the backups the job keeps, several trees and block maps at a time (the run shows <i>Reading the kept backups for the object locks: N read</i>), then the run shows <i>Extending object locks N / M</i>; the agent log notes how long each step took.</p>
+<p id="s3-default-retention">Also give the bucket a <b>default retention</b> in <b>compliance mode</b> of at least N days (AWS: <i>Object Lock → Default retention</i>; MinIO: <code>mc retention set --default COMPLIANCE 30d</code>). The bucket then locks every new object itself, even one that a compromised computer writes without a lock. The connection test of the target warns when the default retention is missing or shorter than N days.</p>
+<p>Deleting (by retention or by an attacker) only adds a "delete marker". Add a lifecycle rule that expires <i>noncurrent versions</i> after one day, so space is freed once locks end. See <a href="/docs/ransomware">Ransomware protection</a>.</p>
+
+<h3>Google Cloud Storage</h3>
+<p>Google Cloud Storage works as an S3 compatible target through its <i>interoperability</i> API:</p>
+<ol>
+  <li>In the Google Cloud console open <i>Cloud Storage → Settings → Interoperability</i> and create an <b>HMAC key</b> for a service account that has the <i>Storage Object Admin</i> role on the bucket.</li>
+  <li>Add an S3 target with endpoint <code>storage.googleapis.com</code>, the bucket name, the HMAC access key and secret, and region <code>auto</code>.</li>
+</ol>
+<p>The S3 Object Lock option is not available on Google Cloud Storage; for immutability set a <i>bucket retention policy</i> (and lock it) in Google Cloud. Deleted backups then remain until the retention period ends.</p>
+
+<h2>Azure Blob Storage</h2>
+<ol>
+  <li>In the Azure portal create a <b>storage account</b> (StorageV2, any redundancy) and a <b>container</b>, e.g. <code>backups</code>.</li>
+  <li>Add an <i>Azure Blob Storage</i> target with the account name, container and optional folder.</li>
+  <li>Authenticate with an <b>access key</b> (<i>Storage account → Access keys</i>) or, more restricted, a <b>SAS token</b> for the container with read, write, delete and list permissions and a suitable expiry.</li>
+</ol>
+<p>For ransomware protection enable <b>version-level immutability</b> with a time-based retention policy on the container; deleted or overwritten backups then remain recoverable for that time. The <i>Advanced</i> endpoint field is only needed for Azure Government/China, Azure Stack Hub or the Azurite emulator.</p>
+
+<h2>Rotating USB disks</h2>
+<p>Disks that are disconnected and taken off-site are the simplest protection against ransomware, fire and theft for small offices. BackupZit finds the disk by its <b>volume label</b>, whatever drive letter Windows assigns:</p>
+<ol>
+  <li>Format two or more disks with NTFS (Linux: ext4) and name them <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … (Windows: right-click the drive → Properties → name).</li>
+  <li>Add a storage target of type <i>Rotating USB / removable disks</i> with the label <code>BZBACKUP*</code>.</li>
+  <li>Create a backup job to it — or, better, a <b>backup copy</b> job that copies a NAS or cloud job to the disk.</li>
+  <li>Swap the disks regularly (e.g. weekly) and keep the disconnected one in a safe place.</li>
+</ol>
+<ul>
+  <li>Each disk holds a complete, independent backup with its own retention; all disks are encrypted with the target's recovery key.</li>
+  <li>The run shows which disk was used (<i>Disk BZBACKUP2</i>). A restore asks for exactly that disk and tells you which one is connected.</li>
+  <li>When no disk is connected, the run fails with a clear message and an alert — a reminder to plug the disk back in.</li>
+  <li>Connect only one of the disks at a time.</li>
+</ul>
+
+<h2>SMB share</h2>
+<p>Server, share, optional folder, user, password and (for domain accounts) the domain. Agents connect with these credentials themselves, so it works for services running as SYSTEM.</p>
+<p id="smb-replacement">SMB accounts must be allowed to replace existing repository files by renaming a temporary file, as well as create, read and delete files. This keeps lock refreshes visible atomically. A failed replacement is reported as a write error; the previous file is kept. If a repository lock cannot be read, maintenance stops rather than assuming it is absent.</p>
+
+<h2>Hardened repository</h2>
+<p>Install the <code>backupzit-repo</code> package on a dedicated Linux server, then on that server:</p>
+<pre>backupzit-repo add-key office-console     # shows the access key once
+backupzit-repo fingerprint                # certificate fingerprint</pre>
+<p>Enter the server address, the access key and the fingerprint in the console. The immutability period is configured on the repository server (<code>/etc/backupzit-repo/repo.env</code>) and cannot be changed from the console or agents. Details in <a href="/docs/ransomware">Ransomware protection</a>.</p>
+<p id="hardened-key-limits">An access key can be bound to one repository path and limited. Give every computer its own storage target and key, so that a compromised computer reaches only its own backups:</p>
+<pre>backupzit-repo add-key pc-anna --path office/pc-anna --quota 500G --daily 100G --rate 600
+backupzit-repo set-key pc-anna --quota 1T     # change a limit; none removes it
+backupzit-repo keys                           # keys and their limits</pre>
+<p id="hardened-key-limits-2">With <code>--path</code>, nothing outside <code>hardened://server/office/pc-anna</code> exists for the key. <code>--quota</code> limits the data stored below the path (deleted files count while they are retained), <code>--daily</code> the new data per day (UTC), <code>--rate</code> the write requests per minute. A limit only refuses new uploads, and the backup then fails with a message; it never deletes or shortens anything, and reading and restoring are never limited. Without options a key has no limits, so a large first backup is not blocked by accident.</p>
+
+<h2>Encryption and the recovery key</h2>
+<p>With <i>Encrypt backups</i> (the default), everything in the repository — file contents, file names, folder structure, snapshot lists — is encrypted with <b>AES-256-GCM</b> before it leaves the agent. The storage provider sees only random data.</p>
+<p>When you create an encrypted target the console shows a <b>recovery key</b> and offers a <b>recovery sheet</b> to download.</p>
+<div class="callout warn"><p><b>Print the recovery sheet or store it in a password manager, separately from the backups.</b> If the console is lost, the recovery key plus the storage location and credentials are all you need to restore. Without the key, encrypted backups cannot be read by anyone — including BackupZit support.</p></div>
+<p>You can show the key again later with <i>Recovery key</i> in the storage list; this is logged.</p>
+<p>To read backups made earlier with a known key — for example after reinstalling the console without a console backup — enter it under <b>Existing recovery key</b> when adding the target with the same location and credentials, then use <a href="#find">Find backups</a>.</p>
+
+<h2>The storage list</h2>
+<p>The list shows each target's type, location, encryption (with access to the recovery key for administrators) and immutability: the Object Lock period for S3, or <i>set on the repository server</i> for hardened repositories. Credentials are never shown again after saving and are stored encrypted. Only administrators can add or remove targets and see recovery keys.</p>
+<h2 id="find">Finding backups on storage</h2><p><i>Find backups</i> in the storage list searches the target for repositories the console does not know: of agents removed earlier, or made by another console (e.g. before a reinstall). It lists each folder with the computer, the jobs (named after what they back up), the number of backups and their dates; folders it cannot read are marked, e.g. when they were encrypted with another recovery key. <b>Add the selected backups</b> records them as the history of a removed agent named after the computer: they appear under <i>Removed agents with kept backups</i> on the <a href="/agents">Agents</a> page and in <a href="/runs">Activity</a> (trigger <i>imported</i>), and can be restored to any agent, connected to the agent of that computer or deleted (see <a href="/docs/agents">Agents</a>). Nothing on the storage is changed. Repositories the console already has are not listed; adding twice adds nothing.</p><p>Network storage is searched by the console from its own network, so it must reach the storage. A local or USB disk is searched by the agent of the computer it is connected to: choose that agent on the search page (agent 0.44.0 or newer); for rotating USB disks the disk connected at the moment is searched. Backups of VMware connections and Microsoft 365 tenants can be restored, but not connected to an agent.</p>
+
+<h2>Storage usage and forecast</h2>
+<p>After every backup (and its retention) the agent reports how much space its repository takes, and — for local and USB disks, SFTP servers (OpenSSH's <code>statvfs</code> extension) and SMB shares — the size and free space of the storage. Under <a href="/targets#usage">Storage → Storage usage</a> each target shows:</p>
+<ul>
+  <li>the space used by all repositories on it (one per agent; rotating USB disks count each disk);</li>
+  <li>for storage with a known size, how full it is (yellow from 75 %, red from 90 %), with the capacity as a dashed red line in the chart;</li>
+  <li>a chart of the last 90 days and, after a week of backups, the growth per day (a linear trend of the last 30 days), drawn 30 days ahead as a dashed line, and when the storage will be full — or, without a known size, the expected use in 90 days.</li>
+</ul>
+<p>The dashboard's <b>Needs attention</b> warns when a storage target is 90 % full or will be full within 30 days. S3 and Azure have no fixed size; there only the used space and its growth are shown. The used space is the stored (compressed, encrypted, deduplicated) data; files the storage keeps for other reasons (object versions, other programs) are not counted.</p>
+
+<h2>Removing a target</h2>
+<p>A storage target that jobs still use cannot be removed. Removing a target from the console does not delete any data on the storage, but the console forgets its credentials and recovery key, so its backups can no longer be restored from the console — download the recovery sheet first. With <a href="/docs/users">four-eyes approval</a> on, a second user has to approve it first.</p>
+{{template "docpager" .}}
+</article></div>{{end}}

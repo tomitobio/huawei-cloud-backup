@@ -1,0 +1,649 @@
+// Package api defines the JSON messages exchanged between agents and the
+// management server.
+//
+// All agent endpoints live under /api/agent/ and, except enroll, require
+// "Authorization: Bearer <agent-uuid>:<secret>".
+package api
+
+import (
+	"encoding/json"
+	"time"
+
+	"github.com/tomitobio/huawei-cloud-backup/internal/leftover"
+	"github.com/tomitobio/huawei-cloud-backup/internal/repo"
+)
+
+const (
+	PathEnroll = "/api/agent/enroll"
+	PathPoll   = "/api/agent/poll"
+	// PathRunStart and PathRunFinish take the run id as a suffix: /api/agent/runs/{id}/start
+	PathRunsPrefix = "/api/agent/runs/"
+	// PathDownloadPrefix serves agent installers to agents (self-update).
+	PathDownloadPrefix = "/api/agent/download/"
+)
+
+// EnrollRequest registers a new agent using a tenant enrollment token.
+type EnrollRequest struct {
+	Token    string `json:"token"`
+	Hostname string `json:"hostname"`
+	OS       string `json:"os"`
+	Arch     string `json:"arch"`
+	Version  string `json:"version"`
+	// Recovery marks a temporary agent running from recovery media.
+	Recovery bool `json:"recovery,omitempty"`
+}
+
+// EnrollResponse carries the agent's permanent credentials.
+type EnrollResponse struct {
+	AgentUUID string `json:"agent_uuid"`
+	Secret    string `json:"secret"`
+}
+
+// PollRequest is the agent heartbeat.
+// RunProgress is how far a running run is, reported with each poll.
+type RunProgress struct {
+	RunID int64  `json:"run_id"`
+	Done  uint64 `json:"done,omitempty"`  // bytes processed
+	Total uint64 `json:"total,omitempty"` // bytes in all, 0 if not known
+	Files uint64 `json:"files,omitempty"` // files processed
+	// Scanned is the size of the files processed so far, changed or not
+	// (file backups, 0.44.0 and newer); with the previous backup's size it
+	// gives a better estimate than the file count alone.
+	Scanned uint64 `json:"scanned,omitempty"`
+	// Stage names a step after the data, with its own count (0.55): "locks"
+	// is extending object locks (StageDone of StageTotal objects).
+	Stage      string `json:"stage,omitempty"`
+	StageDone  uint64 `json:"stage_done,omitempty"`
+	StageTotal uint64 `json:"stage_total,omitempty"`
+	// VM is the VM a VM backup works on (0.57); VMsDone of VMsTotal are
+	// finished, VMsFinished lists them in order with their result.
+	VM          string       `json:"vm,omitempty"`
+	VMsDone     int          `json:"vms_done,omitempty"`
+	VMsTotal    int          `json:"vms_total,omitempty"`
+	VMsFinished []VMFinished `json:"vms_finished,omitempty"`
+}
+
+// VMFinished is a VM a running VM backup has finished.
+type VMFinished struct {
+	Name   string `json:"name"`
+	Failed bool   `json:"failed,omitempty"`
+}
+
+type PollRequest struct {
+	Hostname string `json:"hostname"`
+	OS       string `json:"os"`
+	Arch     string `json:"arch"`
+	Version  string `json:"version"`
+	// Busy is true while the agent is executing a run; the server then
+	// assigns no new work.
+	Busy bool `json:"busy"`
+	// Running is how many runs are in progress; Parallel tells that the agent
+	// can run several at once (0.39.0 and newer).
+	Running  int  `json:"running,omitempty"`
+	Parallel bool `json:"parallel,omitempty"`
+	// ConfigurableVMBlocks means the agent honors Repository.VMBlockSizeKiB.
+	ConfigurableVMBlocks bool `json:"configurable_vm_blocks,omitempty"`
+	// Runs are the IDs of the runs this agent process is working on, sent
+	// with ReportsRuns (0.52.0 and newer). The console fails its runs that
+	// are missing, e.g. after the agent was restarted in the middle of one.
+	Runs        []int64 `json:"runs,omitempty"`
+	ReportsRuns bool    `json:"reports_runs,omitempty"`
+	// WantStatus asks for the job summary shown by the tray app.
+	WantStatus bool `json:"want_status,omitempty"`
+	// IPs are the agent's own network addresses (no loopback).
+	IPs []string `json:"ips,omitempty"`
+	// Progress tells how far the running runs are (0.42.8 and newer).
+	Progress []RunProgress `json:"progress,omitempty"`
+	// Instance is random per agent process. Two instances polling at the
+	// same time mean two machines use one enrollment (a cloned or restored
+	// copy of the machine is running).
+	Instance string `json:"instance,omitempty"`
+	// Disks is the disk inventory (JSON array of imaging.Disk). Agents send
+	// it on start and periodically; nil means "unchanged / not included".
+	Disks json.RawMessage `json:"disks,omitempty"`
+	// Hypervisor is the Proxmox VE inventory (JSON pve.Inventory) of an agent
+	// on a Proxmox node, sent like Disks.
+	Hypervisor json.RawMessage `json:"hypervisor,omitempty"`
+	// Leftovers is the agent's list (JSON array of leftover.Item) of what
+	// its backups left on a hypervisor and could not remove yet (0.56): sent
+	// when it changes and with the inventory; nil means unchanged.
+	Leftovers json.RawMessage `json:"leftovers,omitempty"`
+	// MachineUUID is the BIOS UUID of the agent's machine (Linux in a VM,
+	// 0.55): the console finds a VMware proxy's VM, and so its ESXi host.
+	MachineUUID string `json:"machine_uuid,omitempty"`
+	// Time is the agent's clock in unix milliseconds when it sent the poll
+	// (0.44.0 and newer); the console warns when it is off.
+	Time int64 `json:"time,omitempty"`
+}
+
+// PollResponse returns work for the agent.
+type PollResponse struct {
+	Run             *Run `json:"run,omitempty"`
+	PollIntervalSec int  `json:"poll_interval_sec"`
+	// Status is sent when the agent asks for it (WantStatus), for the tray
+	// app on the machine.
+	Status *AgentStatus `json:"status,omitempty"`
+	// Cancel lists running runs of the agent to stop (cancelled in the
+	// console or over their job's time limit).
+	Cancel []int64 `json:"cancel,omitempty"`
+	// SendInventory asks the agent to send its disk and hypervisor inventory
+	// with its next poll instead of waiting for the 15-minute interval
+	// (Refresh on the Agents page; agents before 0.54.1 ignore it).
+	SendInventory bool `json:"send_inventory,omitempty"`
+}
+
+// Run kinds.
+const (
+	KindBackup       = "backup"        // files and folders
+	KindRestore      = "restore"       // files and folders
+	KindImageBackup  = "image-backup"  // whole disk or partitions
+	KindImageRestore = "image-restore" // image onto a disk
+	// KindImageFileRestore extracts files and folders from an image backup.
+	KindImageFileRestore = "image-file-restore"
+	// KindImageExport rebuilds a system backup as a cloud image (qcow2) and
+	// uploads it to object storage (Huawei Cloud OBS), ready for IMS import.
+	KindImageExport = "image-export"
+	// KindCopy copies the backups of a job to a second storage target.
+	KindCopy = "copy"
+	// KindVerify restores a random sample of a backup to prove it is restorable.
+	KindVerify = "verify"
+	// KindVMBackup backs up Proxmox VE virtual machines and containers from
+	// the agent on the node, without agents in the guests.
+	KindVMBackup = "vm-backup"
+	// KindVMRestore recreates a guest from a vm-backup on a node.
+	KindVMRestore = "vm-restore"
+	// KindSystemBackup backs up a whole Linux system (files and disk layout);
+	// KindSystemRestore recreates it on an empty disk or as a Proxmox VM.
+	KindSystemBackup  = "system-backup"
+	KindSystemRestore = "system-restore"
+	// KindVMFileRestore copies files out of a VM disk in a Proxmox backup.
+	KindVMFileRestore = "vm-file-restore"
+	// Instant recovery (Proxmox): start a VM directly from a backup, then
+	// move its disks to storage (finish) or delete it (discard).
+	KindVMInstant        = "vm-instant"
+	KindVMInstantFinish  = "vm-instant-finish"
+	KindVMInstantDiscard = "vm-instant-discard"
+	// Replication (Proxmox): keep stopped copies of the guests of a VM
+	// backup up to date; start one (failover).
+	KindVMReplica = "vm-replica"
+	// Microsoft SQL Server: full and transaction log backups of databases,
+	// and their restore.
+	KindSQLBackup      = "sql-backup"
+	KindSQLLog         = "sql-log"
+	KindSQLRestore     = "sql-restore"
+	KindVMReplicaStart = "vm-replica-start"
+	// KindAgentUpdate installs a newer agent version from the console.
+	KindAgentUpdate = "agent-update"
+	// KindAgentUninstall removes the agent from its machine (when the agent
+	// is removed in the console); it reports first, then uninstalls.
+	KindAgentUninstall = "agent-uninstall"
+	// KindAgentLog sends the agent's log to the console (PathRunsPrefix+id+"/log").
+	KindAgentLog = "agent-log"
+	// KindRepoCheck reads all data of a repository and verifies it.
+	KindRepoCheck = "repo-check"
+	// KindRepoRepair takes the damaged packs a data check found out of the
+	// index, so that later backups store their data again (agents 0.54.2+).
+	KindRepoRepair = "repo-repair"
+	// KindRepoScan lists the repositories and their backups on a local or
+	// USB disk of the agent (Details: RepoScan), 0.44.0 and newer.
+	KindRepoScan = "repo-scan"
+	// KindLeftoverCleanup removes what earlier backups left on a hypervisor:
+	// the agent's ledger (Proxmox VE, Hyper-V; VMware with Run.VMware) and the
+	// BackupZit snapshots in Run.Cleanup (agents 0.56+).
+	KindLeftoverCleanup = "leftover-cleanup"
+	// KindVMwareProbe connects to the VMware host of Run.VMware through the
+	// proxy agent and returns what the console needs of it (Details:
+	// VMwareProbe), so the console needs no route to the host (agents 0.56+).
+	KindVMwareProbe = "vmware-probe"
+)
+
+// RepoScan is the result of a repo-scan run.
+type RepoScan struct {
+	// Base is the storage location searched; for rotating USB disks with
+	// the label of the disk found.
+	Base  string      `json:"base"`
+	Repos []FoundRepo `json:"repos"`
+}
+
+// FoundRepo is a repository found by a repo-scan run.
+type FoundRepo struct {
+	Dir       string          `json:"dir"`
+	Error     string          `json:"error,omitempty"`
+	Snapshots []FoundSnapshot `json:"snapshots,omitempty"`
+}
+
+// FoundSnapshot is a backup of a found repository: its ID and the
+// snapshot as stored (repo.Snapshot).
+type FoundSnapshot struct {
+	ID       string          `json:"id"`
+	Snapshot json.RawMessage `json:"snapshot"`
+}
+
+// Run is a unit of work assigned to an agent.
+type Run struct {
+	ID   int64  `json:"id"`
+	Kind string `json:"kind"`
+	// JobID and Retention: after a backup the agent removes snapshots of
+	// this job that the policy no longer keeps and prunes the repository.
+	JobID     int64                 `json:"job_id,omitempty"`
+	Retention *repo.RetentionPolicy `json:"retention,omitempty"`
+	// KeepSnapshots are never removed by retention or by a repair: VMs run from them
+	// (instant recovery).
+	KeepSnapshots []string `json:"keep_snapshots,omitempty"`
+	// Part: a VMware backup split over several proxies (0.55) tags its
+	// snapshot with Part; retention (and a copy) deals with that part only,
+	// and every policy applies to each part on its own.
+	Part       string     `json:"part,omitempty"`
+	JobName    string     `json:"job_name,omitempty"`
+	Repository Repository `json:"repository"`
+
+	// Backup
+	Paths    []string `json:"paths,omitempty"`
+	Excludes []string `json:"excludes,omitempty"`
+	// NAS: the agent mounts this network share and backs up Paths inside
+	// it (relative; none = the whole share). Restores to the original
+	// location mount it again, writable.
+	NAS *NASShare `json:"nas,omitempty"`
+	// M365: the agent reads these Microsoft 365 accounts through Microsoft
+	// Graph instead of local files (Paths are the accounts; none = all).
+	M365 *M365Source `json:"m365,omitempty"`
+
+	// Restore
+	SnapshotID    string   `json:"snapshot_id,omitempty"`
+	RestoreTarget string   `json:"restore_target,omitempty"` // "" = original location
+	Includes      []string `json:"includes,omitempty"`
+	Verify        bool     `json:"verify,omitempty"`
+
+	// Repair (KindRepoRepair): also remove the backups that need the data
+	// of the damaged packs, so that later checks pass again.
+	RepairForget bool `json:"repair_forget,omitempty"`
+
+	// Image backup: disk number and partitions (empty = whole disk).
+	ImageDisk       int   `json:"image_disk,omitempty"`
+	ImagePartitions []int `json:"image_partitions,omitempty"`
+
+	// Image restore: disk to overwrite, and which disk image of the backup
+	// to write (index into the snapshot's images; 0 for single-disk backups).
+	TargetDisk  int  `json:"target_disk,omitempty"`
+	ImageIndex  int  `json:"image_index,omitempty"`
+	KeepOffline bool `json:"keep_offline,omitempty"`
+	// NewHardware prepares the restored Windows for different hardware;
+	// DriverPath lists extra driver folders (separated by ;).
+	NewHardware bool   `json:"new_hardware,omitempty"`
+	DriverPath  string `json:"driver_path,omitempty"`
+
+	// Image file restore: partition to read; Includes lists paths inside it
+	// (`\Users\ana`) and RestoreTarget the folder ("" = original location).
+	ImagePartition int `json:"image_partition,omitempty"`
+
+	// Copy: Source is the repository to copy from; snapshots tagged
+	// SourceTag are copied into Repository.
+	Source    *Repository `json:"source,omitempty"`
+	SourceTag string      `json:"source_tag,omitempty"`
+
+	// Restore test: sample size.
+	VerifyFiles    int    `json:"verify_files,omitempty"`
+	VerifyMaxBytes uint64 `json:"verify_max_bytes,omitempty"`
+	VerifyBlocks   int    `json:"verify_blocks,omitempty"`
+	// VerifyBootSeconds > 0: also start each Proxmox VM of the backup,
+	// isolated, and wait up to this long for its guest agent (boot test).
+	VerifyBootSeconds int `json:"verify_boot_seconds,omitempty"`
+	// SQL: SQL Server backup and restore runs.
+	SQL *SQLRun `json:"sql,omitempty"`
+	// Replica: replication and failover runs.
+	Replica *ReplicaRun `json:"replica,omitempty"`
+	// Limit caps the upload speed of backups and copies.
+	Limit *SpeedLimit `json:"limit,omitempty"`
+	// PreCommand and PostCommand run on the agent before and after a
+	// backup, each for at most CommandSeconds.
+	PreCommand     string `json:"pre_command,omitempty"`
+	PostCommand    string `json:"post_command,omitempty"`
+	CommandSeconds int    `json:"command_seconds,omitempty"`
+
+	// VM backup: guest IDs ("*" = all guests on the node) and guests to skip.
+	VMs       []string `json:"vms,omitempty"`
+	VMExclude []string `json:"vm_exclude,omitempty"`
+	// HVCluster names the Hyper-V failover cluster of a cluster job: the node
+	// backs up the clustered VMs it owns now and leaves the others to the
+	// nodes that own them.
+	HVCluster string `json:"hv_cluster,omitempty"`
+	// AppConsistent: Hyper-V only takes application-consistent checkpoints
+	// of running VMs; a VM without one is skipped and the run fails.
+	AppConsistent bool `json:"app_consistent,omitempty"`
+	// VMExcludeDisks are Hyper-V disk files left out of a VM backup: name
+	// patterns (*-data.vhdx) or full paths, case-insensitive.
+	VMExcludeDisks []string `json:"vm_exclude_disks,omitempty"`
+	// VMCrashConsistentOK lists Hyper-V VMs (names or patterns) whose
+	// crash-consistent checkpoint is expected: no warning for them (0.53.0).
+	VMCrashConsistentOK []string `json:"vm_crash_consistent_ok,omitempty"`
+	// VMwareNoQuiesce: VMware snapshots of running VMs without VMware Tools
+	// quiescing (crash-consistent), set in the job (0.58.0).
+	VMwareNoQuiesce bool `json:"vmware_no_quiesce,omitempty"`
+	// VMware: the ESXi host a vm-backup or vm-restore runs against (the
+	// agent acts as proxy). Nil for Proxmox and Hyper-V, where the agent
+	// runs on the hypervisor itself.
+	VMware *VMwareHost `json:"vmware,omitempty"`
+	// Cleanup: BackupZit snapshots a clean-up run removes (found by the
+	// console in the VMware inventory).
+	Cleanup []leftover.Item `json:"cleanup,omitempty"`
+	// VM restore.
+	VMRestore *VMRestore `json:"vm_restore,omitempty"`
+
+	// VM file restore: files inside a guest disk.
+	VMFiles *VMFileRestore `json:"vm_files,omitempty"`
+
+	// System restore.
+	SystemRestore *SystemRestore `json:"system_restore,omitempty"`
+
+	// Image export: rebuild this system backup as a cloud image and upload it.
+	Export *ExportOptions `json:"export,omitempty"`
+
+	// Agent update: installer file (downloaded from PathDownloadPrefix), its
+	// SHA-256 and the version it installs.
+	UpdateFile    string `json:"update_file,omitempty"`
+	UpdateSHA256  string `json:"update_sha256,omitempty"`
+	UpdateVersion string `json:"update_version,omitempty"`
+	// UpdateManifest and UpdateManifestSig are the signed list of the agent
+	// installers of UpdateVersion (update.AgentManifestName, 0.56). Agents
+	// check the installer against it with the release keys built into them;
+	// UpdateSHA256 alone only says what the console has.
+	UpdateManifest    string `json:"update_manifest,omitempty"`
+	UpdateManifestSig string `json:"update_manifest_sig,omitempty"`
+}
+
+// Repository tells the agent where and how to store data.
+type Repository struct {
+	URL          string `json:"url"`
+	SFTPPassword string `json:"sftp_password,omitempty"`
+	SFTPKey      string `json:"sftp_key,omitempty"` // PEM
+	SFTPHostKey  string `json:"sftp_host_key,omitempty"`
+	S3AccessKey  string `json:"s3_access_key,omitempty"`
+	S3SecretKey  string `json:"s3_secret_key,omitempty"`
+	S3Region     string `json:"s3_region,omitempty"`
+	// S3LockDays makes every written object immutable for that many days.
+	S3LockDays          int    `json:"s3_lock_days,omitempty"`
+	SMBPassword         string `json:"smb_password,omitempty"`
+	SMBDomain           string `json:"smb_domain,omitempty"`
+	AzureKey            string `json:"azure_key,omitempty"`
+	AzureSAS            string `json:"azure_sas,omitempty"`
+	HardenedKey         string `json:"hardened_key,omitempty"`
+	HardenedFingerprint string `json:"hardened_fingerprint,omitempty"`
+	// Password unlocks (or, for a new repository, encrypts) the repository.
+	Password string `json:"password,omitempty"`
+	// Compression of new data: "" (default), "off", "fast" or "max" (job option).
+	Compression string `json:"compression,omitempty"`
+	// VMBlockSizeKiB applies to new virtual disk images only (0 = 1024).
+	VMBlockSizeKiB int `json:"vm_block_size_kib,omitempty"`
+	// NeedsVMBlocks is server-side only: the job uses, or once used, a
+	// block size other than 1 MiB, so only agents with
+	// ConfigurableVMBlocks may run it.
+	NeedsVMBlocks bool `json:"-"`
+}
+
+// Run statuses.
+const (
+	StatusQueued  = "queued"
+	StatusRunning = "running"
+	StatusSuccess = "success"
+	StatusWarning = "warning" // finished, but some files had errors
+	StatusFailed  = "failed"
+	// StatusCancelled: a user cancelled the run in the console (set by the
+	// console; agents report failed).
+	StatusCancelled = "cancelled"
+)
+
+// NASShare is a network share backed up through an agent, without
+// software on the NAS.
+type NASShare struct {
+	URL      string `json:"url"` // smb://host/share or nfs://host/export
+	User     string `json:"user,omitempty"`
+	Domain   string `json:"domain,omitempty"`
+	Password string `json:"password,omitempty"`
+}
+
+// M365Source is a Microsoft 365 tenant read through an app registration.
+type M365Source struct {
+	Tenant   string `json:"tenant"`
+	Client   string `json:"client"`
+	Secret   string `json:"secret"`
+	Mail     bool   `json:"mail,omitempty"`
+	OneDrive bool   `json:"onedrive,omitempty"`
+	// Calendar adds calendars and contacts; SharePoint the document
+	// libraries of Sites (none: every site).
+	Calendar   bool     `json:"calendar,omitempty"`
+	SharePoint bool     `json:"sharepoint,omitempty"`
+	Sites      []string `json:"sites,omitempty"`
+	// ExcludeUsers and ExcludeSites are skipped when every account or site
+	// is backed up.
+	ExcludeUsers []string `json:"exclude_users,omitempty"`
+	ExcludeSites []string `json:"exclude_sites,omitempty"`
+}
+
+// RunResult is reported by the agent when a run finishes.
+type RunResult struct {
+	Status     string          `json:"status"`
+	SnapshotID string          `json:"snapshot_id,omitempty"`
+	Stats      json.RawMessage `json:"stats,omitempty"`
+	Errors     []string        `json:"errors,omitempty"`
+	Message    string          `json:"message,omitempty"`
+	// Details carries kind specific data, e.g. the disk layout of an image.
+	Details json.RawMessage `json:"details,omitempty"`
+	// Forgotten lists snapshot IDs removed by the retention policy.
+	Forgotten []string `json:"forgotten,omitempty"`
+	// RepoURL is the actual repository location when the run was given a
+	// pattern (rotating USB disks: the label of the disk used).
+	RepoURL string `json:"repo_url,omitempty"`
+	// Commands is the outcome and output of the commands the job runs
+	// before and after the backup.
+	Commands []CommandResult `json:"commands,omitempty"`
+	// RepoBytes is the space the repository takes after a backup and its
+	// retention; StorageTotal and StorageFree the capacity of the storage
+	// holding it, when it can tell (disks, SFTP, SMB).
+	RepoBytes    uint64 `json:"repo_bytes,omitempty"`
+	StorageTotal uint64 `json:"storage_total,omitempty"`
+	StorageFree  uint64 `json:"storage_free,omitempty"`
+}
+
+// Error is returned by the server with non-2xx responses.
+type Error struct {
+	Error string `json:"error"`
+}
+
+// VMRestore are the options of a vm-restore run.
+type VMRestore struct {
+	VMID int `json:"vmid"` // guest in the backup
+	// NewVMID: 0 = original ID, -1 = next free ID.
+	NewVMID   int    `json:"new_vmid"`
+	Name      string `json:"name,omitempty"`
+	Storage   string `json:"storage,omitempty"` // "" = original storage
+	Overwrite bool   `json:"overwrite,omitempty"`
+	// RemoveFirst (Proxmox, with Overwrite): delete the existing guest
+	// before the disks are written, as agents before 0.59 always did; by
+	// default it is deleted only after all disks are restored.
+	RemoveFirst bool `json:"remove_first,omitempty"`
+	Start       bool `json:"start,omitempty"`
+	// HVCluster: restore on a node of a Hyper-V failover cluster; the VM is
+	// stopped and started through the cluster and a new VM becomes a role.
+	HVCluster bool `json:"hv_cluster,omitempty"`
+	// Node is the ESXi host to restore to when the VMware connection is a
+	// vCenter ("" = the original VM's host or the first connected one).
+	Node string `json:"node,omitempty"`
+	// Instant recovery finish/discard: the guest started from the backup
+	// and the vm-instant run that started it.
+	InstantVMID int   `json:"instant_vmid,omitempty"`
+	InstantRun  int64 `json:"instant_run,omitempty"`
+}
+
+// PathJobRunPrefix lets an agent start one of its own jobs ("Back up now"
+// in the tray app): POST PathJobRunPrefix + "{id}/run".
+const PathJobRunPrefix = "/api/agent/jobs/"
+
+// AgentStatus summarises the agent's jobs for the tray app.
+type AgentStatus struct {
+	Jobs []JobStatus `json:"jobs"`
+}
+
+// JobStatus is one job in AgentStatus.
+type JobStatus struct {
+	ID           int64      `json:"id"`
+	Name         string     `json:"name"`
+	Kind         string     `json:"kind"`
+	Enabled      bool       `json:"enabled"`
+	Schedule     string     `json:"schedule"` // human readable
+	NextRun      *time.Time `json:"next_run,omitempty"`
+	LastStatus   string     `json:"last_status,omitempty"`
+	LastFinished *time.Time `json:"last_finished,omitempty"`
+	LastMessage  string     `json:"last_message,omitempty"`
+	Running      bool       `json:"running,omitempty"`
+}
+
+// ExportOptions turn a system backup into a disk image uploaded to object
+// storage. The destination uses the storage credentials of the run's
+// repository (same OBS account).
+type ExportOptions struct {
+	// URL is the destination prefix, e.g. s3://obs.../bucket/images.
+	URL string `json:"url"`
+	// Name is the object name below URL, e.g. host-<snapshot>.qcow2.
+	Name string `json:"name"`
+	// Format is "qcow2" (default) or "raw".
+	Format string `json:"format,omitempty"`
+	// Uploader selects how the image is uploaded: "auto" (obsutil when
+	// installed, else the built-in OBS client), "obsutil" or "native".
+	Uploader string `json:"uploader,omitempty"`
+	// SizeBytes overrides the image size (0 = the backup's disk size).
+	SizeBytes uint64 `json:"size_bytes,omitempty"`
+	// KeepTemp keeps the intermediate raw image on the agent (debugging).
+	KeepTemp bool `json:"keep_temp,omitempty"`
+}
+
+// SystemRestore are the options of a system-restore run.
+type SystemRestore struct {
+	// Mode "disk": overwrite Device on the agent; "pve-vm": create a new
+	// Proxmox VM on the agent's node and restore into it.
+	Mode   string `json:"mode"`
+	Device string `json:"device,omitempty"`
+	// NewHardware adapts network settings and the initramfs.
+	NewHardware bool `json:"new_hardware,omitempty"`
+	// Proxmox VM.
+	VMID    int    `json:"vmid,omitempty"` // 0 or -1 = next free ID
+	Name    string `json:"name,omitempty"`
+	Storage string `json:"storage,omitempty"`
+	Memory  int    `json:"memory,omitempty"` // MiB
+	Cores   int    `json:"cores,omitempty"`
+	Bridge  string `json:"bridge,omitempty"`
+	Start   bool   `json:"start,omitempty"`
+}
+
+// VMFileRestore selects files inside a VM disk of a Proxmox backup.
+type VMFileRestore struct {
+	VMID   int      `json:"vmid"`
+	Disk   string   `json:"disk"`
+	Volume string   `json:"volume"`
+	Paths  []string `json:"paths"`
+	Target string   `json:"target"` // folder on the agent
+}
+
+// VMwareHost is how a proxy agent reaches an ESXi host. The certificate
+// and SSH host key are pinned.
+type VMwareHost struct {
+	Name       string `json:"name"`
+	Address    string `json:"address"`
+	User       string `json:"user"`
+	Password   string `json:"password"`
+	Thumbprint string `json:"thumbprint"`
+	SSHHostKey string `json:"ssh_host_key,omitempty"`
+	// Method: "" automatic, "ssh" or "api" (see vmware.Conn).
+	Method string `json:"method,omitempty"`
+	// HotAdd: read the disks of running VMs through the proxy agent's own VM
+	// (agents before 0.54 ignore it and copy them on the datastore).
+	HotAdd bool `json:"hot_add,omitempty"`
+}
+
+// SpeedLimit caps the upload speed, between FromHour and ToHour o'clock
+// (local time of the agent; equal hours: all day).
+type SpeedLimit struct {
+	BytesPerSec int64 `json:"bytes_per_sec"`
+	FromHour    int   `json:"from_hour,omitempty"`
+	ToHour      int   `json:"to_hour,omitempty"`
+}
+
+// Active reports whether the limit applies at hour h (0-23).
+func (l *SpeedLimit) Active(h int) bool {
+	if l == nil || l.BytesPerSec <= 0 {
+		return false
+	}
+	if l.FromHour == l.ToHour {
+		return true
+	}
+	if l.FromHour < l.ToHour {
+		return h >= l.FromHour && h < l.ToHour
+	}
+	return h >= l.FromHour || h < l.ToHour // over midnight
+}
+
+// ReplicaRun describes a replication (or failover) run.
+type ReplicaRun struct {
+	Storage string `json:"storage,omitempty"` // for new replicas
+	// Guests are the replicas known so far (VMs without one get one).
+	Guests []ReplicaState `json:"guests,omitempty"`
+}
+
+// ReplicaState is the replica of one guest and the backup it holds.
+type ReplicaState struct {
+	VMID        int    `json:"vmid"`
+	ReplicaVMID int    `json:"replica_vmid"`
+	SnapshotID  string `json:"snapshot,omitempty"`
+}
+
+// SQLRun describes a SQL Server backup or restore run.
+type SQLRun struct {
+	// Engine is "postgres", "mysql" or "" for Microsoft SQL Server.
+	Engine string `json:"engine,omitempty"`
+	// Instance: SQL Server instance name, PostgreSQL/MySQL port ("" = default).
+	Instance  string   `json:"instance,omitempty"`
+	Databases []string `json:"databases,omitempty"` // empty: all user databases
+	System    bool     `json:"system,omitempty"`    // with all: also master, model, msdb
+	// Logs: the job also backs up transaction logs, so full backups start
+	// the log chain (not COPY_ONLY).
+	Logs    bool        `json:"logs,omitempty"`
+	Restore *SQLRestore `json:"restore,omitempty"`
+}
+
+// SQLRestore restores one database from a full backup (the run's
+// SnapshotID) and the log backups after it.
+type SQLRestore struct {
+	Database string    `json:"database"`
+	Target   string    `json:"target,omitempty"` // "" = original name
+	Replace  bool      `json:"replace,omitempty"`
+	StopAt   time.Time `json:"stop_at,omitempty"` // zero: as far as LogSnapshots reach
+	// LogSnapshots are the log backups after the full backup, oldest first.
+	LogSnapshots []string `json:"log_snapshots,omitempty"`
+}
+
+// CommandResult is the outcome of a command run before ("pre") or after
+// ("post") a backup.
+type CommandResult struct {
+	Stage  string `json:"stage"`
+	Error  string `json:"error,omitempty"` // empty: the command succeeded
+	Output string `json:"output,omitempty"`
+}
+
+// AgentLog is the log an agent sends for a KindAgentLog run.
+type AgentLog struct {
+	Text string `json:"text"`
+}
+
+// VMwareProbe is the result of a vmware-probe run: what the proxy saw of
+// the host. The console pins Thumbprint and SSHHostKey the first time and
+// stores the VM list.
+type VMwareProbe struct {
+	// Inventory is the VM list (JSON pve.Inventory).
+	Inventory  json.RawMessage `json:"inventory"`
+	Version    string          `json:"version"`
+	VCenter    bool            `json:"vcenter,omitempty"`
+	APIWrites  bool            `json:"api_writes,omitempty"`
+	UsesSSH    bool            `json:"uses_ssh,omitempty"`
+	SSHError   string          `json:"ssh_error,omitempty"`
+	Thumbprint string          `json:"thumbprint"`
+	SSHHostKey string          `json:"ssh_host_key,omitempty"`
+}

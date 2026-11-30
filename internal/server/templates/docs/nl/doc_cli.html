@@ -1,0 +1,174 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Opdrachtregelreferentie</h1>
+<p class="lead">De agent werkt ook zelfstandig vanaf de opdrachtregel: voor scripts, voor herstel zonder de console en voor noodgevallen. Voer <code>backupzit-agent</code> zonder argumenten uit voor een overzicht en <code>backupzit-agent &lt;command&gt; -h</code> voor de opties van een opdracht.</p>
+
+<h2>Repository en referenties</h2>
+<p>Elke opdracht die back-ups leest of schrijft, accepteert <code>--repo</code> (of <code>BACKUPZIT_REPO</code>); <code>list</code>, <code>status</code>, <code>enroll</code>, <code>service</code> en <code>disks</code> niet. Gebruik voor geheimen bij voorkeur omgevingsvariabelen. De repository van een agent is <code>&lt;opslaglocatie&gt;/&lt;hostname&gt;_&lt;id&gt;</code> — zie het veld <b>Repository</b> op de pagina van de uitvoering, of het herstelblad.</p>
+<table>
+  <tr><th>Locatie</th><th>Referenties</th></tr>
+  <tr><td><code>D:\Backups\pc1</code>, <code>/mnt/backup/pc1</code></td><td>—</td></tr>
+  <tr><td><code>sftp://user@host:22/path</code></td><td><code>BACKUPZIT_SFTP_PASSWORD</code> of <code>--sftp-key file</code>; <code>--sftp-hostkey SHA256:…</code> (<code>BACKUPZIT_SFTP_HOSTKEY</code>)</td></tr>
+  <tr><td><code>s3://endpoint/bucket/prefix</code> (<code>?tls=false</code> voor HTTP)</td><td><code>BACKUPZIT_S3_ACCESS_KEY</code>, <code>BACKUPZIT_S3_SECRET_KEY</code>, <code>--s3-region</code>; <code>--s3-lock-days N</code> schrijft met Object Lock</td></tr>
+  <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
+  <tr><td><code>azure://account/container/path</code> (<code>?endpoint=URL</code> voor soevereine clouds, Azure Stack, Azurite)</td><td><code>BACKUPZIT_AZURE_KEY</code> of <code>BACKUPZIT_AZURE_SAS</code></td></tr>
+  <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>, <code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
+  <tr><td><code>usb://LABEL/path</code> (jokertekens: <code>usb://BZBACKUP*/BackupZit</code>)</td><td>— (de aangesloten schijf met dat volumelabel wordt gebruikt)</td></tr>
+</table>
+<p>Versleutelde repositories hebben de herstelsleutel nodig in <code>BACKUPZIT_PASSWORD</code> (of <code>--password</code>).</p>
+<p><b>Weergave op een tijdstip:</b> op S3 met Object Lock en op een geharde repository toont <code>--as-of 2026-10-01T14:30</code> (of een datum) de repository zoals die op dat moment was — alleen-lezen, om te herstellen nadat back-ups zijn verwijderd of overschreven.</p>
+
+<h2>Bestanden en mappen</h2>
+<table>
+  <tr><th>Opdracht</th><th>Wat het doet</th></tr>
+  <tr><td><code>init</code></td><td>Maakt een nieuwe repository (versleuteld als een wachtwoord is opgegeven).</td></tr>
+  <tr><td><code>backup [--vss] [--exclude PATTERN]… [--tag TAG]… [--force] [--host NAME] PATH…</code></td><td>Maakt een back-up van bestanden en mappen. <code>--vss</code> leest uit een volumeschaduwkopie (Windows, beheerder); <code>--force</code> leest alle bestanden, ook ongewijzigde.</td></tr>
+  <tr><td><code>snapshots</code></td><td>Toont snapshots met tijd, host, grootte en paden.</td></tr>
+  <tr><td><code>ls SNAPSHOT|latest</code></td><td>Toont alle bestanden in een snapshot.</td></tr>
+  <tr><td><code>restore --target DIR [--include PATH]… [--verify] SNAPSHOT|latest</code></td><td>Herstelt bestanden onder DIR (de oorspronkelijke mapstructuur wordt nagebouwd). <code>--original</code> schrijft ze in plaats daarvan terug naar hun oorspronkelijke locatie en overschrijft bestaande bestanden.</td></tr>
+  <tr><td><code>check [--read-data]</code></td><td>Controleert de structuur van de repository; met <code>--read-data</code> wordt elke byte gedownload en gecontroleerd.</td></tr>
+  <tr><td><code>repair [--dry-run]</code></td><td>Leest alle gegevens en haalt beschadigde gegevenspakketten uit de index, zodat de volgende back-ups die gegevens opnieuw opslaan; toont de back-ups die de verloren gegevens nodig hebben. <code>--dry-run</code> toont alleen.</td></tr>
+</table>
+
+<h2>Schijfimages (Windows)</h2>
+<table>
+  <tr><th>Opdracht</th><th>Wat het doet</th></tr>
+  <tr><td><code>disks [--json]</code></td><td>Toont schijven en partities met hun nummers.</td></tr>
+  <tr><td><code>image-backup --disk N [--partitions 1,2] [--no-vss]</code><br><code>image-backup --all-disks</code></td><td>Maakt een back-up van een hele schijf of gekozen partities, of van alle interne schijven in één snapshot.</td></tr>
+  <tr><td><code>image-restore --target-disk N --yes-erase-target [--keep-offline] [--source-disk N] SNAPSHOT|latest</code></td><td>Schrijft een image naar een schijf; <b>wist de schijf</b>. <code>--keep-offline</code> wanneer de oorspronkelijke schijf in dezelfde machine zit; <code>--source-disk</code> kiest de schijf uit een back-up van alle schijven.</td></tr>
+  <tr><td><code>image-ls [--disk N] --partition N SNAPSHOT|latest [\path]</code></td><td>Toont de bestanden in een NTFS-partitie in een image (<code>--disk</code>: de gebackupte schijf, bij back-ups van alle schijven).</td></tr>
+  <tr><td><code>image-extract [--disk N] --partition N --target DIR SNAPSHOT|latest \path…</code></td><td>Kopieert bestanden en mappen uit een partitie in een image.</td></tr>
+</table>
+
+<h2>Linux-systeem (bare metal, P2V)</h2>
+<table>
+  <tr><th>Opdracht</th><th>Wat het doet</th></tr>
+  <tr><td><code>system-backup [--exclude PATTERN]</code></td><td>Maakt een back-up van alle lokale bestandssystemen en de schijfindeling. Zie <a href="/docs/linux-system">Linux-systeemback-up</a>.</td></tr>
+  <tr><td><code>system-show SNAPSHOT|latest</code></td><td>Toont de schijfindeling in een systeemback-up.</td></tr>
+  <tr><td><code>system-restore --target DEVICE [--new-hardware] [--rebuild-initramfs] --yes-erase-target SNAPSHOT|latest</code></td><td>Bouwt het systeem opnieuw op een lege schijf, een logisch volume of een imagebestand.</td></tr>
+</table>
+<h2>Windows: andere hardware</h2>
+<table>
+  <tr><th>Opdracht</th><th>Wat het doet</th></tr>
+  <tr><td><code>prepare-hardware --disk N [--drivers DIR]</code></td><td>Bereidt een herstelde Windows-schijf voor op andere hardware (opstartstuurprogramma's, extra stuurprogramma's, opstartbestanden) — hetzelfde als de herstelfunctie, bijv. om het vanaf de herstel-ISO opnieuw te doen.</td></tr>
+</table>
+
+<h2>VMware ESXi (elke agent als proxy; wachtwoord in <code>BACKUPZIT_VMWARE_PASSWORD</code>)</h2>
+<table>
+  <tr><th>Opdracht</th><th>Wat het doet</th></tr>
+  <tr><td><code>vmware list --host H [--user root]</code></td><td>Toont de VM's van de host, de licentiemodus, de vingerafdrukken van certificaat en SSH-sleutel, en de datastores.</td></tr>
+  <tr><td><code>vmware backup --host H [--vmid N,N]</code></td><td>Maakt een back-up van VM's (standaard: alle) vanuit snapshots; met Changed Block Tracking worden alleen gewijzigde blokken gelezen.</td></tr>
+  <tr><td><code>vmware restore --host H --vmid N [--new] [--name X] [--datastore DS] [--overwrite] [--start] SNAPSHOT&#124;latest</code></td><td>Herstelt een VM ter plaatse (standaard) of als nieuwe VM met <code>--new</code>. <code>--overwrite</code> vervangt de schijven van een bestaande VM; de oude blijven hernoemd bewaard. Zie <a href="/docs/vmware">VMware ESXi</a>.</td></tr>
+  <tr><td><code>esxi-nfs-serve</code></td><td>Biedt de directe VM's van ESXi-hosts via NFS aan vanuit <code>/var/lib/backupzit/instant-esxi</code> (Linux; gestart door direct herstel als systemd-unit <code>backupzit-esxi-nfs</code>).</td></tr>
+</table>
+<p>Pin de host met <code>--thumbprint SHA256:…</code> en <code>--ssh-host-key SHA256:…</code> (getoond door <code>vmware list</code>).</p>
+
+<h2>Hyper-V (agent op de Hyper-V-host, als beheerder)</h2>
+<table>
+  <tr><th>Opdracht</th><th>Wat het doet</th></tr>
+  <tr><td><code>hyperv list</code></td><td>Toont de VM's van de host met hun BackupZit-nummers, en de mappen voor herstelde schijven.</td></tr>
+  <tr><td><code>hyperv backup [--vmid N,N]</code></td><td>Maakt een back-up van VM's (standaard: alle) vanuit herstelcontrolepunten met Resilient Change Tracking (productiecontrolepunten alleen op hosts zonder herstelcontrolepunten).</td></tr>
+  <tr><td><code>hyperv restore --vmid N [--new] [--name X] [--folder DIR] [--overwrite] [--start] SNAPSHOT|latest</code></td><td>Herstelt een VM ter plaatse (standaard) of als nieuwe VM met <code>--new</code>. <code>--overwrite</code> vervangt de schijven van een bestaande VM. Zie <a href="/docs/hyperv">Hyper-V</a>.</td></tr>
+</table>
+<p><code>pve show</code>, <code>pve ls</code> en <code>pve extract</code> werken ook met Hyper-V-back-ups.</p>
+
+<h2>Proxmox VE (agent op de Proxmox-host)</h2>
+<table>
+  <tr><th>Opdracht</th><th>Wat het doet</th></tr>
+  <tr><td><code>pve list</code></td><td>Toont de VM's en containers van het cluster en de opslag die bruikbaar is voor herstel.</td></tr>
+  <tr><td><code>pve backup [--vmid 100,200] [--exclude 300]</code></td><td>Maakt een back-up van de gasten van dit knooppunt (standaard: alle) vanuit Proxmox-snapshots.</td></tr>
+  <tr><td><code>pve show SNAPSHOT|latest</code></td><td>Toont de gasten en schijven in een VM-back-up.</td></tr>
+  <tr><td><code>pve ls --vmid N [--disk scsi0] [--volume ID] SNAPSHOT|latest [path]</code></td><td>Toont de partities en logische volumes van een gastschijf, of de bestanden in een map (NTFS, ext4, XFS, ook op LVM).</td></tr>
+  <tr><td><code>pve extract --vmid N --target DIR [--volume ID] SNAPSHOT|latest path...</code></td><td>Kopieert bestanden en mappen van een gastschijf zonder de VM te herstellen.</td></tr>
+  <tr><td><code>pve restore --vmid N [--new-vmid -1|N] [--name X] [--storage S] [--overwrite [--remove-first]] [--start] SNAPSHOT|latest</code></td><td>Bouwt een gast opnieuw; <code>--new-vmid -1</code> neemt de volgende vrije ID, <code>--overwrite</code> vervangt een bestaande gast met dezelfde ID. Zie <a href="/docs/proxmox">Proxmox VE</a>.</td></tr>
+  <tr><td><code>pve instant --vmid N [--new-vmid N] [--name X] SNAPSHOT|latest</code></td><td>Direct herstel: start een VM binnen seconden terwijl de schijven uit de back-up worden gelezen (nieuwe VM, standaard de volgende vrije ID).</td></tr>
+  <tr><td><code>pve instant-finish --vmid N --storage S</code></td><td>Verplaatst de schijven van een directe VM naar opslag terwijl ze draait; daarna gebruikt ze de back-up niet meer.</td></tr>
+  <tr><td><code>pve instant-discard --vmid N</code></td><td>Stopt en verwijdert een directe VM met haar wijzigingen.</td></tr>
+  <tr><td><code>nbd-serve --snapshot ID --vmid N --socket PATH</code></td><td>Biedt de schijven van een VM in een back-up alleen-lezen aan via NBD op een Unix-socket (gestart door direct herstel als systemd-unit).</td></tr>
+</table>
+<p><b><code>latest</code> met <code>--vmid</code></b> (opdrachten voor VMware, Hyper-V en Proxmox VE) is de nieuwste snapshot met die gast, niet de nieuwste van de repository, en de opdracht noemt hem (snapshot, host, tijd, gastnaam). Gast-ID's herhalen zich tussen hosts (elke Proxmox VE begint bij 100): hebben verschillend genoemde gasten van meerdere hosts dat ID, dan wordt <code>latest</code> geweigerd; geef het snapshot-ID uit <code>snapshots</code>. <code>pve show latest</code> toont nog steeds de nieuwste snapshot van de repository.</p>
+
+<h2>Microsoft SQL Server (agent op de SQL Server-machine)</h2>
+<table>
+  <tr><th>Opdracht</th><th>Wat het doet</th></tr>
+  <tr><td><code>sql list [--instance I]</code></td><td>Toont de databases van een instantie met herstelmodel en grootte.</td></tr>
+  <tr><td><code>sql backup [--instance I] [--db a,b] [--system] [--log] [--copy-only]</code></td><td>Volledige back-ups (standaard: alle gebruikersdatabases) of, met <code>--log</code>, transactielogback-ups naar de repository.</td></tr>
+  <tr><td><code>sql show</code></td><td>Toont de SQL Server-back-ups in de repository met hun LSN-bereiken.</td></tr>
+  <tr><td><code>sql restore --db NAME [--as NEW] [--replace] [--at TIME] SNAPSHOT|latest</code></td><td>Herstelt een database uit een volledige back-up en de logback-ups daarna, optioneel naar een tijdstip. Zie <a href="/docs/sql">SQL Server</a>.</td></tr>
+</table>
+
+<h2>PostgreSQL en MySQL/MariaDB (agent op de databaseserver)</h2>
+<table>
+  <tr><th>Opdracht</th><th>Wat het doet</th></tr>
+  <tr><td><code>pg list [--port P]</code></td><td>Databases van het lokale cluster en of WAL-archivering actief is.</td></tr>
+  <tr><td><code>pg backup [--port P] [--db a,b] [--pitr | --wal]</code></td><td>Volledige back-up (pg_basebackup, pg_dump van elke database; <code>--pitr</code> stelt WAL-archivering in) of, met <code>--wal</code>, de gearchiveerde WAL.</td></tr>
+  <tr><td><code>pg restore --db NAME|"(cluster)" [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest</code></td><td>Herstelt een database (uit de dump of naar een tijdstip) of het hele cluster als aparte instantie.</td></tr>
+  <tr><td><code>mysql list</code></td><td>Databases en of het binaire log actief is.</td></tr>
+  <tr><td><code>mysql backup [--db a,b] [--binlog]</code></td><td>mysqldump van elke database met de positie in het binaire log, of de gesloten binaire logs.</td></tr>
+  <tr><td><code>mysql restore --db NAME [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest</code></td><td>Laadt een dump en speelt de binaire logs af tot een tijdstip. Zie <a href="/docs/sql">Databases</a>.</td></tr>
+</table>
+
+<h2>Beheerde modus</h2>
+<table>
+  <tr><th>Opdracht</th><th>Wat het doet</th></tr>
+  <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>Verbindt de agent met een console met de registratiecode van de pagina Agents (<code>--force</code> vervangt een bestaande registratie). De oudere vorm <code>--server URL --token T --fingerprint F</code> werkt nog steeds.</td></tr>
+  <tr><td><code>set-server https://address:8443</code></td><td>Wijst een geregistreerde agent naar een nieuw adres van de console (zelfde certificaat); start daarna de agentservice opnieuw. Zie <a href="/docs/agents#new-address">Agents</a>.</td></tr>
+  <tr><td><code>status</code></td><td>Toont wat de draaiende agent doet en zijn back-uptaken (het Windows-systeemvakpictogram toont hetzelfde). Op een Mac toont het ook <code>full disk access: granted</code> of <code>denied</code>, ook voor een gewone gebruiker.</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Beheert de agentservice (de installatieprogramma's doen dit). Op een Mac is de service de LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> en het programma <code>/Library/BackupZit/bin/backupzit-agent</code>, dat niet in het <code>PATH</code> staat; zie <a href="/docs/macos">macOS-agents</a>.</td></tr>
+  <tr><td><code>recovery</code></td><td>Herstelmodus, automatisch gestart door de herstel-ISO's; op elk live Linux-systeem: <code>sudo backupzit-agent recovery --server URL --token CODE</code>.</td></tr>
+  <tr><td><code>version</code></td><td>Toont de versie.</td></tr>
+  <tr><td><code>forget</code></td><td>Zet de registratie opzij (hernoemd, niet verwijderd); de verwijderprogramma's voeren het uit, zodat een nieuwe installatie opnieuw om een registratiecode vraagt.</td></tr>
+</table>
+
+<h3>Voorbeelden</h3>
+<pre>set BACKUPZIT_PASSWORD=XXXX-XXXX-...
+set BACKUPZIT_S3_ACCESS_KEY=...
+set BACKUPZIT_S3_SECRET_KEY=...
+backupzit-agent snapshots --repo s3://s3.wasabisys.com/company-backups/backupzit/pc1_1a2b3c4d
+backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/pc1_1a2b3c4d --target D:\Restore --include C:\Users\ana\Documents latest
+backupzit-agent check --repo s3://... --read-data
+
+backupzit-agent disks
+backupzit-agent image-ls --repo usb://BZBACKUP1/BackupZit/pc1_1a2b3c4d --partition 3 latest \Users
+backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
+
+<h2>Geharde repository (<code>backupzit-repo</code>)</h2>
+<table>
+  <tr><th>Opdracht</th><th>Wat het doet</th></tr>
+  <tr><td><code>backupzit-repo serve</code></td><td>Draait de service (systemd doet dit).</td></tr>
+  <tr><td><code>backupzit-repo add-key NAME</code></td><td>Maakt een toegangssleutel (één keer getoond).</td></tr>
+  <tr><td><code>backupzit-repo add-key NAME --path PATH --quota SIZE --daily SIZE --rate N</code></td><td>Toegangssleutel, gebonden aan één repositorypad en beperkt (zie <a href="/docs/storage">Opslagdoelen</a>).</td></tr>
+  <tr><td><code>backupzit-repo set-key NAME --quota SIZE</code></td><td>Wijzigt het pad of de limieten van een sleutel; <code>none</code> verwijdert er een.</td></tr>
+  <tr><td><code>backupzit-repo keys</code> / <code>remove-key NAME</code></td><td>Toegangssleutels tonen / intrekken.</td></tr>
+  <tr><td><code>backupzit-repo fingerprint</code></td><td>Certificaatvingerafdruk voor de console.</td></tr>
+  <tr><td><code>backupzit-repo status</code></td><td>Opgeslagen en verborgen (verwijderde, nog bewaarde) gegevens.</td></tr>
+  <tr><td><code>backupzit-repo undelete --since TIME</code></td><td>Maakt bestanden die sinds TIME zijn verwijderd weer zichtbaar.</td></tr>
+</table>
+<p>Configuratie: <code>/etc/backupzit-repo/repo.env</code>, of hetzelfde als opties van <code>serve</code>: <code>BACKUPZIT_REPO_DATA</code> / <code>--data</code> (opslagmap, standaard <code>/srv/backupzit</code>), <code>BACKUPZIT_REPO_CONFIG</code> / <code>--config-dir</code> (sleutels en certificaat, standaard <code>/etc/backupzit-repo</code>), <code>BACKUPZIT_REPO_LISTEN</code> / <code>--listen</code> (standaard <code>:8500</code>), <code>BACKUPZIT_REPO_LOCK_DAYS</code> / <code>--lock-days</code> (onveranderlijkheid in dagen, standaard 30) en <code>BACKUPZIT_REPO_TLS_HOSTS</code> / <code>--tls-hosts</code> (namen en adressen voor het zelfondertekende certificaat). De sleutelcommando's accepteren ook <code>--data</code> en <code>--config-dir</code>.</p>
+<p id="cli-repo-metrics"><code>BACKUPZIT_REPO_METRICS_TOKEN</code> zet Prometheus-metrieken per toegangssleutel aan op <code>/metrics</code> (header <code>Authorization: Bearer &lt;token&gt;</code>).</p>
+
+<h2>Beheerserver (<code>backupzit-server</code>)</h2>
+<table>
+  <tr><th>Optie / omgeving</th><th>Betekenis</th></tr>
+  <tr><td><code>--db</code> / <code>BACKUPZIT_DB</code></td><td>PostgreSQL-verbindingsreeks (verplicht).</td></tr>
+  <tr><td><code>--listen</code> / <code>BACKUPZIT_LISTEN</code></td><td>HTTPS-adres, standaard <code>:8443</code>.</td></tr>
+  <tr><td><code>--data-dir</code> / <code>BACKUPZIT_DATA_DIR</code></td><td>Certificaat, <code>secrets.key</code>, agentdownloads (<code>dist/</code>).</td></tr>
+  <tr><td><code>--public-url</code> / <code>BACKUPZIT_PUBLIC_URL</code></td><td>URL die agents en e-maillinks gebruiken.</td></tr>
+  <tr><td><code>--tls-hosts</code> / <code>BACKUPZIT_TLS_HOSTS</code></td><td>Extra namen/IP's voor het zelfondertekende certificaat.</td></tr>
+  <tr><td><code>BACKUPZIT_ADMIN_PASSWORD</code></td><td>Initieel beheerderswachtwoord (alleen bij de eerste start).</td></tr>
+  <tr><td><code>BACKUPZIT_SECRETS_KEY</code></td><td>Geheimensleutel (base64) in plaats van het bestand <code>secrets.key</code>.</td></tr>
+  <tr><td><code>--set-admin-password NEW</code></td><td>Stelt het wachtwoord van <i>admin</i> opnieuw in (activeert hem weer als lokale beheerder) en stopt.</td></tr>
+  <tr><td><code>--reset-two-factor USER</code></td><td>Schakelt het aanmelden in twee stappen uit voor een gebruiker die authenticator en herstelcodes kwijt is, meldt hem af, schrijft het in het auditlogboek en stopt.</td></tr>
+  <tr><td><code>--unblock-ip ADDRESS|all</code></td><td>Heft de aanmeldblokkade van een adres, of van alle, op (bescherming tegen brute force) en stopt.</td></tr>
+  <tr><td><code>--restore-console --repo R [--snapshot ID]</code></td><td>Herstelt de console uit een consoleback-up en stopt (zie <a href="/docs/install">Server installeren</a>).</td></tr>
+  <tr><td><code>--dev-embedded-db</code>, <code>--dev-http ADDR</code></td><td>Alleen voor evaluatie: privé-PostgreSQL in de gegevensmap, onversleuteld HTTP op localhost.</td></tr>
+  <tr><td><code>--setup</code></td><td>Het tekstmenu van de appliance (netwerk, servernaam, beheerderswachtwoord); als root.</td></tr>
+  <tr><td><code>--initial-password</code></td><td>Toont het gegenereerde eerste wachtwoord van <i>admin</i> zolang het nog in gebruik is, en stopt.</td></tr>
+  <tr><td><code>--restore-pre-upgrade FOLDER</code> / <code>list</code></td><td>Containerimage: laadt de kopie van de console die vóór een update is gemaakt (een map in <code>pre-upgrade</code> van de gegevensmap) en stopt; voer het uit met het image van de versie waarvan de kopie is gemaakt. <code>list</code> toont de kopieën.</td></tr>
+  <tr><td><code>--healthcheck</code></td><td>Containerimage: stopt met code 0 als de console antwoordt (de healthcheck van het image).</td></tr>
+  <tr><td><code>--apply-update</code></td><td>Installeert een update die in de console is aangevraagd; wordt door de service <code>backupzit-update</code> als root uitgevoerd, niet met de hand.</td></tr>
+  <tr><td><code>--version</code></td><td>Toont de versie.</td></tr>
+</table>
+<pre>systemctl status backupzit-server
+journalctl -u backupzit-server -f</pre>
+{{template "docpager" .}}
+</article></div>{{end}}

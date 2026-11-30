@@ -1,0 +1,130 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Hyper-V virtuelne mašine</h1>
+<p class="lead">BackupZit pravi bekap Hyper-V virtuelnih mašina preko agenta na Hyper-V hostu; u virtuelnim mašinama se ništa ne instalira. Windows i Linux gosti se čuvaju dok rade. Možete ih vratiti kao novu VM ili umesto originala.</p>
+
+<h2>Podešavanje</h2>
+<ol>
+  <li>Instalirajte MSI <b>Windows agent</b> sa stranice <a href="/agents">Agenti</a> na Hyper-V host i registrujte ga. Podržani hostovi: Windows Server 2016 ili noviji sa Hyper-V ulogom, ili Windows 10/11 sa Hyper-V-om. U klasteru instalirajte agenta na svaki host.</li>
+  <li>Za minut se host pojavljuje na stranici Agenti sa oznakom <b>Hyper-V · N VM-ova</b>.</li>
+  <li>U <a href="/jobs">Poslovi bekapa</a> izaberite tog agenta i <b>Virtuelne mašine (Proxmox VE, Hyper-V, VMware)</b>. Zatim izaberite:
+    <ul>
+      <li><b>Svi VM-ovi (i kontejneri) na hostu</b>, što obuhvata i virtuelne mašine napravljene kasnije;</li>
+      <li><b>Sve VM na hostu osim označenih</b>, npr. bez VM-a BackupZit konzole; VM napravljene kasnije su takođe obuhvaćene;</li>
+      <li>pojedinačne virtuelne mašine, označavanjem.</li>
+    </ul>
+  </li>
+</ol>
+<p>Agent radi preko sopstvenih interfejsa Hyper-V-a: Hyper-V PowerShell modula i Windows Virtual Disk API-ja. Konzola ne čuva Hyper-V pristupne podatke.</p>
+
+<h2>Kako se pravi bekap VM-a</h2>
+<ol>
+  <li>Pravi se privremeni <b>recovery checkpoint</b> (<code>backupzit_…</code>). To je vrsta checkpoint-a koju Hyper-V nudi programima za bekap. Hyper-V traži od gosta da se pripremi za njega:
+    <ul>
+      <li>Windows gosti upisuju podatke svojih aplikacija preko VSS-a.</li>
+      <li>Linux gosti „zamrzavaju“ svoje fajl-sisteme, ako su instalirani Hyper-V servisi (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
+    </ul>
+    Ako gost ne može ni jedno ni drugo, checkpoint se pravi konzistentan kao posle nestanka struje. Stranica pokretanja prikazuje koja vrsta je korišćena.</li>
+  <li>Recovery checkpoint uključuje <b>Resilient Change Tracking</b> (RCT) za diskove VM-a; pored njih ćete videti fajlove <code>.rct</code> i <code>.mrt</code>. Prvi bekap čita cele diskove. Posle toga RCT javlja koji su se blokovi promenili od prethodnog bekapa, i <b>čitaju se samo oni</b>. Disk koji je povećan (na primer sa <code>Resize-VHD</code>) čita se isto: promenjeni blokovi i novi prostor. Disk koji je smanjen čita se jednom ceo.</li>
+  <li>Diskovi se čitaju u stanju iz checkpoint-a, preko Virtual Disk API-ja, u blokovima od 1 MiB. Ovo obuhvata VHDX i VHD fajlove, uključujući lance ranijih checkpoint-a. Prazni blokovi se ne čuvaju, a blokovi koji su već u repozitorijumu ne šalju se ponovo. To je podrazumevana veličina bloka; posao može da koristi i 256 ili 512 KiB (vidi <a href="/docs/jobs#compression">Poslovi</a>).</li>
+  <li>Checkpoint se uklanja, a Hyper-V ga spaja u pozadini.</li>
+  <li>Konfiguracija VM-a se čuva uz bekap: generacija, CPU, memorija, mrežni adapteri (switch, VLAN, MAC adresa), kontroleri diskova, secure boot i TPM.</li>
+</ol>
+<p>I ugašene virtuelne mašine dobijaju recovery checkpoint (agent 0.58), pa praćenje promena čita samo ono što se promenilo od njihovog prethodnog bekapa, i dok ostaju ugašene; gde Hyper-V ne može da ga napravi (na primer kod Replica VM-ova), njihovi diskovi se čitaju direktno. Na hostovima bez recovery checkpoint-a pravi se običan checkpoint (production gde je moguće, inače crash-consistent) i svaki bekap čita cele diskove.</p>
+<p id="checkpoint-concurrency">Istovremeni bekapi istog VM-a čekaju jedan na drugi na svakom hostu, uključujući servis i komandnu liniju. Bekap uklanja samo svoj privremeni checkpoint. Agent uklanja zaostali checkpoint kada se njegov bekap završi na drugom čvoru (posle live migracije) ili kada je stariji od 48 sati (bekap prekinut padom sistema ili nestankom struje). Svi istovremeni procesi bekapa moraju koristiti ažurirane programe.</p>
+<p id="leftovers"><b>Checkpoint-i koji zaostanu.</b> Agent beleži svaki checkpoint za bekap pre nego što ga napravi, a zapis briše tek kada checkpoint-a više nema (posle uklanjanja ponovo izlista checkpoint-e VM-a, do tri pokušaja tokom desetak minuta). Checkpoint-i o kojima postoji zapis posle pada ili neuspelog uklanjanja uklanjaju se odmah, pri pokretanju agenta i na svakih 15 minuta, a ne tek posle 48 sati; VM koji neki bekap upravo koristi ostaje netaknut. Ako je VM premešten na drugi čvor, checkpoint uklanja agent na tom čvoru. Ako se bekap otkaže dok Hyper-V još pravi njegov checkpoint, a to traje duže od pet minuta, Hyper-V ga može dodati pod podrazumevanim imenom (ime VM-a i datum): agent uklanja taj jedan recovery checkpoint kada se pojavi. Ono što ne može da se ukloni navodi se na kontrolnoj tabli pod <i>Zahteva pažnju</i> sa <b>Ukloni sada</b> i za to se jednom šalje obaveštenje.</p>
+<p id="appconsistent"><b>Samo application-consistent.</b> Za Active Directory, SQL Server, Exchange i druge baze podataka uključite u poslu <i>Zahtevaj application-consistent checkpoint-e</i> (i u poslu za klaster). Pokrenut VM se tada bekapuje samo iz checkpoint-a koji je gost pripremio preko VSS-a; ako to ne uspe, VM se ne bekapuje i pokretanje pada (uz obaveštenje), umesto da se napravi crash-consistent checkpoint. Ostali VM-ovi posla se i dalje bekapuju i mogu da se vrate iz tog pokretanja. Proverite integration service <i>Backup (volume shadow copy)</i> u podešavanjima VM-a i VSS u gostu (<code>vssadmin list writers</code>). Potrebni su agenti 0.48.0 ili noviji; kod starijih agenata pokretanje pada uz poruku da ih treba ažurirati.</p>
+<p id="crash-ok"><b>Očekivano crash-consistent.</b> Gosti koji sami ne mogu da pripreme checkpoint (na primer stari Linux bez Hyper-V daemona) mogu se navesti u poslu pod <i>VM-ovi kojima je dovoljan crash-consistent checkpoint</i>, po imenu ili šablonu (<code>legacy-*</code>): njihov crash-consistent checkpoint tada nije upozorenje, a stranica pokretanja i dalje kaže da je bio crash-consistent. <i>Zahtevaj application-consistent checkpoint-e</i> ima prednost. Potrebni su agenti 0.53.0 ili noviji; stariji agenti i dalje upozoravaju.</p>
+<p id="vtpm"><b>vTPM i BitLocker.</b> Kod VM-ova generacije 2 sa virtuelnim TPM-om backup čuva i vTPM (fajl stanja gosta i njegov key protector). Vraćen kao novi VM na isti host, ili na host koji ima guardian sertifikat originalnog hosta, VM dobija svoj vTPM nazad i BitLocker ne traži recovery ključ. Na drugim hostovima VM dobija novi, prazan vTPM i restore to javlja; da se to izbegne, tamo prvo uvezite <i>UntrustedGuardian</i> sertifikat originalnog hosta. Restore preko postojećeg VM-a zadržava njegov vTPM. Shielded VM-ovi (Host Guardian Service) nisu podržani. BitLocker recovery ključeve ipak čuvajte.</p>
+<p id="vtpm-integrity">Provera integriteta repozitorijuma proverava i sačuvano stanje gosta. Posle ažuriranja proverite postojeće repozitorijume i kopije; ažuriranje ne može da vrati stanje gosta koje je već obrisano. Ako nedostaje, upotrebite neoštećenu kopiju ili napravite novu rezervnu kopiju.</p>
+<p>Primer iz test laboratorije: Linux VM sa diskom od 3 GB. Prvi bekap je pročitao 3 GB. Sledeći, posle 64 MB novih podataka, pročitao je 96 MB.</p>
+<p>Na Windowsu 10/11 Hyper-V pravi automatski checkpoint kada se VM pokrene, osim ako ta opcija nije isključena u podešavanjima VM-a. BackupZit radi i sa takvim checkpoint-ima, ali na serverima ćete želeti da automatske checkpoint-e isključite (podešavanja VM-a → Checkpoints).</p>
+
+<h2 id="exclude-disks">Izostavljanje diskova</h2>
+<p id="exclude-disks-1">Diskovi sa podacima koji se bekapuju na drugi način mogu da se izostave: navedite ih u poslu pod <b>Izuzmi diskove</b>, jedan po liniji, kao šablon imena fajla (<code>*-data.vhdx</code>) ili punu putanju (<code>D:\VMs\SQL01\data.vhdx</code>); velika i mala slova nisu bitna. Stranica run-a prikazuje izuzete diskove svake VM. VM vraćena kao nova VM dobija samo bekapovane diskove; vraćanje na isto mesto ostavlja izuzete diskove priključene i nepromenjene. VM čiji su svi diskovi izuzeti se ne bekapuje. Agenti stariji od 0.49 ne mogu da izuzmu diskove, pa konzola na njima ne pokreće takav posao.</p>
+
+<h2>Vraćanje VM-a</h2>
+<p>Otvorite pokretanje VM bekapa (sa stranice posla ili iz <a href="/runs">Aktivnosti</a>) i koristite <b>Vraćanje Hyper-V VM-a</b>.</p>
+
+<h3>Kao nova VM pored originala</h3>
+<p>Pravi drugu VM sa novim MAC adresama, pa može da radi na istoj mreži kao original. Podrazumevano dobija ime originala uz „restored“ i datum. Automatski checkpoint-i su na njoj isključeni (Windows ih uključuje za nove virtuelne mašine), pa njeno pokretanje ne ostavlja checkpoint fajlove. Ako kopija radi pored originala i u njoj je BackupZit agent, vidi <a href="/docs/agents#duplicate">Dve mašine koriste istog agenta</a>.</p>
+<p>Mrežna podešavanja gosta vezana za MAC adresu ne važe za nove adaptere. Primer je netplan <code>match: macaddress</code>, koji koriste Linux cloud slike.</p>
+
+<h3>Umesto originalne VM</h3>
+<p>Označite <i>isključi ga i zameni mu diskove</i>. BackupZit tada:</p>
+<ul>
+  <li>gasi postojeću VM;</li>
+  <li>spaja njene checkpoint-e;</li>
+  <li>menja njene diskove vraćenim.</li>
+</ul>
+<p>VM zadržava ID, mrežne adaptere i MAC adrese, pa poslovi, nadzor i mreža gosta nastavljaju da rade.</p>
+<p id="restore-staging">Pre zaustavljanja originalnog VM-a ili spajanja njegovih checkpoint-a, BackupZit rekonstruiše sve diskove u jedinstvenom poddirektorijumu <code>backupzit-restore-*</code> izabranog direktorijuma diskova (podrazumevano originalnog). Greške pripreme ostavljaju VM neizmenjen. Stari diskovi zadržavaju putanje; obrišite ih tek posle provere vraćenog VM-a. Greška nakon početka zamene može zahtevati ručni oporavak: rekonstruisani diskovi ostaju sačuvani, greška navodi njihov direktorijum, a podešavanja i checkpoint-i se ne vraćaju automatski.</p>
+<p>Ako originalna VM više ne postoji, ponovo se pravi, sa novim Hyper-V ID-jem.</p>
+
+<h3>Opcije</h3>
+<ul>
+  <li><b>Folder za virtuelne diskove</b>: podrazumevani folder hosta ili bilo koji folder sa diskovima virtuelnih mašina. Vraćanje na mesto originala stavlja nove diskove u nov podfolder <code>backupzit-restore-…</code>, a stare ostavlja tamo gde su bili. Od verzije 0.59 diskovi idu u folder koji smeju da menjaju samo sistem, administratori i Hyper-V Administrators (na SMB deljenom folderu zadržava dozvole tog foldera), a nijedan folder na putanji ne može da se preimenuje ili zameni dok restore traje; link na putanji se prati samo ako pripada sistemu, kao <code>C:\ClusterStorage\Volume1</code>. Ako folder sa imenom VM-a već postoji i drugi korisnici smeju da ga menjaju, diskovi idu u novi folder <code>backupzit-restore-…</code> unutar njega.</li>
+  <li><b>Pokreni VM posle vraćanja</b>.</li>
+</ul>
+
+<h3>Šta vraćena VM dobija</h3>
+<ul>
+  <li>Virtuelni switch-evi se povezuju po imenu. Ako switch ne postoji na hostu, adapter ostaje nepovezan.</li>
+  <li>Svaka vraćena VM dobija nov generation ID, pa Active Directory kontroleri domena bezbedno prepoznaju vraćanje.</li>
+</ul>
+
+<h2 id="cluster">Failover klasteri</h2>
+<p>VM-ovi Hyper-V failover klastera backup-uju se <b>jednim poslom za ceo klaster</b>. Tri koraka:</p>
+<h3>1. Instalirajte agenta na svaki čvor</h3>
+<p>Instalirajte Windows agenta na <b>svaki čvor</b> klastera (ne u VM-ove). VM uvek backup-uje agent čvora na kom VM u tom trenutku radi: Hyper-V checkpoint-i i praćenje promena rade samo tamo. Dok VM radi na čvoru bez agenta, ne backup-uje se; ponovo se backup-uje čim pređe na čvor sa agentom.</p>
+<h3>2. Konzola sama prepoznaje klaster</h3>
+<p>Za klaster ne treba ništa podešavati ni u BackupZit-u ni u Windows-u. Svaki agent (verzija 0.47.0 ili novija) javlja failover klaster svog čvora i koji VM-ovi su u klasteru. Oko minut posle instalacije ili ažuriranja agenata:</p>
+<ul>
+  <li>stranica <a href="/agents">Agents</a> označava svaki čvor sa <i>cluster IME</i>;</li>
+  <li>klaster se pojavljuje u formi za posao (sledeći korak), sa brojem svojih čvorova.</li>
+</ul>
+<p>Čvorovi dodati u klaster kasnije prepoznaju se isto tako i sami ulaze u posao čim se na njih instalira agent.</p>
+<h3>3. Napravite posao za klaster</h3>
+<ol>
+  <li>Otvorite <a href="/jobs">Backup jobs</a> i formu <i>New backup job</i>.</li>
+  <li>Otvorite listu <b>Agent</b> i idite na njen kraj: pod <i>Hyper-V failover clusters (virtual machines)</i> izaberite klaster, npr. <i>HVC01 — 2 nodes</i>. Birajte klaster, ne pojedinačni čvor.</li>
+  <li>Vrsta posla je postavljena na <i>Virtual machines</i>. Izaberite <i>All clustered VMs</i> (i VM-ovi kasnije dodati u klaster), <i>All clustered VMs except the ticked ones</i> ili <i>Only these</i>; uz svaki VM piše čvor na kom sada radi.</li>
+  <li>Izaberite storage, raspored i koliko backup-a da se čuva, pa kliknite <i>Create job</i>.</li>
+</ol>
+<p>Stranica posla prikazuje svaki čvor sa poslednjim rezultatom; <i>Run backup now on all agents</i> pokreće sve. Čvor na kom u tom trenutku ne radi nijedan VM posla javlja <i>None of the job's VMs runs on this node now</i>, što je uspeh.</p>
+<p>VM poslovi ranije napravljeni za pojedinačne čvorove: isključite ih ili obrišite posle prvog backup-a posla klastera, inače se klasterski VM-ovi backup-uju dva puta; njihovi backup-i ostaju na storage-u. VM-ovi koji nisu u klasteru (pripadaju jednom čvoru) nisu deo posla klastera; backup-ujte ih poslom tog čvora.</p>
+<h3>Kako radi</h3>
+<ul>
+  <li>Svaki čvor backup-uje klasterske VM-ove koji u tom trenutku rade na njemu, sve u <b>jedan repozitorijum klastera</b> na storage-u.</li>
+  <li>Kada VM pređe na drugi čvor (live migration ili failover), njegova istorija se nastavlja tamo, a Resilient Change Tracking i dalje čita samo promenjene blokove: nema novog punog backup-a.</li>
+  <li>VM koji se preseli dok se bekapuje i dalje se bekapuje ceo. Čvor na koji je prešao uklanja checkpoint backup-a u roku od nekoliko minuta, čim backup završi čitanje; pokretanje navodi da je VM preseljen.</li>
+</ul>
+<h3>Vraćanje</h3>
+<ul>
+  <li><i>Na mesto originala</i> se izvršava na čvoru na kom VM trenutno radi (konzola ga bira). VM se gasi i pali preko klastera, pa klaster gašenje ne smatra kvarom.</li>
+  <li><i>Kao novi VM</i>: izaberite folder na Cluster Shared Volume-u (<code>C:\ClusterStorage\…</code>). Tamo ide i konfiguracija VM-a, a VM se dodaje u klaster kao rola.</li>
+</ul>
+<h2>Vraćanje pojedinačnih fajlova</h2>
+<p>U tabeli virtuelnih mašina pokretanja kliknite <b>Pregledaj fajlove</b> da biste videli particije i volumene na diskovima VM-a. Možete da pregledate NTFS, ext2/3/4 i XFS, i unutar LVM-a. Odatle fajlove možete da preuzmete ili vratite na bilo kog agenta. Radi isto kao za <a href="/docs/proxmox">Proxmox VE</a>.</p>
+
+<h2>Komandna linija</h2>
+<p>Pokrenite ih na Hyper-V hostu, kao administrator:</p>
+<p id="cli-restore-lock">Hyper-V vraćanje iz komandne linije preuzima deljenu blokadu repozitorijuma pre izbora snimka i zadržava je do završetka vraćanja. Čeka da se završi održavanje sa isključivom blokadom; ako ne može da preuzme blokadu, završava se greškom bez izmena VM-a.</p>
+<pre>backupzit-agent hyperv list
+backupzit-agent hyperv backup  --repo ... [--vmid N,N]
+backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<ul>
+  <li><code>--vmid</code> je broj koji prikazuje <code>hyperv list</code>. BackupZit ga izvodi iz GUID-a VM-a.</li>
+  <li>Bez <code>--new</code>, VM se vraća na mesto originala.</li>
+  <li><code>--overwrite</code> potvrđuje da diskovi postojeće VM treba da se zamene.</li>
+</ul>
+<p>Opcije repozitorijuma su iste kao za sve komande; vidi <a href="/docs/cli">Komandna linija</a>.</p>
+
+<h2>Još nije uključeno</h2>
+<ul>
+  <li><b>Neke vrste diskova.</b> Shared VHDX, VHD Set i pass-through diskovi se ne čuvaju. Pokretanje upozorava na svaki od njih, a vraćanje na isto mesto ih ostavlja priključene bez izmena.</li>
+</ul>
+<h2 id="rct-diagnostics">Dijagnostika čitanja celog diska</h2>
+<p>Dnevnik agenta (Agenti → Preuzmi dnevnik) i CLI izlaz beleže <code>hyperv disk read</code> za svaki disk, sa poljima <code>vm_id</code>, <code>disk</code>, <code>mode</code> (full ili incremental), <code>reason</code> i <code>disk_bytes</code>. Posle uspešnog čitanja, <code>hyperv disk read complete</code> dodaje <code>bytes_read</code>: izvorne bajtove pročitane u celim blokovima bekapa, a ne prenete posle deduplikacije. Prvi bekap ili nedostupno praćenje mogu zahtevati potpuno čitanje; ugašen VM se od agenta 0.58 čita inkrementalno (ranije je svaki bekap ponovo čitao sve što se promenilo otkako je VM poslednji put radio). Greške RCT API-ja navedene su u <code>error</code> i dovode do bezbednog čitanja celog diska; sam ovaj postupak ne izaziva neuspeh bekapa niti upozorenje. Zamenjen disk može izazvati grešku RCT upita, ali greška ne dokazuje zamenu. Kodovi razloga:</p>
+<p><code>rct_not_requested</code> · <code>rct_state_failed</code> · <code>rct_disabled</code> · <code>no_previous_backup</code> · <code>disk_size_changed</code> · <code>previous_id_missing</code> · <code>rct_query_failed</code> · <code>rct_changes</code></p>
+{{template "docpager" .}}
+</article></div>{{end}}

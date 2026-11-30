@@ -1,0 +1,130 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Máquinas virtuais Hyper-V</h1>
+<p class="lead">O BackupZit faz backup de máquinas virtuais Hyper-V a partir do agente no host Hyper-V; nada é instalado dentro das VMs. Convidados Windows e Linux são capturados enquanto continuam rodando. Você pode restaurá-los como uma nova VM ou no lugar da original.</p>
+
+<h2>Configuração</h2>
+<ol>
+  <li>Instale o MSI do <b>Agente Windows</b> a partir de <a href="/agents">Agentes</a> no host Hyper-V e registre-o. Hosts suportados: Windows Server 2016 ou mais novo com a função Hyper-V, ou Windows 10/11 com Hyper-V. Em um cluster, instale o agente em cada host.</li>
+  <li>Em até um minuto o host aparece na página Agentes com o selo <b>Hyper-V · N VMs</b>.</li>
+  <li>Em <a href="/jobs">Tarefas de backup</a> selecione esse agente e escolha <b>Máquinas virtuais (Proxmox VE, Hyper-V, VMware)</b>. Depois escolha:
+    <ul>
+      <li><b>Todas as VMs (e contêineres) do host</b>, o que também cobre VMs criadas depois;</li>
+      <li><b>Todas as VMs do host exceto as marcadas</b>, p. ex. sem a VM da consola BackupZit; as VMs criadas mais tarde também são incluídas;</li>
+      <li>VMs individuais, marcando-as.</li>
+    </ul>
+  </li>
+</ol>
+<p>O agente trabalha pelas interfaces do próprio Hyper-V: o módulo PowerShell do Hyper-V e a Virtual Disk API do Windows. O console não armazena credenciais do Hyper-V.</p>
+
+<h2>Como uma VM é copiada</h2>
+<ol>
+  <li>Um <b>ponto de verificação de recuperação</b> temporário (<code>backupzit_…</code>) é criado. É o tipo de ponto de verificação que o Hyper-V oferece a aplicativos de backup. O Hyper-V pede ao convidado que se prepare:
+    <ul>
+      <li>Convidados Windows descarregam os buffers de seus aplicativos via VSS.</li>
+      <li>Convidados Linux congelam seus sistemas de arquivos, se os daemons do Hyper-V estiverem instalados (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
+    </ul>
+    Se o convidado não puder fazer nenhum dos dois, o ponto de verificação é feito com consistência de falha (crash-consistent). A página da execução mostra qual tipo foi usado.</li>
+  <li>O ponto de verificação de recuperação liga o <b>Resilient Change Tracking</b> (RCT) para os discos da VM; você verá arquivos <code>.rct</code> e <code>.mrt</code> ao lado deles. O primeiro backup lê os discos inteiros. Depois disso, o RCT informa quais blocos mudaram desde o backup anterior, e <b>só esses são lidos</b>. Um disco ampliado (por exemplo com <code>Resize-VHD</code>) é lido da mesma forma: os blocos alterados e o espaço novo. Um disco reduzido é lido por inteiro uma vez.</li>
+  <li>Os discos são lidos no estado do ponto de verificação, pela Virtual Disk API, em blocos de 1 MiB. Isso abrange arquivos VHDX e VHD, incluindo cadeias de pontos de verificação anteriores. Blocos vazios não são armazenados, e blocos que já estão no repositório não são enviados de novo. Este é o tamanho de bloco padrão; uma tarefa pode usar 256 ou 512 KiB em vez disso (veja <a href="/docs/jobs#compression">Tarefas</a>).</li>
+  <li>O ponto de verificação é removido e o Hyper-V o mescla em segundo plano.</li>
+  <li>A configuração da VM é armazenada com o backup: geração, CPU, memória, adaptadores de rede (switch, VLAN, endereço MAC), controladoras de disco, inicialização segura e TPM.</li>
+</ol>
+<p>VMs desligadas também recebem um ponto de verificação de recuperação (agente 0.58), de modo que o rastreio de alterações lê apenas o que mudou desde o backup anterior delas, também enquanto continuam desligadas; onde o Hyper-V não consegue criar um (VMs de réplica, por exemplo), os discos delas são lidos diretamente. Em hosts sem pontos de verificação de recuperação é criado um ponto de verificação comum (de produção quando possível; caso contrário, consistente com falhas), e todo backup lê os discos inteiros.</p>
+<p id="checkpoint-concurrency">As cópias simultâneas da mesma VM aguardam a sua vez em cada anfitrião, tanto no serviço como na linha de comandos. Uma cópia remove apenas o seu próprio ponto de verificação temporário. O agente remove um ponto de verificação esquecido quando a sua cópia terminou noutro nó (após uma migração em direto) ou quando tem mais de 48 horas (uma cópia interrompida por uma falha ou corte de energia). Todos os processos de cópia simultâneos devem usar programas atualizados.</p>
+<p id="leftovers"><b>Pontos de verificação que ficam para trás.</b> O agente registra cada ponto de verificação de backup antes de criá-lo e só apaga o registro quando o ponto de verificação sumiu (após a remoção, lista de novo os pontos de verificação da VM, até três tentativas em cerca de dez minutos). Pontos de verificação registrados são removidos logo após uma falha ou uma remoção malsucedida, quando o agente inicia e a cada 15 minutos, e não só após 48 horas; uma VM que um backup está usando não é tocada. Se a VM foi movida para outro nó, o agente desse nó remove o ponto de verificação. Se um backup for cancelado enquanto o Hyper-V ainda cria seu ponto de verificação e isso levar mais de cinco minutos, o Hyper-V pode adicioná-lo com o nome padrão (o nome da VM e a data): o agente remove esse único ponto de verificação de recuperação quando ele aparece. O que não pode ser removido aparece no painel em <i>Requer atenção</i> com <b>Remover agora</b> e é notificado uma vez.</p>
+<p id="appconsistent"><b>Somente consistente com aplicativos.</b> Para Active Directory, SQL Server, Exchange e outros bancos de dados, marque <i>Exigir pontos de verificação consistentes com aplicativos</i> na tarefa (também numa tarefa para um cluster). Uma VM em execução passa a ser copiada apenas a partir de um ponto de verificação que o convidado preparou com VSS; se isso falhar, a VM não é copiada e a execução falha (com uma notificação) em vez de criar um ponto de verificação consistente com falhas. As outras VMs da tarefa continuam sendo copiadas e podem ser restauradas a partir dessa execução. Verifique o serviço de integração <i>Backup (volume shadow copy)</i> nas configurações da VM e o VSS dentro do convidado (<code>vssadmin list writers</code>). Requer agentes 0.48.0 ou mais recentes; com agentes mais antigos a execução falha pedindo para atualizá-los.</p>
+<p id="crash-ok"><b>Consistente com falhas, esperado.</b> Convidados que não conseguem preparar um ponto de verificação sozinhos (por exemplo, um Linux antigo sem os daemons do Hyper-V) podem ser listados na tarefa em <i>VMs para as quais um ponto consistente com falhas basta</i>, por nome ou padrão (<code>legacy-*</code>): o ponto de verificação consistente com falhas deixa de ser um aviso, e a página da execução continua indicando que foi. <i>Exigir pontos de verificação consistentes com aplicativos</i> tem prioridade. Requer agentes 0.53.0 ou mais recentes; os mais antigos continuam avisando.</p>
+<p id="vtpm"><b>vTPM e BitLocker.</b> Para VMs de geração 2 com TPM virtual, o backup também guarda o vTPM (o arquivo de estado do convidado e o protetor de chave). Restaurada como nova VM no mesmo host, ou num host com o certificado guardião do host original, a VM recupera seu vTPM e o BitLocker não pede a chave de recuperação. Em outros hosts a VM recebe um vTPM novo e vazio, e a restauração informa isso; para evitar, importe antes o certificado <i>UntrustedGuardian</i> do host original. Restaurar sobre a VM existente mantém o vTPM dela. VMs blindadas (Host Guardian Service) não são suportadas. Guarde mesmo assim as chaves de recuperação do BitLocker.</p>
+<p id="vtpm-integrity">A verificação de integridade do repositório também verifica o estado guardado do convidado. Após a atualização, verifique os repositórios e as cópias existentes; uma atualização não pode recuperar um estado do convidado que já tenha sido eliminado. Se estiver em falta, utilize uma cópia intacta ou crie uma nova cópia de segurança.</p>
+<p>Exemplo do laboratório de testes: uma VM Linux com um disco de 3 GB. O primeiro backup leu 3 GB. O seguinte, após 64 MB de dados novos, leu 96 MB.</p>
+<p>No Windows 10/11, o Hyper-V cria um ponto de verificação automático quando uma VM inicia, a menos que essa opção esteja desligada nas configurações da VM. O BackupZit lida com esses pontos de verificação, mas em servidores é melhor desligar os pontos de verificação automáticos (configurações da VM → Pontos de verificação).</p>
+
+<h2 id="exclude-disks">Deixar discos de fora</h2>
+<p id="exclude-disks-1">Os discos de dados copiados de outra forma podem ficar de fora: indique-os na tarefa em <b>Excluir discos</b>, um por linha, como padrão de nome de ficheiro (<code>*-data.vhdx</code>) ou caminho completo (<code>D:\VMs\SQL01\data.vhdx</code>); maiúsculas e minúsculas não contam. A página da execução mostra os discos excluídos de cada VM. Uma VM restaurada como nova VM recebe apenas os discos copiados; uma restauração no mesmo lugar deixa os discos excluídos ligados sem alterações. Uma VM com todos os discos excluídos não é copiada. Os agentes anteriores à 0.49 não conseguem excluir discos, por isso a consola não inicia essa tarefa neles.</p>
+
+<h2>Restaurar uma VM</h2>
+<p>Abra a execução do backup da VM (pela página da tarefa ou <a href="/runs">Atividade</a>) e use <b>Restaurar uma VM Hyper-V</b>.</p>
+
+<h3>Como nova VM ao lado da original</h3>
+<p>Cria uma segunda VM com novos endereços MAC, para que ela possa rodar na mesma rede que a original. Por padrão ela recebe o nome da original mais "restored" e a data. Os pontos de verificação automáticos são desligados nela (o Windows os liga em VMs novas), então iniciá-la não deixa arquivos de ponto de verificação. Se a cópia roda ao lado da original e tem o agente BackupZit dentro, veja <a href="/docs/agents#duplicate">Duas máquinas usando o mesmo agente</a>.</p>
+<p>Configurações de rede do convidado vinculadas a um endereço MAC não se aplicam aos novos adaptadores. Um exemplo é o <code>match: macaddress</code> do netplan, usado por imagens de nuvem Linux.</p>
+
+<h3>No lugar da VM original</h3>
+<p>Marque <i>desligá-la e substituir seus discos</i>. O BackupZit então:</p>
+<ul>
+  <li>desliga a VM existente;</li>
+  <li>mescla seus pontos de verificação;</li>
+  <li>troca seus discos pelos restaurados.</li>
+</ul>
+<p>A VM mantém seu ID, adaptadores de rede e endereços MAC, então tarefas, monitoramento e a rede do convidado continuam funcionando.</p>
+<p id="restore-staging">Antes de parar a VM original ou unir os seus pontos de verificação, o BackupZit reconstrói todos os discos numa subpasta única <code>backupzit-restore-*</code> da pasta escolhida (a original dos discos por predefinição). As falhas de preparação deixam a VM inalterada. Os discos antigos mantêm os caminhos; elimine-os apenas após verificar a VM restaurada. Um erro após o início da substituição pode exigir recuperação manual: os discos reconstruídos são mantidos, o erro indica a pasta e as definições e os pontos de verificação não são repostos automaticamente.</p>
+<p>Se a VM original não existir mais, ela é criada de novo, com um novo ID do Hyper-V.</p>
+
+<h3>Opções</h3>
+<ul>
+  <li><b>Pasta para os discos virtuais</b>: a pasta padrão do host ou qualquer pasta que contenha discos de VM. Uma restauração no local coloca os novos discos em uma nova subpasta <code>backupzit-restore-…</code> e deixa os antigos onde estavam. Desde a 0.59 os discos vão para uma pasta que só o sistema, os administradores e os administradores do Hyper-V podem alterar (em um compartilhamento SMB ela mantém as permissões do compartilhamento), e nenhuma pasta do caminho pode ser renomeada ou substituída durante a restauração; um link no caminho só é seguido se pertencer ao sistema, como <code>C:\ClusterStorage\Volume1</code>. Se já existir uma pasta com o nome da VM que outros usuários podem alterar, os discos vão para uma nova pasta <code>backupzit-restore-…</code> dentro dela.</li>
+  <li><b>Iniciar a VM após a restauração</b>.</li>
+</ul>
+
+<h3>O que uma VM restaurada recebe</h3>
+<ul>
+  <li>Switches virtuais são conectados pelo nome. Se um switch não existir no host, o adaptador fica desconectado.</li>
+  <li>Toda VM restaurada recebe um novo ID de geração, para que controladores de domínio do Active Directory detectem a restauração com segurança.</li>
+</ul>
+
+<h2 id="cluster">Clusters de failover</h2>
+<p>As VMs de um cluster de failover Hyper-V são copiadas com <b>um único job para o cluster inteiro</b>. Três passos:</p>
+<h3>1. Instalar o agente em cada nó</h3>
+<p>Instale o agente Windows em <b>cada nó</b> do cluster (não dentro das VMs). Uma VM é sempre copiada pelo agente do nó em que está rodando naquele momento: os checkpoints e o rastreamento de alterações do Hyper-V só funcionam ali. Enquanto uma VM roda em um nó sem agente, ela não é copiada; volta a ser assim que passa para um nó com o agente.</p>
+<h3>2. O console reconhece o cluster sozinho</h3>
+<p>Nada precisa ser configurado para o cluster, nem no BackupZit nem no Windows. Cada agente (versão 0.47.0 ou mais nova) informa o cluster de failover do seu nó e quais VMs estão no cluster. Cerca de um minuto depois de instalar ou atualizar os agentes:</p>
+<ul>
+  <li>a página <a href="/agents">Agents</a> marca cada nó com <i>cluster NOME</i>;</li>
+  <li>o cluster aparece no formulário do job (próximo passo), com o número de nós.</li>
+</ul>
+<p>Nós adicionados depois ao cluster são reconhecidos da mesma forma e entram no job automaticamente assim que o agente é instalado.</p>
+<h3>3. Criar o job para o cluster</h3>
+<ol>
+  <li>Abra <a href="/jobs">Backup jobs</a> e o formulário <i>New backup job</i>.</li>
+  <li>Abra a lista <b>Agent</b> e vá até o fim: em <i>Hyper-V failover clusters (virtual machines)</i> escolha o cluster, por ex. <i>HVC01 — 2 nodes</i>. Escolha o cluster, não um nó isolado.</li>
+  <li>O tipo fica em <i>Virtual machines</i>. Escolha <i>All clustered VMs</i> (também VMs adicionadas depois ao cluster), <i>All clustered VMs except the ticked ones</i> ou <i>Only these</i>; cada VM mostra o nó em que roda agora.</li>
+  <li>Escolha o armazenamento, o agendamento e quantos backups manter, e clique em <i>Create job</i>.</li>
+</ol>
+<p>A página do job mostra cada nó com o último resultado; <i>Run backup now on all agents</i> inicia todos. Um nó que naquele momento não roda nenhuma VM do job informa <i>None of the job's VMs runs on this node now</i>, o que é um sucesso.</p>
+<p>Jobs de VM criados antes para nós isolados: desative-os ou exclua-os após o primeiro backup do job do cluster; caso contrário, as VMs do cluster são copiadas duas vezes. Os backups deles continuam no armazenamento. VMs fora do cluster (pertencem a um nó) não fazem parte do job do cluster; copie-as com um job desse nó.</p>
+<h3>Como funciona</h3>
+<ul>
+  <li>Cada nó copia as VMs do cluster que roda naquele momento, todas em <b>um repositório do cluster</b> no armazenamento.</li>
+  <li>Quando uma VM passa para outro nó (migração ao vivo ou failover), seu histórico continua lá e o Resilient Change Tracking continua lendo só os blocos alterados: não há novo backup completo.</li>
+  <li>Uma VM que muda de nó durante o backup ainda é copiada por completo. O nó para onde ela foi remove o ponto de verificação do backup em poucos minutos, quando o backup termina a leitura; a execução informa que a VM mudou de nó.</li>
+</ul>
+<h3>Restauração</h3>
+<ul>
+  <li><i>No lugar do original</i> roda no nó que tem a VM naquele momento (o console o escolhe). A VM é parada e iniciada pelo cluster, para que ele não tome a parada por uma falha.</li>
+  <li><i>Como nova VM</i>: escolha uma pasta em um Cluster Shared Volume (<code>C:\ClusterStorage\…</code>). A configuração da VM também vai para lá e a VM é adicionada ao cluster como função.</li>
+</ul>
+<h2>Restaurar arquivos avulsos</h2>
+<p>Na tabela de VMs da execução, clique em <b>Navegar pelos arquivos</b> para ver as partições e volumes dos discos da VM. Você pode navegar em NTFS, ext2/3/4 e XFS, também dentro de LVM. A partir dali pode baixar arquivos ou restaurá-los em qualquer agente. Funciona exatamente como no <a href="/docs/proxmox">Proxmox VE</a>.</p>
+
+<h2>Linha de comando</h2>
+<p>Execute no host Hyper-V, como administrador:</p>
+<p id="cli-restore-lock">A restauração Hyper-V pela linha de comandos adquire um bloqueio partilhado do repositório antes de selecionar o instantâneo e mantém-no até ao fim da restauração. Aguarda a conclusão da manutenção com bloqueio exclusivo; se não conseguir adquirir o bloqueio, termina com erro sem modificar a VM.</p>
+<pre>backupzit-agent hyperv list
+backupzit-agent hyperv backup  --repo ... [--vmid N,N]
+backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<ul>
+  <li><code>--vmid</code> é o número mostrado por <code>hyperv list</code>. O BackupZit o deriva do GUID da VM.</li>
+  <li>Sem <code>--new</code>, a VM é restaurada no local.</li>
+  <li><code>--overwrite</code> confirma que os discos de uma VM existente devem ser substituídos.</li>
+</ul>
+<p>As opções de repositório são as mesmas de todos os comandos; veja <a href="/docs/cli">Referência da linha de comando</a>.</p>
+
+<h2>Ainda não incluído</h2>
+<ul>
+  <li><b>Alguns tipos de disco.</b> VHDX compartilhado, VHD Set e discos pass-through não são copiados. A execução avisa sobre cada um, e uma restauração no local os mantém conectados sem alteração.</li>
+</ul>
+<h2 id="rct-diagnostics">Diagnosticar leituras completas dos discos</h2>
+<p>O registo do agente (Agentes → Obter registo) e a saída CLI apresentam <code>hyperv disk read</code> por disco, com <code>vm_id</code>, <code>disk</code>, <code>mode</code> (full ou incremental), <code>reason</code> e <code>disk_bytes</code>. Após uma leitura bem-sucedida, <code>hyperv disk read complete</code> acrescenta <code>bytes_read</code>: bytes lidos da origem em blocos completos, não os transferidos após deduplicação. A primeira cópia ou o rastreio indisponível podem exigir uma leitura completa; uma VM desligada é lida de forma incremental a partir do agente 0.58 (antes, cada cópia voltava a ler tudo o que tinha mudado desde a última vez que a VM esteve em execução). Os erros da API RCT aparecem em <code>error</code> e originam uma leitura completa segura; só esta alternativa não faz falhar a cópia nem acrescenta um aviso. Um disco substituído pode causar um erro de consulta RCT, mas o erro não prova a substituição. Códigos de motivo:</p>
+<p><code>rct_not_requested</code> · <code>rct_state_failed</code> · <code>rct_disabled</code> · <code>no_previous_backup</code> · <code>disk_size_changed</code> · <code>previous_id_missing</code> · <code>rct_query_failed</code> · <code>rct_changes</code></p>
+{{template "docpager" .}}
+</article></div>{{end}}

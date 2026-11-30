@@ -1,0 +1,75 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Bewaking, rapporten en kalender</h1>
+<p class="lead">Zie in één oogopslag of alles beschermd is, zoek uit wat er op een willekeurige dag is gebeurd, en stuur regelmatig rapporten naar het management of naar klanten.</p>
+
+<h2>Dashboard</h2>
+<p>De eerste kaarten tellen wat beschermd is: <b>machines</b> (bestands-, image- en systeemback-ups), <b>VM's</b>, <b>databases</b> en <b>NAS-shares</b> (getoond zodra er een is), elk met een geslaagde back-up. <b>Vraagt aandacht</b> toont waar u naar moet kijken: taken waarvan de laatste run mislukte, taken die hun schema hebben gemist (geen succes sinds de voorlaatste geplande run — weekenden en tijdvensters van het schema worden meegerekend), agents die al 15 minuten geen verbinding hebben gemaakt, opslagdoelen die voor 90 % vol zijn of binnen 30 dagen vol zullen zijn (zie <a href="/docs/storage">Opslagdoelen</a>), en wijzigingen die wachten op goedkeuring door een tweede gebruiker. Als er niets wordt vermeld, is alles in orde.</p>
+<p>De andere kaarten tonen agents online, back-uptaken, opslagdoelen, runs in de wachtrij en actieve runs, runs, fouten en waarschuwingen van de laatste 24 uur, en <b>verdachte back-ups om te controleren</b> (mogelijk ransomware, zie <a href="/docs/ransomware">Bescherming tegen ransomware</a>). Groen betekent in orde, geel vraagt om een blik, rood vraagt om actie. Daaronder staat de meest recente activiteit.</p>
+<p>De kaart <b>taken binnen RPO</b> telt de taken waarvan de nieuwste goede back-up jonger is dan hun herstelpuntdoel (zie <a href="/docs/jobs#rpo">Back-uptaken</a>); een taak die het heeft gemist, staat ook onder <b>Vraagt aandacht</b>. Die lijst waarschuwt ook als het account <code>admin</code> nog zijn gegenereerde beginwachtwoord heeft en als twee machines één agentregistratie gebruiken (zie <a href="/docs/agents">Agents</a>). VM's die vanuit een back-up draaien (direct herstel) worden boven de kaarten getoond tot ze zijn afgerond of verworpen. Ze toont ook agents die in geen enkele ingeschakelde back-uptaak zitten (vanaf een uur na aanmelding).</p>
+
+<h2>Activiteit</h2>
+<p>De nieuwste 200 runs, nieuwste eerst (de pagina's van taken en agents en de rapporten gaan verder terug). Klik op een run voor details: wat er is verwerkt, statistieken, fouten per bestand en — bij back-ups — de herstelopties. Actieve runs vernieuwen automatisch. Geplande runs tonen een klokpictogram.</p>
+<p>Een lopende back-up toont onder de status hoe ver hij is, op het dashboard, de taakpagina, in Activiteit en op de pagina van de uitvoering: een balk met het percentage, de verwerkte gegevens (van het totaal als dat bekend is, bijv. bij schijfimages en VM's) en het aantal bestanden. Bestandsback-ups kennen hun grootte niet vooraf; hun percentage wordt geschat uit de bestanden en de grootte van de vorige back-up van de taak en gemarkeerd met ≈. Als de back-up beide voorbij is gegroeid, worden alleen de gegevens en het aantal bestanden getoond. Een VM-back-up toont ook de VM waarmee hij bezig is (<i>VM 2 van 4: naam</i>, agent 0.57 of nieuwer), en de pagina van de uitvoering toont de tot nu toe afgeronde VM's met hun resultaat. Herstelbewerkingen tonen hun voortgang op dezelfde manier; het terugzetten van een hele back-up toont het percentage van de grootte. De agent meldt de voortgang bij elke poll (elke 15 seconden of vaker terwijl een uitvoering loopt).</p>
+<h3>Soorten runs</h3>
+<table>
+  <tr><th>Type</th><th>Wat het is</th></tr>
+  <tr><td>backup</td><td>Back-up van bestanden en mappen van een taak.</td></tr>
+  <tr><td>image-backup</td><td>Schijfimage-back-up.</td></tr>
+  <tr><td>system-backup, system-restore</td><td>Linux-systeemback-up en het herstel ervan op een schijf of als Proxmox-VM.</td></tr>
+  <tr><td>agent-update</td><td>Installatie van een nieuwere agentversie, gestart vanaf de pagina Agents.</td></tr>
+  <tr><td>vm-backup, vm-restore</td><td>Back-up en herstel van virtuele machines in Proxmox VE, Hyper-V en VMware ESXi (en Proxmox-containers).</td></tr>
+  <tr><td>vm-instant, vm-instant-finish, vm-instant-discard</td><td>Direct herstel (Proxmox VE, VMware ESXi): een VM gestart vanuit een back-up, en het voltooien (schijven naar opslag verplaatst of gekopieerd) of verwijderen ervan.</td></tr>
+  <tr><td>sql-backup, sql-log, sql-restore</td><td>Databaseback-ups (SQL Server, PostgreSQL, MySQL/MariaDB), hun logback-ups en het herstel van een database.</td></tr>
+  <tr><td>vm-replica, vm-replica-start</td><td>Proxmox-replicatie na een VM-back-up, en het starten van een replica (failover).</td></tr>
+  <tr><td>vm-file-restore</td><td>Bestanden die uit een VM-schijf in een Proxmox-, Hyper-V- of VMware-back-up naar een agent zijn gekopieerd.</td></tr>
+  <tr><td>copy</td><td>Back-upkopietaak: back-ups van een andere taak gekopieerd naar een tweede opslag.</td></tr>
+  <tr><td>verify</td><td>Automatische of handmatige <a href="/docs/restore">hersteltest</a>.</td></tr>
+  <tr><td>restore, image-restore, image-file-restore</td><td>Herstel van bestanden, een hele schijf, of bestanden uit een image.</td></tr>
+  <tr><td>repo-check</td><td>Gegevenscontrole: een agent leest alle gegevens van een repository en controleert ze (zie <a href="/docs/restore#data-check">Herstellen</a>).</td></tr>
+  <tr><td>repo-repair</td><td>Gegevensherstel: na een gegevenscontrole die beschadigde gegevenspakketten vond, controleert de agent opnieuw en haalt ze uit de index (zie <a href="/docs/troubleshooting#repair">Probleemoplossing</a>).</td></tr>
+  <tr><td>agent-log</td><td>Het logboek dat een agent op verzoek heeft gestuurd (<b>Logboek ophalen</b> op de pagina Agents).</td></tr>
+</table>
+<h3>Status</h3>
+<table>
+  <tr><th>Status</th><th>Betekenis</th></tr>
+  <tr><td>{{template "status" "queued"}}</td><td>Wacht op de agent (die mogelijk offline is). Back-ups starten altijd vóór hersteltests.</td></tr>
+  <tr><td>{{template "status" "running"}}</td><td>Bezig.</td></tr>
+  <tr><td>{{template "status" "success"}}</td><td>Zonder problemen voltooid.</td></tr>
+  <tr><td>{{template "status" "warning"}}</td><td>Voltooid, maar sommige bestanden konden niet worden gelezen (ze worden vermeld). De rest is geback-upt.</td></tr>
+  <tr><td>{{template "status" "failed"}}</td><td>Niet voltooid — opslag onbereikbaar, verkeerde inloggegevens, schijf vol, USB-schijf niet aangesloten, hersteltest vond beschadigde gegevens… De melding legt uit waarom.</td></tr>
+  <tr><td><span class="badge">verlopen</span></td><td>De snapshot is door het bewaarbeleid van de taak verwijderd.</td></tr>
+  <tr><td><span class="badge failed"><i></i>verdacht</span></td><td>De back-up lijkt op ransomware of massaal verwijderen; het bewaarbeleid van de taak is gepauzeerd tot hij is gecontroleerd. Geel na controle.</td></tr>
+  <tr><td>{{template "status" "cancelled"}}</td><td>Gestopt door een gebruiker, afzonderlijk of met <b>Alles wachtend en actief annuleren</b>. Telt niet als fout en stuurt geen foutmail; een uitvoering die door de tijdslimiet is gestopt, is wel mislukt.</td></tr>
+</table>
+
+<h2>Kalender</h2>
+<p><a href="/calendar">Kalender</a> toont één maand tegelijk:</p>
+<ul>
+  <li><b>Afgelopen dagen</b> tonen wat er echt heeft gedraaid — back-ups en kopieën — gekleurd naar resultaat (groen, geel, rood). Herhaalde runs van een taak op één dag worden samengevoegd, bijv. <i>08:00 Kantoorbestanden ×6</i>.</li>
+  <li><b>Toekomstige dagen</b> tonen wat de schema's zullen starten (blauw).</li>
+  <li>Een dag met veel items toont er vier en <b>+N meer</b>; klik erop om ze allemaal te zien, klik nogmaals om in te klappen.</li>
+  <li><b>Komende 7 dagen</b> toont elke komende run op volgorde.</li>
+</ul>
+<p>Filter op agent om het plan van één machine te zien. Klik op een item om de taak te openen. Kopietaken die "na elke back-up" draaien, verschijnen op de dagen waarop hun brontaak draaide.</p>
+
+<h2>Rapporten</h2>
+<p><a href="/reports">Rapporten</a> vatten elke periode samen: vandaag, gisteren, de laatste 7/30/90 dagen, deze of vorige week of maand, of een eigen datumbereik — voor alle agents, één agent of één taak.</p>
+<ul>
+  <li>Aantal back-ups, slagingspercentage, geslaagde / met waarschuwing / mislukte runs, gelezen en geüploade gegevens, herstelbewerkingen, hersteltests (en mislukte tests), verdachte back-ups.</li>
+  <li>Een grafiek van back-ups per dag.</li>
+  <li>Per taak: runs, slagingspercentage, laatste resultaat, <b>laatste goede back-up</b>, beschermde grootte, geüploade gegevens en het resultaat van de nieuwste <b>hersteltest</b>. Een taak zonder goede back-up in de periode wordt gemarkeerd.</li>
+  <li>Alle fouten, waarschuwingen en verdachte back-ups met hun meldingen.</li>
+</ul>
+<p>Gebruik <b>CSV</b> om alle runs in Excel te openen (formuleveilig), <b>Afdrukken / PDF</b> voor een document, of <b>Dit rapport e-mailen</b>. Dezelfde gegevens zijn voor monitoringtools beschikbaar via de <a href="/docs/api">REST API</a> (<code>/api/v1/report</code>).</p>
+<p><b>PDF</b> maakt een verzendklaar A4-rapport in uw taal — voor een leidinggevende of een klant: de totalen, een grafiek van back-ups per dag, een tabel van alle taken met hun slagingspercentage en laatste goede back-up, en de problemen van de periode. Per e-mail verzonden rapporten (<b>Dit rapport e-mailen</b> en geplande rapporten) bevatten de PDF en de CSV als bijlagen.</p>
+
+<h3>Geplande rapporten</h3>
+<p>Maak onder <i>Geplande rapporten</i> rapporten die automatisch worden gemaild wanneer een periode voorbij is:</p>
+<ul>
+  <li><b>Dagelijks</b> — elke ochtend, over de vorige dag.</li>
+  <li><b>Wekelijks</b> — elke maandag, over de vorige week.</li>
+  <li><b>Maandelijks</b> — op de 1e, over de vorige maand (ideaal voor klanten of management).</li>
+</ul>
+<p>Kies het uur, het bereik (alle agents, één agent of één taak) en de ontvangers (leeg = de ontvangers van de meldingen). Het PDF-rapport en de CSV met alle runs worden bijgevoegd. E-mail moet zijn ingesteld onder <a href="/settings/email">Instellingen → E-mailmeldingen</a>. Geplande rapporten maken en verwijderen vereist de rol Back-upoperator of Beheerder.</p>
+{{template "docpager" .}}
+</article></div>{{end}}

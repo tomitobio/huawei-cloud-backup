@@ -1,0 +1,49 @@
+{{define "content"}}
+<h1>{{T "Dashboard"}}</h1>
+{{with .Data.Summary}}{{if and (eq .Agents 0) (eq .Targets 0) (eq .Jobs 0)}}
+<div class="panel" id="getting-started">
+  <h2>{{template "icon" "play"}} {{T "Getting started"}}</h2>
+  <ol class="steps">
+    <li><a href="/account">{{T "Change the password of admin"}}</a> {{T "and, if you like, turn on two-factor sign-in."}}</li>
+    <li><a href="/targets">{{T "Add a storage target"}}</a> {{T "— a NAS (SMB), an SFTP server, S3 or Azure storage, or a hardened repository."}}</li>
+    <li><a href="/agents">{{T "Install agents"}}</a> {{T "on the machines to protect, or add a Proxmox, Hyper-V or ESXi host for its VMs."}}</li>
+    <li><a href="/jobs">{{T "Create a backup job"}}</a> {{T "and run it once; then try a restore."}}</li>
+  </ol>
+  <p class="muted small">{{T "The guide explains every step:"}} <a href="/docs/start">{{T "Getting started"}}</a>.</p>
+</div>
+{{end}}{{end}}
+{{with .Data.Instant}}<div class="callout warn"><p><b>{{len .}} {{N (len .) "VM still runs" "VMs still run"}} {{T "from a backup"}}</b> {{T "(instant recovery):"}} {{range $i, $v := .}}{{if $i}}, {{end}}<a href="/runs/{{$v.RunID}}">{{T "VM"}} {{$v.VMID}}{{if $v.Name}} ({{$v.Name}}){{end}} {{T "on host"}} {{$v.Hostname}}</a>{{end}}{{T ". Finish or discard"}} {{if gt (len .) 1}}{{T "them"}}{{else}}{{T "it"}}{{end}}{{T ": until then"}} {{if gt (len .) 1}}{{T "they depend"}}{{else}}{{T "it depends"}}{{end}} {{T "on the backup storage."}}</p></div>{{end}}
+{{with .Data.Protection}}
+<div class="grid">
+  <div class="stat"><div class="si">{{template "icon" "agents"}}</div><b>{{.Machines}}</b><span>{{T "machines protected"}}</span></div>
+  <div class="stat"><div class="si">{{template "icon" "vm"}}</div><b>{{.VMs}}</b><span>{{T "VMs protected"}}</span></div>
+  <div class="stat"><div class="si">{{template "icon" "storage"}}</div><b>{{.Databases}}</b><span>{{T "databases protected"}}</span></div>
+  {{if .Shares}}<div class="stat"><div class="si">{{template "icon" "folder"}}</div><b>{{.Shares}}</b><span>{{T "NAS shares protected"}}</span></div>{{end}}
+</div>
+{{end}}
+<div class="panel">
+  <h2>{{T "Needs attention"}}</h2>
+  {{with .Data.Attention}}
+  <ul class="attention">
+    {{range .}}<li class="{{.Severity}}"><span class="badge {{.Severity}}"><i></i>{{if eq .Severity "failed"}}{{T "failed"}}{{else}}{{T "check"}}{{end}}</span> <a href="{{.Link}}"><b>{{.Title}}</b></a> — {{.Detail}}{{if and .Action ($.Me.Can "agents")}} <form method="post" action="{{.Action}}" class="inline"><button class="link small" title="{{T "The agent removes it now (a run on the Activity page shows the result)"}}">{{T "Remove now"}}</button></form>{{end}}</li>{{end}}
+  </ul>
+  {{else}}<p class="ok-line">{{template "icon" "check"}} {{T "Everything is fine: all jobs succeeded recently and all agents are online."}}</p>{{end}}
+</div>
+{{with .Data.Summary}}
+<div class="grid">
+  <div class="stat {{if lt .AgentsOnline .Agents}}warn{{else}}ok{{end}}"><div class="si">{{template "icon" "agents"}}</div><b>{{.AgentsOnline}} / {{.Agents}}</b><span>{{T "agents online"}}</span></div>
+  <div class="stat"><div class="si">{{template "icon" "jobs"}}</div><b>{{.Jobs}}</b><span>{{T "backup jobs"}}</span></div>
+  <div class="stat"><div class="si">{{template "icon" "storage"}}</div><b>{{.Targets}}</b><span>{{T "storage targets"}}</span></div>
+  <div class="stat info"><div class="si">{{template "icon" "play"}}</div><b>{{.Running}}</b><span>{{T "queued / running"}}</span></div>
+  <div class="stat ok"><div class="si">{{template "icon" "activity"}}</div><b>{{.Runs24h}}</b><span>{{T "runs in 24 h"}}</span></div>
+  <div class="stat {{if .Failed24h}}bad{{else}}ok{{end}}"><div class="si">{{template "icon" "alert"}}</div><b>{{.Failed24h}}</b><span>{{T "failed in 24 h"}}</span></div>
+  {{with $.Data.RPO}}<div class="stat {{if lt .Met .Jobs}}bad{{else}}ok{{end}}" title="{{T "Jobs whose newest good backup is younger than their recovery point objective"}}"><div class="si">{{template "icon" "clock"}}</div><b>{{.Met}} / {{.Jobs}}</b><span>{{T "jobs within RPO"}}</span></div>{{end}}
+  <div class="stat {{if .Suspicious}}bad{{else}}ok{{end}}"><div class="si">{{template "icon" "shield"}}</div><b>{{.Suspicious}}</b><span>{{T "suspicious backups to review"}}</span></div>
+  <div class="stat {{if .Warning24h}}warn{{else}}ok{{end}}"><div class="si">{{template "icon" "warn"}}</div><b>{{.Warning24h}}</b><span>{{T "warnings in 24 h"}}</span></div>
+</div>
+{{end}}
+<div class="panel">
+  <h2>{{T "Recent activity"}}</h2>
+  {{template "runtable" .Data.Runs}}
+</div>
+{{end}}

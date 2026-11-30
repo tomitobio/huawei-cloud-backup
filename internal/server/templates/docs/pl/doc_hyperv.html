@@ -1,0 +1,130 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Maszyny wirtualne Hyper-V</h1>
+<p class="lead">BackupZit tworzy kopie maszyn wirtualnych Hyper-V za pomocą agenta na hoście Hyper-V; wewnątrz maszyn nic nie jest instalowane. Goście Windows i Linux są przechwytywani bez zatrzymywania. Można je przywrócić jako nową maszynę lub w miejsce oryginału.</p>
+
+<h2>Konfiguracja</h2>
+<ol>
+  <li>Zainstaluj MSI <b>Agent Windows</b> z <a href="/agents">Agenci</a> na hoście Hyper-V i zarejestruj go. Obsługiwane hosty: Windows Server 2016 lub nowszy z rolą Hyper-V albo Windows 10/11 z Hyper-V. W klastrze zainstaluj agenta na każdym hoście.</li>
+  <li>W ciągu minuty host pojawia się na stronie Agenci z oznaczeniem <b>Hyper-V · N VMs</b>.</li>
+  <li>W <a href="/jobs">Zadania kopii</a> wybierz tego agenta i <b>Maszyny wirtualne (Proxmox VE, Hyper-V, VMware)</b>. Następnie wybierz:
+    <ul>
+      <li><b>Wszystkie VM (i kontenery) na hoście</b>, co obejmuje też maszyny utworzone później;</li>
+      <li><b>Wszystkie maszyny wirtualne na hoście oprócz zaznaczonych</b>, np. bez maszyny konsoli BackupZit; maszyny utworzone później też są uwzględniane;</li>
+      <li>pojedyncze maszyny, zaznaczając je.</li>
+    </ul>
+  </li>
+</ol>
+<p>Agent korzysta z własnych interfejsów Hyper-V: modułu PowerShell Hyper-V i interfejsu Windows Virtual Disk API. Konsola nie przechowuje danych logowania Hyper-V.</p>
+
+<h2>Jak kopiowana jest maszyna</h2>
+<ol>
+  <li>Tworzony jest tymczasowy <b>punkt kontrolny odzyskiwania</b> (<code>backupzit_…</code>). To typ punktu kontrolnego, który Hyper-V udostępnia aplikacjom do kopii. Hyper-V prosi gościa o przygotowanie:
+    <ul>
+      <li>Goście Windows opróżniają bufory aplikacji przez VSS.</li>
+      <li>Goście Linux zamrażają systemy plików, jeśli zainstalowano demony Hyper-V (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
+    </ul>
+    Jeśli gość nie może zrobić żadnego z nich, punkt kontrolny jest tworzony w trybie spójności awaryjnej (crash-consistent). Strona uruchomienia pokazuje, który rodzaj został użyty.</li>
+  <li>Punkt kontrolny odzyskiwania włącza <b>Resilient Change Tracking</b> (RCT) dla dysków maszyny; obok nich zobaczysz pliki <code>.rct</code> i <code>.mrt</code>. Pierwsza kopia odczytuje całe dyski. Potem RCT wskazuje, które bloki zmieniły się od poprzedniej kopii, i <b>tylko one są odczytywane</b>. Powiększony dysk (na przykład przez <code>Resize-VHD</code>) jest odczytywany tak samo: zmienione bloki i nowe miejsce. Zmniejszony dysk jest raz odczytywany w całości.</li>
+  <li>Dyski są odczytywane w stanie z punktu kontrolnego, przez Virtual Disk API, w blokach po 1 MiB. Obejmuje to pliki VHDX i VHD, w tym łańcuchy wcześniejszych punktów kontrolnych. Puste bloki nie są zapisywane, a bloki już obecne w repozytorium nie są ponownie wysyłane. To domyślny rozmiar bloku; zadanie może zamiast tego używać 256 lub 512 KiB (zobacz <a href="/docs/jobs#compression">Zadania</a>).</li>
+  <li>Punkt kontrolny jest usuwany, a Hyper-V scala go w tle.</li>
+  <li>Konfiguracja maszyny jest zapisywana razem z kopią: generacja, procesor, pamięć, karty sieciowe (przełącznik, VLAN, adres MAC), kontrolery dysków, bezpieczny rozruch i TPM.</li>
+</ol>
+<p>Wyłączone maszyny również dostają punkt kontrolny odzyskiwania (agent 0.58), więc śledzenie zmian odczytuje tylko to, co zmieniło się od ich poprzedniej kopii, także gdy pozostają wyłączone; tam, gdzie Hyper-V nie może go utworzyć (na przykład w maszynach Replica), ich dyski są odczytywane bezpośrednio. Na hostach bez punktów kontrolnych odzyskiwania tworzony jest zwykły punkt kontrolny (produkcyjny, jeśli to możliwe, w przeciwnym razie spójny awaryjnie), a każda kopia odczytuje całe dyski.</p>
+<p id="checkpoint-concurrency">Nakładające się kopie tej samej maszyny wirtualnej czekają na siebie na każdym hoście, zarówno w usłudze, jak i w wierszu poleceń. Kopia usuwa tylko własny tymczasowy punkt kontrolny. Agent usuwa pozostawiony punkt kontrolny, gdy jego kopia zakończy się na innym węźle (po migracji na żywo), albo gdy jest starszy niż 48 godzin (kopia przerwana awarią lub zanikiem zasilania). Wszystkie nakładające się procesy kopii muszą korzystać z aktualnych programów.</p>
+<p id="leftovers"><b>Pozostawione punkty kontrolne.</b> Agent zapisuje każdy punkt kontrolny kopii zapasowej, zanim go utworzy, i usuwa wpis dopiero wtedy, gdy punktu kontrolnego już nie ma (po usunięciu ponownie pobiera listę punktów kontrolnych maszyny, do trzech prób w ciągu mniej więcej dziesięciu minut). Zapisane punkty kontrolne są usuwane od razu po awarii lub nieudanym usunięciu, przy starcie agenta i co 15 minut, a nie dopiero po 48 godzinach; maszyna, której używa kopia, pozostaje nietknięta. Jeśli maszynę przeniesiono na inny węzeł, punkt kontrolny usuwa agent na tamtym węźle. Jeśli kopia zostanie anulowana, gdy Hyper-V wciąż tworzy jej punkt kontrolny, a trwa to dłużej niż pięć minut, Hyper-V może dodać go pod nazwą domyślną (nazwa maszyny i data): agent usuwa ten jeden punkt kontrolny odzyskiwania, gdy tylko się pojawi. To, czego nie da się usunąć, pojawia się na pulpicie w sekcji <i>Wymaga uwagi</i> z przyciskiem <b>Usuń teraz</b> i jest zgłaszane jeden raz.</p>
+<p id="appconsistent"><b>Tylko spójne z aplikacjami.</b> Dla Active Directory, SQL Server, Exchange i innych baz danych zaznacz w zadaniu <i>Wymagaj punktów kontrolnych spójnych z aplikacjami</i> (także w zadaniu dla klastra). Działająca maszyna wirtualna jest wtedy kopiowana tylko z punktu kontrolnego przygotowanego przez gościa za pomocą VSS; jeśli to się nie uda, maszyna nie jest kopiowana, a zadanie kończy się błędem (z powiadomieniem) zamiast tworzenia punktu kontrolnego spójnego awaryjnie. Pozostałe maszyny zadania są nadal kopiowane i można je przywrócić z tego uruchomienia. Sprawdź usługę integracji <i>Backup (volume shadow copy)</i> w ustawieniach maszyny i VSS w systemie gościa (<code>vssadmin list writers</code>). Wymaga agentów 0.48.0 lub nowszych; przy starszych agentach zadanie kończy się błędem z prośbą o aktualizację.</p>
+<p id="crash-ok"><b>Oczekiwany punkt spójny awaryjnie.</b> Gości, którzy sami nie mogą przygotować punktu kontrolnego (na przykład stary Linux bez demonów Hyper-V), można wpisać w zadaniu w polu <i>Maszyny, dla których wystarczy punkt spójny awaryjnie</i>, po nazwie lub wzorcu (<code>legacy-*</code>): ich punkt spójny awaryjnie nie jest wtedy ostrzeżeniem, a strona uruchomienia nadal pokazuje, że taki był. <i>Wymagaj punktów kontrolnych spójnych z aplikacjami</i> ma pierwszeństwo. Wymaga agentów 0.53.0 lub nowszych; starsi nadal ostrzegają.</p>
+<p id="vtpm"><b>vTPM i BitLocker.</b> Dla maszyn 2. generacji z wirtualnym TPM kopia zachowuje także vTPM (plik stanu gościa i ochronę klucza). Przywrócona jako nowa maszyna na tym samym hoście lub na hoście z certyfikatem guardian oryginalnego hosta, maszyna odzyskuje swój vTPM, a BitLocker nie prosi o klucz odzyskiwania. Na innych hostach maszyna dostaje nowy, pusty vTPM i przywracanie to zgłasza; aby tego uniknąć, najpierw zaimportuj tam certyfikat <i>UntrustedGuardian</i> oryginalnego hosta. Przywrócenie na istniejącą maszynę zachowuje jej vTPM. Maszyny chronione (Host Guardian Service) nie są obsługiwane. Mimo to przechowuj klucze odzyskiwania BitLockera.</p>
+<p id="vtpm-integrity">Kontrola integralności repozytorium sprawdza również zapisany stan gościa. Po aktualizacji sprawdź istniejące repozytoria i kopie; aktualizacja nie odtworzy wcześniej usuniętego stanu gościa. Jeśli go brakuje, użyj nienaruszonej kopii lub utwórz nową kopię zapasową.</p>
+<p>Przykład z laboratorium testowego: maszyna Linux z dyskiem 3 GB. Pierwsza kopia odczytała 3 GB. Następna, po 64 MB nowych danych, odczytała 96 MB.</p>
+<p>W Windows 10/11 Hyper-V tworzy automatyczny punkt kontrolny przy starcie maszyny, chyba że ta opcja jest wyłączona w ustawieniach maszyny. BackupZit radzi sobie z takimi punktami, ale na serwerach warto wyłączyć automatyczne punkty kontrolne (ustawienia maszyny → Punkty kontrolne).</p>
+
+<h2 id="exclude-disks">Pomijanie dysków</h2>
+<p id="exclude-disks-1">Dyski z danymi kopiowane w inny sposób można pominąć: wpisz je w zadaniu w polu <b>Wyklucz dyski</b>, jeden w wierszu, jako wzorzec nazwy pliku (<code>*-data.vhdx</code>) lub pełną ścieżkę (<code>D:\VMs\SQL01\data.vhdx</code>); wielkość liter nie ma znaczenia. Strona uruchomienia pokazuje wykluczone dyski każdej maszyny. Maszyna odtworzona jako nowa otrzymuje tylko skopiowane dyski; odtworzenie w miejscu pozostawia wykluczone dyski podłączone bez zmian. Maszyna, której wszystkie dyski są wykluczone, nie jest kopiowana. Agenci starsi niż 0.49 nie potrafią wykluczać dysków, więc konsola nie uruchamia na nich takiego zadania.</p>
+
+<h2>Przywracanie maszyny</h2>
+<p>Otwórz uruchomienie kopii maszyny (ze strony zadania lub z <a href="/runs">Aktywność</a>) i użyj <b>Przywróć VM Hyper-V</b>.</p>
+
+<h3>Jako nowa maszyna obok oryginału</h3>
+<p>Tworzy drugą maszynę z nowymi adresami MAC, aby mogła działać w tej samej sieci co oryginał. Domyślnie nosi nazwę oryginału z dopiskiem „restored” i datą. Automatyczne punkty kontrolne są w niej wyłączane (Windows włącza je w nowych maszynach), więc jej uruchomienie nie pozostawia plików punktów kontrolnych. Jeśli kopia działa obok oryginału i zawiera agenta BackupZit, zobacz <a href="/docs/agents#duplicate">Dwie maszyny z jednym agentem</a>.</p>
+<p>Ustawienia sieci gościa powiązane z adresem MAC nie dotyczą nowych kart. Przykładem jest <code>match: macaddress</code> w netplan, używane przez obrazy chmurowe Linux.</p>
+
+<h3>W miejsce oryginalnej maszyny</h3>
+<p>Zaznacz <i>wyłącz ją i zastąp jej dyski</i>. BackupZit wtedy:</p>
+<ul>
+  <li>wyłącza istniejącą maszynę;</li>
+  <li>scala jej punkty kontrolne;</li>
+  <li>zamienia jej dyski na przywrócone.</li>
+</ul>
+<p>Maszyna zachowuje swój identyfikator, karty sieciowe i adresy MAC, więc zadania, monitoring i sieć gościa nadal działają.</p>
+<p id="restore-staging">Przed zatrzymaniem oryginalnej VM lub scaleniem jej punktów kontrolnych BackupZit odtwarza wszystkie dyski w unikalnym podfolderze <code>backupzit-restore-*</code> wybranego folderu dysków (domyślnie oryginalnego). Błędy przygotowania pozostawiają VM bez zmian. Stare dyski zachowują ścieżki; usuń je dopiero po sprawdzeniu odtworzonej VM. Błąd po rozpoczęciu przełączenia może wymagać ręcznej naprawy: odtworzone dyski są zachowane, błąd podaje ich folder, a ustawienia i punkty kontrolne nie są automatycznie przywracane.</p>
+<p>Jeśli oryginalna maszyna już nie istnieje, jest tworzona ponownie, z nowym identyfikatorem Hyper-V.</p>
+
+<h3>Opcje</h3>
+<ul>
+  <li><b>Folder na dyski wirtualne</b>: domyślny folder hosta lub dowolny folder z dyskami maszyn. Przywracanie w miejscu umieszcza nowe dyski w nowym podfolderze <code>backupzit-restore-…</code>, a stare zostawia tam, gdzie były. Od wersji 0.59 dyski trafiają do folderu, który mogą zmieniać tylko system, administratorzy i administratorzy funkcji Hyper-V (w udziale SMB zachowuje uprawnienia udziału), a żadnego folderu na ścieżce nie da się w trakcie przywracania przemianować ani zastąpić; dowiązanie na ścieżce jest śledzone tylko wtedy, gdy należy do systemu, jak <code>C:\ClusterStorage\Volume1</code>. Jeśli istnieje już folder o nazwie maszyny wirtualnej, który mogą zmieniać inni użytkownicy, dyski trafiają do nowego folderu <code>backupzit-restore-…</code> w jego wnętrzu.</li>
+  <li><b>Uruchom VM po przywróceniu</b>.</li>
+</ul>
+
+<h3>Co otrzymuje przywrócona maszyna</h3>
+<ul>
+  <li>Przełączniki wirtualne są łączone według nazwy. Jeśli przełącznik nie istnieje na hoście, karta pozostaje odłączona.</li>
+  <li>Każda przywrócona maszyna otrzymuje nowy identyfikator generacji, aby kontrolery domeny Active Directory bezpiecznie wykryły przywrócenie.</li>
+</ul>
+
+<h2 id="cluster">Klastry pracy awaryjnej</h2>
+<p>Maszyny wirtualne klastra pracy awaryjnej Hyper-V są kopiowane <b>jednym zadaniem dla całego klastra</b>. Trzy kroki:</p>
+<h3>1. Zainstaluj agenta na każdym węźle</h3>
+<p>Zainstaluj agenta Windows na <b>każdym węźle</b> klastra (nie w maszynach wirtualnych). Maszynę zawsze kopiuje agent węzła, na którym w danej chwili działa: punkty kontrolne i śledzenie zmian Hyper-V działają tylko tam. Dopóki maszyna działa na węźle bez agenta, nie jest kopiowana; jest znowu, gdy tylko przejdzie na węzeł z agentem.</p>
+<h3>2. Konsola sama rozpoznaje klaster</h3>
+<p>Dla klastra nie trzeba nic konfigurować ani w BackupZit, ani w Windows. Każdy agent (wersja 0.47.0 lub nowsza) zgłasza klaster pracy awaryjnej swojego węzła i które maszyny są w klastrze. Mniej więcej minutę po instalacji lub aktualizacji agentów:</p>
+<ul>
+  <li>strona <a href="/agents">Agents</a> oznacza każdy węzeł jako <i>cluster NAZWA</i>;</li>
+  <li>klaster pojawia się w formularzu zadania (następny krok), z liczbą węzłów.</li>
+</ul>
+<p>Węzły dodane później do klastra są rozpoznawane tak samo i dołączają do zadania automatycznie, gdy tylko zostanie na nich zainstalowany agent.</p>
+<h3>3. Utwórz zadanie dla klastra</h3>
+<ol>
+  <li>Otwórz <a href="/jobs">Backup jobs</a> i formularz <i>New backup job</i>.</li>
+  <li>Otwórz listę <b>Agent</b> i przejdź na jej koniec: w grupie <i>Hyper-V failover clusters (virtual machines)</i> wybierz klaster, np. <i>HVC01 — 2 nodes</i>. Wybierz klaster, nie pojedynczy węzeł.</li>
+  <li>Rodzaj jest ustawiony na <i>Virtual machines</i>. Wybierz <i>All clustered VMs</i> (także maszyny dodane później do klastra), <i>All clustered VMs except the ticked ones</i> albo <i>Only these</i>; przy każdej maszynie widać węzeł, na którym teraz działa.</li>
+  <li>Wybierz magazyn, harmonogram i liczbę zachowywanych kopii, a potem kliknij <i>Create job</i>.</li>
+</ol>
+<p>Strona zadania pokazuje każdy węzeł z ostatnim wynikiem; <i>Run backup now on all agents</i> uruchamia wszystkie. Węzeł, na którym w tej chwili nie działa żadna maszyna zadania, zgłasza <i>None of the job's VMs runs on this node now</i> — to sukces.</p>
+<p>Zadania maszyn wirtualnych utworzone wcześniej dla pojedynczych węzłów: wyłącz je lub usuń po pierwszej kopii zadania klastra, inaczej maszyny klastra będą kopiowane dwa razy; ich kopie pozostają w magazynie. Maszyny spoza klastra (należą do jednego węzła) nie wchodzą do zadania klastra; kopiuj je zadaniem tego węzła.</p>
+<h3>Jak to działa</h3>
+<ul>
+  <li>Każdy węzeł kopiuje maszyny klastra, które w danej chwili na nim działają, wszystkie do <b>jednego repozytorium klastra</b> w magazynie.</li>
+  <li>Gdy maszyna przejdzie na inny węzeł (migracja na żywo lub przełączenie awaryjne), jej historia jest tam kontynuowana, a Resilient Change Tracking nadal czyta tylko zmienione bloki: nie ma nowej pełnej kopii.</li>
+  <li>Maszyna wirtualna przeniesiona w trakcie kopii jest i tak kopiowana w całości. Węzeł, na który się przeniosła, usuwa punkt kontrolny kopii w ciągu kilku minut, gdy kopia skończy odczyt; zadanie informuje, że maszyna została przeniesiona.</li>
+</ul>
+<h3>Przywracanie</h3>
+<ul>
+  <li><i>W miejsce oryginału</i> odbywa się na węźle, który w tej chwili ma maszynę (konsola go wybiera). Maszyna jest zatrzymywana i uruchamiana przez klaster, aby nie uznał zatrzymania za awarię.</li>
+  <li><i>Jako nowa maszyna</i>: wybierz folder na Cluster Shared Volume (<code>C:\ClusterStorage\…</code>). Trafia tam też konfiguracja maszyny, a maszyna zostaje dodana do klastra jako rola.</li>
+</ul>
+<h2>Przywracanie pojedynczych plików</h2>
+<p>W tabeli maszyn uruchomienia kliknij <b>Przeglądaj pliki</b>, aby zobaczyć partycje i woluminy na dyskach maszyny. Możesz przeglądać NTFS, ext2/3/4 i XFS, także wewnątrz LVM. Stamtąd pobierzesz pliki lub przywrócisz je na dowolnego agenta. Działa to dokładnie tak jak w <a href="/docs/proxmox">Proxmox VE</a>.</p>
+
+<h2>Wiersz poleceń</h2>
+<p>Uruchom na hoście Hyper-V jako administrator:</p>
+<p id="cli-restore-lock">Przywracanie Hyper-V z wiersza poleceń uzyskuje współdzieloną blokadę repozytorium przed wybraniem migawki i utrzymuje ją do końca przywracania. Czeka na zakończenie kolidujących operacji konserwacji z blokadą wyłączną; jeśli nie może uzyskać blokady, kończy się błędem bez zmiany maszyny wirtualnej.</p>
+<pre>backupzit-agent hyperv list
+backupzit-agent hyperv backup  --repo ... [--vmid N,N]
+backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<ul>
+  <li><code>--vmid</code> to numer pokazywany przez <code>hyperv list</code>. BackupZit wylicza go z GUID maszyny.</li>
+  <li>Bez <code>--new</code> maszyna jest przywracana w miejscu.</li>
+  <li><code>--overwrite</code> potwierdza, że dyski istniejącej maszyny mają zostać zastąpione.</li>
+</ul>
+<p>Opcje repozytorium są takie same jak dla wszystkich poleceń; zobacz <a href="/docs/cli">Wiersz poleceń — dokumentacja</a>.</p>
+
+<h2>Jeszcze nieobsługiwane</h2>
+<ul>
+  <li><b>Niektóre typy dysków.</b> Współdzielone VHDX, VHD Set i dyski pass-through nie są kopiowane. Uruchomienie ostrzega o każdym z nich, a przywrócenie w miejscu pozostawia je podłączone bez zmian.</li>
+</ul>
+<h2 id="rct-diagnostics">Diagnozowanie pełnego odczytu dysków</h2>
+<p>Dziennik agenta (Agenci → Pobierz dziennik) i wyjście CLI zapisują dla każdego dysku <code>hyperv disk read</code> z polami <code>vm_id</code>, <code>disk</code>, <code>mode</code> (full lub incremental), <code>reason</code> oraz <code>disk_bytes</code>. Po udanym odczycie <code>hyperv disk read complete</code> dodaje <code>bytes_read</code>: bajty odczytane ze źródła w pełnych blokach kopii, a nie przesłane po deduplikacji. Pierwsza kopia lub niedostępne śledzenie mogą wymagać pełnego odczytu; wyłączona VM jest od agenta 0.58 odczytywana przyrostowo (wcześniej każda kopia odczytywała ponownie wszystko, co zmieniło się od chwili, gdy VM ostatnio działała). Błędy API RCT pojawiają się w <code>error</code> i powodują bezpieczny pełny odczyt; samo to nie powoduje błędu kopii ani ostrzeżenia. Wymieniony dysk może powodować błąd zapytania RCT, ale sam błąd nie dowodzi wymiany. Kody przyczyn:</p>
+<p><code>rct_not_requested</code> · <code>rct_state_failed</code> · <code>rct_disabled</code> · <code>no_previous_backup</code> · <code>disk_size_changed</code> · <code>previous_id_missing</code> · <code>rct_query_failed</code> · <code>rct_changes</code></p>
+{{template "docpager" .}}
+</article></div>{{end}}

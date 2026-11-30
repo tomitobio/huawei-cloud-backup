@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and help
+    url: https://github.com/
+    about: Open a discussion in this repository.
+  - name: Report a security vulnerability
+    url: https://github.com/
+    about: Please report security problems privately through the Security tab of this repository.

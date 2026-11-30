@@ -1,0 +1,143 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Trabajos de copia y programaciones</h1>
+<p class="lead">Un trabajo indica qué copiar en qué agente, dónde guardarlo, cuándo ejecutarse y cuántas copias conservar.</p>
+
+<h2>Crear un trabajo</h2>
+<ol>
+  <li>Vaya a <a href="/jobs">Trabajos de copia</a> y rellene <i>Nuevo trabajo de copia</i>.</li>
+  <li>Elija el <b>agente</b> y el <b>destino de almacenamiento</b>.</li>
+  <li>Elija qué copiar:
+    <ul>
+      <li><b>Archivos y carpetas</b>: una ruta por línea tal como se ve en el agente, p. ej. <code>C:\Users</code>, <code>D:\Data</code>, <code>/home</code>, <code>/etc</code>.</li>
+      <li><b>Imagen de disco</b>: un disco completo o particiones elegidas, restaurable en un disco vacío o hardware nuevo. Consulte <a href="/docs/images">Imágenes de disco</a>.</li>
+      <li><b>Sistema Linux</b>: todos los sistemas de archivos y la disposición de discos de un equipo Linux, restaurable en un disco vacío o como VM de Proxmox. Consulte <a href="/docs/linux-system">Copia del sistema Linux</a>.</li>
+      <li><b>Máquinas virtuales (Proxmox VE, Hyper-V, VMware)</b>: VM (y contenedores de Proxmox) de un host hipervisor, copiadas sin agentes en los invitados: por el agente del host Proxmox o Hyper-V o, en VMware ESXi, por el agente proxy del host (elija el host ESXi en la lista de agentes). Consulte <a href="/docs/proxmox">Proxmox VE</a>, <a href="/docs/hyperv">Hyper-V</a> y <a href="/docs/vmware">VMware ESXi</a>.</li>
+      <li><b>Bases de datos</b>: SQL Server, PostgreSQL o MySQL/MariaDB en el equipo del agente, con copias de registros para restaurar a cualquier momento. Consulte <a href="/docs/sql">Bases de datos</a>.</li>
+      <li><b>NAS / recurso compartido</b>: un recurso SMB o NFS que lee el agente; consulte <a href="#nas">más abajo</a>.</li>
+      <li><b>Microsoft 365</b>: buzones de Exchange Online, calendarios, contactos, OneDrive y sitios de SharePoint, leídos mediante Microsoft Graph por cualquier agente; consulte <a href="/docs/m365">Microsoft 365</a>.</li>
+    </ul>
+  </li>
+  <li>Opcionalmente añada <b>exclusiones</b>, una por línea: un patrón de nombre, que se aplica en todas las carpetas (<code>*.tmp</code>, <code>node_modules</code>, <code>Thumbs.db</code>, <code>*.iso</code>), o una ruta completa, que se aplica solo a ese archivo o carpeta (<code>C:\Data\Temp</code>, <code>/srv/www/cache</code>, también con comodines: <code>D:\VMs\*.iso</code>). En Windows las rutas completas no distinguen mayúsculas y minúsculas. En Linux, los sistemas de archivos del kernel como <code>/proc</code>, <code>/sys</code> y <code>/dev</code> se guardan siempre como carpetas vacías, también cuando el trabajo copia <code>/</code>; en macOS lo son el espacio de intercambio, las cachés, la Papelera, los archivos temporales y otros volúmenes (vea <a href="/docs/macos#excludes">Agentes macOS</a>).</li>
+  <li>Defina <b>Conservar copias</b> y la <b>Programación</b> y luego <i>Crear trabajo</i>.</li>
+</ol>
+
+<h2 id="users">Carpetas de cada usuario</h2>
+<p>Debajo de las rutas, <b>Para cada usuario del equipo</b> añade <i>Escritorio</i>, <i>Documentos</i>, <i>Descargas</i>, <i>Imágenes</i> o el <i>Perfil de usuario completo</i>. Se escriben como <code>{users}/Documents</code> y el agente vuelve a encontrar las carpetas en cada copia: <code>C:\Users\&lt;nombre&gt;\Documents</code> en Windows (también una carpeta que OneDrive movió, <code>…\OneDrive\Documents</code>), <code>/home/&lt;nombre&gt;/Documents</code> y <code>/root/Documents</code> en Linux, <code>/Users/&lt;nombre&gt;/Documents</code> en macOS. Los usuarios añadidos después se copian sin cambiar el trabajo; los perfiles del sistema (Default, Public) se omiten. Detrás de <code>{users}</code> puede ir cualquier carpeta, p. ej. <code>{users}/AppData/Roaming/Thunderbird</code>.</p>
+<p>Las rutas también pueden llevar los comodines <code>*</code> (cualquier carácter dentro del nombre de una carpeta) y <code>?</code> (un carácter): <code>D:\Proyectos\*\Documentacion</code>, <code>/srv/sites/*/uploads</code>. En Windows no importan mayúsculas y minúsculas; en Linux y macOS cuentan tal como se escriben. Una ruta con <code>{users}</code> o comodines que no encuentra nada en un equipo no es un error: la ejecución indica <i>Nothing matched …</i> y solo falla si no queda nada que copiar. Requiere el agente 0.45.0 o posterior. El perfil completo incluye cachés; exclúyalas con rutas completas como <code>C:\Users\*\AppData\Local\Temp</code>.</p>
+
+<h2 id="groups">Un trabajo para varios agentes</h2>
+<p>Para copiar las mismas carpetas en muchos equipos, elija bajo <b>Agente</b> una opción de <i>Varios agentes</i>: <i>Todos los agentes</i>, <i>Todos los agentes Windows</i>, <i>Todos los agentes Linux</i>, <i>Todos los agentes macOS</i> o <i>Elegir agentes…</i> (y márquelos). Un trabajo así copia archivos y carpetas; junto con rutas <code>{users}</code>, p. ej. <code>{users}/Documents</code>, cubre los documentos de toda la empresa con un solo trabajo. Los agentes que se registren después se unen automáticamente en un minuto (con <i>Elegir agentes…</i>, solo los marcados).</p>
+<p>Un trabajo para varios agentes también puede ser de <b>Imagen de disco</b> — crea la imagen de todos los discos internos de cada agente Windows que cubre (las particiones no se eligen, cada equipo tiene las suyas) — o de <b>Sistema Linux</b> para cada agente Linux que cubre. Los agentes de otros sistemas operativos quedan fuera automáticamente, también con <i>Todos los agentes</i>. <i>Todos los agentes macOS</i> cubre los Mac (<a href="/docs/macos">Agentes macOS</a>), para archivos y carpetas.</p>
+<p>Cada agente copia en su propio repositorio del almacenamiento, con su propio historial, restauraciones y retención, como en un trabajo de un agente. La página de trabajos lo muestra en <i>Trabajos para varios agentes</i>; su página muestra cada agente con su último resultado, y <i>Ejecutar copia ahora en todos los agentes</i> los inicia todos. El trabajo de un agente lleva la marca <i>varios agentes</i>: ábralo para el historial y las restauraciones, o desactívelo para pausar ese equipo. Carpetas, programación y retención se cambian en el trabajo para varios agentes y valen para todos sus agentes; allí también se pueden dejar fuera agentes. Dejar fuera agentes o eliminar el trabajo conserva sus copias en el almacenamiento. Con aprobación de cuatro ojos, dejar fuera agentes, acortar la retención, desactivar y eliminar esperan a un segundo usuario.</p>
+<p>Un agente que aún no puede ejecutar el trabajo aparece con el motivo, p. ej. un agente anterior a 0.45.0 para <code>{users}</code> y comodines; se une cuando se actualiza. Muchos agentes con la misma programación empiezan a la vez; una <a href="#window">ventana de copia</a> o una hora distinta por trabajo reparte la carga del almacenamiento.</p>
+
+<h2 id="nas">NAS y recursos compartidos (SMB, NFS)</h2>
+<p>Un trabajo <b>NAS / recurso compartido</b> copia un recurso de red sin instalar nada en el NAS (Synology, QNAP, TrueNAS, un servidor de archivos Windows …). Elija cualquier agente que llegue al recurso —este lo lee y escribe la copia— e introduzca:</p>
+<ul>
+  <li><b>Recurso compartido</b>: <code>smb://nas01/data</code> (opcionalmente con una carpeta: <code>smb://nas01/data/Office</code>) o <code>nfs://nas01/volume1/data</code> (la ruta de exportación);</li>
+  <li>para SMB, la cuenta (usuario, dominio opcional, contraseña, guardada cifrada); vacío significa acceso de invitado. NFS usa el acceso del equipo del agente a la exportación (permita su dirección en el NAS);</li>
+  <li>las <b>carpetas del recurso</b> que se copian, una por línea (vacío: todo el recurso), y exclusiones como <code>#recycle</code>, <code>@eaDir</code> o <code>.snapshot</code>.</li>
+</ul>
+<p>En cada ejecución el agente conecta el recurso —los agentes Windows mediante su ruta UNC (<code>\\nas01\data</code>, solo SMB), los agentes Linux montándolo en solo lectura bajo <code>/mnt/backupzit-nas</code> (requiere <code>cifs-utils</code> para SMB, <code>nfs-common</code> o <code>nfs-utils</code> para NFS; Proxmox VE tiene ambos)— y después lo desconecta. Los agentes Mac aún no conectan recursos compartidos: use un agente Windows o Linux. Las copias son copias de archivos normales: deduplicadas e incrementales, con retención, trabajos de copia secundaria, pruebas de restauración, exploración y restauración de archivos. <b>Restaurar en la ubicación original</b> vuelve a conectar el recurso con escritura y escribe los archivos en él; o restaure a una carpeta de cualquier agente, o descargue.</p>
+
+<h2>Archivos abiertos y bloqueados (VSS)</h2>
+<p>En Windows el agente usa el <b>servicio de instantáneas de volumen</b>: toma una instantánea coherente del volumen en un momento dado y copia desde ella, de modo que los archivos abiertos (PST de Outlook, bases de datos, documentos en edición) se copian de forma coherente. Las aplicaciones compatibles con VSS (por ejemplo SQL Server) vuelcan sus datos a disco antes de tomar la instantánea. Un trabajo con carpetas en varios volúmenes (C: y D:) los captura juntos, en el mismo instante; solo si VSS no puede, cada volumen recibe su propia instantánea y la ejecución avisa.</p>
+<p id="apfs">En un Mac, el agente lee en cambio desde una <b>instantánea local de APFS</b> del disco de arranque, creada y eliminada en cada copia. Necesita el acceso total al disco, que solo el usuario del Mac puede conceder; sin él, o para discos externos y recursos compartidos, los archivos se leen sin instantánea y la ejecución lo indica. Vea <a href="/docs/macos#snapshot">Agentes macOS</a>.</p>
+
+<h2>Programaciones</h2>
+<table>
+  <tr><th>Opción</th><th>Ejemplo</th></tr>
+  <tr><td><b>A horas concretas</b></td><td>Cada día laborable a las 22:00; o a las 12:00 y 18:00 todos los días. Hasta tres veces al día, los días marcados.</td></tr>
+  <tr><td><b>Repetidamente</b></td><td>Cada 2 horas entre las 08:00 y las 18:00, de lunes a viernes. Intervalos de 15 minutos a 12 horas.</td></tr>
+  <tr><td><b>Una vez al mes</b></td><td>El día 1 a las 23:00 (cualquier día del 1 al 28).</td></tr>
+  <tr><td><b>Solo manualmente</b></td><td>Solo se ejecuta cuando hace clic en <i>Ejecutar copia ahora</i>.</td></tr>
+  <tr><td><b>Después de otro trabajo</b></td><td>Primero la base de datos, luego el servidor de archivos: el trabajo empieza en cuanto el trabajo elegido termina correctamente — o tras cualquier resultado, con <i>también si ese trabajo falló</i>. Las cadenas pueden ser más largas (A → B → C); un trabajo no puede ejecutarse después de sí mismo ni en círculo.</td></tr>
+</table>
+<p>Las horas están en la zona horaria del servidor de la consola (en el appliance: <a href="/settings/network#timezone">Configuración → Red → Zona horaria</a> o la opción 9 del menú de configuración; empieza en UTC). Si un agente está desconectado a la hora programada, la copia espera en la cola y comienza en cuanto vuelve el agente. Vea todas las ejecuciones previstas en el <a href="/calendar">Calendario</a>. La fecha y hora actuales de la consola se muestran abajo a la izquierda, debajo de la zona horaria.</p>
+
+<h2 id="window">Ventana de copia</h2>
+<p>Con <b>Ventana de copia: iniciar solo entre</b> en el formulario del trabajo (p. ej. de 22 a 6), las ejecuciones programadas y encadenadas del trabajo solo empiezan dentro de la ventana. Una ejecución que sigue esperando cuando la ventana se cierra — por ejemplo porque los trabajos nocturnos tardaron más — se cancela, para no cargar la red ni los equipos en horario laboral. Una ejecución ya iniciada continúa; para detener ejecuciones largas use el límite de tiempo de una ejecución (más abajo). Iniciar el trabajo a mano ignora la ventana. Las horas de las programaciones diarias y mensuales deben estar dentro de la ventana.</p>
+
+<h2 id="rpo">Objetivo de punto de recuperación (RPO)</h2>
+<p>El RPO indica cuánto puede envejecer la copia buena más reciente de un trabajo, en horas — por ejemplo 26 para una copia diaria (un día más algo de margen). Se configura en el formulario del trabajo en <b>Objetivo de punto de recuperación (RPO), horas</b>. El panel muestra cuántos trabajos están <b>dentro del RPO</b> y lista cada trabajo que lo incumplió; la página del trabajo muestra su estado. Una notificación (correo y chat, como un fallo) se envía una vez cuando un trabajo incumple su RPO, y de nuevo solo después de haberlo cumplido entretanto. A diferencia del estado de la última ejecución, el RPO también detecta una programación eliminada por error, un agente sin conexión durante días y una copia que falla una y otra vez.</p>
+
+<h2>Retención: cuántas copias conservar</h2>
+<p>Una instantánea se conserva si <b>cualquier</b> regla la selecciona:</p>
+<ul>
+  <li><b>Más recientes</b>: las N copias más recientes.</li>
+  <li><b>Diario</b>: la copia más reciente de cada uno de los últimos N días con copias.</li>
+  <li><b>Semanal</b>: la copia más reciente de cada una de las últimas N semanas.</li>
+  <li><b>Mensual</b>: la copia más reciente de cada uno de los últimos N meses.</li>
+</ul>
+<p>Ejemplo: 3 recientes, 7 diarias, 4 semanales y 6 mensuales conservan cerca de medio año de historial con ~20 puntos de restauración. Tras cada ejecución correcta se eliminan las instantáneas que ya no se seleccionan (se muestran como <i>caducado</i> en Actividad) y se borran del almacenamiento los datos que ya no usa ninguna instantánea. Los packs que aún contienen datos en uso se reescriben solo con esos datos, varios a la vez en el almacenamiento de objetos; un pack que no se puede leer ni siquiera tras los reintentos se queda como está, la ejecución termina con una advertencia y la siguiente ejecución lo vuelve a intentar. Si la retención no puede ejecutarse en absoluto (no se pudo listar o bloquear el repositorio), la ejecución también termina con una advertencia (0.58). Todo a cero lo conserva todo.</p>
+<div class="callout"><p>Gracias a la deduplicación, una retención larga es barata: los datos sin cambios se guardan una sola vez, sin importar cuántas instantáneas los referencien.</p></div>
+
+<h2>Trabajos de copia secundaria (3-2-1)</h2>
+<p>Un trabajo de <b>copia secundaria</b> copia las copias de otro trabajo a un segundo destino de almacenamiento; por ejemplo, copias nocturnas al NAS de la oficina, copiadas a S3 o a un repositorio reforzado externo. Elija <i>Copia secundaria</i> en el formulario del trabajo, seleccione el trabajo que se copia y el almacenamiento de destino.</p>
+<ul>
+  <li>Copia el agente del trabajo de origen; el equipo protegido <b>no se vuelve a leer</b>.</li>
+  <li>Solo se transfieren los datos que aún no están en el destino, recifrados con la clave del destino.</li>
+  <li>La programación <b>Tras cada copia del trabajo de origen</b> (predeterminada) mantiene la copia al día; también sirve cualquier programación normal, p. ej. una vez por noche con una línea de internet lenta.</li>
+  <li>La copia tiene su propia retención, p. ej. 7 diarias en el NAS y 12 mensuales en la nube. Solo se copian las copias que esta retención conserva: con 30 diarias en el origen y 12 mensuales en la copia, se copia la más reciente de cada mes, no las demás de nuevo en cada ejecución.</li>
+  <li>Las copias de archivos y de VM copiadas (Proxmox VE, Hyper-V, VMware) se restauran desde la página de la ejecución de copia o desde el <a href="/restore">asistente de restauración</a>, igual que las originales: VM completas, archivos sueltos de discos de VM y recuperación instantánea de Proxmox. Las copias de VM copiadas por un agente anterior a 0.29 no se pueden restaurar así; la siguiente ejecución de copia con un agente más reciente hace restaurable su copia más reciente. Las copias de Microsoft 365 copiadas se restauran del mismo modo. Las copias de imágenes de disco, de sistemas Linux y de bases de datos se restauran con el agente de línea de comandos.</li>
+</ul>
+
+<h2>Cambiar un trabajo</h2>
+<p>Abra el trabajo y haga clic en <b>Editar</b>; el formulario se abre en una página propia que no se recarga mientras se ejecuta una copia. Puede cambiar el nombre, las carpetas y exclusiones (trabajos de archivos), las VM (trabajos de VM), la programación, la retención, el límite de velocidad, el nivel de compresión y los comandos. El agente, el destino de almacenamiento y el disco de un trabajo de imagen no cambian, para que las copias del trabajo sigan siendo una sola cadena; para mover un trabajo, cree uno nuevo, con un trabajo de copia secundaria si deben acompañarlo copias anteriores. Los cambios se aplican desde la siguiente ejecución y quedan en el <a href="/audit">registro de auditoría</a>. Con la <a href="/docs/users">aprobación de cuatro ojos</a> activada, una retención más corta espera la aprobación de un segundo usuario; los demás cambios se guardan enseguida.</p>
+
+<h2>Réplicas (Proxmox VE)</h2>
+<p>Los trabajos de VM de Proxmox pueden mantener copias detenidas y actualizadas de sus invitados en el nodo que elija, que se inician con un clic si se pierde un invitado; consulte <a href="/docs/proxmox">Proxmox VE → Replicación</a>.</p>
+
+<h2>Límite de velocidad</h2>
+<p>En <b>Avanzado</b> del formulario del trabajo, <b>Limitar la velocidad de subida a</b> limita la velocidad con la que el agente envía datos al almacenamiento, en MB/s; por ejemplo 10 MB/s de 08:00 a 18:00, para que las copias en horario laboral dejen usable la línea de la oficina; fuera de esa franja el trabajo va a toda velocidad. Las horas son la hora local del agente, y una franja puede cruzar la medianoche (22:00 a 06:00). El límite se aplica a las copias y a los trabajos de copia secundaria (la subida al segundo almacenamiento), no a las restauraciones: una restauración siempre va a toda velocidad.</p>
+
+<h2 id="compression">Compresión y deduplicación</h2>
+<p>Cada copia se deduplica: los datos que ya están en el repositorio —de copias anteriores del mismo trabajo o de otros trabajos del mismo agente en el mismo destino de almacenamiento— no se vuelven a guardar. Cada agente tiene su propio repositorio (también los hosts VMware, los clústeres Hyper-V y los inquilinos de Microsoft 365), así que no hay deduplicación entre equipos. Los datos nuevos se comprimen después con zstd; las piezas que no se reducen (vídeo, archivos comprimidos, archivos cifrados) se guardan tal cual. El cifrado va después de la compresión.</p>
+<p>El nivel de compresión es un ajuste del trabajo (<b>Editar → Avanzado</b>):</p>
+<table>
+  <tr><th>Nivel</th><th>Cuándo usarlo</th></tr>
+  <tr><td>Estándar (recomendado)</td><td>Buena compresión a alta velocidad; sirve para casi cualquier trabajo.</td></tr>
+  <tr><td>Rápida</td><td>Usa menos CPU en equipos ocupados o poco potentes; las copias son algo más grandes.</td></tr>
+  <tr><td>Máxima</td><td>Normalmente un 5–15 % más pequeña que la estándar, pero varias veces más lenta al comprimir. Para enlaces de subida lentos y almacenamiento en la nube de pago, cuando el equipo tiene CPU de sobra.</td></tr>
+  <tr><td>Desactivado</td><td>Para datos ya comprimidos: ahorra CPU sin agrandar las copias.</td></tr>
+</table>
+<p>El nivel se aplica a los datos nuevos desde la siguiente ejecución; las copias existentes no cambian y la restauración nunca depende de él. La página de la ejecución muestra el resultado: la relación de compresión de los datos nuevos (p. ej. <i>2.4×</i>) y qué parte de los datos leídos ya estaba guardada (deduplicación).</p>
+
+<p><b>Tamaño de bloque de deduplicación de VM</b> (Editar → Avanzado) elige 256 KiB, 512 KiB o 1 MiB (el valor predeterminado existente) para discos virtuales en Hyper-V, Proxmox VE y VMware. Los bloques más pequeños pueden mejorar la deduplicación a costa de más metadatos. Actualice los agentes antes de elegir un tamaño menor. Cada imagen registra su propio tamaño de bloque: las copias antiguas siguen siendo restaurables y, tras un cambio, cada disco se lee una vez por completo antes de que se reanuden las copias incrementales de bloques cambiados. No se reescriben las copias antiguas ni cambia la división de las copias de archivos.</p>
+
+<p>Línea de comandos: use <code>--block-size-kib 256</code>, <code>512</code> o <code>1024</code> con <code>hyperv backup</code>, <code>pve backup</code> y <code>vmware backup</code>.</p>
+
+<h2>Comandos antes y después de la copia</h2>
+<p>Los administradores pueden hacer que un trabajo ejecute un comando en el agente antes y después de cada copia; por ejemplo, un volcado de base de datos, detener un servicio para obtener una copia coherente o una notificación:</p>
+<pre>pg_dump -U postgres app &gt; /var/backups/app.sql          # Linux, before
+sqlcmd -S . -Q "BACKUP DATABASE app TO DISK='D:\dump\app.bak'"   # Windows, before</pre>
+<ul>
+  <li>Los comandos se ejecutan con la cuenta de servicio del agente (root en Linux, SYSTEM en Windows) mediante <code>sh</code> o <code>cmd</code>; se permiten varias líneas. Solo los <b>Administradores</b> pueden verlos y cambiarlos; de lo contrario, un operador de copias podría ejecutar cualquier cosa en todos los equipos.</li>
+  <li>Si el comando <b>anterior</b> falla (código de salida distinto de 0) o dura más que el límite de tiempo (30 minutos por defecto), la copia no se ejecuta y la ejecución falla con la salida del comando.</li>
+  <li>El comando <b>posterior</b> se ejecuta también cuando la copia falla, para poder reiniciar lo que detuvo el primero. Si el comando posterior falla, la ejecución queda como advertencia.</li>
+  <li>Ambos reciben <code>BACKUPZIT_STAGE</code> (pre o post), <code>BACKUPZIT_JOB</code>, <code>BACKUPZIT_JOB_ID</code>, <code>BACKUPZIT_RUN_ID</code> y, después de la copia, <code>BACKUPZIT_STATUS</code> (success, warning o failed). Se ejecutan en una carpeta que solo la cuenta del servicio puede modificar (<code>C:\ProgramData\backupzit\commands</code>, <code>/var/lib/backupzit-agent/commands</code>); use rutas completas para sus propios archivos.</li>
+  <li>La página de la ejecución muestra el resultado y la salida de cada comando, también cuando tuvo éxito.</li>
+  <li>En los trabajos de VM, los comandos se ejecutan en el host hipervisor (o el proxy de VMware), no dentro de las VM. Los trabajos de copia secundaria no tienen comandos.</li>
+</ul>
+
+<h2>Ejecutar, deshabilitar, eliminar</h2>
+<ul>
+  <li><b>Ejecutar copia ahora</b> (<b>Copiar ahora</b> en los trabajos de copia secundaria) pone el trabajo en cola de inmediato.</li>
+  <li><b>Probar restauración</b> restaura una muestra aleatoria de la copia más reciente y la verifica (consulte <a href="/docs/restore">Restauración</a>).</li>
+  <li><b>Deshabilitar</b> pausa la programación sin perder el trabajo (con la aprobación de cuatro ojos activada, debe aprobarlo un segundo usuario).</li>
+  <li><b>Eliminar</b> quita el trabajo (con la aprobación de cuatro ojos activada, después de que lo apruebe un segundo usuario); las copias existentes permanecen en el almacenamiento y siguen siendo restaurables desde Actividad. Los trabajos de copia secundaria del trabajo se eliminan con él; sus copias permanecen en su almacenamiento.</li>
+</ul>
+
+<h2>Detener una ejecución</h2>
+<p>Una copia, duplicado o restauración en cola o en curso se puede detener con <b>Cancelar</b> o <b>Detener la ejecución</b> en la página de la ejecución, o con <b>Detener la ejecución n.º …</b> en la página del trabajo. Una ejecución en cola se cancela al instante; una en curso la detiene el agente en segundos — también se termina el comando previo a la copia, y el comando posterior se ejecuta igualmente. La ejecución recibe el estado <b>cancelada</b> (mensaje «Cancelled by» y el nombre del usuario): no cuenta como fallo en los informes, no envía correo de fallo y se registra en el registro de auditoría. Una copia interrumpida a medias no se usa para restaurar. Las actualizaciones del agente no se pueden detener.</p>
+<p>Para detener todo a la vez, use <b>Cancelar todo lo que está en cola o en curso</b> arriba en <a href="/runs">Actividad</a> y confirme. Solo se cancelan las ejecuciones listadas como en cola o en curso en ese momento (las que están en curso se detienen en segundos); las ejecuciones programadas más tarde hoy u otros días, y los trabajos encadenados, empiezan según lo previsto.</p>
+<p><b>Límite de tiempo de una ejecución (horas)</b>, en <b>Avanzado</b> del formulario del trabajo, detiene una copia o duplicado del trabajo que tarde más y lo marca como fallido; en este caso sí se envía la notificación de fallo. Vacío o 0 significa sin límite. Si el agente no confirma la detención en 10 minutos, la consola marca la ejecución como fallida.</p>
+
+<h2>Retención en pausa</h2>
+<p>Si una copia del trabajo parecía ransomware o un borrado masivo, la página del trabajo muestra <i>La retención está en pausa</i>: no se elimina ninguna copia hasta que alguien revise el equipo y haga clic en <i>Revisado: reanudar la retención</i> (con la aprobación de cuatro ojos activada, debe aprobarlo un segundo usuario). Consulte <a href="/docs/ransomware">Protección contra ransomware</a>.</p>
+
+<h2>Qué informa una ejecución de copia</h2>
+<p>Abra una ejecución en <a href="/runs">Actividad</a>: número de archivos, archivos nuevos/cambiados, datos leídos, datos nuevos subidos (tras deduplicación y compresión, con la relación de compresión y la parte ya guardada; consulte <a href="#compression">Compresión</a>), duración y los archivos que no se pudieron leer. Una ejecución con archivos ilegibles termina con el estado <b>advertencia</b>: el resto de los datos queda copiado.</p>
+<p>Una copia de VM en la que un invitado no pudo copiarse (tampoco tras los reintentos) termina como <i>fallida</i> y nombra a ese invitado, para que no se pierda entre las advertencias; los demás invitados se conservan y pueden restaurarse, y la retención se omite, de modo que los puntos de restauración anteriores de ese invitado se mantienen.</p>
+{{template "docpager" .}}
+</article></div>{{end}}

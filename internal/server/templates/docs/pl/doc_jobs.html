@@ -1,0 +1,143 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Zadania kopii i harmonogramy</h1>
+<p class="lead">Zadanie określa, co kopiować na którym agencie, gdzie to przechowywać, kiedy uruchamiać i ile kopii zachować.</p>
+
+<h2>Tworzenie zadania</h2>
+<ol>
+  <li>Przejdź do <a href="/jobs">Zadania kopii</a> i wypełnij <i>Nowe zadanie kopii</i>.</li>
+  <li>Wybierz <b>agenta</b> i <b>miejsce docelowe</b>.</li>
+  <li>Wybierz, co kopiować:
+    <ul>
+      <li><b>Pliki i foldery</b> — jedna ścieżka w wierszu, tak jak widzi ją agent, np. <code>C:\Users</code>, <code>D:\Data</code>, <code>/home</code>, <code>/etc</code>.</li>
+      <li><b>Obraz dysku</b> — cały dysk lub wybrane partycje, do przywrócenia na pusty dysk lub nowy sprzęt. Zobacz <a href="/docs/images">Obrazy dysków</a>.</li>
+      <li><b>System Linux</b> — wszystkie systemy plików i układ dysków maszyny Linux, do przywrócenia na pusty dysk lub jako maszyna Proxmox. Zobacz <a href="/docs/linux-system">Kopia systemu Linux</a>.</li>
+      <li><b>Maszyny wirtualne (Proxmox VE, Hyper-V, VMware)</b> — maszyny (i kontenery Proxmox) hosta hipernadzorcy, kopiowane bez agentów w gościach: przez agenta na hoście Proxmox lub Hyper-V albo, dla VMware ESXi, przez agenta proxy hosta (wybierz host ESXi z listy agentów). Zobacz <a href="/docs/proxmox">Proxmox VE</a>, <a href="/docs/hyperv">Hyper-V</a> i <a href="/docs/vmware">VMware ESXi</a>.</li>
+      <li><b>Bazy danych</b> — SQL Server, PostgreSQL lub MySQL/MariaDB na maszynie agenta, z kopiami dzienników do przywracania do dowolnej chwili. Zobacz <a href="/docs/sql">Bazy danych</a>.</li>
+      <li><b>NAS / udział plików</b> — udział SMB lub NFS czytany przez agenta; zobacz <a href="#nas">niżej</a>.</li>
+      <li><b>Microsoft 365</b> — skrzynki Exchange Online, kalendarze, kontakty, OneDrive i witryny SharePoint, czytane przez Microsoft Graph przez dowolnego agenta; zobacz <a href="/docs/m365">Microsoft 365</a>.</li>
+    </ul>
+  </li>
+  <li>Opcjonalnie dodaj <b>wykluczenia</b>, po jednym w wierszu: wzorzec nazwy, który działa w każdym folderze (<code>*.tmp</code>, <code>node_modules</code>, <code>Thumbs.db</code>, <code>*.iso</code>), lub pełną ścieżkę, która dotyczy tylko tego pliku lub folderu (<code>C:\Data\Temp</code>, <code>/srv/www/cache</code>, także z symbolami wieloznacznymi: <code>D:\VMs\*.iso</code>). W Windows pełne ścieżki ignorują wielkość liter. W Linuksie systemy plików jądra, takie jak <code>/proc</code>, <code>/sys</code> i <code>/dev</code>, są zawsze zapisywane jako puste foldery, także gdy zadanie kopiuje <code>/</code>; w macOS dotyczy to pliku wymiany, pamięci podręcznych, Kosza, plików tymczasowych i innych woluminów (zobacz <a href="/docs/macos#excludes">Agenci macOS</a>).</li>
+  <li>Ustaw <b>Zachowuj kopie</b> i <b>Harmonogram</b>, a potem <i>Utwórz zadanie</i>.</li>
+</ol>
+
+<h2 id="users">Foldery każdego użytkownika</h2>
+<p>Pod ścieżkami opcja <b>Dla każdego użytkownika komputera</b> dodaje <i>Pulpit</i>, <i>Dokumenty</i>, <i>Pobrane</i>, <i>Obrazy</i> lub <i>Cały profil użytkownika</i>. Zapisuje się je jako <code>{users}/Documents</code>, a agent przy każdej kopii odnajduje foldery na nowo: <code>C:\Users\&lt;nazwa&gt;\Documents</code> w Windows (także folder przeniesiony przez OneDrive, <code>…\OneDrive\Documents</code>), <code>/home/&lt;nazwa&gt;/Documents</code> i <code>/root/Documents</code> w Linuksie, <code>/Users/&lt;nazwa&gt;/Documents</code> w macOS. Użytkownicy dodani później trafiają do kopii bez zmiany zadania; profile systemowe (Default, Public) są pomijane. Po <code>{users}</code> może stać dowolny folder, np. <code>{users}/AppData/Roaming/Thunderbird</code>.</p>
+<p>Ścieżki mogą też zawierać symbole wieloznaczne <code>*</code> (dowolne znaki w nazwie jednego folderu) i <code>?</code> (jeden znak): <code>D:\Projekty\*\Dokumentacja</code>, <code>/srv/sites/*/uploads</code>. W Windows wielkość liter nie ma znaczenia; w Linuksie i macOS liczy się tak, jak wpisano. Ścieżka z <code>{users}</code> lub symbolami wieloznacznymi, która na danym komputerze nic nie znajduje, nie jest błędem: przebieg zgłasza <i>Nothing matched …</i> i kończy się błędem tylko wtedy, gdy nie zostaje nic do skopiowania. Wymaga agenta 0.45.0 lub nowszego. Cały profil zawiera też pamięć podręczną; wyklucz ją pełnymi ścieżkami, np. <code>C:\Users\*\AppData\Local\Temp</code>.</p>
+
+<h2 id="groups">Jedno zadanie dla wielu agentów</h2>
+<p>Aby kopiować te same foldery na wielu komputerach, wybierz w polu <b>Agent</b> jedną z opcji <i>Wielu agentów</i>: <i>Wszyscy agenci</i>, <i>Wszyscy agenci Windows</i>, <i>Wszyscy agenci Linux</i>, <i>Wszyscy agenci macOS</i> lub <i>Wybierz agentów…</i> (i zaznacz ich). Takie zadanie kopiuje pliki i foldery; razem ze ścieżkami <code>{users}</code>, np. <code>{users}/Documents</code>, jednym zadaniem obejmuje dokumenty wszystkich w firmie. Agenci zarejestrowani później dołączają do zadania automatycznie w ciągu minuty (przy <i>Wybierz agentów…</i> tylko zaznaczeni).</p>
+<p>Zadanie dla wielu agentów może być też zadaniem <b>Obraz dysku</b> — tworzy obraz wszystkich dysków wewnętrznych każdego objętego agenta Windows (partycji się nie wybiera, każdy komputer ma własne) — lub zadaniem <b>System Linux</b> dla każdego objętego agenta Linux. Agenci innych systemów operacyjnych są automatycznie pomijani, także przy <i>Wszyscy agenci</i>. <i>Wszyscy agenci macOS</i> obejmuje Maki (<a href="/docs/macos">Agenci macOS</a>), dla plików i folderów.</p>
+<p>Każdy agent kopiuje do własnego repozytorium w magazynie, z własną historią, przywracaniem i przechowywaniem, jak w zadaniu dla jednego agenta. Strona zadań pokazuje zadanie w sekcji <i>Zadania dla wielu agentów</i>; jego strona pokazuje każdego agenta z ostatnim wynikiem, a <i>Uruchom kopię teraz na wszystkich agentach</i> uruchamia wszystkich. Zadanie jednego agenta jest oznaczone <i>wielu agentów</i>: otwórz je, aby zobaczyć historię i przywracać, lub wyłącz, aby wstrzymać ten jeden komputer. Foldery, harmonogram i przechowywanie zmienia się w zadaniu dla wielu agentów i obowiązują dla wszystkich jego agentów; tam można też pominąć agentów. Pominięcie agentów lub usunięcie zadania zachowuje ich kopie w magazynie. Przy zatwierdzaniu przez dwie osoby pominięcie agentów, krótsze przechowywanie, wyłączenie i usunięcie czekają na drugiego użytkownika.</p>
+<p>Agent, który nie może jeszcze wykonać zadania, jest wymieniony z powodem, np. agent starszy niż 0.45.0 przy <code>{users}</code> i symbolach wieloznacznych; dołącza po aktualizacji. Wielu agentów z tym samym harmonogramem startuje jednocześnie; <a href="#window">okno kopii</a> lub inna godzina dla zadania rozkłada obciążenie magazynu.</p>
+
+<h2 id="nas">NAS i udziały plików (SMB, NFS)</h2>
+<p>Zadanie <b>NAS / udział plików</b> kopiuje udział sieciowy bez instalowania czegokolwiek na NAS (Synology, QNAP, TrueNAS, serwer plików Windows …). Wybierz dowolnego agenta, który ma dostęp do udziału — czyta on udział i zapisuje kopię — i podaj:</p>
+<ul>
+  <li><b>Udział</b>: <code>smb://nas01/data</code> (opcjonalnie z folderem: <code>smb://nas01/data/Office</code>) lub <code>nfs://nas01/volume1/data</code> (ścieżka eksportu);</li>
+  <li>dla SMB konto (użytkownik, opcjonalna domena, hasło — przechowywane zaszyfrowane); puste oznacza dostęp gościa. NFS używa dostępu maszyny agenta do eksportu (zezwól na jej adres na NAS);</li>
+  <li><b>foldery w udziale</b> do skopiowania, po jednym w wierszu (puste: cały udział), oraz wykluczenia, takie jak <code>#recycle</code>, <code>@eaDir</code> lub <code>.snapshot</code>.</li>
+</ul>
+<p>Przy każdym uruchomieniu agent podłącza udział — agenci Windows przez ścieżkę UNC (<code>\\nas01\data</code>, tylko SMB), agenci Linux montując go tylko do odczytu pod <code>/mnt/backupzit-nas</code> (wymaga <code>cifs-utils</code> dla SMB, <code>nfs-common</code> lub <code>nfs-utils</code> dla NFS; Proxmox VE ma oba) — a potem go odłącza. Agenci Maca nie podłączają jeszcze udziałów: użyj agenta Windows lub Linux. Kopie są zwykłymi kopiami plików: zdeduplikowane i przyrostowe, z retencją, zadaniami kopii kopii, testami przywracania, przeglądaniem i przywracaniem plików. <b>Przywróć do pierwotnej lokalizacji</b> ponownie podłącza udział z prawem zapisu i zapisuje do niego pliki; można też przywrócić do folderu na dowolnym agencie lub pobrać.</p>
+
+<h2>Otwarte i zablokowane pliki (VSS)</h2>
+<p>W Windows agent używa <b>usługi kopiowania woluminów w tle</b>: tworzy spójną migawkę woluminu z danej chwili i kopiuje z niej, więc otwarte pliki (PST Outlooka, bazy danych, edytowane dokumenty) są kopiowane spójnie. Aplikacje obsługujące VSS (na przykład SQL Server) zapisują dane na dysk przed utworzeniem migawki. Zadanie z folderami na kilku woluminach (C: i D:) obejmuje je jedną migawką w tym samym momencie; tylko gdy VSS nie może, każdy wolumin dostaje własną migawkę, a uruchomienie ostrzega.</p>
+<p id="apfs">Na Macu agent czyta zamiast tego z <b>lokalnej migawki APFS</b> dysku startowego, tworzonej i usuwanej przy każdej kopii. Wymaga ona pełnego dostępu do dysku, który może przyznać tylko użytkownik Maca; bez niego, a także dla dysków zewnętrznych i udziałów, pliki są czytane bez migawki, a uruchomienie to podaje. Zobacz <a href="/docs/macos#snapshot">Agenci macOS</a>.</p>
+
+<h2>Harmonogramy</h2>
+<table>
+  <tr><th>Opcja</th><th>Przykład</th></tr>
+  <tr><td><b>O określonych godzinach</b></td><td>W każdy dzień roboczy o 22:00; albo o 12:00 i 18:00 codziennie. Do trzech razy dziennie, w zaznaczone dni.</td></tr>
+  <tr><td><b>Wielokrotnie</b></td><td>Co 2 godziny między 08:00 a 18:00, od poniedziałku do piątku. Odstępy od 15 minut do 12 godzin.</td></tr>
+  <tr><td><b>Raz w miesiącu</b></td><td>1. dnia o 23:00 (dowolny dzień od 1 do 28).</td></tr>
+  <tr><td><b>Tylko ręcznie</b></td><td>Uruchamia się tylko po kliknięciu <i>Uruchom kopię teraz</i>.</td></tr>
+  <tr><td><b>Po innym zadaniu</b></td><td>Najpierw baza danych, potem serwer plików: zadanie startuje, gdy tylko wybrane zadanie zakończy się powodzeniem — lub po dowolnym wyniku, z <i>także gdy to zadanie się nie powiodło</i>. Łańcuchy mogą być dłuższe (A → B → C); zadanie nie może uruchamiać się po sobie samym ani w kółko.</td></tr>
+</table>
+<p>Godziny są w strefie czasowej serwera konsoli (na appliance: <a href="/settings/network#timezone">Ustawienia → Sieć → Strefa czasowa</a> lub pozycja 9 menu konfiguracji; na początku UTC). Jeśli agent jest offline w zaplanowanym czasie, kopia czeka w kolejce i startuje, gdy tylko agent wróci. Wszystkie planowane uruchomienia widać w <a href="/calendar">Kalendarzu</a>. Bieżąca data i godzina konsoli są widoczne w lewym dolnym rogu, pod strefą czasową.</p>
+
+<h2 id="window">Okno kopii</h2>
+<p>Z opcją <b>Okno kopii: uruchamiaj tylko między</b> w formularzu zadania (np. od 22 do 6) zaplanowane i łańcuchowe uruchomienia zadania startują tylko w oknie. Uruchomienie, które wciąż czeka, gdy okno się zamyka — na przykład bo nocne zadania trwały dłużej — jest anulowane, aby nie obciążało sieci i maszyn w godzinach pracy. Uruchomienie, które już wystartowało, trwa dalej; aby zatrzymać długie uruchomienia, użyj limitu czasu uruchomienia (niżej). Ręczne uruchomienie zadania ignoruje okno. Godziny harmonogramów dziennych i miesięcznych muszą mieścić się w oknie.</p>
+
+<h2 id="rpo">Cel punktu odtwarzania (RPO)</h2>
+<p>RPO określa, jak stara może być najnowsza dobra kopia zadania, w godzinach — na przykład 26 dla kopii codziennej (doba plus zapas). Ustawia się go w formularzu zadania w polu <b>Cel punktu odtwarzania (RPO), godziny</b>. Pulpit pokazuje, ile zadań jest <b>w ramach RPO</b>, i wymienia każde zadanie, które go przekroczyło; strona zadania pokazuje stan. Powiadomienie (e-mail i czat, jak przy błędzie) wysyłane jest raz, gdy zadanie przekroczy RPO, i ponownie dopiero po tym, jak w międzyczasie je spełniło. W przeciwieństwie do stanu ostatniego uruchomienia RPO wychwytuje też przypadkowo usunięty harmonogram, agenta offline od wielu dni i kopię, która ciągle się nie udaje.</p>
+
+<h2>Retencja: ile kopii zachować</h2>
+<p>Migawka jest zachowywana, jeśli wybiera ją <b>dowolna</b> reguła:</p>
+<ul>
+  <li><b>Najnowsze</b> — N najnowszych kopii.</li>
+  <li><b>Codziennie</b> — najnowsza kopia z każdego z ostatnich N dni, w których były kopie.</li>
+  <li><b>Co tydzień</b> — najnowsza kopia z każdego z ostatnich N tygodni.</li>
+  <li><b>Co miesiąc</b> — najnowsza kopia z każdego z ostatnich N miesięcy.</li>
+</ul>
+<p>Przykład: 3 najnowsze, 7 dziennych, 4 tygodniowe, 6 miesięcznych zachowuje około pół roku historii z ~20 punktami przywracania. Po każdym udanym uruchomieniu migawki, których już nic nie wybiera, są usuwane (widoczne jako <i>wygasł</i> w Aktywności), a dane nieużywane przez żadną migawkę są kasowane z magazynu. Paczki, które nadal zawierają część używanych danych, są przepisywane tylko z tymi danymi, w pamięci obiektowej po kilka naraz; paczka, której nie da się odczytać nawet po ponownych próbach, zostaje bez zmian, uruchomienie kończy się ostrzeżeniem, a następne uruchomienie próbuje ponownie. Jeśli retencja w ogóle nie może się wykonać (nie udało się wylistować ani zablokować repozytorium), uruchomienie również kończy się ostrzeżeniem (0.58). Same zera zachowują wszystko.</p>
+<div class="callout"><p>Dzięki deduplikacji długa retencja jest tania: niezmienione dane są przechowywane tylko raz, niezależnie od tego, ile migawek się do nich odwołuje.</p></div>
+
+<h2>Zadania kopii kopii zapasowej (3-2-1)</h2>
+<p>Zadanie <b>kopii kopii zapasowej</b> kopiuje kopie innego zadania do drugiego miejsca docelowego — na przykład nocne kopie na NAS w biurze, skopiowane do S3 lub zewnętrznego utwardzonego repozytorium. Wybierz <i>Kopia kopii zapasowej</i> w formularzu zadania, zaznacz zadanie do skopiowania i magazyn docelowy.</p>
+<ul>
+  <li>Kopiuje agent zadania źródłowego; chroniona maszyna <b>nie jest ponownie czytana</b>.</li>
+  <li>Przesyłane są tylko dane, których jeszcze nie ma w miejscu docelowym, ponownie szyfrowane kluczem miejsca docelowego.</li>
+  <li>Harmonogram <b>Po każdej kopii zadania źródłowego</b> (domyślny) utrzymuje kopię aktualną; działa też każdy zwykły harmonogram, np. raz na noc przy wolnym łączu internetowym.</li>
+  <li>Kopia ma własną retencję, np. 7 dziennych na NAS i 12 miesięcznych w chmurze. Kopiowane są tylko kopie, które ta retencja zachowa: przy 30 dziennych w źródle i 12 miesięcznych w kopii kopiowana jest najnowsza z każdego miesiąca, a nie przy każdym uruchomieniu ponownie pozostałe.</li>
+  <li>Skopiowane kopie plików i maszyn wirtualnych (Proxmox VE, Hyper-V, VMware) przywraca się ze strony uruchomienia kopii lub z <a href="/restore">kreatora przywracania</a>, jak oryginały — całe maszyny, pojedyncze pliki z dysków maszyn i natychmiastowe odzyskiwanie Proxmox. Kopii maszyn skopiowanych przez agenta starszego niż 0.29 nie da się tak przywrócić; następne uruchomienie kopii z nowszym agentem sprawia, że najnowsza kopia staje się możliwa do przywrócenia. Skopiowane kopie Microsoft 365 przywraca się w ten sam sposób. Kopie obrazów dysków, kopii systemu Linux i kopii baz danych przywraca się agentem wiersza poleceń.</li>
+</ul>
+
+<h2>Zmiana zadania</h2>
+<p>Otwórz zadanie i kliknij <b>Edytuj</b>; formularz otwiera się na osobnej stronie, która nie odświeża się podczas kopii. Możesz zmienić nazwę, foldery i wykluczenia (zadania plików), maszyny (zadania maszyn), harmonogram, retencję, limit prędkości, poziom kompresji i polecenia. Agent, miejsce docelowe i dysk zadania obrazu pozostają bez zmian, aby kopie zadania tworzyły jeden łańcuch; aby przenieść zadanie, utwórz nowe — z zadaniem kopii kopii, jeśli starsze kopie mają się przenieść. Zmiany obowiązują od następnego uruchomienia i są zapisywane w <a href="/audit">dzienniku audytu</a>. Przy włączonym <a href="/docs/users">zatwierdzaniu na cztery oczy</a> krótsza retencja czeka na zatwierdzenie przez drugiego użytkownika; pozostałe zmiany są zapisywane od razu.</p>
+
+<h2>Repliki (Proxmox VE)</h2>
+<p>Zadania maszyn Proxmox mogą utrzymywać zatrzymane, aktualne kopie swoich gości na wybranym węźle, uruchamiane jednym kliknięciem, gdy gość zostanie utracony — zobacz <a href="/docs/proxmox">Proxmox VE → Replikacja</a>.</p>
+
+<h2>Limit prędkości</h2>
+<p>W sekcji <b>Zaawansowane</b> formularza zadania <b>Ogranicz prędkość wysyłania do</b> ogranicza, jak szybko agent wysyła dane do magazynu, w MB/s — na przykład 10 MB/s od 08:00 do 18:00, aby kopie w godzinach pracy nie blokowały łącza biura; poza tym przedziałem zadanie działa z pełną prędkością. Godziny są czasem lokalnym agenta, a przedział może przechodzić przez północ (22:00 do 06:00). Limit dotyczy kopii i zadań kopii kopii (wysyłania do drugiego magazynu), a nie przywracania: przywracanie zawsze działa z pełną prędkością.</p>
+
+<h2 id="compression">Kompresja i deduplikacja</h2>
+<p>Każda kopia jest deduplikowana: dane, które już są w repozytorium — z wcześniejszych kopii tego samego zadania lub z innych zadań tego samego agenta w tym samym miejscu docelowym — nie są zapisywane ponownie. Każdy agent ma własne repozytorium (tak samo hosty VMware, klastry Hyper-V i dzierżawy Microsoft 365), więc między komputerami nie ma deduplikacji. Nowe dane są następnie kompresowane zstd; fragmenty, które się nie zmniejszają (wideo, archiwa, pliki zaszyfrowane), są zapisywane bez zmian. Szyfrowanie następuje po kompresji.</p>
+<p>Poziom kompresji to ustawienie zadania (<b>Edytuj → Zaawansowane</b>):</p>
+<table>
+  <tr><th>Poziom</th><th>Kiedy używać</th></tr>
+  <tr><td>Standardowa (zalecane)</td><td>Dobra kompresja przy dużej prędkości; pasuje do prawie każdego zadania.</td></tr>
+  <tr><td>Szybka</td><td>Zużywa mniej CPU na obciążonych lub słabych maszynach; kopie są nieco większe.</td></tr>
+  <tr><td>Maksymalna</td><td>Zwykle o 5–15 % mniejsza niż standardowa, ale kilkakrotnie wolniejsza przy kompresji. Dla wolnych łączy wysyłania i płatnego magazynu w chmurze, gdy maszyna ma zapas CPU.</td></tr>
+  <tr><td>Wyłączone</td><td>Dla danych już skompresowanych: oszczędza CPU bez zwiększania kopii.</td></tr>
+</table>
+<p>Poziom dotyczy nowych danych od następnego uruchomienia; istniejące kopie pozostają bez zmian, a przywracanie nigdy od niego nie zależy. Strona uruchomienia pokazuje wynik: współczynnik kompresji nowych danych (np. <i>2.4×</i>) oraz jaka część odczytanych danych była już zapisana (deduplikacja).</p>
+
+<p><b>Rozmiar bloku deduplikacji maszyn wirtualnych</b> (Edytuj → Zaawansowane) wybiera 256 KiB, 512 KiB lub 1 MiB (dotychczasowa wartość domyślna) dla dysków wirtualnych w Hyper-V, Proxmox VE i VMware. Mniejsze bloki mogą poprawić deduplikację kosztem większej ilości metadanych. Zaktualizuj agenty przed wybraniem mniejszego rozmiaru. Każdy obraz zapisuje własny rozmiar bloku: stare kopie pozostają możliwe do przywrócenia, a po zmianie każdy dysk jest raz odczytywany w całości, zanim wznowione zostaną kopie przyrostowe zmienionych bloków. Stare kopie nie są przepisywane, a podział kopii plików się nie zmienia.</p>
+
+<p>Wiersz poleceń: użyj <code>--block-size-kib 256</code>, <code>512</code> lub <code>1024</code> z <code>hyperv backup</code>, <code>pve backup</code> i <code>vmware backup</code>.</p>
+
+<h2>Polecenia przed kopią i po niej</h2>
+<p>Administratorzy mogą zlecić zadaniu uruchomienie polecenia na agencie przed każdą kopią i po niej — na przykład zrzutu bazy danych, zatrzymania usługi dla spójnej kopii lub powiadomienia:</p>
+<pre>pg_dump -U postgres app &gt; /var/backups/app.sql          # Linux, before
+sqlcmd -S . -Q "BACKUP DATABASE app TO DISK='D:\dump\app.bak'"   # Windows, before</pre>
+<ul>
+  <li>Polecenia działają na koncie usługi agenta (root w Linuksie, SYSTEM w Windows) przez <code>sh</code> lub <code>cmd</code>; dozwolonych jest wiele wierszy. Tylko <b>Administratorzy</b> mogą je widzieć i zmieniać — inaczej operator kopii mógłby uruchomić cokolwiek na każdej maszynie.</li>
+  <li>Jeśli polecenie <b>przed</b> się nie powiedzie (kod wyjścia różny od 0) lub trwa dłużej niż limit czasu (domyślnie 30 minut), kopia nie jest wykonywana, a uruchomienie kończy się błędem z wyjściem polecenia.</li>
+  <li>Polecenie <b>po</b> działa także wtedy, gdy kopia się nie powiodła, aby mogło ponownie uruchomić to, co zatrzymało pierwsze. Nieudane polecenie po kopii zamienia uruchomienie w ostrzeżenie.</li>
+  <li>Oba dostają <code>BACKUPZIT_STAGE</code> (pre lub post), <code>BACKUPZIT_JOB</code>, <code>BACKUPZIT_JOB_ID</code>, <code>BACKUPZIT_RUN_ID</code> oraz, po kopii, <code>BACKUPZIT_STATUS</code> (success, warning lub failed). Uruchamiane są w folderze, który może zmieniać tylko konto usługi (<code>C:\ProgramData\backupzit\commands</code>, <code>/var/lib/backupzit-agent/commands</code>); dla własnych plików używaj pełnych ścieżek.</li>
+  <li>Strona uruchomienia pokazuje wynik i wyjście każdego polecenia, także gdy się powiodło.</li>
+  <li>W zadaniach maszyn wirtualnych polecenia działają na hoście hipernadzorcy (lub proxy VMware), a nie w maszynach. Zadania kopii kopii nie mają poleceń.</li>
+</ul>
+
+<h2>Uruchamianie, wyłączanie, usuwanie</h2>
+<ul>
+  <li><b>Uruchom kopię teraz</b> (<b>Kopiuj teraz</b> dla zadań kopii kopii) natychmiast umieszcza zadanie w kolejce.</li>
+  <li><b>Testuj przywracanie</b> przywraca losową próbkę najnowszej kopii i ją weryfikuje (zobacz <a href="/docs/restore">Przywracanie</a>).</li>
+  <li><b>Wyłącz</b> wstrzymuje harmonogram bez utraty zadania (przy włączonym zatwierdzaniu na cztery oczy drugi użytkownik musi to zatwierdzić).</li>
+  <li><b>Usuń</b> usuwa zadanie (przy włączonym zatwierdzaniu na cztery oczy — po zatwierdzeniu przez drugiego użytkownika); istniejące kopie pozostają w magazynie i nadal można je przywrócić z Aktywności. Zadania kopii kopii zapasowej tego zadania są usuwane razem z nim; ich kopie pozostają w swoim magazynie.</li>
+</ul>
+
+<h2>Zatrzymywanie uruchomienia</h2>
+<p>Oczekującą lub trwającą kopię, kopiowanie lub odtwarzanie można zatrzymać przyciskiem <b>Anuluj</b> lub <b>Zatrzymaj uruchomienie</b> na stronie uruchomienia albo <b>Zatrzymaj uruchomienie #…</b> na stronie zadania. Oczekujące uruchomienie jest anulowane od razu; trwające agent zatrzymuje w ciągu kilku sekund — kończone jest też polecenie przed kopią, a polecenie po kopii i tak się wykonuje. Uruchomienie otrzymuje stan <b>anulowano</b> (komunikat „Cancelled by” i nazwa użytkownika): nie liczy się w raportach jako błąd, nie wysyła e-maila o błędzie i jest zapisywane w dzienniku audytu. Kopia przerwana w połowie nie jest używana do odtwarzania. Aktualizacji agenta nie można zatrzymać.</p>
+<p>Aby zatrzymać wszystko naraz, użyj <b>Anuluj wszystkie oczekujące i trwające</b> u góry strony <a href="/runs">Aktywność</a> i potwierdź. Anulowane są tylko uruchomienia widoczne w tym momencie na liście jako oczekujące lub trwające (trwające zatrzymują się w ciągu kilku sekund); uruchomienia zaplanowane później dziś lub w inne dni oraz zadania łańcuchowe startują zgodnie z planem.</p>
+<p><b>Limit czasu uruchomienia (godziny)</b> w sekcji <b>Zaawansowane</b> formularza zadania zatrzymuje kopię lub kopiowanie zadania, które trwa dłużej, i oznacza je jako nieudane; w tym przypadku powiadomienie o błędzie jest wysyłane. Puste lub 0 oznacza brak limitu. Jeśli agent nie potwierdzi zatrzymania w ciągu 10 minut, konsola sama oznacza uruchomienie jako nieudane.</p>
+
+<h2>Retencja wstrzymana</h2>
+<p>Jeśli kopia zadania wyglądała na ransomware lub masowe usuwanie, strona zadania pokazuje <i>Przechowywanie jest wstrzymane</i>: żadne kopie nie są usuwane, dopóki ktoś nie sprawdzi maszyny i nie kliknie <i>Sprawdzono — wznów przechowywanie</i> (przy włączonym zatwierdzaniu na cztery oczy drugi użytkownik musi to zatwierdzić). Zobacz <a href="/docs/ransomware">Ochrona przed ransomware</a>.</p>
+
+<h2>Co raportuje uruchomienie kopii</h2>
+<p>Otwórz uruchomienie w <a href="/runs">Aktywności</a>: liczba plików, nowe/zmienione pliki, odczytane dane, nowe wysłane dane (po deduplikacji i kompresji, ze współczynnikiem kompresji i częścią już zapisaną — zobacz <a href="#compression">Kompresja</a>), czas trwania oraz pliki, których nie dało się odczytać. Uruchomienie z nieczytelnymi plikami kończy się statusem <b>ostrzeżenie</b> — pozostałe dane są skopiowane.</p>
+<p>Kopia maszyn wirtualnych, w której gościa nie udało się skopiować (także po ponownych próbach), kończy się jako <i>nieudana</i> i podaje nazwę tego gościa, aby nie zginął wśród ostrzeżeń; pozostali goście są zachowani i można ich przywrócić, a retencja jest pomijana, więc starsze punkty przywracania tego gościa zostają.</p>
+{{template "docpager" .}}
+</article></div>{{end}}
