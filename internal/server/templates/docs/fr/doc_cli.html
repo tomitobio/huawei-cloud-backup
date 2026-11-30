@@ -12,7 +12,7 @@
   <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
   <tr><td><code>azure://account/container/path</code> (<code>?endpoint=URL</code> pour les clouds souverains, Azure Stack, Azurite)</td><td><code>BACKUPZIT_AZURE_KEY</code> ou <code>BACKUPZIT_AZURE_SAS</code></td></tr>
   <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>, <code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
-  <tr><td><code>usb://LABEL/path</code> (jokers : <code>usb://BZBACKUP*/BackupZit</code>)</td><td>— (le disque connecté portant ce nom de volume est utilisé)</td></tr>
+  <tr><td><code>usb://LABEL/path</code> (jokers : <code>usb://BZBACKUP*/Huawei Cloud Backup</code>)</td><td>— (le disque connecté portant ce nom de volume est utilisé)</td></tr>
 </table>
 <p>Les dépôts chiffrés nécessitent la clé de récupération dans <code>BACKUPZIT_PASSWORD</code> (ou <code>--password</code>).</p>
 <p><b>Vue à un instant donné :</b> sur S3 avec Object Lock et sur un dépôt renforcé, <code>--as-of 2026-10-01T14:30</code> (ou une date) montre le dépôt tel qu'il était à ce moment — en lecture seule, pour récupérer après la suppression ou l'écrasement de sauvegardes.</p>
@@ -65,7 +65,7 @@
 <h2>Hyper-V (agent sur l'hôte Hyper-V, en administrateur)</h2>
 <table>
   <tr><th>Commande</th><th>Ce qu'elle fait</th></tr>
-  <tr><td><code>hyperv list</code></td><td>Liste les VM de l'hôte avec leurs numéros BackupZit, et les dossiers pour les disques restaurés.</td></tr>
+  <tr><td><code>hyperv list</code></td><td>Liste les VM de l'hôte avec leurs numéros Huawei Cloud Backup, et les dossiers pour les disques restaurés.</td></tr>
   <tr><td><code>hyperv backup [--vmid N,N]</code></td><td>Sauvegarde des VM (par défaut : toutes) à partir de points de contrôle de récupération avec le Resilient Change Tracking (points de contrôle de production uniquement sur les hôtes qui n'en disposent pas).</td></tr>
   <tr><td><code>hyperv restore --vmid N [--new] [--name X] [--folder DIR] [--overwrite] [--start] SNAPSHOT|latest</code></td><td>Restaure une VM sur place (par défaut) ou en tant que nouvelle VM avec <code>--new</code>. <code>--overwrite</code> remplace les disques d'une VM existante. Voir <a href="/docs/hyperv">Hyper-V</a>.</td></tr>
 </table>
@@ -113,7 +113,7 @@
   <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>Connecte l'agent à une console avec le code d'inscription de la page Agents (<code>--force</code> remplace une inscription existante). L'ancienne forme <code>--server URL --token T --fingerprint F</code> fonctionne toujours.</td></tr>
   <tr><td><code>set-server https://address:8443</code></td><td>Pointe un agent inscrit vers une nouvelle adresse de la console (même certificat) ; redémarrez ensuite le service de l'agent. Voir <a href="/docs/agents#new-address">Agents</a>.</td></tr>
   <tr><td><code>status</code></td><td>Affiche ce que fait l'agent en cours d'exécution et ses tâches de sauvegarde (l'icône de la zone de notification Windows affiche la même chose). Sur un Mac, elle affiche aussi <code>full disk access: granted</code> ou <code>denied</code>, y compris pour un utilisateur normal.</td></tr>
-  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Gère le service de l'agent (les installateurs le font). Sur un Mac, le service est le LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> et le programme est <code>/Library/BackupZit/bin/backupzit-agent</code>, qui n'est pas dans le <code>PATH</code> ; voir <a href="/docs/macos">Agents macOS</a>.</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Gère le service de l'agent (les installateurs le font). Sur un Mac, le service est le LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> et le programme est <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>, qui n'est pas dans le <code>PATH</code> ; voir <a href="/docs/macos">Agents macOS</a>.</td></tr>
   <tr><td><code>recovery</code></td><td>Mode récupération, lancé automatiquement par les ISO de récupération ; sur n'importe quel système Linux live : <code>sudo backupzit-agent recovery --server URL --token CODE</code>.</td></tr>
   <tr><td><code>version</code></td><td>Affiche la version.</td></tr>
   <tr><td><code>forget</code></td><td>Met l'inscription de côté (renommée, pas supprimée) ; les désinstallateurs l'exécutent, de sorte qu'une nouvelle installation redemande un code d'inscription.</td></tr>
@@ -128,7 +128,7 @@ backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/p
 backupzit-agent check --repo s3://... --read-data
 
 backupzit-agent disks
-backupzit-agent image-ls --repo usb://BZBACKUP1/BackupZit/pc1_1a2b3c4d --partition 3 latest \Users
+backupzit-agent image-ls --repo usb://BZBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
 backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
 
 <h2>Dépôt renforcé (<code>backupzit-repo</code>)</h2>

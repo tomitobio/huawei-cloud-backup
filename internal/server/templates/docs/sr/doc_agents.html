@@ -28,8 +28,8 @@
 backupzit-agent enroll --code "BZ1-..."
 systemctl enable --now backupzit-agent</pre>
 <h3 id="macos">macOS</h3>
-<pre>sudo /Library/BackupZit/bin/backupzit-agent enroll --code "BZ1-..."</pre>
-<p>Pokrenite je posle instalacije <code>.pkg</code> paketa. MDM umesto toga upisuje kod u <code>/Library/Application Support/BackupZit/enroll-code</code> pre instalacije paketa. Pun pristup disku (Full Disk Access) zatim mora da da korisnik Mac-a; vidi <a href="/docs/macos">macOS agenti</a>.</p>
+<pre>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent enroll --code "BZ1-..."</pre>
+<p>Pokrenite je posle instalacije <code>.pkg</code> paketa. MDM umesto toga upisuje kod u <code>/Library/Application Support/Huawei Cloud Backup/enroll-code</code> pre instalacije paketa. Pun pristup disku (Full Disk Access) zatim mora da da korisnik Mac-a; vidi <a href="/docs/macos">macOS agenti</a>.</p>
 
 <h2>Instalacija agenata iz konzole</h2>
 <p>Umesto da instalaciju kopirate na svaku mašinu, prepustite instalaciju konzoli: na stranici <a href="/agents">Agenti</a> otvorite <b>Instaliraj na mašinu odavde</b>, izaberite Linux ili Windows i unesite adresu mašine i administratorski nalog.</p>
@@ -65,7 +65,7 @@ systemctl enable --now backupzit-agent</pre>
   <tr><td>crvena</td><td>Posao bekapa nije uspeo.</td></tr>
   <tr><td>siva</td><td>Konzola nije dostupna ili servis agenta ne radi.</td></tr>
 </table>
-<p>Kliknite ikonu (ili otvorite <b>BackupZit Agent</b> iz Start menija) za prozor sa stanjem: stanje zaštite, napredak bekapa koji je u toku, poslednji i sledeći bekap, i svi poslovi bekapa tog računara sa dugmetom <b>Napravi bekap sada</b>. Desni klik otvara meni: <i>Napravi bekap sada</i> po poslu, <i>Otvori konzolu u pregledaču</i>, <i>Sakrij ovu ikonu</i> (do sledeće prijave; bekapi se nastavljaju). Prozoru je potreban Microsoft Edge WebView2, koji je deo Windowsa 10 i 11; na starijim sistemima ikona i meni rade, a <i>Otvori</i> prikazuje konzolu u pregledaču.</p>
+<p>Kliknite ikonu (ili otvorite <b>Huawei Cloud Backup Agent</b> iz Start menija) za prozor sa stanjem: stanje zaštite, napredak bekapa koji je u toku, poslednji i sledeći bekap, i svi poslovi bekapa tog računara sa dugmetom <b>Napravi bekap sada</b>. Desni klik otvara meni: <i>Napravi bekap sada</i> po poslu, <i>Otvori konzolu u pregledaču</i>, <i>Sakrij ovu ikonu</i> (do sledeće prijave; bekapi se nastavljaju). Prozoru je potreban Microsoft Edge WebView2, koji je deo Windowsa 10 i 11; na starijim sistemima ikona i meni rade, a <i>Otvori</i> prikazuje konzolu u pregledaču.</p>
 <p>Na Mac-u aplikacija u traci menija radi isto i proverava i dozvole koje macOS traži od korisnika (vidi <a href="/docs/macos#assistant">macOS agenti</a>).</p>
 <p>Korisnici ovako mogu da pokrenu bekap svog računara; poslovi, rasporedi i čuvanje se podešavaju samo u konzoli. Na bilo kom sistemu, <code>backupzit-agent status</code> (kao administrator ili root) ispisuje iste informacije.</p>
 
@@ -76,10 +76,10 @@ systemctl enable --now backupzit-agent</pre>
 <p>Kada konzola ima noviju instalaciju agenta od one koju agent koristi, stranica Agenti pored njegove verzije prikazuje <b>Ažuriraj na x.y.z</b>, a ispod liste <b>Ažuriraj sve agente</b>. Agent tada:</p>
 <ol>
   <li>čeka da bude slobodan (bekap koji je u toku se nikada ne prekida),</li>
-  <li>preuzima odgovarajuću instalaciju sa konzole preko svoje zapamćene veze — MSI za Windows 10/11/2016+, MSI za <i>starije sisteme</i> za Windows 7/2008 R2/2012 R2, deb ili rpm paket na Linuxu, <code>.pkg</code> na Mac-u — i proverava je: od 0.56 instalacija mora da bude na listi instalacija agenta potpisanoj ključem izdanja BackupZit-a, a tu listu agent proverava ključem ugrađenim u sebe, pa se instalacija izmenjena na konzoli odbija,</li>
+  <li>preuzima odgovarajuću instalaciju sa konzole preko svoje zapamćene veze — MSI za Windows 10/11/2016+, MSI za <i>starije sisteme</i> za Windows 7/2008 R2/2012 R2, deb ili rpm paket na Linuxu, <code>.pkg</code> na Mac-u — i proverava je: od 0.56 instalacija mora da bude na listi instalacija agenta potpisanoj ključem izdanja Huawei Cloud Backup-a, a tu listu agent proverava ključem ugrađenim u sebe, pa se instalacija izmenjena na konzoli odbija,</li>
   <li>instalira je i restartuje se; nova verzija se pojavljuje u listi za nekoliko minuta. Registracija i sva podešavanja se zadržavaju.</li>
 </ol>
-<p>Konzola nudi najnovije instalacije iz svog foldera <code>dist</code>; serverski paket donosi instalacije agenata svoje verzije. Posle ažuriranja konzole u <a href="/settings/updates">Podešavanja → Ažuriranja</a>, agenti se ažuriraju automatski (to može da se isključi tamo). Ažuriranja iz konzole rade za agente od verzije 0.21; stariji agenti se jednom ažuriraju instaliranjem novijeg MSI-a / paketa preko starog (registracija se zadržava). Agenti 0.56 i noviji prihvataju ažuriranje samo od konzole 0.56 ili novije (njen paket nosi potpisanu listu) i nikad na stariju verziju od sopstvene. Log instalacije je u <code>C:\ProgramData\backupzit\updates</code>, <code>/var/lib/backupzit-agent/updates</code> ili, na Mac-u, <code>/Library/Application Support/BackupZit/updates</code>. Ažuriranje agenta na Mac-u čiji paket nije potpisan Apple Developer ID-jem oduzima mu pun pristup disku (vidi <a href="/docs/macos#unsigned">macOS agenti</a>).</p>
+<p>Konzola nudi najnovije instalacije iz svog foldera <code>dist</code>; serverski paket donosi instalacije agenata svoje verzije. Posle ažuriranja konzole u <a href="/settings/updates">Podešavanja → Ažuriranja</a>, agenti se ažuriraju automatski (to može da se isključi tamo). Ažuriranja iz konzole rade za agente od verzije 0.21; stariji agenti se jednom ažuriraju instaliranjem novijeg MSI-a / paketa preko starog (registracija se zadržava). Agenti 0.56 i noviji prihvataju ažuriranje samo od konzole 0.56 ili novije (njen paket nosi potpisanu listu) i nikad na stariju verziju od sopstvene. Log instalacije je u <code>C:\ProgramData\backupzit\updates</code>, <code>/var/lib/backupzit-agent/updates</code> ili, na Mac-u, <code>/Library/Application Support/Huawei Cloud Backup/updates</code>. Ažuriranje agenta na Mac-u čiji paket nije potpisan Apple Developer ID-jem oduzima mu pun pristup disku (vidi <a href="/docs/macos#unsigned">macOS agenti</a>).</p>
 
 <h2>Uklanjanje agenta</h2>
 <p><b>Ukloni</b> na stranici Agenti otvara stranicu sa dva izbora; uz uključeno <a href="/docs/users">odobrenje četiri oka</a> prvo mora da odobri drugi korisnik.</p><ul><li><b>Deinstaliraj agenta sa računara</b> (agenti na mreži, od verzije 0.42.7): agent se javi, sam se deinstalira i zatim se uklanja iz konzole sa svojim poslovima. Agent koji nije na mreži uklanja se samo iz konzole — deinstalirajte ga na računaru (vidi ispod).</li><li><b>Njegovi backup-i:</b> <i>zadrži sve</i> (podrazumevano — ostaju na storage-u i i dalje mogu da se vrate), <i>zadrži samo najnoviji backup svakog posla</i> (svaki backup je potpun, pa najnoviji vraća sve stanje sa svog datuma) ili <i>obriši sve</i>. Za brisanje treba upisati ime računara; konzola briše u pozadini i upisuje rezultat u <a href="/audit">audit log</a>. Nepromenljivi storage čuva zaključane podatke dok zaštita ne istekne; backup-i na disku samog računara i kopije poslova kopiranja se ne brišu. Agent koji pravi backup drugih sistema (Proxmox, VMware, Hyper-V, Microsoft 365, NAS) briše i njihove backup-e.</li></ul>
@@ -98,13 +98,13 @@ systemctl enable --now backupzit-agent</pre>
 <h2 id="new-address">Kada konzola dobije novu adresu</h2>
 <p>Agenti veruju konzoli po njenom sertifikatu, koji ostaje isti kada se promene IP adresa ili ime, ali se povezuju na adresu sa kojom su registrovani. Posle promene, na svakoj mašini sa agentom pokrenite (kao administrator / root):</p>
 <pre>backupzit-agent set-server https://192.168.1.20:8443</pre>
-<p>Komanda proverava da konzola na novoj adresi odgovara sa istim sertifikatom, čuva adresu, a agent je koristi posle restarta svog servisa (<code>systemctl restart backupzit-agent</code>, ili restart servisa <i>BackupZit Agent</i> na Windowsu). Ako od početka koristite DNS ime za konzolu, ovaj korak nije potreban.</p>
+<p>Komanda proverava da konzola na novoj adresi odgovara sa istim sertifikatom, čuva adresu, a agent je koristi posle restarta svog servisa (<code>systemctl restart backupzit-agent</code>, ili restart servisa <i>Huawei Cloud Backup Agent</i> na Windowsu). Ako od početka koristite DNS ime za konzolu, ovaj korak nije potreban.</p>
 
 <h2>Gde agent čuva svoja podešavanja</h2>
 <ul>
   <li>Windows: <code>C:\ProgramData\backupzit\agent.json</code> (dostupno samo SYSTEM-u i administratorima).</li>
   <li>Linux: <code>/etc/backupzit/agent.json</code> (samo root).</li>
-  <li>macOS: <code>/Library/Application Support/BackupZit/agent.json</code> (samo root).</li>
+  <li>macOS: <code>/Library/Application Support/Huawei Cloud Backup/agent.json</code> (samo root).</li>
 </ul>
 <p>Fajl sadrži tajnu agenta. Ko god može da ga pročita, može da se predstavi kao taj agent, pa zadržite ove dozvole.</p>
 
@@ -112,14 +112,14 @@ systemctl enable --now backupzit-agent</pre>
 <ul>
   <li>Windows: <code>C:\ProgramData\backupzit\agent.log</code></li>
   <li>Linux: <code>/var/log/backupzit/agent.log</code> i <code>journalctl -u backupzit-agent</code></li>
-  <li>macOS: <code>/Library/Logs/BackupZit/agent.log</code></li>
+  <li>macOS: <code>/Library/Logs/Huawei Cloud Backup/agent.log</code></li>
   <li>Sistemi za oporavak ispisuju log na svom ekranu.</li>
   <li>Log čuva do 4 fajla od 10 MB (<code>agent.log</code> i <code>agent.log.1</code> do <code>.3</code>); stariji zapisi se brišu.</li>
   <li><b>Preuzmi log</b> na stranici Agenti donosi kraj loga u konzolu — vidi <a href="/docs/troubleshooting#logs">Logovi</a>.</li>
 </ul>
 
 <h2>Deinstalacija</h2>
-<p>Windows: <i>Settings → Apps → BackupZit Agent → Uninstall</i> (ili <code>msiexec /x</code>). Linux: <code>apt remove backupzit-agent</code> / <code>dnf remove backupzit-agent</code>. macOS: <code>sudo /Library/BackupZit/uninstall.sh</code> (vidi <a href="/docs/macos#update">macOS agenti</a>). Zatim uklonite agenta u konzoli. Bekapi ostaju na skladištu.</p>
+<p>Windows: <i>Settings → Apps → Huawei Cloud Backup Agent → Uninstall</i> (ili <code>msiexec /x</code>). Linux: <code>apt remove backupzit-agent</code> / <code>dnf remove backupzit-agent</code>. macOS: <code>sudo /Library/Huawei Cloud Backup/uninstall.sh</code> (vidi <a href="/docs/macos#update">macOS agenti</a>). Zatim uklonite agenta u konzoli. Bekapi ostaju na skladištu.</p>
 <p>Na Windowsu deinstalacija sklanja registraciju u stranu (<code>C:\ProgramData\backupzit\agent.json.removed-<i>datum</i></code>), pa ponovna instalacija agenta traži kod za registraciju. Ako instalacija pronađe registraciju ranije verzije, to i kaže: ostavite kod prazan da biste je zadržali, ili nalepite novi kod da biste računar ponovo registrovali (na primer na drugoj konzoli).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

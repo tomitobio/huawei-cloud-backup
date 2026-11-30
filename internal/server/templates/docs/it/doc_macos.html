@@ -20,13 +20,13 @@
 <p>Il pacchetto installa:</p>
 <table>
   <tr><th>Cosa</th><th>Dove</th></tr>
-  <tr><td>Il programma dell'agente</td><td><code>/Library/BackupZit/bin/backupzit-agent</code></td></tr>
-  <tr><td>Il programma di disinstallazione</td><td><code>/Library/BackupZit/uninstall.sh</code></td></tr>
-  <tr><td>L'app nella barra dei menu</td><td><code>/Applications/BackupZit.app</code></td></tr>
+  <tr><td>Il programma dell'agente</td><td><code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code></td></tr>
+  <tr><td>Il programma di disinstallazione</td><td><code>/Library/Huawei Cloud Backup/uninstall.sh</code></td></tr>
+  <tr><td>L'app nella barra dei menu</td><td><code>/Applications/Huawei Cloud Backup.app</code></td></tr>
   <tr><td>Il servizio dell'agente (LaunchDaemon: gira come root, parte all'avvio, viene riavviato quando si ferma)</td><td><code>/Library/LaunchDaemons/com.backupzit.agent.plist</code></td></tr>
   <tr><td>L'app nella barra dei menu all'accesso (LaunchAgent)</td><td><code>/Library/LaunchAgents/com.backupzit.tray.plist</code></td></tr>
-  <tr><td>Configurazione (solo root, creata alla registrazione)</td><td><code>/Library/Application Support/BackupZit/agent.json</code></td></tr>
-  <tr><td>Log</td><td><code>/Library/Logs/BackupZit/agent.log</code></td></tr>
+  <tr><td>Configurazione (solo root, creata alla registrazione)</td><td><code>/Library/Application Support/Huawei Cloud Backup/agent.json</code></td></tr>
+  <tr><td>Log</td><td><code>/Library/Logs/Huawei Cloud Backup/agent.log</code></td></tr>
 </table>
 <p>Il programma non viene aggiunto al <code>PATH</code>: nel Terminale, richiamatelo con il percorso completo.</p>
 
@@ -34,13 +34,13 @@
 <p>Il servizio è installato e in esecuzione anche prima che il Mac sia registrato; inizia a lavorare appena lo è. Nella pagina <a href="/agents">Agenti</a>, <b>Crea token di registrazione</b> mostra i comandi per macOS accanto a quelli per Windows e Linux. Scegliete uno dei tre modi:</p>
 <ol>
   <li><b>Nel Terminale, dopo l'installazione</b> (il modo abituale):
-<pre>sudo /Library/BackupZit/bin/backupzit-agent enroll --code "BZ1-..."</pre></li>
+<pre>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent enroll --code "BZ1-..."</pre></li>
   <li id="mdm"><b>Con un MDM</b> (Jamf, Intune, Mosyle…): prima dell'installazione del pacchetto, uno script scrive il codice in un file di proprietà di root:
-<pre>echo "BZ1-..." | sudo sh -c 'umask 077; mkdir -p "/Library/Application Support/BackupZit"; cat &gt; "/Library/Application Support/BackupZit/enroll-code"'</pre>
+<pre>echo "BZ1-..." | sudo sh -c 'umask 077; mkdir -p "/Library/Application Support/Huawei Cloud Backup"; cat &gt; "/Library/Application Support/Huawei Cloud Backup/enroll-code"'</pre>
   Poi distribuite il pacchetto. La sua installazione registra il Mac con il codice ed elimina il file. Un file non di proprietà di root viene ignorato. È anche il modo per spostare un Mac registrato su un'altra console.</li>
   <li><b>Un file accanto al pacchetto</b>: <code>backupzit-enroll.txt</code> con il codice, nella stessa cartella del <code>.pkg</code> sul disco di avvio del Mac (per esempio in <code>/Users/Shared</code>; da una chiavetta USB o da una condivisione di rete copia prima entrambi lì: su un volume così qualsiasi file può dichiarare di appartenere a root). Viene usato solo finché il Mac non è ancora registrato, e solo se nessun altro può averlo scritto: il file appartiene a root o a un amministratore del Mac, ha un solo nome e solo il suo proprietario può modificarlo, e la sua cartella appartiene a root o a un amministratore e gli altri utenti non possono scriverci (oppure ha lo sticky bit, come <code>/Users/Shared</code>).</li>
 </ol>
-<p>Se la console non è raggiungibile durante l'installazione, l'agente conserva il codice e riprova. Se la registrazione non riesce, il motivo si trova in <code>/Library/Application Support/BackupZit/enroll-error.log</code>; registrate poi il Mac nel Terminale. Aggiornamenti e reinstallazioni mantengono la registrazione.</p>
+<p>Se la console non è raggiungibile durante l'installazione, l'agente conserva il codice e riprova. Se la registrazione non riesce, il motivo si trova in <code>/Library/Application Support/Huawei Cloud Backup/enroll-error.log</code>; registrate poi il Mac nel Terminale. Aggiornamenti e reinstallazioni mantengono la registrazione.</p>
 
 <h2 id="permissions">Permessi</h2>
 <p>macOS protegge alcuni dati da ogni programma, anche da uno che gira come root, finché l'utente non lo consente in Impostazioni di Sistema. Solo l'utente davanti al Mac può concedere questi permessi; l'ultima pagina dell'installer e l'app nella barra dei menu lo guidano passo per passo.</p>
@@ -49,21 +49,21 @@
 <ol>
   <li>Aprite <b>Impostazioni di Sistema → Privacy e sicurezza → Accesso completo al disco</b>.</li>
   <li>Fate clic su <b>+</b> sotto l'elenco e inserite la password.</li>
-  <li>Premete <b>Comando-Maiuscole-G</b>, digitate <code>/Library/BackupZit/bin/backupzit-agent</code>, premete A capo e fate clic su <b>Apri</b>.</li>
+  <li>Premete <b>Comando-Maiuscole-G</b>, digitate <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>, premete A capo e fate clic su <b>Apri</b>.</li>
   <li>Verificate che l'interruttore accanto a <b>backupzit-agent</b> sia attivo.</li>
 </ol>
-<p>Invece di <b>+</b>, potete trascinare il file nell'elenco: nel Finder scegliete <i>Vai → Vai alla cartella…</i>, digitate <code>/Library/BackupZit/bin</code> e trascinate <b>backupzit-agent</b> sull'elenco.</p>
+<p>Invece di <b>+</b>, potete trascinare il file nell'elenco: nel Finder scegliete <i>Vai → Vai alla cartella…</i>, digitate <code>/Library/Huawei Cloud Backup/bin</code> e trascinate <b>backupzit-agent</b> sull'elenco.</p>
 <h3 id="background">L'agente in background</h3>
-<p>Dopo l'installazione macOS mostra <i>Elementi in background aggiunti</i>. In <b>Impostazioni di Sistema → Generali → Elementi login ed estensioni</b>, sotto <b>Consenti in background</b>, <b>backupzit-agent</b> e <b>BackupZit</b> devono restare attivi: se disattivati, l'agente non gira e nessun backup parte.</p>
+<p>Dopo l'installazione macOS mostra <i>Elementi in background aggiunti</i>. In <b>Impostazioni di Sistema → Generali → Elementi login ed estensioni</b>, sotto <b>Consenti in background</b>, <b>backupzit-agent</b> e <b>Huawei Cloud Backup</b> devono restare attivi: se disattivati, l'agente non gira e nessun backup parte.</p>
 <h3 id="notifications">Notifiche e apertura all'accesso</h3>
 <ul>
-  <li><b>Notifiche</b>: consentitele quando l'app nella barra dei menu lo chiede, o più tardi in <b>Impostazioni di Sistema → Notifiche → BackupZit</b> (<i>Consenti notifiche</i>). L'app avvisa così l'utente quando un backup non riesce.</li>
-  <li><b>Apertura all'accesso</b>: l'app nella barra dei menu si apre a ogni accesso finché <b>BackupZit</b> è attivo in <i>Elementi login ed estensioni → Consenti in background</i>.</li>
+  <li><b>Notifiche</b>: consentitele quando l'app nella barra dei menu lo chiede, o più tardi in <b>Impostazioni di Sistema → Notifiche → Huawei Cloud Backup</b> (<i>Consenti notifiche</i>). L'app avvisa così l'utente quando un backup non riesce.</li>
+  <li><b>Apertura all'accesso</b>: l'app nella barra dei menu si apre a ogni accesso finché <b>Huawei Cloud Backup</b> è attivo in <i>Elementi login ed estensioni → Consenti in background</i>.</li>
 </ul>
 <h3 id="assistant">L'app nella barra dei menu e il suo assistente</h3>
-<p>L'icona di BackupZit nella barra dei menu mostra lo stato dell'agente; il suo menu ha <b>Back up now</b> per ogni job del Mac, <b>Open console in browser</b> e <b>Hide this icon</b> (fino al prossimo accesso; i backup continuano). La sua sezione <b>Permissions</b> elenca l'agente in background, l'accesso completo al disco, le notifiche e l'apertura all'accesso, ciascuno con ✅ o ❌. Fate clic su una voce per aprire la sua pagina di Impostazioni di Sistema; un permesso mancante viene inoltre spiegato una volta per accesso, in una finestra con i passi da seguire. Finché manca qualcosa, ricontrolla da sola ogni pochi secondi, così ✅ compare appena il permesso è concesso. L'agente segnala anche alla console la mancanza dell'accesso completo al disco, nel report dell'esecuzione.</p>
+<p>L'icona di Huawei Cloud Backup nella barra dei menu mostra lo stato dell'agente; il suo menu ha <b>Back up now</b> per ogni job del Mac, <b>Open console in browser</b> e <b>Hide this icon</b> (fino al prossimo accesso; i backup continuano). La sua sezione <b>Permissions</b> elenca l'agente in background, l'accesso completo al disco, le notifiche e l'apertura all'accesso, ciascuno con ✅ o ❌. Fate clic su una voce per aprire la sua pagina di Impostazioni di Sistema; un permesso mancante viene inoltre spiegato una volta per accesso, in una finestra con i passi da seguire. Finché manca qualcosa, ricontrolla da sola ogni pochi secondi, così ✅ compare appena il permesso è concesso. L'agente segnala anche alla console la mancanza dell'accesso completo al disco, nel report dell'esecuzione.</p>
 <h3 id="status">Verifica nel Terminale</h3>
-<pre>/Library/BackupZit/bin/backupzit-agent status</pre>
+<pre>/Library/Huawei Cloud Backup/bin/backupzit-agent status</pre>
 <p>Funziona come utente normale e mostra la console, i job e <code>full disk access: granted</code> o <code>denied</code> (con il programma da attivare).</p>
 <h3 id="unsigned">Accesso completo al disco dopo un aggiornamento</h3>
 <p>macOS lega l'accesso completo al disco alla firma del programma. I pacchetti firmati con un Apple Developer ID lo mantengono negli aggiornamenti. Un pacchetto creato senza (firmato <i>ad hoc</i>) lo perde a ogni aggiornamento automatico: i backup tornano allora a segnalarlo e l'app nella barra dei menu indica che l'accesso completo al disco è stato perso con l'aggiornamento. Concedetelo di nuovo: nell'elenco Accesso completo al disco selezionate <b>backupzit-agent</b>, fate clic su <b>−</b> per rimuoverlo (disattivarlo e riattivarlo non basta), poi aggiungetelo di nuovo con <b>+</b> come sopra.</p>
@@ -78,16 +78,16 @@
 <h3 id="excludes">Cartelle salvate vuote</h3>
 <p>Alcune cartelle di sistema sotto una cartella salvata vengono conservate come cartelle vuote: altri volumi (<code>/Volumes</code>), lo swap (<code>/System/Volumes/VM</code>, <code>/private/var/vm</code>), i volumi di supporto in <code>/System/Volumes</code>, <code>/dev</code>, i file temporanei (<code>/private/tmp</code>, <code>/private/var/folders</code>), le cache (<code>/Library/Caches</code>, <code>/System/Library/Caches</code>, <code>~/Library/Caches</code>), il Cestino (<code>~/.Trash</code>, <code>.Trashes</code>), Spotlight, FSEvents, le versioni dei documenti e i backup Time Machine locali e su HFS+. Con <code>/</code> come sorgente, le cartelle del volume dati che <code>/</code> mostra già (<code>/Users</code>, <code>/Applications</code>…) non vengono lette due volte. Una cartella indicata come sorgente del job viene sempre letta, ad es. <code>/Volumes/USB</code> o <code>~/.Trash</code>.</p>
 <h3 id="warnings">Avvisi nel report dell'esecuzione</h3>
-<p>Senza accesso completo al disco le cartelle che macOS protegge non sono leggibili: Mail, Messaggi, Safari, Scrivania e Documenti, i dati di altre app, i volumi rimovibili e di rete. Un backup le cui sorgenti raggiungono <code>/Users</code> (tranne <code>/Users/Shared</code>), <code>/Library</code> o <code>/Volumes</code>, o una cartella sopra di esse come <code>/</code>, termina allora con l'avviso <i>Full Disk Access is not granted to the BackupZit agent</i>. I backup di altre cartelle (ad es. <code>/opt/data</code>) non danno avvisi.</p>
+<p>Senza accesso completo al disco le cartelle che macOS protegge non sono leggibili: Mail, Messaggi, Safari, Scrivania e Documenti, i dati di altre app, i volumi rimovibili e di rete. Un backup le cui sorgenti raggiungono <code>/Users</code> (tranne <code>/Users/Shared</code>), <code>/Library</code> o <code>/Volumes</code>, o una cartella sopra di esse come <code>/</code>, termina allora con l'avviso <i>Full Disk Access is not granted to the Huawei Cloud Backup agent</i>. I backup di altre cartelle (ad es. <code>/opt/data</code>) non danno avvisi.</p>
 
 <h2 id="restore">Ripristino</h2>
 <p>I file di un Mac si ripristinano come tutti i <a href="/docs/restore">backup di file</a>: l'intero backup o solo alcuni percorsi, in una cartella o nella posizione originale, sul Mac o su un altro agente; i singoli file si possono scaricare dalla console. Un ripristino su un Mac reimposta i metadati descritti sopra. Come su Windows e Linux, scrive solo attraverso le cartelle che ha aperto, mai per percorso, così un link messo di mezzo durante il ripristino non viene seguito. Un ripristino sopra file bloccati ne toglie prima i flag bloccato e append-only e poi reimposta quelli salvati (i flag di sistema non si possono togliere su un Mac in funzione).</p>
 
 <h2 id="update">Aggiornamento e disinstallazione</h2>
-<p>La pagina <a href="/agents">Agenti</a> offre <b>Aggiorna a <i>versione</i></b> per un Mac come per gli altri agenti (vedete <a href="/docs/agents">Agenti</a>). L'agente scarica il <code>.pkg</code> dalla console, lo verifica con l'elenco firmato degli installer dell'agente e con il suo checksum SHA-256, lo installa con l'<code>installer</code> di Apple in un job launchd una tantum e si riavvia con la nuova versione. Se launchd rifiuta quel job, l'esecuzione dell'aggiornamento non riesce con il messaggio di launchd. Il log dell'installer si trova in <code>/Library/Application Support/BackupZit/updates</code>. Controllate l'<a href="#unsigned">accesso completo al disco</a> dopo l'aggiornamento di un pacchetto non firmato.</p>
+<p>La pagina <a href="/agents">Agenti</a> offre <b>Aggiorna a <i>versione</i></b> per un Mac come per gli altri agenti (vedete <a href="/docs/agents">Agenti</a>). L'agente scarica il <code>.pkg</code> dalla console, lo verifica con l'elenco firmato degli installer dell'agente e con il suo checksum SHA-256, lo installa con l'<code>installer</code> di Apple in un job launchd una tantum e si riavvia con la nuova versione. Se launchd rifiuta quel job, l'esecuzione dell'aggiornamento non riesce con il messaggio di launchd. Il log dell'installer si trova in <code>/Library/Application Support/Huawei Cloud Backup/updates</code>. Controllate l'<a href="#unsigned">accesso completo al disco</a> dopo l'aggiornamento di un pacchetto non firmato.</p>
 <p><b>Rimuovi</b> nella pagina Agenti con <b>Disinstalla l’agente dal computer</b> rimuove il programma, l'app nella barra dei menu, il LaunchDaemon e il LaunchAgent e la ricevuta del pacchetto; configurazione e log restano. Per disinstallare a mano:</p>
-<pre>sudo /Library/BackupZit/uninstall.sh            # keeps configuration and log
-sudo /Library/BackupZit/uninstall.sh --purge    # deletes them too</pre>
+<pre>sudo /Library/Huawei Cloud Backup/uninstall.sh            # keeps configuration and log
+sudo /Library/Huawei Cloud Backup/uninstall.sh --purge    # deletes them too</pre>
 <p>Senza <code>--purge</code> la registrazione viene messa da parte (<code>agent.json.removed-<i>data</i></code>), così una nuova installazione chiede di nuovo un codice. Dopo la disinstallazione, rimuovete a mano <b>backupzit-agent</b> da <i>Privacy e sicurezza → Accesso completo al disco</i>: macOS non permette a un programma di farlo.</p>
 
 <h2 id="limits">Cosa non può fare un agente Mac</h2>
@@ -104,18 +104,18 @@ sudo /Library/BackupZit/uninstall.sh --purge    # deletes them too</pre>
 <h2 id="troubleshooting">Risoluzione dei problemi</h2>
 <table>
   <tr><th>Situazione</th><th>Cosa fare</th></tr>
-  <tr><td>Il Mac non compare o risulta offline</td><td>Verificate che sia registrato (<code>backupzit-agent status</code>, <a href="#enroll">Registrazione</a>) e che <b>backupzit-agent</b> sia attivo in <i>Elementi login ed estensioni → Consenti in background</i>. <code>sudo launchctl print system/com.backupzit.agent</code> mostra il servizio; <code>sudo /Library/BackupZit/bin/backupzit-agent service start</code> lo avvia. Poi verificate il percorso di rete verso la console come per ogni agente (<a href="/docs/troubleshooting">Risoluzione dei problemi</a>).</td></tr>
-  <tr><td>"Full Disk Access is not granted to the BackupZit agent", <code>full disk access: denied</code></td><td>Concedetelo come in <a href="#full-disk-access">Accesso completo al disco</a>.</td></tr>
+  <tr><td>Il Mac non compare o risulta offline</td><td>Verificate che sia registrato (<code>backupzit-agent status</code>, <a href="#enroll">Registrazione</a>) e che <b>backupzit-agent</b> sia attivo in <i>Elementi login ed estensioni → Consenti in background</i>. <code>sudo launchctl print system/com.backupzit.agent</code> mostra il servizio; <code>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent service start</code> lo avvia. Poi verificate il percorso di rete verso la console come per ogni agente (<a href="/docs/troubleshooting">Risoluzione dei problemi</a>).</td></tr>
+  <tr><td>"Full Disk Access is not granted to the Huawei Cloud Backup agent", <code>full disk access: denied</code></td><td>Concedetelo come in <a href="#full-disk-access">Accesso completo al disco</a>.</td></tr>
   <tr><td>Accesso completo al disco perso dopo un aggiornamento</td><td>Il pacchetto non è firmato con un Apple Developer ID: rimuovete backupzit-agent dall'elenco con <b>−</b> e aggiungetelo di nuovo (<a href="#unsigned">Accesso completo al disco dopo un aggiornamento</a>).</td></tr>
   <tr><td>L'esecuzione dice che i file sono stati letti "without a snapshot"</td><td>"No APFS local snapshot … was taken": concedete l'accesso completo al disco. "Not on the startup disk's data volume": il percorso è su un disco esterno o una condivisione, che gli snapshot locali APFS non coprono; viene salvato comunque. Ogni altro motivo è nel messaggio.</td></tr>
-  <tr><td>Un'esecuzione di aggiornamento non è riuscita</td><td>L'esecuzione mostra il motivo, ad es. il rifiuto da parte di launchd del job dell'installer. L'output dell'installer si trova in <code>/Library/Application Support/BackupZit/updates</code> (<b>Ottieni log</b> nella pagina Agenti lo include). Funziona anche installare a mano il <code>.pkg</code> più recente; la registrazione viene mantenuta.</td></tr>
+  <tr><td>Un'esecuzione di aggiornamento non è riuscita</td><td>L'esecuzione mostra il motivo, ad es. il rifiuto da parte di launchd del job dell'installer. L'output dell'installer si trova in <code>/Library/Application Support/Huawei Cloud Backup/updates</code> (<b>Ottieni log</b> nella pagina Agenti lo include). Funziona anche installare a mano il <code>.pkg</code> più recente; la registrazione viene mantenuta.</td></tr>
   <tr><td>Un job di sistema per il Mac viene rifiutato</td><td>È previsto: vedete <a href="#limits">Cosa non può fare un agente Mac</a>.</td></tr>
 </table>
 <h3 id="logs">Log</h3>
 <ul>
-  <li>Agente: <code>/Library/Logs/BackupZit/agent.log</code> (visibile anche nell'app Console); la traccia di un crash va in <code>/Library/Logs/BackupZit/launchd.log</code>.</li>
-  <li>Registrazione da parte dell'installer: <code>/Library/Application Support/BackupZit/enroll-error.log</code> e il log dell'installer <code>/var/log/install.log</code>.</li>
-  <li>Aggiornamenti: <code>/Library/Application Support/BackupZit/updates</code>.</li>
+  <li>Agente: <code>/Library/Logs/Huawei Cloud Backup/agent.log</code> (visibile anche nell'app Console); la traccia di un crash va in <code>/Library/Logs/Huawei Cloud Backup/launchd.log</code>.</li>
+  <li>Registrazione da parte dell'installer: <code>/Library/Application Support/Huawei Cloud Backup/enroll-error.log</code> e il log dell'installer <code>/var/log/install.log</code>.</li>
+  <li>Aggiornamenti: <code>/Library/Application Support/Huawei Cloud Backup/updates</code>.</li>
   <li><b>Ottieni log</b> nella pagina <a href="/agents">Agenti</a> recupera la fine del log dalla console (vedete <a href="/docs/troubleshooting#logs">Log</a>).</li>
 </ul>
 {{template "docpager" .}}

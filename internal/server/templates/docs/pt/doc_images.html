@@ -32,7 +32,7 @@
   <li>Quando a execução terminar, remova o pendrive e reinicie.</li>
 </ol>
 <h2>Restaurar em hardware diferente</h2>
-<p>O Windows só inicia com um driver para a controladora de disco de onde ele dá boot, e a instalação do Windows desativa os drivers de que não precisou. Por isso a imagem de um PC com controladora Intel para com <i>INACCESSIBLE_BOOT_DEVICE</i> em uma placa AMD, um drive NVMe, no Hyper-V ou em uma VM do Proxmox. Marque <b>Restaurar em hardware diferente</b> no formulário de restauração e o BackupZit prepara o Windows restaurado após gravar a imagem:</p>
+<p>O Windows só inicia com um driver para a controladora de disco de onde ele dá boot, e a instalação do Windows desativa os drivers de que não precisou. Por isso a imagem de um PC com controladora Intel para com <i>INACCESSIBLE_BOOT_DEVICE</i> em uma placa AMD, um drive NVMe, no Hyper-V ou em uma VM do Proxmox. Marque <b>Restaurar em hardware diferente</b> no formulário de restauração e o Huawei Cloud Backup prepara o Windows restaurado após gravar a imagem:</p>
 <ol>
   <li>Os drivers das controladoras de disco comuns que fazem parte do Windows voltam a iniciar no boot: AHCI/SATA, NVMe, Intel RST, LSI/Broadcom/Dell PERC SAS e RAID, HPE Smart Array, Hyper-V e VMware.</li>
   <li>Drivers adicionais são incluídos com o DISM: os drivers da ISO de recuperação (ela traz os drivers VirtIO para Proxmox/KVM) e as pastas que você informar em <b>Drivers adicionais</b> — por ex. os drivers de armazenamento e rede da nova placa-mãe, extraídos em um pendrive (<code>E:\Drivers</code>; as subpastas são pesquisadas).</li>

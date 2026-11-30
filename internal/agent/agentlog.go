@@ -27,7 +27,7 @@ const (
 func (a *Agent) sendLog(ctx context.Context, run api.Run) api.RunResult {
 	var b strings.Builder
 	host, osName, arch := hostInfo(a.version)
-	fmt.Fprintf(&b, "BackupZit agent %s on %s (%s/%s), %s\nConsole: %s\nLog file: %s\n\n", a.version, host, osName, arch,
+	fmt.Fprintf(&b, "Huawei Cloud Backup agent %s on %s (%s/%s), %s\nConsole: %s\nLog file: %s\n\n", a.version, host, osName, arch,
 		time.Now().Format(time.RFC3339), a.client.cfg.ServerURL, a.LogPath)
 	if a.LogPath == "" {
 		b.WriteString("(this agent writes no log file)\n")

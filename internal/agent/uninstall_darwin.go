@@ -14,13 +14,13 @@ import (
 // one-shot launchd job (see prepareDetached), because the first thing it
 // does is stopping the agent's own LaunchDaemon. The job is loaded before
 // the run is reported (a refusal fails it), and started afterwards. As with a package removal on
-// Linux, the configuration (/Library/Application Support/BackupZit) and the
-// log (/Library/Logs/BackupZit) stay; the uninstall log is written there.
+// Linux, the configuration (/Library/Application Support/Huawei Cloud Backup) and the
+// log (/Library/Logs/Huawei Cloud Backup) stay; the uninstall log is written there.
 func uninstallerCommand() (func() error, error) {
 	if !installedFromPkg(fileExists, func() bool {
 		return exec.Command("/usr/sbin/pkgutil", "--pkg-info", pkgID).Run() == nil // #nosec G204 -- fixed program and package identifier
 	}) {
-		return nil, errors.New("the agent was not installed from the BackupZit package (.pkg); uninstall it by hand")
+		return nil, errors.New("the agent was not installed from the Huawei Cloud Backup package (.pkg); uninstall it by hand")
 	}
 	dir := stateDir()
 	if err := os.MkdirAll(dir, 0o700); err != nil {
@@ -54,7 +54,7 @@ func uninstallScript() string {
 		"sleep 2",
 		"mkdir -p -m 700 " + q(logDir),
 		"exec >>" + q(log) + " 2>&1",
-		`echo "$(date): uninstalling the BackupZit agent"`,
+		`echo "$(date): uninstalling the Huawei Cloud Backup agent"`,
 		"/bin/launchctl bootout " + q(launchd.SystemTarget(LaunchdLabel)),
 		"rm -f " + q(LaunchdPlist),
 		// The menu bar app runs in each user's GUI session (one loginwindow
@@ -69,7 +69,7 @@ func uninstallScript() string {
 		// elsewhere is not the agent's.
 		`case "$(/usr/bin/readlink ` + q(cliLink) + `)" in ` + InstallPrefix + "/*) rm -f " + q(cliLink) + ";; esac",
 		"/usr/sbin/pkgutil --forget " + q(pkgID),
-		`echo "$(date): BackupZit agent removed (configuration and log kept)"`,
+		`echo "$(date): Huawei Cloud Backup agent removed (configuration and log kept)"`,
 	}
 	return strings.Join(lines, "\n")
 }

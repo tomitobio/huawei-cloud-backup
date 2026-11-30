@@ -1,6 +1,6 @@
 // Package nbd serves read-only disks over the Network Block Device
 // protocol (fixed newstyle handshake), so a hypervisor can boot a VM
-// directly from a backup: QEMU reads the disk from BackupZit and keeps its
+// directly from a backup: QEMU reads the disk from Huawei Cloud Backup and keeps its
 // writes in a local overlay (instant recovery).
 package nbd
 

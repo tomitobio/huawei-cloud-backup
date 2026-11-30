@@ -32,7 +32,7 @@
   <li>Wenn der Lauf abgeschlossen ist, entfernen Sie den Stick und starten Sie neu.</li>
 </ol>
 <h2>Auf andere Hardware wiederherstellen</h2>
-<p>Windows startet nur mit einem Treiber für den Festplattencontroller, von dem es bootet, und Windows Setup deaktiviert die Treiber, die es nicht brauchte. Ein Abbild eines PCs mit Intel-Controller bleibt deshalb auf einem AMD-Board, einem NVMe-Laufwerk, in Hyper-V oder in einer Proxmox-VM mit <i>INACCESSIBLE_BOOT_DEVICE</i> stehen. Aktivieren Sie im Wiederherstellungsformular <b>Auf andere Hardware wiederherstellen</b>, und BackupZit bereitet das wiederhergestellte Windows nach dem Schreiben des Abbilds vor:</p>
+<p>Windows startet nur mit einem Treiber für den Festplattencontroller, von dem es bootet, und Windows Setup deaktiviert die Treiber, die es nicht brauchte. Ein Abbild eines PCs mit Intel-Controller bleibt deshalb auf einem AMD-Board, einem NVMe-Laufwerk, in Hyper-V oder in einer Proxmox-VM mit <i>INACCESSIBLE_BOOT_DEVICE</i> stehen. Aktivieren Sie im Wiederherstellungsformular <b>Auf andere Hardware wiederherstellen</b>, und Huawei Cloud Backup bereitet das wiederhergestellte Windows nach dem Schreiben des Abbilds vor:</p>
 <ol>
   <li>Die zu Windows gehörenden Treiber für gängige Festplattencontroller starten wieder beim Booten: AHCI/SATA, NVMe, Intel RST, LSI/Broadcom/Dell PERC SAS und RAID, HPE Smart Array, Hyper-V und VMware.</li>
   <li>Zusätzliche Treiber werden mit DISM hinzugefügt: die Treiber auf dem Wiederherstellungs-ISO (es enthält die VirtIO-Treiber für Proxmox/KVM) und die Ordner, die Sie unter <b>Zusätzliche Treiber</b> angeben — z. B. die Speicher- und Netzwerktreiber des neuen Mainboards, entpackt auf einen USB-Stick (<code>E:\Drivers</code>; Unterordner werden durchsucht).</li>

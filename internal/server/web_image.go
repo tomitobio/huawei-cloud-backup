@@ -214,7 +214,7 @@ func usbLocation(label, dir string) (string, error) {
 	}
 	dir = strings.Trim(strings.ReplaceAll(strings.TrimSpace(dir), `\`, "/"), "/")
 	if dir == "" {
-		dir = "BackupZit"
+		dir = "Huawei Cloud Backup"
 	}
 	if !hardenedPath.MatchString(dir) {
 		return "", errors.New("folder may contain only letters, digits, '.', '_', '-' and '/'")

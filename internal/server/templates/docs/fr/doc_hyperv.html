@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Machines virtuelles Hyper-V</h1>
-<p class="lead">BackupZit sauvegarde les machines virtuelles Hyper-V depuis l'agent installé sur l'hôte Hyper-V ; rien n'est installé dans les VM. Les invités Windows et Linux sont capturés sans être arrêtés. Vous pouvez les restaurer en tant que nouvelle VM ou à la place de l'original.</p>
+<p class="lead">Huawei Cloud Backup sauvegarde les machines virtuelles Hyper-V depuis l'agent installé sur l'hôte Hyper-V ; rien n'est installé dans les VM. Les invités Windows et Linux sont capturés sans être arrêtés. Vous pouvez les restaurer en tant que nouvelle VM ou à la place de l'original.</p>
 
 <h2>Mise en place</h2>
 <ol>
@@ -9,7 +9,7 @@
   <li>Dans <a href="/jobs">Tâches de sauvegarde</a>, sélectionnez cet agent et choisissez <b>Machines virtuelles (Proxmox VE, Hyper-V, VMware)</b>. Choisissez ensuite :
     <ul>
       <li><b>Toutes les VM (et conteneurs) de l’hôte</b>, ce qui couvre aussi les VM créées plus tard ;</li>
-      <li><b>Toutes les VM de l’hôte sauf celles cochées</b>, p. ex. sans la VM de la console BackupZit ; les VM créées plus tard sont aussi incluses ;</li>
+      <li><b>Toutes les VM de l’hôte sauf celles cochées</b>, p. ex. sans la VM de la console Huawei Cloud Backup ; les VM créées plus tard sont aussi incluses ;</li>
       <li>des VM individuelles, en les cochant.</li>
     </ul>
   </li>
@@ -37,7 +37,7 @@
 <p id="vtpm"><b>vTPM et BitLocker.</b> Pour les VM de génération 2 avec un TPM virtuel, la sauvegarde conserve aussi le vTPM (le fichier d'état de l'invité et son protecteur de clé). Restaurée comme nouvelle VM sur le même hôte, ou sur un hôte disposant du certificat gardien de l'hôte d'origine, la VM retrouve son vTPM et BitLocker ne demande pas la clé de récupération. Sur d'autres hôtes, la VM reçoit un vTPM neuf et vide, et la restauration le signale ; pour l'éviter, importez d'abord le certificat <i>UntrustedGuardian</i> de l'hôte d'origine. Une restauration par-dessus la VM existante conserve son vTPM. Les VM protégées (Host Guardian Service) ne sont pas prises en charge. Conservez malgré tout les clés de récupération BitLocker.</p>
 <p id="vtpm-integrity">Le contrôle d’intégrité du dépôt vérifie aussi l’état sauvegardé de l’invité. Après la mise à jour, vérifiez les dépôts et copies existants ; une mise à jour ne peut pas récupérer un état de l’invité déjà supprimé. S’il manque, utilisez une copie intacte ou effectuez une nouvelle sauvegarde.</p>
 <p>Exemple du laboratoire de test : une VM Linux avec un disque de 3 Go. La première sauvegarde a lu 3 Go. La suivante, après 64 Mo de nouvelles données, a lu 96 Mo.</p>
-<p>Sous Windows 10/11, Hyper-V crée un point de contrôle automatique au démarrage d'une VM, sauf si cette option est désactivée dans les paramètres de la VM. BackupZit gère ces points de contrôle, mais pour des serveurs vous voudrez désactiver les points de contrôle automatiques (paramètres de la VM → Points de contrôle).</p>
+<p>Sous Windows 10/11, Hyper-V crée un point de contrôle automatique au démarrage d'une VM, sauf si cette option est désactivée dans les paramètres de la VM. Huawei Cloud Backup gère ces points de contrôle, mais pour des serveurs vous voudrez désactiver les points de contrôle automatiques (paramètres de la VM → Points de contrôle).</p>
 
 <h2 id="exclude-disks">Exclure des disques</h2>
 <p id="exclude-disks-1">Les disques de données sauvegardés autrement peuvent être exclus : indiquez-les dans la tâche sous <b>Exclure des disques</b>, un par ligne, sous forme de modèle de nom de fichier (<code>*-data.vhdx</code>) ou de chemin complet (<code>D:\VMs\SQL01\data.vhdx</code>) ; la casse n’a pas d’importance. La page de l’exécution affiche les disques exclus de chaque VM. Une VM restaurée comme nouvelle VM ne reçoit que les disques sauvegardés ; une restauration sur place laisse les disques exclus attachés sans changement. Une VM dont tous les disques sont exclus n’est pas sauvegardée. Les agents antérieurs à 0.49 ne savent pas exclure de disques : la console ne lance donc pas une telle tâche sur eux.</p>
@@ -46,18 +46,18 @@
 <p>Ouvrez l'exécution de la sauvegarde de VM (depuis la page de la tâche ou <a href="/runs">Activité</a>) et utilisez <b>Restaurer une VM Hyper-V</b>.</p>
 
 <h3>En tant que nouvelle VM à côté de l'original</h3>
-<p>Crée une seconde VM avec de nouvelles adresses MAC, afin qu'elle puisse tourner sur le même réseau que l'original. Par défaut, elle porte le nom de l'original suivi de « restored » et de la date. Les points de contrôle automatiques y sont désactivés (Windows les active pour les nouvelles VM), donc son démarrage ne laisse pas de fichiers de point de contrôle. Si la copie tourne à côté de l'original et contient l'agent BackupZit, voir <a href="/docs/agents#duplicate">Deux machines utilisant un même agent</a>.</p>
+<p>Crée une seconde VM avec de nouvelles adresses MAC, afin qu'elle puisse tourner sur le même réseau que l'original. Par défaut, elle porte le nom de l'original suivi de « restored » et de la date. Les points de contrôle automatiques y sont désactivés (Windows les active pour les nouvelles VM), donc son démarrage ne laisse pas de fichiers de point de contrôle. Si la copie tourne à côté de l'original et contient l'agent Huawei Cloud Backup, voir <a href="/docs/agents#duplicate">Deux machines utilisant un même agent</a>.</p>
 <p>Les paramètres réseau de l'invité liés à une adresse MAC ne s'appliquent pas aux nouvelles cartes. Un exemple est <code>match: macaddress</code> de netplan, utilisé par les images cloud Linux.</p>
 
 <h3>À la place de la VM d'origine</h3>
-<p>Cochez <i>l'arrêter et remplacer ses disques</i>. BackupZit alors :</p>
+<p>Cochez <i>l'arrêter et remplacer ses disques</i>. Huawei Cloud Backup alors :</p>
 <ul>
   <li>éteint la VM existante ;</li>
   <li>fusionne ses points de contrôle ;</li>
   <li>remplace ses disques par les disques restaurés.</li>
 </ul>
 <p>La VM conserve son ID, ses cartes réseau et ses adresses MAC, donc les tâches, la supervision et le réseau de l'invité continuent de fonctionner.</p>
-<p id="restore-staging">Avant d’arrêter la VM d’origine ou de fusionner ses points de contrôle, BackupZit reconstruit tous les disques dans un sous-dossier unique <code>backupzit-restore-*</code> du dossier choisi (celui des disques d’origine par défaut). Un échec de préparation laisse la VM inchangée. Après le remplacement, les anciens fichiers gardent leur chemin ; ne les supprimez qu’après avoir vérifié la VM restaurée. Après le début de la bascule, une erreur peut nécessiter une récupération manuelle : les disques reconstruits sont conservés, leur dossier figure dans l’erreur, et les paramètres et points de contrôle ne sont pas rétablis automatiquement.</p>
+<p id="restore-staging">Avant d’arrêter la VM d’origine ou de fusionner ses points de contrôle, Huawei Cloud Backup reconstruit tous les disques dans un sous-dossier unique <code>backupzit-restore-*</code> du dossier choisi (celui des disques d’origine par défaut). Un échec de préparation laisse la VM inchangée. Après le remplacement, les anciens fichiers gardent leur chemin ; ne les supprimez qu’après avoir vérifié la VM restaurée. Après le début de la bascule, une erreur peut nécessiter une récupération manuelle : les disques reconstruits sont conservés, leur dossier figure dans l’erreur, et les paramètres et points de contrôle ne sont pas rétablis automatiquement.</p>
 <p>Si la VM d'origine n'existe plus, elle est recréée, avec un nouvel ID Hyper-V.</p>
 
 <h3>Options</h3>
@@ -77,7 +77,7 @@
 <h3>1. Installer l'agent sur chaque nœud</h3>
 <p>Installez l'agent Windows sur <b>chaque nœud</b> du cluster (pas dans les VM). Une VM est toujours sauvegardée par l'agent du nœud sur lequel elle tourne à ce moment : les points de contrôle et le suivi des modifications de Hyper-V ne fonctionnent que là. Tant qu'une VM tourne sur un nœud sans agent, elle n'est pas sauvegardée ; elle l'est de nouveau dès qu'elle passe sur un nœud avec l'agent.</p>
 <h3>2. La console reconnaît le cluster d'elle-même</h3>
-<p>Rien n'est à configurer pour le cluster, ni dans BackupZit ni dans Windows. Chaque agent (version 0.47.0 ou plus récente) signale le cluster de basculement de son nœud et les VM qui sont en cluster. Environ une minute après l'installation ou la mise à jour des agents :</p>
+<p>Rien n'est à configurer pour le cluster, ni dans Huawei Cloud Backup ni dans Windows. Chaque agent (version 0.47.0 ou plus récente) signale le cluster de basculement de son nœud et les VM qui sont en cluster. Environ une minute après l'installation ou la mise à jour des agents :</p>
 <ul>
   <li>la page <a href="/agents">Agents</a> indique <i>cluster NOM</i> pour chaque nœud ;</li>
   <li>le cluster apparaît dans le formulaire de tâche (étape suivante), avec le nombre de ses nœuds.</li>
@@ -113,7 +113,7 @@
 backupzit-agent hyperv backup  --repo ... [--vmid N,N]
 backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
-  <li><code>--vmid</code> est le numéro affiché par <code>hyperv list</code>. BackupZit le dérive du GUID de la VM.</li>
+  <li><code>--vmid</code> est le numéro affiché par <code>hyperv list</code>. Huawei Cloud Backup le dérive du GUID de la VM.</li>
   <li>Sans <code>--new</code>, la VM est restaurée sur place.</li>
   <li><code>--overwrite</code> confirme que les disques d'une VM existante doivent être remplacés.</li>
 </ul>

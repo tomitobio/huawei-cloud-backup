@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Hyper-V virtual machines</h1>
-<p class="lead">BackupZit backs up Hyper-V virtual machines from the agent on the Hyper-V host; nothing is installed inside the VMs. Windows and Linux guests are captured while they keep running. You can restore them as a new VM or in place of the original.</p>
+<p class="lead">Huawei Cloud Backup backs up Hyper-V virtual machines from the agent on the Hyper-V host; nothing is installed inside the VMs. Windows and Linux guests are captured while they keep running. You can restore them as a new VM or in place of the original.</p>
 
 <h2>Setup</h2>
 <ol>
@@ -9,7 +9,7 @@
   <li>In <a href="/jobs">Backup jobs</a> select that agent and choose <b>Virtual machines (Proxmox VE, Hyper-V, VMware)</b>. Then pick one:
     <ul>
       <li><b>All VMs (and containers) on the host</b>, which also covers VMs created later;</li>
-      <li><b>All VMs on the host except the ticked ones</b>, e.g. without the VM of the BackupZit console; VMs created later are included too;</li>
+      <li><b>All VMs on the host except the ticked ones</b>, e.g. without the VM of the Huawei Cloud Backup console; VMs created later are included too;</li>
       <li>individual VMs, by ticking them.</li>
     </ul>
   </li>
@@ -37,7 +37,7 @@
 <p id="vtpm"><b>vTPM and BitLocker.</b> For Generation 2 VMs with a virtual TPM the backup also keeps the vTPM (the VM's guest state file and its key protector). Restored as a new VM on the same host, or on a host that has the original host's guardian certificate, the VM gets its vTPM back and BitLocker does not ask for the recovery key. On other hosts the VM gets a new, empty vTPM and the restore says so; to avoid that, import the original host's <i>UntrustedGuardian</i> certificate there first. Restoring over the existing VM keeps its vTPM. Shielded VMs (Host Guardian Service) are not supported. Keep the BitLocker recovery keys anyway.</p>
 <p id="vtpm-integrity">The repository integrity check also verifies the saved guest state. After updating, check existing repositories and copies; an update cannot recover guest state that was already deleted. Use an intact copy or make a new backup if it is missing.</p>
 <p>Example from the test lab: a Linux VM with a 3 GB disk. The first backup read 3 GB. The next one, after 64 MB of new data, read 96 MB.</p>
-<p>On Windows 10/11, Hyper-V takes an automatic checkpoint when a VM starts, unless that option is turned off in the VM's settings. BackupZit handles such checkpoints, but for servers you will want to turn automatic checkpoints off (VM settings → Checkpoints).</p>
+<p>On Windows 10/11, Hyper-V takes an automatic checkpoint when a VM starts, unless that option is turned off in the VM's settings. Huawei Cloud Backup handles such checkpoints, but for servers you will want to turn automatic checkpoints off (VM settings → Checkpoints).</p>
 
 <h2 id="exclude-disks">Leaving out disks</h2>
 <p id="exclude-disks-1">Data disks that are backed up another way can be left out: list them under <b>Exclude disks</b> in the job, one per line, as a file name pattern (<code>*-data.vhdx</code>) or a full path (<code>D:\VMs\SQL01\data.vhdx</code>); case does not matter. The run page shows the excluded disks of each VM. A VM restored as a new VM gets only the backed-up disks; a restore in place leaves the excluded disks attached unchanged. A VM whose disks are all excluded is not backed up. Agents older than 0.49 cannot exclude disks, so the console does not start such a job on them.</p>
@@ -46,18 +46,18 @@
 <p>Open the VM backup run (from the job page or <a href="/runs">Activity</a>) and use <b>Restore a Hyper-V VM</b>.</p>
 
 <h3>As a new VM next to the original</h3>
-<p>Creates a second VM with new MAC addresses, so it can run on the same network as the original. By default it is named after the original plus "restored" and the date. Automatic checkpoints are turned off on it (Windows turns them on for new VMs), so starting it does not leave checkpoint files behind. If the copy runs next to the original and has the BackupZit agent inside, see <a href="/docs/agents#duplicate">Two machines using one agent</a>.</p>
+<p>Creates a second VM with new MAC addresses, so it can run on the same network as the original. By default it is named after the original plus "restored" and the date. Automatic checkpoints are turned off on it (Windows turns them on for new VMs), so starting it does not leave checkpoint files behind. If the copy runs next to the original and has the Huawei Cloud Backup agent inside, see <a href="/docs/agents#duplicate">Two machines using one agent</a>.</p>
 <p>Guest network settings that are tied to a MAC address don't apply to the new adapters. One example is netplan's <code>match: macaddress</code>, which Linux cloud images use.</p>
 
 <h3>In place of the original VM</h3>
-<p>Tick <i>turn it off and replace its disks</i>. BackupZit then:</p>
+<p>Tick <i>turn it off and replace its disks</i>. Huawei Cloud Backup then:</p>
 <ul>
   <li>turns off the existing VM;</li>
   <li>merges its checkpoints;</li>
   <li>swaps its disks for the restored ones.</li>
 </ul>
 <p>The VM keeps its ID, network adapters and MAC addresses, so jobs, monitoring and the guest's network keep working.</p>
-<p id="restore-staging">Before stopping the original VM or merging its checkpoints, BackupZit reconstructs every disk in a unique <code>backupzit-restore-*</code> subfolder of the selected disk folder (the original disk folder by default). Preparation failures leave the VM unchanged. After the swap, old disk files keep their paths; delete them only after verifying the restored VM. Once cutover starts, an error may require manual recovery: reconstructed disks are retained, their folder is reported in the error, and there is no automatic rollback of VM settings or checkpoints.</p>
+<p id="restore-staging">Before stopping the original VM or merging its checkpoints, Huawei Cloud Backup reconstructs every disk in a unique <code>backupzit-restore-*</code> subfolder of the selected disk folder (the original disk folder by default). Preparation failures leave the VM unchanged. After the swap, old disk files keep their paths; delete them only after verifying the restored VM. Once cutover starts, an error may require manual recovery: reconstructed disks are retained, their folder is reported in the error, and there is no automatic rollback of VM settings or checkpoints.</p>
 <p>If the original VM no longer exists, it is created again, with a new Hyper-V ID.</p>
 
 <h3>Options</h3>
@@ -77,7 +77,7 @@
 <h3>1. Install the agent on every node</h3>
 <p>Install the Windows agent on <b>every node</b> of the cluster (not inside the VMs). A VM is always backed up by the agent of the node it runs on at that moment: Hyper-V's checkpoints and change tracking work only there. While a VM runs on a node without the agent, it is not backed up; it is again as soon as it moves to a node with the agent.</p>
 <h3>2. The console recognises the cluster by itself</h3>
-<p>Nothing has to be set up for the cluster in BackupZit or in Windows. Each agent (version 0.47.0 or newer) reports the failover cluster of its node and which VMs are clustered. About a minute after the agents are installed or updated:</p>
+<p>Nothing has to be set up for the cluster in Huawei Cloud Backup or in Windows. Each agent (version 0.47.0 or newer) reports the failover cluster of its node and which VMs are clustered. About a minute after the agents are installed or updated:</p>
 <ul>
   <li>the <a href="/agents">Agents</a> page marks each node with <i>cluster NAME</i>;</li>
   <li>the cluster appears in the job form (next step), with the number of its nodes.</li>
@@ -113,7 +113,7 @@
 backupzit-agent hyperv backup  --repo ... [--vmid N,N]
 backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
-  <li><code>--vmid</code> is the number shown by <code>hyperv list</code>. BackupZit derives it from the VM's GUID.</li>
+  <li><code>--vmid</code> is the number shown by <code>hyperv list</code>. Huawei Cloud Backup derives it from the VM's GUID.</li>
   <li>Without <code>--new</code>, the VM is restored in place.</li>
   <li><code>--overwrite</code> confirms that the disks of an existing VM should be replaced.</li>
 </ul>

@@ -32,7 +32,7 @@
   <li>Verwijder na afloop van de run de stick en start opnieuw op.</li>
 </ol>
 <h2>Herstellen op andere hardware</h2>
-<p>Windows start alleen met een stuurprogramma voor de schijfcontroller waarvan het opstart, en Windows Setup schakelt de stuurprogramma's uit die het niet nodig had. Een image van een pc met een Intel-controller stopt daarom met <i>INACCESSIBLE_BOOT_DEVICE</i> op een AMD-bord, een NVMe-schijf, in Hyper-V of in een Proxmox-VM. Vink <b>Herstellen op andere hardware</b> aan in het herstelformulier, en BackupZit bereidt de herstelde Windows voor nadat de image is geschreven:</p>
+<p>Windows start alleen met een stuurprogramma voor de schijfcontroller waarvan het opstart, en Windows Setup schakelt de stuurprogramma's uit die het niet nodig had. Een image van een pc met een Intel-controller stopt daarom met <i>INACCESSIBLE_BOOT_DEVICE</i> op een AMD-bord, een NVMe-schijf, in Hyper-V of in een Proxmox-VM. Vink <b>Herstellen op andere hardware</b> aan in het herstelformulier, en Huawei Cloud Backup bereidt de herstelde Windows voor nadat de image is geschreven:</p>
 <ol>
   <li>De stuurprogramma's voor gangbare schijfcontrollers die bij Windows horen, starten weer bij het opstarten: AHCI/SATA, NVMe, Intel RST, LSI/Broadcom/Dell PERC SAS en RAID, HPE Smart Array, Hyper-V en VMware.</li>
   <li>Extra stuurprogramma's worden met DISM toegevoegd: de stuurprogramma's op de herstel-ISO (die bevat de VirtIO-stuurprogramma's voor Proxmox/KVM) en de mappen die u opgeeft onder <b>Extra stuurprogramma's</b> — bijv. de opslag- en netwerkstuurprogramma's van het nieuwe moederbord, uitgepakt op een USB-stick (<code>E:\Drivers</code>; submappen worden doorzocht).</li>

@@ -38,12 +38,12 @@ func rel(t *testing.T, root string, paths []string) []string {
 
 func TestExpandUsersWindows(t *testing.T) {
 	root := t.TempDir()
-	mkdirs(t, root, "ana/Desktop", "ana/Documents", "marko/Documents", "marko/OneDrive - MaxZit/Desktop",
+	mkdirs(t, root, "ana/Desktop", "ana/Documents", "marko/Documents", "marko/OneDrive - Huawei Cloud Backup/Desktop",
 		"Public/Desktop", "Default/Desktop", ".hidden/Desktop")
 	setProfiles(t, "windows", root)
 
 	got, unmatched := ExpandSources([]string{"{users}/Desktop", `{USERS}\Documents`, "{users}/Downloads"})
-	want := []string{"ana/Desktop", "marko/OneDrive - MaxZit/Desktop", "ana/Documents", "marko/Documents"}
+	want := []string{"ana/Desktop", "marko/OneDrive - Huawei Cloud Backup/Desktop", "ana/Documents", "marko/Documents"}
 	if r := rel(t, root, got); !slices.Equal(r, want) {
 		t.Fatalf("paths = %v, want %v", r, want)
 	}

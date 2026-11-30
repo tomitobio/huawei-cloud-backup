@@ -49,7 +49,7 @@
 <p>Pour la protection contre les rançongiciels, activez sur le conteneur l'<b>immuabilité au niveau des versions</b> avec une stratégie de rétention temporelle ; les sauvegardes supprimées ou écrasées restent alors récupérables pendant cette durée. Le champ point de terminaison sous <i>Avancé</i> n'est nécessaire que pour Azure Government/China, Azure Stack Hub ou l'émulateur Azurite.</p>
 
 <h2>Disques USB en rotation</h2>
-<p>Des disques déconnectés et emportés hors site sont la protection la plus simple contre les rançongiciels, l'incendie et le vol pour les petits bureaux. BackupZit trouve le disque par son <b>nom de volume</b>, quelle que soit la lettre de lecteur attribuée par Windows :</p>
+<p>Des disques déconnectés et emportés hors site sont la protection la plus simple contre les rançongiciels, l'incendie et le vol pour les petits bureaux. Huawei Cloud Backup trouve le disque par son <b>nom de volume</b>, quelle que soit la lettre de lecteur attribuée par Windows :</p>
 <ol>
   <li>Formatez deux disques ou plus en NTFS (Linux : ext4) et nommez-les <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … (Windows : clic droit sur le lecteur → Propriétés → nom).</li>
   <li>Ajoutez une cible de stockage de type <i>Disques USB / amovibles en rotation</i> avec le nom <code>BZBACKUP*</code>.</li>
@@ -81,7 +81,7 @@ backupzit-repo keys                           # clés et leurs limites</pre>
 <h2>Chiffrement et clé de récupération</h2>
 <p>Avec <i>Chiffrer les sauvegardes</i> (par défaut), tout le contenu du dépôt — contenu et noms des fichiers, arborescence, listes d'instantanés — est chiffré en <b>AES-256-GCM</b> avant de quitter l'agent. Le fournisseur de stockage ne voit que des données aléatoires.</p>
 <p>Quand vous créez une cible chiffrée, la console affiche une <b>clé de récupération</b> et propose une <b>fiche de récupération</b> à télécharger.</p>
-<div class="callout warn"><p><b>Imprimez la fiche de récupération ou conservez-la dans un gestionnaire de mots de passe, séparément des sauvegardes.</b> Si la console est perdue, la clé de récupération plus l'emplacement et les identifiants du stockage suffisent pour restaurer. Sans la clé, personne ne peut lire les sauvegardes chiffrées — pas même le support BackupZit.</p></div>
+<div class="callout warn"><p><b>Imprimez la fiche de récupération ou conservez-la dans un gestionnaire de mots de passe, séparément des sauvegardes.</b> Si la console est perdue, la clé de récupération plus l'emplacement et les identifiants du stockage suffisent pour restaurer. Sans la clé, personne ne peut lire les sauvegardes chiffrées — pas même le support Huawei Cloud Backup.</p></div>
 <p>Vous pouvez réafficher la clé plus tard avec <i>Clé de récupération</i> dans la liste des stockages ; cette action est journalisée.</p>
 <p>Pour lire des sauvegardes faites auparavant avec une clé connue — p. ex. après une réinstallation de la console sans sauvegarde de console — saisissez-la dans <b>Clé de récupération existante</b> en ajoutant la cible avec le même emplacement et les mêmes identifiants, puis utilisez <a href="#find">Rechercher des sauvegardes</a>.</p>
 

@@ -9,7 +9,7 @@
   <li>Svaki lokalni fajl-sistem (ext2/3/4, xfs, vfat), i na LVM-u, fajl po fajl sa vlasnicima, dozvolama, setuid bitovima, ACL-ovima, proširenim atributima (SELinux oznake, file capabilities), čvrstim linkovima i fajlovima uređaja. Svaki fajl-sistem se čuva posebno; mrežni deljeni folderi i virtuelni fajl-sistemi (<code>/proc</code>, <code>/sys</code>, <code>/run</code>) se preskaču.</li>
   <li>Raspored diskova: GPT ili MBR tabele particija sa njihovim ID-jevima, LVM grupe volumena (<code>vgcfgbackup</code>), UUID-ovi, oznake i osobine fajl-sistema, i boot kod (MBR i BIOS boot particija GRUB-a).</li>
 </ul>
-<p>Kao i Relax-and-Recover, BackupZit ne kopira disk koji radi blok po blok: Linux nema ugrađen snimak diska koji radi, pa bi sirova kopija bila nekonzistentna. Svaki fajl se čita ceo, a raspored čini da se vraćeni disk ponovo pokreće. Za baze podataka napravite dump pre bekapa ili ih čuvajte njihovim alatima.</p>
+<p>Kao i Relax-and-Recover, Huawei Cloud Backup ne kopira disk koji radi blok po blok: Linux nema ugrađen snimak diska koji radi, pa bi sirova kopija bila nekonzistentna. Svaki fajl se čita ceo, a raspored čini da se vraćeni disk ponovo pokreće. Za baze podataka napravite dump pre bekapa ili ih čuvajte njihovim alatima.</p>
 <p>Pojedinačni fajlovi i folderi se iz bekapa sistema vraćaju kao iz bilo kog bekapa fajlova (<b>Vrati fajlove iz ovog bekapa</b> na stranici pokretanja).</p>
 <h3>Još nije podržano</h3>
 <p>Šifrovani diskovi (LUKS), softverski RAID (mdadm) i btrfs: posao ih jasno javlja umesto da napravi nepotpun bekap. Sistemi raspoređeni na više diskova se bekapuju, ali vraćanje celog sistema ponovo pravi jedan disk (komandna linija ga bira sa <code>--disk</code>); MBR diskovi sa logičkim particijama ne mogu da se vrate u celini. Polje <b>Izuzmi</b> u poslu izostavlja putanje, kao <code>--exclude</code> u komandnoj liniji.</p>
@@ -17,10 +17,10 @@
 <h2>Vraćanje celog sistema</h2>
 <p>Otvorite pokretanje bekapa sistema (stranica posla ili <a href="/runs">Aktivnost</a>) i koristite <b>Vrati ceo sistem</b>:</p>
 <h3>Kao nova Proxmox VM</h3>
-<p>Izaberite Proxmox čvor (posao radi njegov BackupZit agent), skladište, ID VM-a, ime, memoriju (podrazumevano 2048 MiB), jezgra (podrazumevano 2) i mrežni bridge (podrazumevano <code>vmbr0</code>). BackupZit pravi VM sa istim firmverom kao original (UEFI/OVMF ili BIOS), VirtIO SCSI diskom i mrežnom karticom, ponovo pravi disk, vraća sve fajlove i može da pokrene VM. Pošto je VM kopija koja može da radi pored originala:</p>
+<p>Izaberite Proxmox čvor (posao radi njegov Huawei Cloud Backup agent), skladište, ID VM-a, ime, memoriju (podrazumevano 2048 MiB), jezgra (podrazumevano 2) i mrežni bridge (podrazumevano <code>vmbr0</code>). Huawei Cloud Backup pravi VM sa istim firmverom kao original (UEFI/OVMF ili BIOS), VirtIO SCSI diskom i mrežnom karticom, ponovo pravi disk, vraća sve fajlove i može da pokrene VM. Pošto je VM kopija koja može da radi pored originala:</p>
 <ul>
   <li>mrežna podešavanja vezana za stare MAC adrese (česta u cloud slikama: netplan <code>match: macaddress</code>) menjaju se tako da važe za bilo koji žičani interfejs,</li>
-  <li>BackupZit agent u kopiji se odjavljuje, da se ne bi javljao kao originalna mašina.</li>
+  <li>Huawei Cloud Backup agent u kopiji se odjavljuje, da se ne bi javljao kao originalna mašina.</li>
   <li>VM dobija tip procesora <code>x86-64-v2-AES</code>, koji je potreban RHEL 9 i njegovim klonovima (Rocky, Alma) da se podignu (na verzijama Proxmox VE bez njega, podrazumevani tip);</li>
   <li>sistem sa uključenim SELinux-om (RHEL, Rocky, Alma, Fedora) pri prvom pokretanju ponovo označi svoje fajlove i jednom se restartuje.</li>
 </ul>

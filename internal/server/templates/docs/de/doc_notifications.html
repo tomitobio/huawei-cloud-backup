@@ -19,11 +19,11 @@
   <li><b>Fehler</b> (empfohlen) — eine E-Mail pro fehlgeschlagenem Lauf mit dem Grund: Sicherungen, Kopien, Wiederherstellungen und fehlgeschlagene <b>Wiederherstellungstests</b>. Mit dieser Option erhalten Sie auch eine Warnung <b>SUSPICIOUS</b>, wenn eine Sicherung nach Ransomware oder Massenlöschung aussieht.</li>
   <li><b>Warnungen</b> — Läufe, in denen einige Dateien nicht gelesen werden konnten.</li>
   <li><b>Erfolge</b> — jeder erfolgreiche Lauf (meist zu viel; besser den Tagesbericht verwenden).</li>
-  <li><b>Tagesbericht</b> — zur gewählten Stunde: Läufe der letzten 24 Stunden, Probleme und Agenten offline. Der Betreff endet mit <i>OK</i>, <i>WARNUNGEN</i> oder <i>ACHTUNG</i> (z. B. <code>[BackupZit] Tagesbericht 2026-11-17: OK</code>), sodass Mailregeln sie sortieren können.</li>
+  <li><b>Tagesbericht</b> — zur gewählten Stunde: Läufe der letzten 24 Stunden, Probleme und Agenten offline. Der Betreff endet mit <i>OK</i>, <i>WARNUNGEN</i> oder <i>ACHTUNG</i> (z. B. <code>[Huawei Cloud Backup] Tagesbericht 2026-11-17: OK</code>), sodass Mailregeln sie sortieren können.</li>
 </ul>
 <p>Ist <b>Fehler</b> eingeschaltet, wird auch ein Auftrag gemeldet, der sein Wiederherstellungspunktziel (RPO) verfehlt — einmal, und erneut erst, nachdem er es zwischenzeitlich wieder eingehalten hat. Von einem Benutzer gestoppte Läufe (Status <i>abgebrochen</i>) senden keine Fehler-E-Mail; ein durch das Zeitlimit gestoppter Lauf schon.</p>
 <h3 id="mail-filters">Eine E-Mail pro Job und Mailfilter</h3>
-<p>Schalten Sie zusätzlich <b>Erfolge</b> ein, um für jeden abgeschlossenen Lauf jedes Jobs eine E-Mail zu erhalten, mit Job und Computer im Betreff, statt nur der täglichen Zusammenfassung. Für eine Zusammenfassung pro Job legen Sie einen <a href="/docs/monitoring">geplanten Bericht</a> für diesen Job an. Der Betreff ist in der E-Mail-Sprache geschrieben; für Mailregeln trägt daher jede Lauf-E-Mail auch Kopfzeilen, die sich mit der Sprache nicht ändern: <code>X-BackupZit-Status</code> (<code>success</code>, <code>warning</code> oder <code>failed</code>), <code>X-BackupZit-Job</code>, <code>X-BackupZit-Agent</code> (der in der Konsole angezeigte Name), <code>X-BackupZit-Host</code> (der vom Computer gemeldete Hostname), <code>X-BackupZit-Kind</code> und <code>X-BackupZit-Run</code>. Eine Sicherung, die nach Ransomware aussieht, trägt zusätzlich <code>X-BackupZit-Suspicious: yes</code> — Regeln, die erfolgreiche Läufe wegsortieren, dürfen sie nicht verstecken.</p>
+<p>Schalten Sie zusätzlich <b>Erfolge</b> ein, um für jeden abgeschlossenen Lauf jedes Jobs eine E-Mail zu erhalten, mit Job und Computer im Betreff, statt nur der täglichen Zusammenfassung. Für eine Zusammenfassung pro Job legen Sie einen <a href="/docs/monitoring">geplanten Bericht</a> für diesen Job an. Der Betreff ist in der E-Mail-Sprache geschrieben; für Mailregeln trägt daher jede Lauf-E-Mail auch Kopfzeilen, die sich mit der Sprache nicht ändern: <code>X-Huawei Cloud Backup-Status</code> (<code>success</code>, <code>warning</code> oder <code>failed</code>), <code>X-Huawei Cloud Backup-Job</code>, <code>X-Huawei Cloud Backup-Agent</code> (der in der Konsole angezeigte Name), <code>X-Huawei Cloud Backup-Host</code> (der vom Computer gemeldete Hostname), <code>X-Huawei Cloud Backup-Kind</code> und <code>X-Huawei Cloud Backup-Run</code>. Eine Sicherung, die nach Ransomware aussieht, trägt zusätzlich <code>X-Huawei Cloud Backup-Suspicious: yes</code> — Regeln, die erfolgreiche Läufe wegsortieren, dürfen sie nicht verstecken.</p>
 <p>Unabhängig von diesen Optionen erhalten die Empfänger der Benachrichtigungen auch eine E-Mail, wenn:</p>
 <ul>
   <li>eine Änderung auf die Freigabe durch einen zweiten Benutzer wartet (Vier-Augen-Prinzip);</li>
@@ -31,10 +31,10 @@
   <li>das Audit-Protokoll verändert wurde;</li>
   <li>die Sicherung der Konsole selbst fehlgeschlagen ist;</li>
   <li>die Erneuerung des HTTPS-Zertifikats für Browser fehlgeschlagen ist oder ein hochgeladenes Zertifikat innerhalb von 21 Tagen abläuft;</li>
-  <li>eine neue BackupZit-Version verfügbar ist (abschaltbar unter Einstellungen → Updates) oder ein Konsolen-Update fehlgeschlagen ist;</li>
+  <li>eine neue Huawei Cloud Backup-Version verfügbar ist (abschaltbar unter Einstellungen → Updates) oder ein Konsolen-Update fehlgeschlagen ist;</li>
   <li>eine Adresse nach zu vielen fehlgeschlagenen Anmeldungen gesperrt wurde (abschaltbar beim Brute-Force-Schutz).</li>
 </ul>
-<p>Für wöchentliche oder monatliche Zusammenfassungen verwenden Sie <a href="/docs/monitoring">geplante Berichte</a>; sie werden mit denselben Mail-Einstellungen gesendet und haben eigene Empfänger. Betreffzeilen beginnen mit <code>[BackupZit]</code>, sodass Mailregeln sie sortieren können. Das SMTP-Passwort wird verschlüsselt gespeichert. Links in E-Mails, Chat-Nachrichten und Berichten führen zur Konsole unter der Adresse, mit der Sie sie im Browser öffnen (oder der mit <code>--public-url</code> gesetzten).</p>
+<p>Für wöchentliche oder monatliche Zusammenfassungen verwenden Sie <a href="/docs/monitoring">geplante Berichte</a>; sie werden mit denselben Mail-Einstellungen gesendet und haben eigene Empfänger. Betreffzeilen beginnen mit <code>[Huawei Cloud Backup]</code>, sodass Mailregeln sie sortieren können. Das SMTP-Passwort wird verschlüsselt gespeichert. Links in E-Mails, Chat-Nachrichten und Berichten führen zur Konsole unter der Adresse, mit der Sie sie im Browser öffnen (oder der mit <code>--public-url</code> gesetzten).</p>
 <p>Ist der HTTPS-Webport mit einem vertrauenswürdigen Zertifikat eingeschaltet (Einstellungen → Zertifikat), verwenden Links in E-Mails, Chat-Nachrichten und Berichten dessen Adresse, auch wenn Port 8443 nur Agenten bedient.</p>
 
 <h2>Slack, Microsoft Teams und Webhooks</h2>
@@ -42,7 +42,7 @@
 <ul>
   <li><b>Slack</b>: Erstellen Sie einen <i>Incoming Webhook</i> für den Kanal (Slack-App-Einstellungen → Incoming Webhooks) und fügen Sie dessen URL ein (<code>https://hooks.slack.com/services/…</code>).</li>
   <li><b>Microsoft Teams</b>: Fügen Sie im Kanal den Workflow <i>Post to a channel when a webhook request is received</i> hinzu und fügen Sie dessen URL ein. Nachrichten kommen als Karten mit einer Schaltfläche, die den Lauf in der Konsole öffnet.</li>
-  <li><b>Webhook</b>: jede URL, die einen JSON-POST annimmt — ein Ticketsystem, eine Überwachung oder ein Automatisierungswerkzeug. Mit einem Signaturgeheimnis trägt jede Anfrage <code>X-BackupZit-Signature: sha256=&lt;hex&gt;</code>, den HMAC-SHA256 des Inhalts, sodass der Empfänger prüfen kann, dass sie von Ihrer Konsole stammt.</li>
+  <li><b>Webhook</b>: jede URL, die einen JSON-POST annimmt — ein Ticketsystem, eine Überwachung oder ein Automatisierungswerkzeug. Mit einem Signaturgeheimnis trägt jede Anfrage <code>X-Huawei Cloud Backup-Signature: sha256=&lt;hex&gt;</code>, den HMAC-SHA256 des Inhalts, sodass der Empfänger prüfen kann, dass sie von Ihrer Konsole stammt.</li>
 </ul>
 <p>Das JSON eines Webhooks:</p>
 <pre>{"event": "run.finished", "run_id": 412, "kind": "vm-backup", "kind_title": "VM backup",

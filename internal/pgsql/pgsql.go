@@ -77,7 +77,7 @@ func pgDir(dir, name string) (string, error) {
 	return p, nil
 }
 
-// ArchiveCommand is the archive_command BackupZit sets (run by /bin/sh). It
+// ArchiveCommand is the archive_command Huawei Cloud Backup sets (run by /bin/sh). It
 // copies to a temporary name, syncs the copy to disk and only then renames
 // it (and syncs the folder), so a segment in the spool is always complete:
 // the agent may read the spool while PostgreSQL is still copying, and a
@@ -96,12 +96,12 @@ var olderArchiveCommands = []string{
 	"test ! -f " + WALSpool + "/%f && cp %p " + WALSpool + "/%f.part && mv " + WALSpool + "/%f.part " + WALSpool + "/%f",
 }
 
-// ownArchiveCommand reports whether command was set by BackupZit.
+// ownArchiveCommand reports whether command was set by Huawei Cloud Backup.
 func ownArchiveCommand(command string) bool {
 	return command == ArchiveCommand || slices.Contains(olderArchiveCommands, command)
 }
 
-// UpgradeArchiveCommand replaces BackupZit's old archive_command with
+// UpgradeArchiveCommand replaces Huawei Cloud Backup's old archive_command with
 // ArchiveCommand (a reload, no restart).
 func (s *Server) UpgradeArchiveCommand(ctx context.Context) error {
 	cur, err := s.Query(ctx, "", "SELECT current_setting('archive_command')")
@@ -255,7 +255,7 @@ func (s *Server) ArchiveState(ctx context.Context) (ok bool, problem string, err
 	case level == "minimal":
 		return false, "wal_level is minimal; set it to replica and restart PostgreSQL", nil
 	case !ownArchiveCommand(command) && command != "" && command != "(disabled)":
-		return false, "archive_command is already set by another tool (" + command + "); BackupZit does not change it", nil
+		return false, "archive_command is already set by another tool (" + command + "); Huawei Cloud Backup does not change it", nil
 	case !ownArchiveCommand(command):
 		return false, "archive_command is not set", nil
 	case mode == "off":

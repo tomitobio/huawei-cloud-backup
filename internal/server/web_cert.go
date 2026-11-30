@@ -27,8 +27,8 @@ func (s *Server) StartWeb(ctx context.Context, dataDir string) {
 			if err := s.web.renewIfNeeded(ctx); err != nil {
 				s.log.Error("renew Let's Encrypt certificate", "err", err)
 				s.mailAdmins(ctx, func(l *language) (string, string) {
-					return "[BackupZit] " + l.T("Certificate renewal failed"),
-						l.T("BackupZit could not renew the Let's Encrypt certificate of the console:") + "\n\n" + err.Error() +
+					return "[Huawei Cloud Backup] " + l.T("Certificate renewal failed"),
+						l.T("Huawei Cloud Backup could not renew the Let's Encrypt certificate of the console:") + "\n\n" + err.Error() +
 							"\n\n" + l.T("The current certificate stays in use until it expires. Check Settings → Certificate.") + "\n"
 				})
 			}
@@ -202,7 +202,7 @@ func (s *Server) warnExpiringCert(ctx context.Context) {
 		return
 	}
 	s.mailAdmins(ctx, func(l *language) (string, string) {
-		return "[BackupZit] " + l.T("Console certificate expires in %d days", info.DaysLeft()),
+		return "[Huawei Cloud Backup] " + l.T("Console certificate expires in %d days", info.DaysLeft()),
 			l.T("The certificate of %s (issued by %s) expires on %s.", c.Hostname, info.Issuer, info.NotAfter.Format("2006-01-02")) +
 				"\n\n" + l.T("Upload a new one under Settings → Certificate.") + "\n"
 	})

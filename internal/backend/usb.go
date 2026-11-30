@@ -13,8 +13,8 @@ import (
 // Removable disks (rotating USB disks for offline copies) are addressed by
 // their volume label, not by drive letter or mount point, which change:
 //
-//	usb://BZBACKUP*/BackupZit/<repo>   any connected disk whose label matches
-//	usb://BZBACKUP2/BackupZit/<repo>   exactly this disk
+//	usb://BZBACKUP*/Huawei Cloud Backup/<repo>   any connected disk whose label matches
+//	usb://BZBACKUP2/Huawei Cloud Backup/<repo>   exactly this disk
 //
 // Labels are matched case-insensitively; "*" and "?" are wildcards.
 

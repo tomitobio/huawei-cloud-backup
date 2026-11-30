@@ -49,7 +49,7 @@
 <p>Za zaštitu od ransomware-a uključite <b>nepromenljivost na nivou verzija</b> (version-level immutability) sa vremenskim pravilom čuvanja na containeru; obrisani ili prepisani bekapi tada ostaju dostupni to vreme. Polje za endpoint pod <i>Napredno</i> potrebno je samo za Azure Government/China, Azure Stack Hub ili Azurite emulator.</p>
 
 <h2>USB diskovi u rotaciji</h2>
-<p>Diskovi koji se isključuju i odnose van kancelarije su najjednostavnija zaštita od ransomware-a, požara i krađe za male kancelarije. BackupZit pronalazi disk po njegovoj <b>oznaci volumena</b>, bez obzira na slovo koje mu Windows dodeli:</p>
+<p>Diskovi koji se isključuju i odnose van kancelarije su najjednostavnija zaštita od ransomware-a, požara i krađe za male kancelarije. Huawei Cloud Backup pronalazi disk po njegovoj <b>oznaci volumena</b>, bez obzira na slovo koje mu Windows dodeli:</p>
 <ol>
   <li>Formatirajte dva ili više diskova kao NTFS (Linux: ext4) i nazovite ih <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … (Windows: desni klik na disk → Properties → ime).</li>
   <li>Dodajte skladište vrste <i>Rotirajući USB / prenosivi diskovi</i> sa oznakom <code>BZBACKUP*</code>.</li>
@@ -81,7 +81,7 @@ backupzit-repo keys                           # ključevi i njihova ograničenja
 <h2>Šifrovanje i ključ za oporavak</h2>
 <p>Uz <i>Šifruj bekape</i> (podrazumevano), sve u repozitorijumu — sadržaj fajlova, imena fajlova, struktura foldera, liste snimaka — šifruje se sa <b>AES-256-GCM</b> pre nego što napusti agenta. Pružalac skladišta vidi samo nasumične podatke.</p>
 <p>Kada napravite šifrovano skladište, konzola prikazuje <b>ključ za oporavak</b> i nudi <b>list za oporavak</b> za preuzimanje.</p>
-<div class="callout warn"><p><b>Odštampajte list za oporavak ili ga sačuvajte u menadžeru lozinki, odvojeno od bekapa.</b> Ako se konzola izgubi, ključ za oporavak uz lokaciju skladišta i pristupne podatke je sve što vam treba za vraćanje. Bez ključa šifrovane bekape ne može da pročita niko — ni BackupZit podrška.</p></div>
+<div class="callout warn"><p><b>Odštampajte list za oporavak ili ga sačuvajte u menadžeru lozinki, odvojeno od bekapa.</b> Ako se konzola izgubi, ključ za oporavak uz lokaciju skladišta i pristupne podatke je sve što vam treba za vraćanje. Bez ključa šifrovane bekape ne može da pročita niko — ni Huawei Cloud Backup podrška.</p></div>
 <p>Ključ kasnije možete ponovo da prikažete dugmetom <i>Ključ za oporavak</i> u listi skladišta; to se beleži.</p>
 <p>Da biste čitali backup-e ranije napravljene poznatim ključem — na primer posle reinstalacije konzole bez backup-a konzole — unesite ga u polje <b>Postojeći ključ za oporavak</b> pri dodavanju storage-a sa istom lokacijom i pristupnim podacima, a zatim upotrebite <a href="#find">Pronađi backup-e</a>.</p>
 

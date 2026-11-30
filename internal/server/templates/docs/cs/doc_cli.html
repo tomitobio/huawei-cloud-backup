@@ -12,7 +12,7 @@
   <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
   <tr><td><code>azure://account/container/path</code> (<code>?endpoint=URL</code> pro suverénní cloudy, Azure Stack, Azurite)</td><td><code>BACKUPZIT_AZURE_KEY</code> nebo <code>BACKUPZIT_AZURE_SAS</code></td></tr>
   <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>, <code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
-  <tr><td><code>usb://LABEL/path</code> (zástupné znaky: <code>usb://BZBACKUP*/BackupZit</code>)</td><td>— (použije se připojený disk s touto jmenovkou svazku)</td></tr>
+  <tr><td><code>usb://LABEL/path</code> (zástupné znaky: <code>usb://BZBACKUP*/Huawei Cloud Backup</code>)</td><td>— (použije se připojený disk s touto jmenovkou svazku)</td></tr>
 </table>
 <p>Šifrované repozitáře potřebují klíč pro obnovení v <code>BACKUPZIT_PASSWORD</code> (nebo <code>--password</code>).</p>
 <p><b>Pohled k určitému okamžiku:</b> na S3 s Object Lock a na zabezpečeném úložišti <code>--as-of 2026-10-01T14:30</code> (nebo datum) ukáže repozitář tak, jak byl v tom okamžiku — jen pro čtení, k obnově poté, co byly zálohy smazány nebo přepsány.</p>
@@ -65,7 +65,7 @@
 <h2>Hyper-V (agent na hostiteli Hyper-V, jako správce)</h2>
 <table>
   <tr><th>Příkaz</th><th>Co dělá</th></tr>
-  <tr><td><code>hyperv list</code></td><td>Vypíše VM hostitele s jejich čísly BackupZit a složky pro obnovené disky.</td></tr>
+  <tr><td><code>hyperv list</code></td><td>Vypíše VM hostitele s jejich čísly Huawei Cloud Backup a složky pro obnovené disky.</td></tr>
   <tr><td><code>hyperv backup [--vmid N,N]</code></td><td>Zálohuje VM (výchozí: všechny) z kontrolních bodů pro obnovu s Resilient Change Tracking (produkční kontrolní body jen na hostitelích, které je nemají).</td></tr>
   <tr><td><code>hyperv restore --vmid N [--new] [--name X] [--folder DIR] [--overwrite] [--start] SNAPSHOT|latest</code></td><td>Obnoví VM na místě (výchozí) nebo jako novou VM s <code>--new</code>. <code>--overwrite</code> nahradí disky existující VM. Viz <a href="/docs/hyperv">Hyper-V</a>.</td></tr>
 </table>
@@ -113,7 +113,7 @@
   <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>Připojí agenta ke konzoli pomocí registračního kódu ze stránky Agenti (<code>--force</code> nahradí existující registraci). Starší forma <code>--server URL --token T --fingerprint F</code> stále funguje.</td></tr>
   <tr><td><code>set-server https://address:8443</code></td><td>Nasměruje registrovaného agenta na novou adresu konzole (stejný certifikát); poté restartujte službu agenta. Viz <a href="/docs/agents#new-address">Agenti</a>.</td></tr>
   <tr><td><code>status</code></td><td>Zobrazí, co běžící agent právě dělá, a jeho úlohy zálohování (ikona v oznamovací oblasti Windows ukazuje totéž). Na Macu zobrazí také <code>full disk access: granted</code> nebo <code>denied</code>, i pro běžného uživatele.</td></tr>
-  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Spravuje službu agenta (dělají to instalátory). Na Macu je službou LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> a programem <code>/Library/BackupZit/bin/backupzit-agent</code>, který není v <code>PATH</code>; viz <a href="/docs/macos">Agenti pro macOS</a>.</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Spravuje službu agenta (dělají to instalátory). Na Macu je službou LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> a programem <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>, který není v <code>PATH</code>; viz <a href="/docs/macos">Agenti pro macOS</a>.</td></tr>
   <tr><td><code>recovery</code></td><td>Režim obnovy, spouštěný automaticky ISO pro obnovu; na libovolném živém systému Linux: <code>sudo backupzit-agent recovery --server URL --token CODE</code>.</td></tr>
   <tr><td><code>version</code></td><td>Vypíše verzi.</td></tr>
   <tr><td><code>forget</code></td><td>Odloží registraci (přejmenuje, nesmaže); spouštějí ho odinstalační programy, takže nová instalace znovu požádá o registrační kód.</td></tr>
@@ -128,7 +128,7 @@ backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/p
 backupzit-agent check --repo s3://... --read-data
 
 backupzit-agent disks
-backupzit-agent image-ls --repo usb://BZBACKUP1/BackupZit/pc1_1a2b3c4d --partition 3 latest \Users
+backupzit-agent image-ls --repo usb://BZBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
 backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
 
 <h2>Zabezpečené úložiště (<code>backupzit-repo</code>)</h2>

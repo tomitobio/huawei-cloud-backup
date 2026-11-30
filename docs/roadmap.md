@@ -5,7 +5,7 @@ tested; recovery features additionally require validation on real Huawei Cloud
 ECS instances.
 
 ## Phase 0 — Foundation and legal ✅
-- Fork BackupZit (AGPLv3), preserve attribution and license notices.
+- Fork the upstream project (AGPLv3), preserve attribution and license notices.
 - Rename module identity and binary entry points.
 - Establish CI and documentation skeleton.
 

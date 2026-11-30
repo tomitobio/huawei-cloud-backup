@@ -54,7 +54,7 @@ func (c *Client) findSnapshot(ctx context.Context, vm types.ManagedObjectReferen
 	return walk(m.Snapshot.RootSnapshotList), nil
 }
 
-// leftovers lists BackupZit snapshots left behind by an interrupted backup.
+// leftovers lists Huawei Cloud Backup snapshots left behind by an interrupted backup.
 func (c *Client) leftovers(ctx context.Context, vm types.ManagedObjectReference) ([]snapshot, error) {
 	var m mo.VirtualMachine
 	if err := property.DefaultCollector(c.vim).RetrieveOne(ctx, vm, []string{"snapshot"}, &m); err != nil {
@@ -91,7 +91,7 @@ func (c *Client) createSnapshot(ctx context.Context, vm VM, name string, quiesce
 	stop := context.AfterFunc(ctx, func() { time.AfterFunc(snapshotGrace, cancel) })
 	defer stop()
 	if c.useAPI {
-		task, err := object.NewVirtualMachine(c.vim, vm.Ref).CreateSnapshot(run, name, "BackupZit backup in progress", false, quiesce)
+		task, err := object.NewVirtualMachine(c.vim, vm.Ref).CreateSnapshot(run, name, "Huawei Cloud Backup backup in progress", false, quiesce)
 		if err != nil {
 			return nil, err
 		}
@@ -103,7 +103,7 @@ func (c *Client) createSnapshot(ctx context.Context, vm VM, name string, quiesce
 		if quiesce {
 			q = "1"
 		}
-		if _, err := c.run(run, fmt.Sprintf("vim-cmd vmsvc/snapshot.create %s %s %s 0 %s", sq(vm.MoID), sq(name), sq("BackupZit backup in progress"), q)); err != nil {
+		if _, err := c.run(run, fmt.Sprintf("vim-cmd vmsvc/snapshot.create %s %s %s 0 %s", sq(vm.MoID), sq(name), sq("Huawei Cloud Backup backup in progress"), q)); err != nil {
 			return nil, err
 		}
 	}
@@ -275,7 +275,7 @@ func (c *Client) changedAreas(ctx context.Context, vm VM, s snapshot, d Disk, ch
 }
 
 // hasSnapshots tells whether the VM has any snapshot (its own or one of
-// BackupZit).
+// Huawei Cloud Backup).
 func (c *Client) hasSnapshots(ctx context.Context, vm types.ManagedObjectReference) (bool, error) {
 	var m mo.VirtualMachine
 	if err := property.DefaultCollector(c.vim).RetrieveOne(ctx, vm, []string{"snapshot"}, &m); err != nil {

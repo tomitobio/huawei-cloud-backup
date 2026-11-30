@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>VMware ESXi virtuelne mašine</h1>
-<p class="lead">BackupZit pravi bekap virtuelnih mašina VMware ESXi hostova bez instaliranja bilo čega na ESXi ili u virtuelnim mašinama. BackupZit agent na bilo kojoj mašini u mreži radi kao <b>proxy</b> hosta. Pravi snimke, čita samo promenjene blokove virtuelnih diskova i upisuje ih na vaše skladište.</p>
+<p class="lead">Huawei Cloud Backup pravi bekap virtuelnih mašina VMware ESXi hostova bez instaliranja bilo čega na ESXi ili u virtuelnim mašinama. Huawei Cloud Backup agent na bilo kojoj mašini u mreži radi kao <b>proxy</b> hosta. Pravi snimke, čita samo promenjene blokove virtuelnih diskova i upisuje ih na vaše skladište.</p>
 
 <h2>Zahtevi</h2>
 <ul>
@@ -8,14 +8,14 @@
   <li><b>Korisnik sa administratorskim pravima na hostu</b>, obično <code>root</code>.</li>
   <li><b>SSH uključen na hostovima sa besplatnom licencom:</b> Host → Actions → Services → Enable Secure Shell. Besplatna ESXi licenca drži API samo za čitanje, pa snimci i vraćanja idu preko SSH-a. Licencirani hostovi se menjaju preko vSphere API-ja i ne treba im SSH.</li>
   <li><b>Proxy agent:</b> bilo koji Windows ili Linux agent koji dolazi do hosta na portu 443 (i 22 kada se koristi SSH). Podaci bekapa prolaze kroz njega, pa ga postavite na brzu mrežu blizu hosta i skladišta.</li>
-  <li><b>Slobodan prostor na datastore-u VM-a</b> dok se pravi bekap VM-a koja radi. BackupZit tamo na trenutak kopira disk (vidi dole). Kopija je thin, pa joj treba onoliko prostora koliko disk zaista koristi. Uz <a href="#hot-add">hot-add</a> kopija se ne pravi.</li>
+  <li><b>Slobodan prostor na datastore-u VM-a</b> dok se pravi bekap VM-a koja radi. Huawei Cloud Backup tamo na trenutak kopira disk (vidi dole). Kopija je thin, pa joj treba onoliko prostora koliko disk zaista koristi. Uz <a href="#hot-add">hot-add</a> kopija se ne pravi.</li>
 </ul>
 
 <h2>Dodavanje hosta</h2>
 <ol>
   <li>Otvorite <a href="/agents#vmware">Agenti → VMware ESXi hostovi</a> → <i>Dodavanje ESXi hosta ili vCenter Server-a</i>.</li>
   <li>Unesite adresu, korisnika, lozinku i proxy agenta.</li>
-  <li>Konzola se jednom povezuje da ih proveri. Čita listu virtuelnih mašina i licencu, i <b>pamti HTTPS sertifikat i SSH ključ hosta</b>. Ako se host kasnije zameni drugom mašinom sa istom adresom, BackupZit odbija da se poveže umesto da joj pošalje lozinku. Ako se sertifikat promeni iz poznatog razloga — host je ponovo instaliran, dobio je novi sertifikat ili je dodat u vCenter (koji zameni sertifikate svojih hostova) — na strani Agenti host prikazuje novi otisak i dugme <b>Prihvati novi sertifikat</b>. Pre prihvatanja uporedite otisak sa onim na hostu.</li>
+  <li>Konzola se jednom povezuje da ih proveri. Čita listu virtuelnih mašina i licencu, i <b>pamti HTTPS sertifikat i SSH ključ hosta</b>. Ako se host kasnije zameni drugom mašinom sa istom adresom, Huawei Cloud Backup odbija da se poveže umesto da joj pošalje lozinku. Ako se sertifikat promeni iz poznatog razloga — host je ponovo instaliran, dobio je novi sertifikat ili je dodat u vCenter (koji zameni sertifikate svojih hostova) — na strani Agenti host prikazuje novi otisak i dugme <b>Prihvati novi sertifikat</b>. Pre prihvatanja uporedite otisak sa onim na hostu.</li>
 </ol>
 <p>Lozinka se čuva šifrovana, kao i sve druge tajne. Sama konzola se povezuje na host (HTTPS 443, a uz besplatnu licencu i SSH 22) kada se doda, na <i>Osveži</i> i svakih 10 minuta da osveži listu virtuelnih mašina, osim ako se do hosta stiže <a href="#via-proxy">preko proxy agenta</a>. <i>Ukloni</i> briše host zajedno sa njegovim poslovima bekapa; bekapi ostaju na skladištu. Tabela prikazuje režim svakog hosta:</p>
 <ul>
@@ -28,25 +28,25 @@
 <p>Sa <b>Automatski</b> konzola sama bira, pa host koji kasnije dobije licencu prelazi na API bez dodatnog podešavanja. <b>Kako se host menja</b> u redu hosta (i pri dodavanju) može da nametne <b>Uvek SSH</b> ili <b>Uvek vSphere API</b>; promena se odmah proverava. Raniji bekapi i njihove tačke vraćanja ne zavise od načina.</p>
 
 <h2 id="vcenter">vCenter Server</h2>
-<p>vCenter Server dodajte kao host: njegovu adresu, <code>administrator@vsphere.local</code> (ili korisnika sa ulogom Administrator) i proxy agenta. BackupZit tada kroz tu jednu vezu vidi VM-ove svih ESXi hostova i klastera datacentra; ništa se ne menja preko SSH-a i nije potrebna lozinka nijednog hosta.</p>
+<p>vCenter Server dodajte kao host: njegovu adresu, <code>administrator@vsphere.local</code> (ili korisnika sa ulogom Administrator) i proxy agenta. Huawei Cloud Backup tada kroz tu jednu vezu vidi VM-ove svih ESXi hostova i klastera datacentra; ništa se ne menja preko SSH-a i nije potrebna lozinka nijednog hosta.</p>
 <ul>
   <li>VM premešten vMotion-om na drugi host i dalje se bekapuje: VM-ovi se prepoznaju po instance UUID-u, ne po hostu.</li>
   <li>Pri vraćanju možete izabrati <b>ESXi host</b> na kome VM radi (podrazumevano: host originalne VM) i datastore.</li>
   <li>Instant recovery pokreće VM na izabranom hostu; <b>Završi</b> ga premešta na datastore pomoću <b>Storage vMotion-a dok radi</b>, bez prekida.</li>
   <li>vCenter sa više datacentara još ne može da se doda; hostove ostalih datacentara dodajte direktno.</li>
 </ul>
-<p>Isti ESXi host nemojte dodati i direktno i preko vCenter-a: svaka veza ima svoj repozitorijum, pa bi se njegovi VM-ovi bekapovali dva puta. Ako se host koji BackupZit bekapuje direktno kasnije doda u vCenter, prihvatite njegov novi sertifikat na strani Agenti; njegovi poslovi nastavljaju da rade — vCenter VM-ovima napravljenim na samostalnom hostu dodeli novi ID, a BackupZit pri sledećem osvežavanju prebaci poslove na njega.</p>
+<p>Isti ESXi host nemojte dodati i direktno i preko vCenter-a: svaka veza ima svoj repozitorijum, pa bi se njegovi VM-ovi bekapovali dva puta. Ako se host koji Huawei Cloud Backup bekapuje direktno kasnije doda u vCenter, prihvatite njegov novi sertifikat na strani Agenti; njegovi poslovi nastavljaju da rade — vCenter VM-ovima napravljenim na samostalnom hostu dodeli novi ID, a Huawei Cloud Backup pri sledećem osvežavanju prebaci poslove na njega.</p>
 
 <h2>Poslovi bekapa</h2>
 <p>U <a href="/jobs">Poslovi bekapa</a> izaberite ESXi host (naveden pod <i>VMware ESXi hostovi</i> u listi agenata) i <b>Virtuelne mašine</b>. Čuvajte sve virtuelne mašine hosta (virtuelne mašine napravljene kasnije uključuju se automatski) ili označite pojedinačne. Posao radi na proxy agentu hosta. Ako promenite proxy, postojeći poslovi ga prate.</p>
-<p id="vmware-except">Da biste izostavili pojedine VM, npr. VM BackupZit konzole, izaberite <b>Sve VM (i kontejneri) na hostu osim označenih</b> i označite ih.</p>
+<p id="vmware-except">Da biste izostavili pojedine VM, npr. VM Huawei Cloud Backup konzole, izaberite <b>Sve VM (i kontejneri) na hostu osim označenih</b> i označite ih.</p>
 
 <h3>Kako se pravi bekap VM-a</h3>
 <ol>
   <li><b>Changed block tracking (CBT)</b> se uključuje za VM ako je isključen.
     <ul>
       <li>Na licenciranim hostovima to se dešava automatski.</li>
-      <li>Na besplatnim hostovima CBT može da se uključi samo dok je VM ugašena. BackupZit to radi pri prvom bekapu koji zatekne VM ugašenu. Do tada svaki bekap čita cele diskove, a pokretanje prikazuje upozorenje.</li>
+      <li>Na besplatnim hostovima CBT može da se uključi samo dok je VM ugašena. Huawei Cloud Backup to radi pri prvom bekapu koji zatekne VM ugašenu. Do tada svaki bekap čita cele diskove, a pokretanje prikazuje upozorenje.</li>
     </ul>
   </li>
   <li>Pravi se snimak <code>backupzit_…</code>. Kada u gostu rade <b>VMware Tools</b>, snimak je <b>quiesced</b>: aplikacije i fajl-sistemi prvo upisuju svoje podatke, pa je bekap konzistentan na nivou aplikacija. Bez VMware Tools-a konzistentan je kao posle nestanka struje. Instalirajte <code>open-vm-tools</code> u Linux virtuelne mašine i VMware Tools u Windows virtuelne mašine. Za gosta kod kog quiescing ne uspeva ili ne radi kako treba, uključite u poslu <i>Crash-consistent snimci (bez quiescing-a preko VMware Tools-a)</i>: njegovi bekapi su tada crash-consistent, kao posle nestanka struje (agent 0.58). Na nekim hostovima (ESXi 6.7) disk quiesced snimka je mala delta koju je upisao sam quiescing; agent je čita zajedno sa snimkom (agent 0.58; stariji agenti su je odbijali kao delta disk snimka).</li>
@@ -78,7 +78,7 @@
   <li><b>Jedno pokretanje:</b> posao prikazuje delove jednog pokretanja kao celinu: radi dok radi neki deo, neuspešan ako je neki deo pao. RPO upozorenja i kontrolna tabla računaju bekap tek kad su svi delovi uspeli; posao u lancu ili kopija „posle svakog bekapa“ kreće jednom, posle poslednjeg dela.</li>
   <li><b>Bez preklapanja:</b> bekapi i vraćanja veze na različitim proxy agentima ne rade istovremeno (istovremeno rade samo delovi jednog pokretanja), pa VM premešten između hostova nikad ne obrađuju dva proxy agenta odjednom.</li>
   <li><b>Zadržavanje po proxy agentu:</b> svaki deo čuva podešeni broj bekapa svojih VM-ova, a poslovi kopiranja ih takođe kopiraju i čuvaju po delovima. Bekapi od pre podele posla i bekapi uklonjenog proxy agenta ostaju kakvi jesu: i dalje su tačke vraćanja svojih VM-ova. VM premešten na drugi host (vMotion) od sledećeg osvežavanja liste VM-ova ide proxy agentu tog hosta.</li>
-  <li>Host proxy agenta BackupZit nalazi po BIOS UUID-u koji njegov agent javlja; stranica Agenti ga prikazuje pored svakog agenta. <i>ESXi host nije pronađen</i>: agent nije VM ovog vCenter-a, ili je lista VM-ova starija od agenta (kliknite <i>Osveži</i>).</li>
+  <li>Host proxy agenta Huawei Cloud Backup nalazi po BIOS UUID-u koji njegov agent javlja; stranica Agenti ga prikazuje pored svakog agenta. <i>ESXi host nije pronađen</i>: agent nije VM ovog vCenter-a, ili je lista VM-ova starija od agenta (kliknite <i>Osveži</i>).</li>
 </ul>
 <p><b>Otkazivanje</b> VMware bekapa (Aktivnost → Otkaži) zaustavlja i kopiranje diska koje je u toku na datastore-u i briše nepotpunu kopiju; snimak se uklanja kao posle svakog bekapa. Na snimak koji se još pravi u trenutku otkazivanja čeka se (do pet minuta), pa se i on uklanja.</p>
 <p id="leftovers"><b>Snimci koji zaostanu.</b> Proxy agent beleži svaki snimak i privremenu kopiju diska pre nego što ih napravi, a zapis briše tek kada vidi da objekta više nema: posle uklanjanja ponovo izlista snimke VM-a, pokušava do tri puta tokom desetak minuta, ponovo se prijavljuje kada se vSphere sesija završila (i pre svakog VM-a, pa jedna izgubljena sesija ne obara VM-ove posle nje) i konsoliduje diskove kada vSphere javi da im je to potrebno; VM bez snimaka čijim diskovima posle ranijeg uklanjanja još treba konsolidacija konsoliduje se pre svog sledećeg bekapa. Ako agent stane usred posla (pad, nestanak struje) ili uklanjanje stalno ne uspeva, zapis ostaje:</p>
@@ -92,7 +92,7 @@
 <p>Koristite <a href="/restore">čarobnjak za vraćanje</a> (<i>Cela virtuelna mašina</i>) ili stranicu bekapa u Aktivnosti. Izaberite:</p>
 <ul>
   <li><b>Kao nova VM pored originala:</b> kopija sa novim imenom, UUID-om i MAC adresama. Podrazumevano ime je ime originala uz <code>-restored-</code> i datum. Mrežna podešavanja gosta vezana za stare MAC adrese, kao netplan <code>match: macaddress</code> u cloud slikama, ne važe za kopiju.</li>
-  <li><b>Umesto originalne VM:</b> uz <i>isključi ga i zameni mu diskove</i>, BackupZit:
+  <li><b>Umesto originalne VM:</b> uz <i>isključi ga i zameni mu diskove</i>, Huawei Cloud Backup:
     <ul>
       <li>gasi VM i briše njene snimke;</li>
       <li>preimenuje trenutne diskove u <code>….replaced-DATUM.vmdk</code> (obrišite ih kada vraćena VM proradi);</li>

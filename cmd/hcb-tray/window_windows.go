@@ -19,7 +19,7 @@ var uiHTML string
 //go:embed icons/app.ico
 var appIcon []byte
 
-// statusWindow is the "Open BackupZit Agent" window. It is rendered with
+// statusWindow is the "Open Huawei Cloud Backup Agent" window. It is rendered with
 // WebView2 (present on Windows 10/11); without it the console opens in the
 // browser instead.
 type statusWindow struct {
@@ -68,12 +68,12 @@ func (s *statusWindow) show(t *tray) {
 func (s *statusWindow) run(t *tray, ready chan<- bool) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
-	dataDir := filepath.Join(os.Getenv("LOCALAPPDATA"), "BackupZit", "TrayWebView")
+	dataDir := filepath.Join(os.Getenv("LOCALAPPDATA"), "Huawei Cloud Backup", "TrayWebView")
 	w := webview2.NewWithOptions(webview2.WebViewOptions{
 		DataPath:  dataDir,
 		AutoFocus: true,
 		WindowOptions: webview2.WindowOptions{
-			Title: "BackupZit Agent", Width: 860, Height: 620, Center: true,
+			Title: "Huawei Cloud Backup Agent", Width: 860, Height: 620, Center: true,
 		},
 	})
 	if w == nil {
@@ -120,10 +120,10 @@ func (s *statusWindow) close() {
 	}
 }
 
-// setWindowIcon loads the BackupZit icon for the window title bar and the
+// setWindowIcon loads the Huawei Cloud Backup icon for the window title bar and the
 // taskbar.
 func setWindowIcon(hwnd uintptr) {
-	dir := filepath.Join(os.Getenv("LOCALAPPDATA"), "BackupZit")
+	dir := filepath.Join(os.Getenv("LOCALAPPDATA"), "Huawei Cloud Backup")
 	_ = os.MkdirAll(dir, 0o700) // #nosec G703 -- icon file in the user's own profile
 	p := filepath.Join(dir, "backupzit.ico")
 	if err := os.WriteFile(p, appIcon, 0o600); err != nil { // #nosec G703 -- icon file in the user's own profile

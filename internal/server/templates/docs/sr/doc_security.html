@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Bezbednost i dobre prakse</h1>
-<p class="lead">Kako BackupZit štiti vaše podatke i konzolu, i šta treba da uradite sa svoje strane.</p>
+<p class="lead">Kako Huawei Cloud Backup štiti vaše podatke i konzolu, i šta treba da uradite sa svoje strane.</p>
 
 <h2>Ugrađena zaštita</h2>
 <ul>
@@ -15,7 +15,7 @@
   <li><b>Nalozi</b> — uloge sa najmanjim potrebnim pravima, opciona dvofaktorska autentifikacija (TOTP), LDAP prijava preko LDAPS-a ili StartTLS-a i jedinstvena prijava (single sign-on: OpenID Connect, SAML); API tokeni sa sopstvenom, nižom ulogom i rokom važenja.</li>
   <li><b>Odobrenje „četiri oka”</b> (opciono) — brisanje ili onemogućavanje poslova, brisanje agenata, ESXi hostova, skladišta i korisnika, skraćivanje retencije, nastavak retencije posle sumnjivog bekapa, popravke koje brišu bekape, brisanje, onemogućavanje ili smanjivanje posla za više agenata, isključivanje odobrenja, i sve što bi jednom administratoru moglo da da drugog odobravača (novi odobravači, više prava, resetovanje lozinke i dvofaktorske prijave, izmene LDAP-a i SSO-a) traže odobrenje drugog korisnika. Vidi <a href="/docs/users">Korisnici, uloge i LDAP</a>.</li>
   <li><b>Revizijski trag</b> — prijave, neuspele prijave, izmene korisnika i uloga, poslovi, skladišta, vraćanja, prikazani ključevi za oporavak, izmene podešavanja i API radnje beleže se u <a href="/audit">dnevniku revizije</a>; unosi su povezani u lanac, pa se izmene i brisanja u bazi otkrivaju, i mogu da se kopiraju na syslog server ili SIEM (<a href="/docs/users#audit-integrity">Zaštita od izmena</a>); brisanja na ojačanom repozitorijumu beleže se na tom serveru.</li>
-  <li><b>Ažuriranja konzole</b> — izdanja su potpisana BackupZit ključem za izdanja (Ed25519). I konzola i root servis koji ih instalira proveravaju potpis, baza se prvo bekapuje, a neuspelo ažuriranje se vraća unazad.</li>
+  <li><b>Ažuriranja konzole</b> — izdanja su potpisana Huawei Cloud Backup ključem za izdanja (Ed25519). I konzola i root servis koji ih instalira proveravaju potpis, baza se prvo bekapuje, a neuspelo ažuriranje se vraća unazad.</li>
   <li><b>Ažuriranja agenata</b> — agenti preuzimaju nove verzije samo sa svoje konzole preko fiksirane veze i instaliraju ih samo ako se SHA-256 kontrolni zbir poklapa.</li>
   <li><b>Lokalni kanal statusa</b> — aplikacija u traci razgovara sa servisom agenta preko lokalnog named pipe-a (Windows) ili socketa dostupnog samo root-u (Linux). Prijavljeni korisnici mašine mogu da čitaju status i pokreću poslove bekapa same mašine; ništa drugo (poslovima, rasporedima, skladištima i vraćanjima upravlja se samo u konzoli).</li>
   <li><b>Bekapi hipervizora</b> — agent na Proxmox ili Hyper-V hostu koristi alate samog hosta; za njih se ne čuvaju lozinke hipervizora. Za VMware ESXi konzola čuva lozinku hosta šifrovanu, fiksira njegov HTTPS sertifikat i SSH ključ hosta, i predaje vezu samo proxy agentu tog hosta za njegova pokretanja.</li>

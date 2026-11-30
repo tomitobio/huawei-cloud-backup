@@ -1,16 +1,16 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Microsoft 365: Exchange Online, OneDrive ve SharePoint</h1>
-<p class="lead">BackupZit, bir Microsoft 365 kiracısının posta kutularını (Exchange Online), takvimlerini, kişilerini, OneDrive'ını ve SharePoint sitelerini Microsoft Graph üzerinden yedekler. Yalnızca okur: kiracıda hiçbir şey değiştirilmez veya silinmez. İnternet erişimi olan herhangi bir aracı verileri indirir — örneğin konsol makinesindeki aracı — ve bunları her yedek gibi saklar: tekilleştirilmiş, şifrelenmiş, saklama kuralları, kopyalama işleri ve geri yükleme testleriyle.</p>
+<p class="lead">Huawei Cloud Backup, bir Microsoft 365 kiracısının posta kutularını (Exchange Online), takvimlerini, kişilerini, OneDrive'ını ve SharePoint sitelerini Microsoft Graph üzerinden yedekler. Yalnızca okur: kiracıda hiçbir şey değiştirilmez veya silinmez. İnternet erişimi olan herhangi bir aracı verileri indirir — örneğin konsol makinesindeki aracı — ve bunları her yedek gibi saklar: tekilleştirilmiş, şifrelenmiş, saklama kuralları, kopyalama işleri ve geri yükleme testleriyle.</p>
 
 <h2 id="app">1. Microsoft Entra ID'de uygulama kaydetme</h2>
 <p>Kiracı başına bir kez, Genel Yönetici olarak, <a href="https://entra.microsoft.com" rel="noopener">Microsoft Entra yönetim merkezinde</a>:</p>
 <ol>
-  <li><b>App registrations → New registration</b>: ad ör. <i>BackupZit</i>, <i>Accounts in this organizational directory only</i>, yönlendirme URI'si yok. Genel bakıştaki <b>Application (client) ID</b> ve <b>Directory (tenant) ID</b> değerlerini not edin.</li>
+  <li><b>App registrations → New registration</b>: ad ör. <i>Huawei Cloud Backup</i>, <i>Accounts in this organizational directory only</i>, yönlendirme URI'si yok. Genel bakıştaki <b>Application (client) ID</b> ve <b>Directory (tenant) ID</b> değerlerini not edin.</li>
   <li><b>Certificates &amp; secrets → New client secret</b>: bir geçerlilik süresi seçin (ör. 24 ay) ve gizli anahtarın <b>Value</b> değerini hemen kopyalayın — yalnızca bir kez gösterilir. <i>Secret ID</i> gizli anahtar değildir.</li>
   <li><b>API permissions → Add a permission → Microsoft Graph → Application permissions</b> (<i>delegated</i> değil): <code>User.Read.All</code>, <code>Mail.Read</code> ve <code>Files.Read.All</code>; takvimler ve kişiler için ayrıca <code>Calendars.Read</code> ve <code>Contacts.Read</code>, SharePoint için <code>Sites.Read.All</code>.</li>
   <li><b>Grant admin consent for …</b>'a tıklayın. O zamana kadar durum <i>Not granted</i> gösterir ve yedekler reddedilir.</li>
 </ol>
-<p>Bunlar yalnızca okuma izinleridir. İleride posta kutularına geri yükleme yazma izinleri gerektirir; BackupZit bunları istemez.</p>
+<p>Bunlar yalnızca okuma izinleridir. İleride posta kutularına geri yükleme yazma izinleri gerektirir; Huawei Cloud Backup bunları istemez.</p>
 <p class="muted">Uygulamayı bazı posta kutularıyla sınırlamak için bir Exchange yöneticisi bir <a href="https://learn.microsoft.com/graph/auth-limit-mailbox-access" rel="noopener">application access policy</a> veya RBAC for Applications kapsamı ekleyebilir; bunun dışındaki hesaplar bu durumda okunamaz olarak bildirilir.</p>
 
 <h2 id="job">2. İşi oluşturma</h2>
@@ -34,7 +34,7 @@
   <li><b>SharePoint</b>: her sitenin her belge kitaplığı (Belgeler, Site Varlıkları ve oluşturduğunuz kitaplıklar), tüm klasör ve dosyalarıyla.</li>
 </ul>
 <p>Dahil olmayanlar: takvim etkinliklerinin ekleri, kişi fotoğrafları, bir serinin tek tek değiştirilmiş yinelemeleri, SharePoint listeleri ve sayfaları (yalnızca belge kitaplıkları), Teams sohbetleri ve kanal iletileri (Teams dosyaları SharePoint'tedir ve onunla birlikte yedeklenir) ve kullanıcı hesabı olmayan paylaşılan posta kutuları.</p>
-<p>Bir yedek hesap başına bir klasör içerir — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — ve <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. İlk yedek her şeyi indirir; sonraki her yedek klasörleri yeniden listeler ama yalnızca önceki yedekten bu yana yeni veya değişmiş iletileri ve dosyaları indirir (okunan, bayraklanan, taşınan veya düzenlenen iletiler değişmiş sayılır) — değişmeyen veriler önceki yedekten alınır. Microsoft bir uygulamanın ne kadar hızlı okuyabileceğini sınırlar; BackupZit Microsoft istediğinde bekler ve devam eder, bu yüzden büyük posta kutularının ilk yedeği saatler sürebilir.</p>
+<p>Bir yedek hesap başına bir klasör içerir — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — ve <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. İlk yedek her şeyi indirir; sonraki her yedek klasörleri yeniden listeler ama yalnızca önceki yedekten bu yana yeni veya değişmiş iletileri ve dosyaları indirir (okunan, bayraklanan, taşınan veya düzenlenen iletiler değişmiş sayılır) — değişmeyen veriler önceki yedekten alınır. Microsoft bir uygulamanın ne kadar hızlı okuyabileceğini sınırlar; Huawei Cloud Backup Microsoft istediğinde bekler ve devam eder, bu yüzden büyük posta kutularının ilk yedeği saatler sürebilir.</p>
 <p>Bir kiracının yedekleri depolama hedefinde kendi deposunda saklanır (klasör <code>m365-&lt;tenant ID&gt;</code>); böylece indirmeyi yapan aracı baştan başlamadan değiştirilebilir.</p>
 
 <h2 id="restore">Geri yükleme</h2>

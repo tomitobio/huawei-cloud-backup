@@ -27,7 +27,7 @@ func lockFile(ctx context.Context, key string) (func(), error) {
 	// is logged: a planted link (O_NOFOLLOW) or a broken folder must not go
 	// unnoticed (L-N12).
 	noFile := func(err error) (func(), error) {
-		warn("vmlock: the lock file cannot be used, so another BackupZit process (a command line run) is not kept out of this VM", "key", key, "err", err)
+		warn("vmlock: the lock file cannot be used, so another Huawei Cloud Backup process (a command line run) is not kept out of this VM", "key", key, "err", err)
 		return func() {}, nil
 	}
 	if err := os.MkdirAll(Dir, 0o700); err != nil {

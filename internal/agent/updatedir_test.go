@@ -15,7 +15,7 @@ import (
 func TestPrivateUpdateDir(t *testing.T) {
 	want := "/var/lib/backupzit-agent/updates"
 	if runtime.GOOS == "darwin" {
-		want = "/Library/Application Support/BackupZit/updates"
+		want = "/Library/Application Support/Huawei Cloud Backup/updates"
 	}
 	if updateDir() != want {
 		t.Errorf("update folder %s", updateDir())

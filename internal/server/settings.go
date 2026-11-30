@@ -110,8 +110,8 @@ func (s *Server) handleSettingsEmail(w http.ResponseWriter, r *http.Request, _ s
 		ctx, cancel := context.WithTimeout(r.Context(), 90*time.Second)
 		defer cancel()
 		l := notifyLanguage(e)
-		body := l.T("This is a test message from BackupZit.") + "\n\n" + l.T("Email notifications are configured correctly.")
-		if err := sendMail(ctx, e, "[BackupZit] "+l.T("Test message"), body); err != nil {
+		body := l.T("This is a test message from Huawei Cloud Backup.") + "\n\n" + l.T("Email notifications are configured correctly.")
+		if err := sendMail(ctx, e, "[Huawei Cloud Backup] "+l.T("Test message"), body); err != nil {
 			redirectErr(w, r, "/settings/email", errors.New("test email failed: "+err.Error()))
 			return
 		}

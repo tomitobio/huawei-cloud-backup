@@ -31,7 +31,7 @@
   <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/SHA256SUMS">SHA256SUMS</a></td><td>görüntülerin ve ISO'nun sağlama toplamları</td></tr>
 </table>
 <p>Paketler (<code>backupzit-server_X_amd64.deb</code>, <code>backupzit-server-X.x86_64.rpm</code>, aracılar) sürüm sayfasında listelenir. Görüntülerin her biri yaklaşık 1,5 GB'dir. Bir indirmeyi <code>sha256sum -c SHA256SUMS --ignore-missing</code> (Linux) veya <code>Get-FileHash file -Algorithm SHA256</code> (Windows) ile denetleyin.</p>
-<p>Sağlama toplamlarının kendisinin BackupZit'ten geldiğini denetlemek için önce <code>SHA256SUMS.sig</code> imzasını sürüm anahtarıyla doğrulayın (OpenSSL 3); <code>release-files.sha256</code> ve <code>release-files.sha256.sig</code> aynısını <code>install.sh</code>, <code>build-winpe.ps1</code> ve kurtarma ISO'su için yapar.</p>
+<p>Sağlama toplamlarının kendisinin Huawei Cloud Backup'ten geldiğini denetlemek için önce <code>SHA256SUMS.sig</code> imzasını sürüm anahtarıyla doğrulayın (OpenSSL 3); <code>release-files.sha256</code> ve <code>release-files.sha256.sig</code> aynısını <code>install.sh</code>, <code>build-winpe.ps1</code> ve kurtarma ISO'su için yapar.</p>
 <pre>printf -- '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA+ad/LUTVtGXwVv4qyca7QgmSErAbXTFmje1iWyFlmGo=\n-----END PUBLIC KEY-----\n' &gt; backupzit-release.pem
 base64 -d SHA256SUMS.sig &gt; SHA256SUMS.sig.bin
 openssl pkeyutl -verify -pubin -inkey backupzit-release.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
@@ -60,7 +60,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <li>Günlük işler için web konsolunda (<code>https://&lt;address&gt;:8443</code>) <b>admin</b>. İlk parolası ilk açılıştan sonra sunucunun ekranında gösterilir; <b>Hesabım</b> altında değiştirin.</li>
   <li>Sunucunun kendisinde (hipervizör konsolundaki ekranı veya SSH) <b>bzadmin</b>, ilk parola sunucunun ekranında gösterilir (0.56'dan beri her cihaz için rastgele; önceden <code>backupzit</code>). İlk oturum açmada değiştirmeniz gerekir; kullanıcı <code>sudo</code> kullanabilir. Root oturum açamaz.</li>
 </ul>
-<p>BackupZit ve işletim sistemi güncellemeleri konsoldan yönetilir (aşağıya bakın). VMware Tools ve QEMU konuk aracısı dahildir; böylece hipervizörler appliance'ın adresini gösterir.</p>
+<p>Huawei Cloud Backup ve işletim sistemi güncellemeleri konsoldan yönetilir (aşağıya bakın). VMware Tools ve QEMU konuk aracısı dahildir; böylece hipervizörler appliance'ın adresini gösterir.</p>
 <h3 id="setup-menu">Sunucunun ekranındaki kurulum menüsü</h3>
 <p>bzadmin sunucunun kendi ekranında (SSH üzerinden değil) oturum açtığında bir menü açılır:</p>
 <table>
@@ -81,7 +81,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
 <h2>3. Kurulum betiği</h2>
 <p><b>Debian 12+, Ubuntu 22.04+, AlmaLinux veya Rocky Linux 9+</b> (x86-64) çalıştıran mevcut bir sunucuda, root olarak:</p>
 <pre>curl -fsSL https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh | sudo sh</pre>
-<p>Betik PostgreSQL'i kurar, en yeni sürümü indirir, BackupZit sürüm anahtarıyla <b>imzasını</b> ve paket sağlama toplamını <b>denetler</b>, konsolu kurar, veritabanını rastgele bir parolayla oluşturur, <code>/etc/backupzit/server.env</code> dosyasını yazar, otomatik güvenlik güncellemelerini açar, etkinse firewalld veya ufw'de 8443 numaralı bağlantı noktasını açar, konsolu başlatır ve adresini ve ilk admin parolasını yazdırır. Seçenekler (<code>sh -s --</code> sonrasında):</p>
+<p>Betik PostgreSQL'i kurar, en yeni sürümü indirir, Huawei Cloud Backup sürüm anahtarıyla <b>imzasını</b> ve paket sağlama toplamını <b>denetler</b>, konsolu kurar, veritabanını rastgele bir parolayla oluşturur, <code>/etc/backupzit/server.env</code> dosyasını yazar, otomatik güvenlik güncellemelerini açar, etkinse firewalld veya ufw'de 8443 numaralı bağlantı noktasını açar, konsolu başlatır ve adresini ve ilk admin parolasını yazdırır. Seçenekler (<code>sh -s --</code> sonrasında):</p>
 <table>
   <tr><th>Seçenek</th><th>Etkisi</th></tr>
   <tr><td><code>--version 0.32.0</code></td><td>en yenisi yerine bu sürümü kurar</td></tr>
@@ -89,7 +89,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <tr><td><code>--hosts backup.example.local,10.0.0.10</code></td><td>konsol sertifikası için adlar ve adresler (varsayılan: sunucunun adresi ve adı)</td></tr>
   <tr><td><code>--no-auto-updates</code></td><td>otomatik güvenlik güncellemelerini olduğu gibi bırakır</td></tr>
 </table>
-<p>Örnek: <code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>. Betiği kurulu bir konsolda yeniden çalıştırmak BackupZit'i günceller, yapılandırmayı ve verileri korur. Betiği çalıştırmadan önce okumak için önce indirin: <code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>.</p>
+<p>Örnek: <code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>. Betiği kurulu bir konsolda yeniden çalıştırmak Huawei Cloud Backup'i günceller, yapılandırmayı ve verileri korur. Betiği çalıştırmadan önce okumak için önce indirin: <code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>.</p>
 
 <h2>4. Paketleri elle kurma</h2>
 <h3>Debian / Ubuntu</h3>
@@ -132,7 +132,7 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
   <li>Şirket CA'nızdan veya genel bir CA'dan <b>Sertifika yükle</b>; <code>*.example.com</code> gibi bir joker sertifika da olabilir. Sertifikayı (ara sertifikalarıyla) ve özel anahtarı PEM olarak yapıştırın ya da dosyaları seçin. Konsol, anahtarın sertifikaya ait olduğunu, sertifikanın şu anda geçerli olduğunu ve DNS adını kapsadığını denetler. İç DNS yoksa bunun yerine konsolun IP adresini girin ve bu IP adresi için verilmiş bir sertifika kullanın (alternatif ad <code>IP:192.168.1.20</code>); bu durumda konsola sabit bir adres verin. Süresi dolmadan 21 gün önce bir e-posta alırsınız.</li>
   <li><b>Let's Encrypt</b>: ücretsiz sertifikalar, süreleri dolmadan 30 gün önce otomatik yenilenir. Let's Encrypt, adı sizin denetlediğinizi iki yoldan biriyle doğrulamalıdır:
     <ul>
-      <li><b>Cloudflare üzerinden DNS denetimi</b>, internetten erişilemeyen konsollar için önerilir. BackupZit bir Cloudflare API belirteciyle geçici bir TXT kaydı oluşturur. Cloudflare'de My Profile → API Tokens → Create Token'a gidin, <i>Edit zone DNS</i> şablonunu kullanın ve bölgenizle sınırlayın.</li>
+      <li><b>Cloudflare üzerinden DNS denetimi</b>, internetten erişilemeyen konsollar için önerilir. Huawei Cloud Backup bir Cloudflare API belirteciyle geçici bir TXT kaydı oluşturur. Cloudflare'de My Profile → API Tokens → Create Token'a gidin, <i>Edit zone DNS</i> şablonunu kullanın ve bölgenizle sınırlayın.</li>
       <li><b>HTTP denetimi</b>: konsolun 80 numaralı bağlantı noktası DNS adı altında internetten erişilebilir olmalıdır. Bir yedekleme sunucusu için bu nadiren istenir.</li>
     </ul>
     Kurulumu önce <i>Let's Encrypt test sistemini kullan</i> ile deneyin. Tarayıcılar sertifikalarına güvenmez, ama hız sınırı yoktur.</li>
@@ -160,12 +160,12 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
 </table>
 <p>Konsol, disk görüntüleri ve VM yedeklerindeki dosyalara göz atmanıza (ve onları indirmenize) izin vermek için depolamaya kendisi de bağlanır; bu yüzden aracılarla aynı depolama erişimine ihtiyaç duyar.</p>
 
-<h2>BackupZit'i güncelleme</h2>
-<p>Varsayılan olarak konsol güncellemeleri GitHub'daki resmi BackupZit sürümlerinden alır (<code>https://github.com/Max-Zit/backupzit/releases</code>). <a href="/settings/updates">Ayarlar → Güncellemeler</a> altında bunun yerine başka bir <b>güncelleme kaynağı</b> girebilirsiniz — kendi HTTPS yansınız veya sunucudaki bir klasör. Kaynak ne olursa olsun, her sürüm geçerli bir BackupZit imzası taşımalıdır. Konsol her gün yeni sürümleri denetler ve biri kullanılabilir olduğunda yöneticilere e-posta gönderir. Kurmak için <b>Kur</b>'a tıklayın:</p>
+<h2>Huawei Cloud Backup'i güncelleme</h2>
+<p>Varsayılan olarak konsol güncellemeleri GitHub'daki resmi Huawei Cloud Backup sürümlerinden alır (<code>https://github.com/Max-Zit/backupzit/releases</code>). <a href="/settings/updates">Ayarlar → Güncellemeler</a> altında bunun yerine başka bir <b>güncelleme kaynağı</b> girebilirsiniz — kendi HTTPS yansınız veya sunucudaki bir klasör. Kaynak ne olursa olsun, her sürüm geçerli bir Huawei Cloud Backup imzası taşımalıdır. Konsol her gün yeni sürümleri denetler ve biri kullanılabilir olduğunda yöneticilere e-posta gönderir. Kurmak için <b>Kur</b>'a tıklayın:</p>
 <p><b>Sürüm adayları:</b> her sürüm önce <i>ön sürüm</i> olarak yayımlanır ve test edilir; ancak bundan sonra aynı dosyalarla resmi sürüm olur. <code>https://github.com/Max-Zit/backupzit/releases/download/testing</code> güncelleme kaynağı her zaman en yeni adayı içerir; bir aday hâlâ düzeltilmiş bir adayla değiştirilebileceği için bunu yalnızca bir test konsolunda kullanın. Varsayılan kaynağı kullanan konsollar yalnızca onaylanmış sürümleri alır.</p>
 <ol>
   <li>Konsol sürüm imzasını ve paket sağlama toplamını denetler; bir yedekleme veya geri yükleme çalışırken güncellemeyi başlatmayı reddeder, bunlar bittiğinde güncellemeyi kurun.</li>
-  <li>Bir sistem hizmeti (<code>backupzit-update</code>, root olarak çalışır) imzayı BackupZit'e gömülü sürüm anahtarlarıyla yeniden denetler. Ele geçirilmiş bir konsol bile başka bir paketin kurulmasını sağlayamaz.</li>
+  <li>Bir sistem hizmeti (<code>backupzit-update</code>, root olarak çalışır) imzayı Huawei Cloud Backup'e gömülü sürüm anahtarlarıyla yeniden denetler. Ele geçirilmiş bir konsol bile başka bir paketin kurulmasını sağlayamaz.</li>
   <li>Veritabanını yedekler (<code>pg_dump</code>), mevcut programı saklar, paketi kurar ve konsolu yeniden başlatır.</li>
   <li>Yeni sürüm iki dakika içinde yanıt vermezse önceki program ve veritabanının önceki hâli otomatik olarak geri yüklenir. Sonuç, başarısız başlatmanın günlüğüyle birlikte Güncellemeler sayfasında gösterilir, denetim günlüğüne kaydedilir ve e-postayla gönderilir.</li>
   <li>Başarılı bir güncellemeden sonra aracılar da güncellenir: her biri boşta olduğunda yeni sürümü kurar. Bunları kendiniz güncellemeyi tercih ederseniz aynı sayfada kapatın.</li>

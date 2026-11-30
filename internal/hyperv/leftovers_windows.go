@@ -78,7 +78,7 @@ const pendingAge = time.Hour
 
 // removeDefaultNamed removes the checkpoint Hyper-V made under its default
 // name ("VM - (date time)") for a creation that was cancelled before the
-// checkpoint got its BackupZit name: a recovery checkpoint (only backup
+// checkpoint got its Huawei Cloud Backup name: a recovery checkpoint (only backup
 // software makes those) created in the time of that creation, and only
 // when there is exactly one. It reports whether one was removed.
 func removeDefaultNamed(ctx context.Context, it leftover.Item) (bool, error) {

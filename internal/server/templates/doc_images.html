@@ -32,7 +32,7 @@
   <li>When the run is finished, remove the stick and reboot.</li>
 </ol>
 <h2>Restoring to different hardware</h2>
-<p>Windows starts only with a driver for the disk controller it boots from, and Windows Setup disables the drivers it did not need. An image of a PC with an Intel controller therefore stops with <i>INACCESSIBLE_BOOT_DEVICE</i> on an AMD board, an NVMe drive, in Hyper-V or in a Proxmox VM. Tick <b>Restore to different hardware</b> in the restore form and BackupZit prepares the restored Windows after writing the image:</p>
+<p>Windows starts only with a driver for the disk controller it boots from, and Windows Setup disables the drivers it did not need. An image of a PC with an Intel controller therefore stops with <i>INACCESSIBLE_BOOT_DEVICE</i> on an AMD board, an NVMe drive, in Hyper-V or in a Proxmox VM. Tick <b>Restore to different hardware</b> in the restore form and Huawei Cloud Backup prepares the restored Windows after writing the image:</p>
 <ol>
   <li>The drivers for common disk controllers that are part of Windows start at boot again: AHCI/SATA, NVMe, Intel RST, LSI/Broadcom/Dell PERC SAS and RAID, HPE Smart Array, Hyper-V and VMware.</li>
   <li>Additional drivers are added with DISM: the drivers on the recovery ISO (it carries the VirtIO drivers for Proxmox/KVM) and the folders you enter under <b>Additional drivers</b> — e.g. the storage and network drivers of the new mainboard, extracted to a USB stick (<code>E:\Drivers</code>; subfolders are searched).</li>

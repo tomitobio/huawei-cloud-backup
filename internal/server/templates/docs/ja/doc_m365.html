@@ -1,16 +1,16 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Microsoft 365: Exchange Online、OneDrive、SharePoint</h1>
-<p class="lead">BackupZit は Microsoft Graph を通じて、Microsoft 365 テナントのメールボックス（Exchange Online）、予定表、連絡先、OneDrive、SharePoint サイトをバックアップします。読み取りのみで、テナント内の何も変更・削除しません。インターネットにアクセスできる任意のエージェント（たとえばコンソール マシン上のエージェント）がデータをダウンロードし、ほかのバックアップと同様に保存します: 重複排除、暗号化、保持、コピー ジョブ、復元テスト付きです。</p>
+<p class="lead">Huawei Cloud Backup は Microsoft Graph を通じて、Microsoft 365 テナントのメールボックス（Exchange Online）、予定表、連絡先、OneDrive、SharePoint サイトをバックアップします。読み取りのみで、テナント内の何も変更・削除しません。インターネットにアクセスできる任意のエージェント（たとえばコンソール マシン上のエージェント）がデータをダウンロードし、ほかのバックアップと同様に保存します: 重複排除、暗号化、保持、コピー ジョブ、復元テスト付きです。</p>
 
 <h2 id="app">1. Microsoft Entra ID にアプリを登録</h2>
 <p>テナントごとに 1 回、グローバル管理者として <a href="https://entra.microsoft.com" rel="noopener">Microsoft Entra 管理センター</a> で行います:</p>
 <ol>
-  <li><b>App registrations → New registration</b>: 名前は例えば <i>BackupZit</i>、<i>Accounts in this organizational directory only</i>、リダイレクト URI なし。概要ページの <b>Application (client) ID</b> と <b>Directory (tenant) ID</b> を控えます。</li>
+  <li><b>App registrations → New registration</b>: 名前は例えば <i>Huawei Cloud Backup</i>、<i>Accounts in this organizational directory only</i>、リダイレクト URI なし。概要ページの <b>Application (client) ID</b> と <b>Directory (tenant) ID</b> を控えます。</li>
   <li><b>Certificates &amp; secrets → New client secret</b>: 有効期間（例: 24 か月）を選び、シークレットの <b>Value</b> をすぐにコピーします — 一度しか表示されません。<i>Secret ID</i> はシークレットではありません。</li>
   <li><b>API permissions → Add a permission → Microsoft Graph → Application permissions</b>（<i>delegated</i> ではない）: <code>User.Read.All</code>、<code>Mail.Read</code>、<code>Files.Read.All</code>。予定表と連絡先には <code>Calendars.Read</code> と <code>Contacts.Read</code>、SharePoint には <code>Sites.Read.All</code> も追加します。</li>
   <li><b>Grant admin consent for …</b> をクリックします。それまではステータスが <i>Not granted</i> と表示され、バックアップは拒否されます。</li>
 </ol>
-<p>これらは読み取り権限のみです。将来メールボックスへ復元するには書き込み権限が必要ですが、BackupZit はそれを要求しません。</p>
+<p>これらは読み取り権限のみです。将来メールボックスへ復元するには書き込み権限が必要ですが、Huawei Cloud Backup はそれを要求しません。</p>
 <p class="muted">アプリを一部のメールボックスに限定するには、Exchange 管理者が <a href="https://learn.microsoft.com/graph/auth-limit-mailbox-access" rel="noopener">application access policy</a> または RBAC for Applications のスコープを追加できます。スコープ外のアカウントは読み取れないものとして報告されます。</p>
 
 <h2 id="job">2. ジョブの作成</h2>
@@ -34,7 +34,7 @@
   <li><b>SharePoint</b>: 各サイトのすべてのドキュメント ライブラリ（ドキュメント、サイトのアセット、作成したライブラリ）と、そのすべてのフォルダーとファイル。</li>
 </ul>
 <p>含まれないもの: 予定の添付ファイル、連絡先の写真、定期的な予定の個別に変更された回、SharePoint のリストとページ（ドキュメント ライブラリのみ対象）、Teams のチャットとチャネルのメッセージ（Teams のファイルは SharePoint にあり、一緒にバックアップされます）、ユーザー アカウントのない共有メールボックス。</p>
-<p>バックアップにはアカウントごとに 1 つのフォルダー — <code>ana@contoso.com/Mail/Inbox/…</code>、<code>…/OneDrive/…</code>、<code>…/Calendar/Calendar/…</code>、<code>…/Contacts/…</code> — と <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code> が含まれます。最初のバックアップはすべてをダウンロードします。以降のバックアップはフォルダーを再度一覧しますが、前回のバックアップ以降に新しく追加または変更されたメッセージとファイルだけをダウンロードします（既読、フラグ付け、移動、編集されたメッセージは変更扱い）。変更のないデータは前回のバックアップから引き継がれます。Microsoft はアプリの読み取り速度を制限しています。BackupZit は Microsoft の要求に応じて待機してから続行するため、大きなメールボックスの初回バックアップには数時間かかることがあります。</p>
+<p>バックアップにはアカウントごとに 1 つのフォルダー — <code>ana@contoso.com/Mail/Inbox/…</code>、<code>…/OneDrive/…</code>、<code>…/Calendar/Calendar/…</code>、<code>…/Contacts/…</code> — と <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code> が含まれます。最初のバックアップはすべてをダウンロードします。以降のバックアップはフォルダーを再度一覧しますが、前回のバックアップ以降に新しく追加または変更されたメッセージとファイルだけをダウンロードします（既読、フラグ付け、移動、編集されたメッセージは変更扱い）。変更のないデータは前回のバックアップから引き継がれます。Microsoft はアプリの読み取り速度を制限しています。Huawei Cloud Backup は Microsoft の要求に応じて待機してから続行するため、大きなメールボックスの初回バックアップには数時間かかることがあります。</p>
 <p>テナントのバックアップは、ストレージ先の専用リポジトリ（フォルダー <code>m365-&lt;tenant ID&gt;</code>）に保存されるため、ダウンロードするエージェントを交換しても最初からやり直す必要はありません。</p>
 
 <h2 id="restore">復元</h2>

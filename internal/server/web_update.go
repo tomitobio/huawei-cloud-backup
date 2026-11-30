@@ -146,7 +146,7 @@ func (s *Server) checkUpdates(ctx context.Context) error {
 	m, raw, sig, err := update.Source{Base: cfg.Source}.Latest(cctx)
 	if err != nil && strings.Contains(err.Error(), "404") {
 		if strings.TrimRight(cfg.Source, "/") == DefaultUpdateSource {
-			err = errors.New("no BackupZit release is available from GitHub yet (github.com/Max-Zit/backupzit has no public release); try again later or install an update from files")
+			err = errors.New("no Huawei Cloud Backup release is available from GitHub yet (github.com/Max-Zit/backupzit has no public release); try again later or install an update from files")
 		} else {
 			err = fmt.Errorf("the update source has no manifest.json (%s): check the address", strings.TrimRight(cfg.Source, "/")+"/manifest.json")
 		}
@@ -178,8 +178,8 @@ func (s *Server) checkUpdates(ctx context.Context) error {
 	u.mu.Unlock()
 	if announce {
 		s.mailAdmins(ctx, func(l *language) (string, string) {
-			return "[BackupZit] " + l.T("Version %s is available", m.Version),
-				l.T("BackupZit %s is available (installed: %s).", m.Version, s.Version) + "\n\n" + m.Notes +
+			return "[Huawei Cloud Backup] " + l.T("Version %s is available", m.Version),
+				l.T("Huawei Cloud Backup %s is available (installed: %s).", m.Version, s.Version) + "\n\n" + m.Notes +
 					"\n\n" + l.T("Install it under Settings → Updates.") + "\n"
 		})
 	}
@@ -205,7 +205,7 @@ func (s *Server) reportUpdateResult(ctx context.Context) {
 	}
 	if res.Status != "installed" {
 		s.mailAdmins(ctx, func(l *language) (string, string) {
-			return "[BackupZit] " + l.T("Console update to %s: %s", res.Version, res.Status), res.Message + "\n"
+			return "[Huawei Cloud Backup] " + l.T("Console update to %s: %s", res.Version, res.Status), res.Message + "\n"
 		})
 		return
 	}
@@ -297,7 +297,7 @@ func (s *Server) handleUpdateCheck(w http.ResponseWriter, r *http.Request, _ str
 	}
 	p := s.updatePageData(r.Context())
 	if p.Available == nil {
-		redirectMsg(w, r, back, "BackupZit "+s.Version+" is up to date.")
+		redirectMsg(w, r, back, "Huawei Cloud Backup "+s.Version+" is up to date.")
 		return
 	}
 	redirectMsg(w, r, back, "Version "+p.Available.Version+" is available.")
@@ -351,7 +351,7 @@ func (s *Server) handleUpdateInstall(w http.ResponseWriter, r *http.Request, use
 		return
 	}
 	s.audit(r, "update.install", "%s → %s", s.Version, m.Version)
-	redirectMsg(w, r, back, "Installing BackupZit "+m.Version+". The console restarts within a few minutes; reload this page then.")
+	redirectMsg(w, r, back, "Installing Huawei Cloud Backup "+m.Version+". The console restarts within a few minutes; reload this page then.")
 }
 
 // handleUpdateUpload installs a release uploaded as files (no internet access).
@@ -411,7 +411,7 @@ func (s *Server) handleUpdateUpload(w http.ResponseWriter, r *http.Request, user
 		return
 	}
 	s.audit(r, "update.install", "%s → %s (uploaded)", s.Version, m.Version)
-	redirectMsg(w, r, back, "Installing BackupZit "+m.Version+". The console restarts within a few minutes; reload this page then.")
+	redirectMsg(w, r, back, "Installing Huawei Cloud Backup "+m.Version+". The console restarts within a few minutes; reload this page then.")
 }
 
 // osPage is the operating system part of the Updates tab.

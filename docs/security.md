@@ -26,7 +26,7 @@
   embedding them in scripts.
 - Never commit credentials; rotate keys regularly.
 
-## Console security (inherited from BackupZit)
+## Console security (inherited from the upstream project)
 
 - Session-based auth, role-based access control, TOTP two-factor, optional
   LDAP/SAML/OIDC, login guard, four-eyes approvals, tamper-evident audit log,
@@ -43,7 +43,7 @@
 
 ## AGPL obligations
 
-This is an AGPLv3 derivative of BackupZit. If you offer it as a network
+This is an AGPLv3 derivative of the upstream project. If you offer it as a network
 service, you must offer the Corresponding Source to your users (AGPL §13). See
 [LICENSE](../LICENSE) and [NOTICE](../NOTICE).
 

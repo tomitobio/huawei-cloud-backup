@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Proxmox VE virtuelne mašine</h1>
-<p class="lead">BackupZit pravi bekap Proxmox VE virtuelnih mašina (QEMU) i kontejnera (LXC) bez instaliranja bilo čega u gostima. Agent radi na Proxmox hostu, pravi snimak svakog gosta, čita njegove diskove i čuva ih deduplicirane na bilo kom skladištu. Diskovi VM-ova se čuvaju kao slike diskova; kontejneri na ZFS-u se bekapuju fajl po fajl (vidi <a href="#lxc-zfs">Kontejneri (LXC) na ZFS-u</a>).</p>
+<p class="lead">Huawei Cloud Backup pravi bekap Proxmox VE virtuelnih mašina (QEMU) i kontejnera (LXC) bez instaliranja bilo čega u gostima. Agent radi na Proxmox hostu, pravi snimak svakog gosta, čita njegove diskove i čuva ih deduplicirane na bilo kom skladištu. Diskovi VM-ova se čuvaju kao slike diskova; kontejneri na ZFS-u se bekapuju fajl po fajl (vidi <a href="#lxc-zfs">Kontejneri (LXC) na ZFS-u</a>).</p>
 
 <h2>Podešavanje</h2>
 <ol>
@@ -11,7 +11,7 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>Za minut se čvor pojavljuje na stranici Agenti sa oznakom <b>Proxmox VE · N gostiju</b>.</li>
   <li>U <a href="/jobs">Poslovi bekapa</a> izaberite tog agenta i <b>Virtuelne mašine (Proxmox VE, Hyper-V, VMware)</b>. Zatim izaberite <b>Svi VM-ovi (i kontejneri) na hostu</b> (gosti napravljeni kasnije uključuju se automatski) ili označite pojedinačne.</li>
 </ol>
-<p id="pve-except">Da biste izostavili pojedine goste, npr. VM BackupZit konzole, izaberite <b>Sve VM (i kontejneri) na hostu osim označenih</b> i označite ih.</p>
+<p id="pve-except">Da biste izostavili pojedine goste, npr. VM Huawei Cloud Backup konzole, izaberite <b>Sve VM (i kontejneri) na hostu osim označenih</b> i označite ih.</p>
 <p>Agent koristi sopstvene alate čvora (<code>qm</code>, <code>pct</code>, <code>pvesm</code>, LVM, ZFS, Ceph); u konzoli se ne čuvaju API token ni lozinka.</p>
 
 <h2>Kako se pravi bekap gosta</h2>
@@ -39,12 +39,12 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>Gosti na kojima upravo radi bekap ili vraćanje agenta, kao i gosti za koje Proxmox VE izvršava zadatak (vzdump bekap, migraciju), ostaju netaknuti.</li>
   <li>Zaključavanje snimka (<code>lock: snapshot</code>) koje je ostavilo prekinuto pravljenje uklanja se zajedno sa snimkom, a Ceph RBD uređaji snimka se pre toga odmapiraju (unmap).</li>
   <li>Snimci <code>backupzit_…</code> stariji od jednog dana o kojima agent nema zapis (na primer iz starijih verzija) takođe se uklanjaju. Vaši sopstveni snimci se nikad ne diraju.</li>
-  <li>Zaključavanje za bekap uklanja se samo kada zapis pokazuje da ga je postavio BackupZit. Zaključavanje koje on nije postavio prijavljuje se uz komandu koja ga uklanja (<code>qm unlock</code>, <code>pct unlock</code>), jer vzdump koristi isto zaključavanje.</li>
+  <li>Zaključavanje za bekap uklanja se samo kada zapis pokazuje da ga je postavio Huawei Cloud Backup. Zaključavanje koje on nije postavio prijavljuje se uz komandu koja ga uklanja (<code>qm unlock</code>, <code>pct unlock</code>), jer vzdump koristi isto zaključavanje.</li>
   <li>Ono što ne može da se ukloni navodi se na kontrolnoj tabli pod <i>Zahteva pažnju</i> sa <b>Ukloni sada</b> i za to se jednom šalje obaveštenje.</li>
 </ul>
 
 <h3 id="lxc-zfs">Kontejneri (LXC) na ZFS-u</h3>
-<p>Na ZFS skladištu Proxmox čuva volumene kontejnera (LXC) kao skupove podataka (<code>subvol-&lt;ID&gt;-disk-N</code>): sisteme fajlova, a ne virtuelne diskove kao zvol-ove VM-a (QEMU). Zato BackupZit ove kontejnere bekapuje fajl po fajl:</p>
+<p>Na ZFS skladištu Proxmox čuva volumene kontejnera (LXC) kao skupove podataka (<code>subvol-&lt;ID&gt;-disk-N</code>): sisteme fajlova, a ne virtuelne diskove kao zvol-ove VM-a (QEMU). Zato Huawei Cloud Backup ove kontejnere bekapuje fajl po fajl:</p>
 <ul>
   <li>Privremeni snimak je isti; agent čita fajlove iz ZFS snimka svakog podvolumena (<code>.zfs/snapshot</code>, i kada je skriven) dok kontejner nastavlja da radi.</li>
   <li>Čuvaju se vlasnici (i pomereni ID-jevi neprivilegovanih kontejnera), dozvole, vremena, prošireni atributi i ACL-ovi, tvrdi i simbolički linkovi i fajlovi uređaja. Soketi se izostavljaju, kao kod vzdump-a; servisi u kontejneru ih ponovo prave.</li>
@@ -57,7 +57,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Otvorite pokretanje VM bekapa (sa stranice posla ili iz <a href="/runs">Aktivnosti</a>) i koristite <b>Vraćanje VM-a ili kontejnera</b>:</p>
 <ul>
   <li><b>Gost</b> — jedan od gostiju u tom bekapu.</li>
-  <li><b>Vrati na Proxmox čvor</b> — bilo koji čvor sa BackupZit agentom; i čvor drugog klastera.</li>
+  <li><b>Vrati na Proxmox čvor</b> — bilo koji čvor sa Huawei Cloud Backup agentom; i čvor drugog klastera.</li>
   <li><b>Kao novi gost sa sledećim slobodnim ID-jem</b> (podrazumevano) ili <b>sa ID-jem …</b> — original nastavlja da radi. Pošto postoje oba, mrežne kartice kopije dobijaju nove MAC adrese.</li>
   <li><b>Sa originalnim ID-jem</b> — pošto je gost obrisan. Ako i dalje postoji, označite <b>zaustavite ga i obrišite</b> da biste ga zamenili bekapom. Od verzije 0.59 postojeći gost nastavlja da radi dok se upisuju diskovi iz bekapa, a zaustavlja se i briše sa svojim diskovima tek kada su svi vraćeni: ako restore pre toga ne uspe (pun storage, nedostaju podaci), gost ostaje kakav je bio, a novi diskovi se uklanjaju. Za to neko vreme treba mesta za oba; sa <b>Obriši ga pre upisivanja diskova</b> gost se prvo briše, kao pre 0.59 (agenti pre 0.59 uvek rade ovako). Pre upisa restore proverava da storage ima mesta za nove diskove i da posle ostaje slobodno još 5 % (najmanje 1 GiB), da se thin pool ne bi napunio; inače staje uz poruku i gost se ne menja.</li>
   <li><b>Ime</b> i <b>Skladište za diskove</b> — npr. vraćanje na drugo skladište od originalnog.</li>
@@ -75,7 +75,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Dok VM radi iz bekapa, retencija nikad ne briše taj bekap. VM je brza koliko dozvoljava skladište bekapa: repozitorijum na lokalnom disku ili brzom mrežnom deljenom folderu radi najbolje; čitanje preko SFTP-a ili S3 sa udaljene lokacije je usporava dok se ne završi. Instant recovery je za virtuelne mašine (ne za kontejnere) i pravi novu VM — na mestu originala vratite običnim vraćanjem. EFI disk ne može da se premesti dok VM radi; tada ostaje na <code>backupzit-instant</code> (vidi poruku pokretanja) i može da se premesti posle gašenja VM-a: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
 
 <h2>Replikacija</h2>
-<p>Za goste koji moraju da se vrate za nekoliko minuta, VM posao može da drži <b>replike</b>: pod <b>Napredno</b> u obrascu posla označite <b>Održavaj replike VM-ova</b> i izaberite čvor (bilo koji čvor sa BackupZit agentom, i u drugom klasteru) i skladište. Posle svakog bekapa, agent na tom čvoru ažurira <b>zaustavljenu kopiju</b> svakog gosta tog posla:</p>
+<p>Za goste koji moraju da se vrate za nekoliko minuta, VM posao može da drži <b>replike</b>: pod <b>Napredno</b> u obrascu posla označite <b>Održavaj replike VM-ova</b> i izaberite čvor (bilo koji čvor sa Huawei Cloud Backup agentom, i u drugom klasteru) i skladište. Posle svakog bekapa, agent na tom čvoru ažurira <b>zaustavljenu kopiju</b> svakog gosta tog posla:</p>
 <ul>
   <li>Prvi put se replika vraća kao nov gost (sledeći slobodan ID, ime <i>original-replica</i>, nove MAC adrese, nikad se ne pokreće sa čvorom).</li>
   <li>Kasnije se upisuju samo blokovi koji su se promenili od bekapa koji replika sadrži — obično nekoliko sekundi po bekapu.</li>
@@ -102,7 +102,7 @@ backupzit-agent pve instant-discard --vmid 101</pre>
 <p>U tabeli gostiju pokretanja VM bekapa kliknite <b>Pregledaj fajlove</b>. Konzola čita disk direktno iz bekapa — ništa se prvo ne vraća — i prikazuje njegove particije i LVM logičke volumene; mogu da se pregledaju NTFS (Windows), ext2/3/4 i XFS (Linux), i unutar LVM-a. Označite fajlove i foldere i:</p>
 <ul>
   <li><b>Preuzmi</b> — jedan fajl kakav jeste, više fajlova ili foldera kao ZIP arhiva, direktno u pregledač;</li>
-  <li><b>Vrati na agenta</b> — kopirajte ih u folder na bilo kom agentu, npr. nazad u VM (ako u njoj radi BackupZit agent) ili na fajl server.</li>
+  <li><b>Vrati na agenta</b> — kopirajte ih u folder na bilo kom agentu, npr. nazad u VM (ako u njoj radi Huawei Cloud Backup agent) ili na fajl server.</li>
 </ul>
 <p>U komandnoj liniji: <code>backupzit-agent pve ls --vmid 100 latest /etc</code> i <code>backupzit-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> bira particiju ili logički volumen (<code>pve ls</code> bez putanje ih navodi). Za pregled u konzoli bekap mora da bude na mrežnom skladištu (SFTP, S3, SMB, Azure, ojačani repozitorijum).</p>
 <p>Kod kontejnera (LXC) na ZFS-u, <b>Pregledaj fajlove</b> odmah otvara njihove fajlove, kao kod bekapa fajlova; folderi <code>rootfs</code>, <code>mp0</code>, <code>mp1</code>… su volumeni kontejnera. Fajlovi vraćeni na agenta zadržavaju vlasnike i dozvole. Vraćaju se u folder, ne na originalnu lokaciju: putanje u bekapu su putanje unutar kontejnera, ne na hostu. Simbolički link se prati samo unutar svog volumena. Replike kontejnera bekapovanih fajl po fajl još nisu podržane; umesto toga ih vratite.</p>

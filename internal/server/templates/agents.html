@@ -29,10 +29,10 @@ sudo systemctl enable --now backupzit-agent</pre>
        cannot be granted by a script or this console, only by the user. */}}
     <h3 class="mt">{{T "macOS (Apple silicon)"}}</h3>
     <p class="small">{{T "Install the macOS agent package below, then enroll the Mac in Terminal. For an MDM, write the code to the file below before installing the package. The installer then shows how to grant Full Disk Access, which only the user of the Mac can do."}}</p>
-    <pre id="cmd-mac">sudo /Library/BackupZit/bin/backupzit-agent enroll --code "{{.Code}}"
+    <pre id="cmd-mac">sudo /Library/Huawei Cloud Backup/bin/backupzit-agent enroll --code "{{.Code}}"
 
 # MDM, before the package (the file readable by root only):
-echo "{{.Code}}" | sudo sh -c 'umask 077; mkdir -p "/Library/Application Support/BackupZit"; cat > "/Library/Application Support/BackupZit/enroll-code"'</pre>
+echo "{{.Code}}" | sudo sh -c 'umask 077; mkdir -p "/Library/Application Support/Huawei Cloud Backup"; cat > "/Library/Application Support/Huawei Cloud Backup/enroll-code"'</pre>
     <button class="secondary" data-copy="#cmd-mac" type="button">{{T "Copy"}}</button>
     <h3 class="mt">{{T "Details"}}</h3>
     <dl class="kv">
@@ -138,7 +138,7 @@ echo "{{.Code}}" | sudo sh -c 'umask 077; mkdir -p "/Library/Application Support
         <select name="method"><option value="">{{T "Automatic"}}</option><option value="ssh">{{T "Always SSH"}}</option><option value="api">{{T "Always vSphere API"}}</option></select></label>
       <label class="check"><input type="checkbox" name="via_proxy"> {{T "Connect through the proxy agent"}} <small>{{T "the proxy checks the address and password and reads the VM list; the console needs no route to the host (agent 0.56 or newer)"}}</small></label>
       <p class="muted small">{{T "The console connects once to check the address and password, and pins the host's certificate and SSH key. Hosts with the free ESXi license need"}} <b>{{T "SSH enabled"}}</b> {{T "(Host → Actions → Services → Enable Secure Shell) for snapshots and restores."}}</p>
-      <p class="muted small">{{T "With vCenter Server, BackupZit sees the VMs of all its ESXi hosts and clusters through one connection, follows VMs moved with vMotion, and finishes instant recovery with Storage vMotion without downtime."}}</p>
+      <p class="muted small">{{T "With vCenter Server, Huawei Cloud Backup sees the VMs of all its ESXi hosts and clusters through one connection, follows VMs moved with vMotion, and finishes instant recovery with Storage vMotion without downtime."}}</p>
       <div><button>{{T "Add ESXi host or vCenter"}}</button></div>
     </form>
   </details>

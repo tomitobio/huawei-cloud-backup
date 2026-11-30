@@ -35,7 +35,7 @@ func Open(ctx context.Context, instance string) (*Server, error) {
 	}
 	var errs []string
 	for _, host := range hosts(instance) {
-		dsn := "server=" + host + ";database=master;encrypt=disable;app name=BackupZit;dial timeout=10;connection timeout=20"
+		dsn := "server=" + host + ";database=master;encrypt=disable;app name=Huawei Cloud Backup;dial timeout=10;connection timeout=20"
 		db, err := sql.Open("sqlserver", dsn)
 		if err != nil {
 			return nil, err

@@ -23,7 +23,7 @@ func TestTPMNote(t *testing.T) {
 	if n := tpmNote("TPM:new:The operation failed."); !strings.Contains(n, "guardian key of the original host") || !strings.Contains(n, "recovery key") {
 		t.Error(n)
 	}
-	if n := tpmNote("TPM:new:the backup has no vTPM state (made before BackupZit 0.48)"); !strings.Contains(n, "made before BackupZit 0.48") {
+	if n := tpmNote("TPM:new:the backup has no vTPM state (made before Huawei Cloud Backup 0.48)"); !strings.Contains(n, "made before Huawei Cloud Backup 0.48") {
 		t.Error(n)
 	}
 }

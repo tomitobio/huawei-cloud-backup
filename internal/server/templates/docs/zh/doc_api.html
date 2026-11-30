@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>REST API</h1>
-<p class="lead">将 BackupZit 与 RMM 平台、监控系统（PRTG、Zabbix、Nagios、Uptime Kuma 等）以及您自己的脚本集成。</p>
+<p class="lead">将 Huawei Cloud Backup 与 RMM 平台、监控系统（PRTG、Zabbix、Nagios、Uptime Kuma 等）以及您自己的脚本集成。</p>
 
 <h2>令牌</h2>
 <p>在 <a href="/account#tokens">我的帐户 → API 令牌</a> 中创建令牌。授予它够用的最低角色 —— 监控用 <b>查看者</b>，若还需启动备份和还原测试则用 <b>还原操作员</b>。令牌只显示一次；在每个请求中发送它：</p>
@@ -40,7 +40,7 @@ curl -sk -X POST -H "Authorization: Bearer $BZ_TOKEN" https://backup.example.loc
 <h3>PowerShell</h3>
 <pre>$h = @{ Authorization = "Bearer $env:BZ_TOKEN" }
 $s = Invoke-RestMethod -Uri https://backup.example.local:8443/api/v1/status -Headers $h -SkipCertificateCheck
-if (-not $s.ok) { Write-Warning "BackupZit needs attention: $($s.failed_24h) failed backups" }</pre>
+if (-not $s.ok) { Write-Warning "Huawei Cloud Backup needs attention: $($s.failed_24h) failed backups" }</pre>
 <p>仅在可信网络中针对控制台的自签名证书使用 <code>-k</code> / <code>-SkipCertificateCheck</code>，或者在监控主机上安装控制台证书。</p>
 <h3>监控检查</h3>
 <p>每隔几分钟轮询一次 <code>/api/v1/status</code>，当 <code>ok</code> 为 false 时发出警报。若要按作业检查，请使用 <code>/api/v1/jobs</code>，当 <code>last_status</code> 为 <code>failed</code> 或 <code>last_finished</code> 早于预期时发出警报。</p>

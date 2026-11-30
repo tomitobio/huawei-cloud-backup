@@ -12,7 +12,7 @@
   <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
   <tr><td><code>azure://account/container/path</code> (<code>?endpoint=URL</code> for sovereign clouds, Azure Stack, Azurite)</td><td><code>BACKUPZIT_AZURE_KEY</code> or <code>BACKUPZIT_AZURE_SAS</code></td></tr>
   <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>, <code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
-  <tr><td><code>usb://LABEL/path</code> (wildcards: <code>usb://BZBACKUP*/BackupZit</code>)</td><td>— (the connected disk with that volume label is used)</td></tr>
+  <tr><td><code>usb://LABEL/path</code> (wildcards: <code>usb://BZBACKUP*/Huawei Cloud Backup</code>)</td><td>— (the connected disk with that volume label is used)</td></tr>
 </table>
 <p>Encrypted repositories need the recovery key in <code>BACKUPZIT_PASSWORD</code> (or <code>--password</code>).</p>
 <p><b>Point-in-time view:</b> on S3 with Object Lock and on a hardened repository, <code>--as-of 2026-10-01T14:30</code> (or a date) shows the repository as it was at that time — read-only, for recovering after backups were deleted or overwritten.</p>
@@ -65,7 +65,7 @@
 <h2>Hyper-V (agent on the Hyper-V host, as administrator)</h2>
 <table>
   <tr><th>Command</th><th>What it does</th></tr>
-  <tr><td><code>hyperv list</code></td><td>List the host's VMs with their BackupZit numbers, and the folders for restored disks.</td></tr>
+  <tr><td><code>hyperv list</code></td><td>List the host's VMs with their Huawei Cloud Backup numbers, and the folders for restored disks.</td></tr>
   <tr><td><code>hyperv backup [--vmid N,N]</code></td><td>Back up VMs (default: all) from recovery checkpoints with resilient change tracking (production checkpoints only on hosts without them).</td></tr>
   <tr><td><code>hyperv restore --vmid N [--new] [--name X] [--folder DIR] [--overwrite] [--start] SNAPSHOT|latest</code></td><td>Restore a VM in place (default) or as a new VM with <code>--new</code>. <code>--overwrite</code> replaces the disks of an existing VM. See <a href="/docs/hyperv">Hyper-V</a>.</td></tr>
 </table>
@@ -113,7 +113,7 @@
   <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>Connect the agent to a console with the enrollment code from the Agents page (<code>--force</code> replaces an existing enrollment). The older form <code>--server URL --token T --fingerprint F</code> still works.</td></tr>
   <tr><td><code>set-server https://address:8443</code></td><td>Point an enrolled agent at a new address of the console (same certificate); restart the agent service afterwards. See <a href="/docs/agents#new-address">Agents</a>.</td></tr>
   <tr><td><code>status</code></td><td>Show what the running agent is doing and its backup jobs (the Windows tray icon shows the same). On a Mac it also shows <code>full disk access: granted</code> or <code>denied</code>, also for a normal user.</td></tr>
-  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Manage the agent service (the installers do this). On a Mac the service is the LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> and the program is <code>/Library/BackupZit/bin/backupzit-agent</code>, which is not in the <code>PATH</code>; see <a href="/docs/macos">macOS agents</a>.</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Manage the agent service (the installers do this). On a Mac the service is the LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> and the program is <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>, which is not in the <code>PATH</code>; see <a href="/docs/macos">macOS agents</a>.</td></tr>
   <tr><td><code>recovery</code></td><td>Recovery mode, started automatically by the recovery ISOs; on any Linux live system: <code>sudo backupzit-agent recovery --server URL --token CODE</code>.</td></tr>
   <tr><td><code>version</code></td><td>Print the version.</td></tr>
   <tr><td><code>forget</code></td><td>Set the enrollment aside (renamed, not deleted); the uninstallers run it, so a new installation asks for an enrollment code again.</td></tr>
@@ -128,7 +128,7 @@ backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/p
 backupzit-agent check --repo s3://... --read-data
 
 backupzit-agent disks
-backupzit-agent image-ls --repo usb://BZBACKUP1/BackupZit/pc1_1a2b3c4d --partition 3 latest \Users
+backupzit-agent image-ls --repo usb://BZBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
 backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
 
 <h2>Hardened repository (<code>backupzit-repo</code>)</h2>

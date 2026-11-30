@@ -49,7 +49,7 @@
 <p>Schakel voor ransomwarebescherming op de container <b>onveranderlijkheid op versieniveau</b> in met een tijdgebaseerd bewaarbeleid; verwijderde of overschreven back-ups blijven dan gedurende die tijd herstelbaar. Het veld endpoint onder <i>Geavanceerd</i> is alleen nodig voor Azure Government/China, Azure Stack Hub of de Azurite-emulator.</p>
 
 <h2>Roterende USB-schijven</h2>
-<p>Schijven die worden losgekoppeld en buiten de deur bewaard, zijn voor kleine kantoren de eenvoudigste bescherming tegen ransomware, brand en diefstal. BackupZit vindt de schijf aan de hand van haar <b>volumelabel</b>, welke stationsletter Windows ook toewijst:</p>
+<p>Schijven die worden losgekoppeld en buiten de deur bewaard, zijn voor kleine kantoren de eenvoudigste bescherming tegen ransomware, brand en diefstal. Huawei Cloud Backup vindt de schijf aan de hand van haar <b>volumelabel</b>, welke stationsletter Windows ook toewijst:</p>
 <ol>
   <li>Formatteer twee of meer schijven met NTFS (Linux: ext4) en noem ze <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … (Windows: rechtsklik op het station → Eigenschappen → naam).</li>
   <li>Voeg een opslagdoel toe van het type <i>Roterende USB- / verwisselbare schijven</i> met het label <code>BZBACKUP*</code>.</li>
@@ -81,7 +81,7 @@ backupzit-repo keys                           # sleutels en hun limieten</pre>
 <h2>Versleuteling en de herstelsleutel</h2>
 <p>Met <i>Back-ups versleutelen</i> (standaard) wordt alles in de repository — bestandsinhoud, bestandsnamen, mapstructuur, snapshotlijsten — versleuteld met <b>AES-256-GCM</b> voordat het de agent verlaat. De opslagaanbieder ziet alleen willekeurige gegevens.</p>
 <p>Wanneer u een versleuteld doel maakt, toont de console een <b>herstelsleutel</b> en biedt ze een <b>herstelblad</b> aan om te downloaden.</p>
-<div class="callout warn"><p><b>Druk het herstelblad af of bewaar het in een wachtwoordmanager, gescheiden van de back-ups.</b> Als de console verloren gaat, hebt u voor herstel alleen de herstelsleutel plus de opslaglocatie en referenties nodig. Zonder de sleutel kan niemand versleutelde back-ups lezen — ook BackupZit-ondersteuning niet.</p></div>
+<div class="callout warn"><p><b>Druk het herstelblad af of bewaar het in een wachtwoordmanager, gescheiden van de back-ups.</b> Als de console verloren gaat, hebt u voor herstel alleen de herstelsleutel plus de opslaglocatie en referenties nodig. Zonder de sleutel kan niemand versleutelde back-ups lezen — ook Huawei Cloud Backup-ondersteuning niet.</p></div>
 <p>U kunt de sleutel later opnieuw tonen met <i>Herstelsleutel</i> in de opslaglijst; dit wordt gelogd.</p>
 <p>Om back-ups te lezen die eerder met een bekende sleutel zijn gemaakt — bijvoorbeeld na een herinstallatie van de console zonder consoleback-up — vult u die in bij <b>Bestaande herstelsleutel</b> wanneer u het doel met dezelfde locatie en inloggegevens toevoegt, en gebruikt u daarna <a href="#find">Back-ups zoeken</a>.</p>
 

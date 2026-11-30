@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>REST API</h1>
-<p class="lead">Integrate BackupZit with RMM platforms, monitoring (PRTG, Zabbix, Nagios, Uptime Kuma …) and your own scripts.</p>
+<p class="lead">Integrate Huawei Cloud Backup with RMM platforms, monitoring (PRTG, Zabbix, Nagios, Uptime Kuma …) and your own scripts.</p>
 
 <h2>Tokens</h2>
 <p>Create a token under <a href="/account#tokens">My account → API tokens</a>. Give it the lowest role that is enough — <b>Viewer</b> for monitoring, <b>Restore operator</b> to also start backups and restore tests. The token is shown once; send it in every request:</p>
@@ -40,7 +40,7 @@ curl -sk -X POST -H "Authorization: Bearer $BZ_TOKEN" https://backup.example.loc
 <h3>PowerShell</h3>
 <pre>$h = @{ Authorization = "Bearer $env:BZ_TOKEN" }
 $s = Invoke-RestMethod -Uri https://backup.example.local:8443/api/v1/status -Headers $h -SkipCertificateCheck
-if (-not $s.ok) { Write-Warning "BackupZit needs attention: $($s.failed_24h) failed backups" }</pre>
+if (-not $s.ok) { Write-Warning "Huawei Cloud Backup needs attention: $($s.failed_24h) failed backups" }</pre>
 <p>Use <code>-k</code> / <code>-SkipCertificateCheck</code> only with the console's self-signed certificate on a trusted network, or install the console certificate on the monitoring host.</p>
 <h3>Monitoring check</h3>
 <p>Poll <code>/api/v1/status</code> every few minutes and alert when <code>ok</code> is false. For per-job checks use <code>/api/v1/jobs</code> and alert when <code>last_status</code> is <code>failed</code> or <code>last_finished</code> is older than expected.</p>

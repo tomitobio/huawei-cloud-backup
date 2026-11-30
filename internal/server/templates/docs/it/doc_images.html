@@ -32,7 +32,7 @@
   <li>Al termine dell'esecuzione, rimuovi la chiavetta e riavvia.</li>
 </ol>
 <h2>Ripristinare su hardware diverso</h2>
-<p>Windows si avvia solo con un driver per il controller del disco da cui fa il boot, e l'installazione di Windows disattiva i driver che non le servivano. L'immagine di un PC con controller Intel si blocca quindi con <i>INACCESSIBLE_BOOT_DEVICE</i> su una scheda AMD, un'unità NVMe, in Hyper-V o in una VM Proxmox. Seleziona <b>Ripristina su hardware diverso</b> nel modulo di ripristino e BackupZit prepara il Windows ripristinato dopo aver scritto l'immagine:</p>
+<p>Windows si avvia solo con un driver per il controller del disco da cui fa il boot, e l'installazione di Windows disattiva i driver che non le servivano. L'immagine di un PC con controller Intel si blocca quindi con <i>INACCESSIBLE_BOOT_DEVICE</i> su una scheda AMD, un'unità NVMe, in Hyper-V o in una VM Proxmox. Seleziona <b>Ripristina su hardware diverso</b> nel modulo di ripristino e Huawei Cloud Backup prepara il Windows ripristinato dopo aver scritto l'immagine:</p>
 <ol>
   <li>I driver dei controller disco comuni inclusi in Windows tornano ad avviarsi al boot: AHCI/SATA, NVMe, Intel RST, LSI/Broadcom/Dell PERC SAS e RAID, HPE Smart Array, Hyper-V e VMware.</li>
   <li>Driver aggiuntivi vengono aggiunti con DISM: quelli presenti sulla ISO di ripristino (contiene i driver VirtIO per Proxmox/KVM) e le cartelle che indichi in <b>Driver aggiuntivi</b> — ad es. i driver di archiviazione e di rete della nuova scheda madre, estratti su una chiavetta USB (<code>E:\Drivers</code>; vengono cercate anche le sottocartelle).</li>

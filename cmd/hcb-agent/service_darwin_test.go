@@ -11,7 +11,7 @@ import (
 // The agent's LaunchDaemon: a stable label, root, started at boot, kept
 // alive, and a definition launchd's parser accepts.
 func TestAgentLaunchDaemon(t *testing.T) {
-	j := agentJob("/Library/BackupZit/bin/backupzit-agent", []string{"service", "run", "--config", "/Library/Application Support/BackupZit/other.json"})
+	j := agentJob("/Library/Huawei Cloud Backup/bin/backupzit-agent", []string{"service", "run", "--config", "/Library/Application Support/Huawei Cloud Backup/other.json"})
 	b, err := j.Plist()
 	if err != nil {
 		t.Fatal(err)
@@ -23,8 +23,8 @@ func TestAgentLaunchDaemon(t *testing.T) {
 		"<key>KeepAlive</key>\n\t<true/>",
 		"<key>UserName</key>\n\t<string>root</string>",
 		"<key>ThrottleInterval</key>\n\t<integer>30</integer>",
-		"<key>StandardErrorPath</key>\n\t<string>/Library/Logs/BackupZit/launchd.log</string>",
-		"\t\t<string>/Library/BackupZit/bin/backupzit-agent</string>\n\t\t<string>service</string>\n\t\t<string>run</string>\n\t\t<string>--config</string>\n\t\t<string>/Library/Application Support/BackupZit/other.json</string>\n",
+		"<key>StandardErrorPath</key>\n\t<string>/Library/Logs/Huawei Cloud Backup/launchd.log</string>",
+		"\t\t<string>/Library/Huawei Cloud Backup/bin/backupzit-agent</string>\n\t\t<string>service</string>\n\t\t<string>run</string>\n\t\t<string>--config</string>\n\t\t<string>/Library/Application Support/Huawei Cloud Backup/other.json</string>\n",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("LaunchDaemon lacks %q:\n%s", want, s)

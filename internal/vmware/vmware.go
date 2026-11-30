@@ -1,5 +1,5 @@
 // Package vmware backs up and restores virtual machines of VMware ESXi
-// hosts, standalone or through vCenter Server, without agents in the guests. Any BackupZit agent can act as the
+// hosts, standalone or through vCenter Server, without agents in the guests. Any Huawei Cloud Backup agent can act as the
 // proxy: it talks to the host's vSphere API (inventory, changed block
 // tracking, snapshots on licensed hosts), reads virtual disks over HTTPS
 // from the datastore and uses SSH for the operations the free ESXi license
@@ -90,7 +90,7 @@ func Fingerprint(der []byte) string {
 	return "SHA256:" + base64.RawStdEncoding.EncodeToString(sum[:])
 }
 
-// VMIDFor derives the BackupZit number of a VM from its instance UUID.
+// VMIDFor derives the Huawei Cloud Backup number of a VM from its instance UUID.
 func VMIDFor(uuid string) int {
 	h := fnv.New32a()
 	_, _ = h.Write([]byte("vmware:" + strings.ToLower(uuid)))
@@ -185,7 +185,7 @@ func (c *Client) datacenter(ctx context.Context) (*object.Datacenter, error) {
 		for _, d := range dcs {
 			names = append(names, d.Name())
 		}
-		return nil, fmt.Errorf("vCenter has several datacenters (%s), which BackupZit does not support yet; add the ESXi hosts directly instead, each with its own account", strings.Join(names, ", "))
+		return nil, fmt.Errorf("vCenter has several datacenters (%s), which Huawei Cloud Backup does not support yet; add the ESXi hosts directly instead, each with its own account", strings.Join(names, ", "))
 	}
 	return dcs[0], nil
 }

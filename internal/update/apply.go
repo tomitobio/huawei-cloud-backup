@@ -157,7 +157,7 @@ func (a *Applier) Apply(ctx context.Context) (*Result, error) {
 		ierr = a.healthy(ctx)
 	}
 	if ierr == nil {
-		res.Status, res.Message = "installed", "BackupZit "+m.Version+" installed"
+		res.Status, res.Message = "installed", "Huawei Cloud Backup "+m.Version+" installed"
 		a.prune()
 		// The appliance's login screen reflects the restarted console (it
 		// shows the initial password only while that is still valid).

@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Virtuální počítače Proxmox VE</h1>
-<p class="lead">BackupZit zálohuje virtuální počítače (QEMU) a kontejnery (LXC) Proxmox VE, aniž by cokoli instaloval do hostů. Agent běží na hostiteli Proxmox, pořídí snímek každého hosta, přečte jeho disky a uloží je deduplikovaně na libovolné cílové úložiště. Disky VM se ukládají jako obrazy disků; kontejnery na ZFS se zálohují soubor po souboru (viz <a href="#lxc-zfs">Kontejnery (LXC) na ZFS</a>).</p>
+<p class="lead">Huawei Cloud Backup zálohuje virtuální počítače (QEMU) a kontejnery (LXC) Proxmox VE, aniž by cokoli instaloval do hostů. Agent běží na hostiteli Proxmox, pořídí snímek každého hosta, přečte jeho disky a uloží je deduplikovaně na libovolné cílové úložiště. Disky VM se ukládají jako obrazy disků; kontejnery na ZFS se zálohují soubor po souboru (viz <a href="#lxc-zfs">Kontejnery (LXC) na ZFS</a>).</p>
 
 <h2>Nastavení</h2>
 <ol>
@@ -11,7 +11,7 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>Do minuty se uzel objeví na stránce Agenti se štítkem <b>Proxmox VE · N guests</b>.</li>
   <li>V <a href="/jobs">Úlohy zálohování</a> vyberte tohoto agenta a zvolte <b>Virtuální počítače (Proxmox VE, Hyper-V, VMware)</b>. Potom zvolte <b>Všechny VM (a kontejnery) na hostiteli</b> (hosté vytvoření později se zahrnou automaticky) nebo zaškrtněte jednotlivé.</li>
 </ol>
-<p id="pve-except">Chcete-li vynechat jednotlivé hosty, např. VM konzole BackupZit, zvolte <b>Všechny VM (a kontejnery) na hostiteli kromě zaškrtnutých</b> a zaškrtněte je.</p>
+<p id="pve-except">Chcete-li vynechat jednotlivé hosty, např. VM konzole Huawei Cloud Backup, zvolte <b>Všechny VM (a kontejnery) na hostiteli kromě zaškrtnutých</b> a zaškrtněte je.</p>
 <p>Agent používá vlastní nástroje uzlu (<code>qm</code>, <code>pct</code>, <code>pvesm</code>, LVM, ZFS, Ceph); v konzoli se neukládá žádný API token ani heslo.</p>
 
 <h2>Jak se host zálohuje</h2>
@@ -39,12 +39,12 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>Hosté, se kterými právě pracuje záloha nebo obnova agenta, a hosté, pro které Proxmox VE právě vykonává úlohu (zálohu vzdump, migraci), zůstanou nedotčení.</li>
   <li>Zámek snímku (<code>lock: snapshot</code>), který zanechalo přerušené vytváření, se odstraní spolu se snímkem; zařízení Ceph RBD snímku se předtím odmapují (unmap).</li>
   <li>Snímky <code>backupzit_…</code> starší než jeden den, o kterých agent nemá záznam (například ze starších verzí), se odstraní také. Vašich vlastních snímků se nikdy nedotkne.</li>
-  <li>Zámek zálohy se odstraní jen tehdy, když záznam ukazuje, že ho nastavil BackupZit. Zámek, který BackupZit nenastavil, se nahlásí s příkazem, který ho odstraní (<code>qm unlock</code>, <code>pct unlock</code>), protože vzdump používá stejný zámek.</li>
+  <li>Zámek zálohy se odstraní jen tehdy, když záznam ukazuje, že ho nastavil Huawei Cloud Backup. Zámek, který Huawei Cloud Backup nenastavil, se nahlásí s příkazem, který ho odstraní (<code>qm unlock</code>, <code>pct unlock</code>), protože vzdump používá stejný zámek.</li>
   <li>Co nelze odstranit, se vypíše na řídicím panelu v části <i>Vyžaduje pozornost</i> s tlačítkem <b>Odebrat nyní</b> a jednou se na to upozorní.</li>
 </ul>
 
 <h3 id="lxc-zfs">Kontejnery (LXC) na ZFS</h3>
-<p>Na úložišti ZFS ukládá Proxmox svazky kontejneru (LXC) jako datasety (<code>subvol-&lt;ID&gt;-disk-N</code>): souborové systémy, ne virtuální disky jako zvoly VM (QEMU). BackupZit proto tyto kontejnery zálohuje soubor po souboru:</p>
+<p>Na úložišti ZFS ukládá Proxmox svazky kontejneru (LXC) jako datasety (<code>subvol-&lt;ID&gt;-disk-N</code>): souborové systémy, ne virtuální disky jako zvoly VM (QEMU). Huawei Cloud Backup proto tyto kontejnery zálohuje soubor po souboru:</p>
 <ul>
   <li>Dočasný snímek je stejný; agent čte soubory ze snímku ZFS každého subvolumu (<code>.zfs/snapshot</code>, i když je skrytý), zatímco kontejner dál běží.</li>
   <li>Zachovávají se vlastníci (i posunutá ID neprivilegovaných kontejnerů), oprávnění, časy, rozšířené atributy a ACL, pevné a symbolické odkazy a soubory zařízení. Sockety se vynechávají, stejně jako u vzdump; služby v kontejneru si je vytvoří znovu.</li>
@@ -57,7 +57,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Otevřete běh zálohy VM (ze stránky úlohy nebo z <a href="/runs">Aktivita</a>) a použijte <b>Obnovit VM nebo kontejner</b>:</p>
 <ul>
   <li><b>Host</b> — jeden z hostů v této záloze.</li>
-  <li><b>Obnovit na uzlu Proxmox</b> — libovolný uzel s agentem BackupZit, i uzel jiného clusteru.</li>
+  <li><b>Obnovit na uzlu Proxmox</b> — libovolný uzel s agentem Huawei Cloud Backup, i uzel jiného clusteru.</li>
   <li><b>Jako nového hosta s dalším volným ID</b> (výchozí) nebo <b>s ID …</b> — originál dál běží. Protože existují oba, síťové karty kopie dostanou nové MAC adresy.</li>
   <li><b>S původním ID</b> — poté, co byl host smazán. Pokud ještě existuje, zaškrtněte <b>zastavit a smazat ho</b> a nahraďte ho zálohou. Od verze 0.59 existující host běží dál, zatímco se zapisují disky ze zálohy, a zastaví se a smaže i se svými disky, až když jsou všechny obnovené: pokud obnova předtím selže (plné úložiště, chybějící data), host zůstane, jak byl, a nové disky se odstraní. Na čas je proto potřeba místo pro obojí; s volbou <b>Smazat jej před zápisem disků</b> se host smaže nejdřív, jako před verzí 0.59 (agenti před 0.59 to dělají vždy). Před zápisem obnova ověří, že úložiště má místo pro nové disky a zůstane volných ještě 5 % (nejméně 1 GiB), aby se thin pool nezaplnil; jinak se zastaví se zprávou a host se nezmění.</li>
   <li><b>Název</b> a <b>Úložiště pro disky</b> — např. obnova na jiné úložiště než originál.</li>
@@ -75,7 +75,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Dokud VM běží ze zálohy, uchovávání tuto zálohu nikdy neodstraní. VM je tak rychlý, jak dovolí úložiště záloh: nejlépe funguje úložiště na místním disku nebo rychlé síťové sdílené složce; čtení přes SFTP nebo S3 z dálky ho zpomalí, dokud se nedokončí. Okamžitá obnova je pro VM (ne kontejnery) a vytváří nový VM — obnovu na místo proveďte běžnou obnovou. Disk EFI nelze přesunout, dokud VM běží; zůstane pak na <code>backupzit-instant</code> (viz zpráva běhu) a lze ho přesunout po vypnutí VM: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
 
 <h2>Replikace</h2>
-<p>Pro hosty, kteří musí být zpět během minut, může úloha VM udržovat <b>repliky</b>: v části <b>Pokročilé</b> formuláře úlohy zaškrtněte <b>Udržovat repliky VM</b> a zvolte uzel (libovolný uzel s agentem BackupZit, i v jiném clusteru) a úložiště. Po každé záloze agent na tomto uzlu aktualizuje <b>zastavenou kopii</b> každého hosta úlohy:</p>
+<p>Pro hosty, kteří musí být zpět během minut, může úloha VM udržovat <b>repliky</b>: v části <b>Pokročilé</b> formuláře úlohy zaškrtněte <b>Udržovat repliky VM</b> a zvolte uzel (libovolný uzel s agentem Huawei Cloud Backup, i v jiném clusteru) a úložiště. Po každé záloze agent na tomto uzlu aktualizuje <b>zastavenou kopii</b> každého hosta úlohy:</p>
 <ul>
   <li>Poprvé se replika obnoví jako nový host (další volné ID, název <i>original-replica</i>, nové MAC adresy, nikdy se nespouští s uzlem).</li>
   <li>Později se zapisují jen bloky změněné od zálohy, kterou replika obsahuje — obvykle pár sekund na zálohu.</li>
@@ -102,7 +102,7 @@ backupzit-agent pve instant-discard --vmid 101</pre>
 <p>V tabulce hostů běhu zálohy VM klikněte na <b>Procházet soubory</b>. Konzole čte disk přímo ze zálohy — nic se předem neobnovuje — a ukáže jeho oddíly a logické svazky LVM; procházet lze NTFS (Windows), ext2/3/4 a XFS (Linux), i uvnitř LVM. Zaškrtněte soubory a složky a:</p>
 <ul>
   <li><b>Stáhnout</b> — jeden soubor tak, jak je, více souborů nebo složek jako archiv ZIP, přímo do prohlížeče;</li>
-  <li><b>Obnovit na agentovi</b> — zkopírovat je do složky na libovolném agentovi, např. zpět do VM (pokud v něm běží agent BackupZit) nebo na souborový server.</li>
+  <li><b>Obnovit na agentovi</b> — zkopírovat je do složky na libovolném agentovi, např. zpět do VM (pokud v něm běží agent Huawei Cloud Backup) nebo na souborový server.</li>
 </ul>
 <p>Na příkazovém řádku: <code>backupzit-agent pve ls --vmid 100 latest /etc</code> a <code>backupzit-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> vybere oddíl nebo logický svazek (<code>pve ls</code> bez cesty je vypíše). Procházení v konzoli vyžaduje zálohu na síťovém úložišti (SFTP, S3, SMB, Azure, zabezpečené úložiště).</p>
 <p>U kontejnerů (LXC) na ZFS otevře <b>Procházet soubory</b> přímo jejich soubory jako u zálohy souborů; složky <code>rootfs</code>, <code>mp0</code>, <code>mp1</code>… jsou svazky kontejneru. Soubory obnovené na agenta si zachovají vlastníky a oprávnění. Obnovují se do složky, ne do původního umístění: cesty v záloze jsou cesty uvnitř kontejneru, ne na hostiteli. Symbolický odkaz se sleduje jen uvnitř svého svazku. Repliky kontejnerů zálohovaných po souborech zatím nejsou podporovány; místo toho je obnovte.</p>

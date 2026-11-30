@@ -19,7 +19,7 @@ import (
 
 // BackupOptions select the VMs to back up.
 type BackupOptions struct {
-	// VMIDs lists VMs by their BackupZit number (VMIDFor); nil means all.
+	// VMIDs lists VMs by their Huawei Cloud Backup number (VMIDFor); nil means all.
 	VMIDs    []int
 	Exclude  []int
 	Hostname string // recorded in the snapshot (default: the ESXi host)
@@ -202,7 +202,7 @@ func (c *Client) backupVM(ctx context.Context, r *repo.Repository, v VM, sn *rep
 	if len(v.Disks) == 0 {
 		return nil, nil, errors.New("the VM has no virtual disks")
 	}
-	// One BackupZit operation per VM on this proxy: the leftover sweep
+	// One Huawei Cloud Backup operation per VM on this proxy: the leftover sweep
 	// removes every backupzit snapshot and the clone path is shared, so a
 	// parallel run of the same VM would lose its snapshot or clone (M-13).
 	unlockVM, err := vmlock.Lock(ctx, c.vmLockKey(v.UUID))

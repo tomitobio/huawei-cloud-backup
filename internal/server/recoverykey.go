@@ -38,15 +38,15 @@ func (s *Server) handleRecoveryKey(w http.ResponseWriter, r *http.Request, user 
 // the backups on a target without this server.
 func recoverySheet(t Target, now time.Time) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "BackupZit RECOVERY SHEET\r\n========================\r\n\r\n")
+	fmt.Fprintf(&b, "Huawei Cloud Backup RECOVERY SHEET\r\n========================\r\n\r\n")
 	fmt.Fprintf(&b, "Storage target: %s\r\nLocation:       %s\r\nCreated:        %s\r\n\r\n", t.Name, t.URL, now.Format("2006-01-02 15:04"))
 	fmt.Fprintf(&b, "RECOVERY KEY:   %s\r\n\r\n", t.RecoveryKey)
 	b.WriteString("Backups on this storage are encrypted with AES-256. Without this key\r\n" +
-		"they cannot be read by anyone, including BackupZit support.\r\n" +
+		"they cannot be read by anyone, including Huawei Cloud Backup support.\r\n" +
 		"Keep this sheet in a safe place (print it, store it offline).\r\n\r\n" +
 		"Each machine has its own repository below the location:\r\n" +
 		"  <location>/<hostname>_<id>\r\n\r\n" +
-		"Restoring without the BackupZit server, on any machine with the agent\r\n" +
+		"Restoring without the Huawei Cloud Backup server, on any machine with the agent\r\n" +
 		"(Windows: set NAME=value in an administrator prompt; Linux: export NAME=value as root):\r\n" +
 		"  BACKUPZIT_PASSWORD=<recovery key>\r\n")
 	// The storage's own credentials are not on the sheet; their names are,

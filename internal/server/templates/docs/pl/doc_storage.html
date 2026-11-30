@@ -49,7 +49,7 @@
 <p>Dla ochrony przed ransomware włącz na kontenerze <b>niezmienność na poziomie wersji</b> z zasadą przechowywania opartą na czasie; usunięte lub nadpisane kopie pozostają wtedy możliwe do odzyskania przez ten czas. Pole punktu końcowego w sekcji <i>Zaawansowane</i> jest potrzebne tylko dla Azure Government/China, Azure Stack Hub lub emulatora Azurite.</p>
 
 <h2>Rotowane dyski USB</h2>
-<p>Dyski odłączane i wywożone poza siedzibę to najprostsza ochrona małych biur przed ransomware, pożarem i kradzieżą. BackupZit znajduje dysk po jego <b>etykiecie woluminu</b>, niezależnie od litery przydzielonej przez Windows:</p>
+<p>Dyski odłączane i wywożone poza siedzibę to najprostsza ochrona małych biur przed ransomware, pożarem i kradzieżą. Huawei Cloud Backup znajduje dysk po jego <b>etykiecie woluminu</b>, niezależnie od litery przydzielonej przez Windows:</p>
 <ol>
   <li>Sformatuj dwa lub więcej dysków w NTFS (Linux: ext4) i nazwij je <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … (Windows: prawy przycisk na dysku → Właściwości → nazwa).</li>
   <li>Dodaj miejsce docelowe typu <i>Rotowane dyski USB / wymienne</i> z etykietą <code>BZBACKUP*</code>.</li>
@@ -81,7 +81,7 @@ backupzit-repo keys                           # klucze i ich limity</pre>
 <h2>Szyfrowanie i klucz odzyskiwania</h2>
 <p>Przy <i>Szyfruj kopie</i> (domyślnie) wszystko w repozytorium — zawartość i nazwy plików, struktura folderów, listy migawek — jest szyfrowane <b>AES-256-GCM</b>, zanim opuści agenta. Dostawca magazynu widzi tylko losowe dane.</p>
 <p>Gdy tworzysz zaszyfrowane miejsce docelowe, konsola pokazuje <b>klucz odzyskiwania</b> i oferuje <b>arkusz odzyskiwania</b> do pobrania.</p>
-<div class="callout warn"><p><b>Wydrukuj arkusz odzyskiwania lub przechowuj go w menedżerze haseł, oddzielnie od kopii.</b> Jeśli konsola zostanie utracona, do przywrócenia wystarczy klucz odzyskiwania oraz lokalizacja i dane dostępu do magazynu. Bez klucza nikt nie odczyta zaszyfrowanych kopii — także wsparcie BackupZit.</p></div>
+<div class="callout warn"><p><b>Wydrukuj arkusz odzyskiwania lub przechowuj go w menedżerze haseł, oddzielnie od kopii.</b> Jeśli konsola zostanie utracona, do przywrócenia wystarczy klucz odzyskiwania oraz lokalizacja i dane dostępu do magazynu. Bez klucza nikt nie odczyta zaszyfrowanych kopii — także wsparcie Huawei Cloud Backup.</p></div>
 <p>Klucz możesz później ponownie wyświetlić przyciskiem <i>Klucz odzyskiwania</i> na liście magazynów; jest to rejestrowane.</p>
 <p>Aby odczytać kopie utworzone wcześniej znanym kluczem — na przykład po ponownej instalacji konsoli bez kopii konsoli — wpisz go w polu <b>Istniejący klucz odzyskiwania</b> podczas dodawania magazynu z tą samą lokalizacją i danymi dostępu, a następnie użyj <a href="#find">Znajdź kopie</a>.</p>
 

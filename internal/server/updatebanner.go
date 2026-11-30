@@ -26,7 +26,7 @@ type updateBanner struct {
 }
 
 // releaseNotesURL is the public page of a release. Every release the console
-// accepts carries the BackupZit signature, so it is published there.
+// accepts carries the Huawei Cloud Backup signature, so it is published there.
 func releaseNotesURL(version string) string {
 	return "https://github.com/Max-Zit/backupzit/releases/tag/v" + version
 }

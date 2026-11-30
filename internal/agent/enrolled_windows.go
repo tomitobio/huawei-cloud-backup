@@ -6,7 +6,7 @@ import "golang.org/x/sys/windows/registry"
 // (the configuration folder itself is readable only by administrators),
 // so upgrades do not ask for an enrollment code again.
 func MarkEnrolled() {
-	k, _, err := registry.CreateKey(registry.LOCAL_MACHINE, `SOFTWARE\BackupZit\Agent`, registry.SET_VALUE)
+	k, _, err := registry.CreateKey(registry.LOCAL_MACHINE, `SOFTWARE\Huawei Cloud Backup\Agent`, registry.SET_VALUE)
 	if err != nil {
 		return
 	}
@@ -17,7 +17,7 @@ func MarkEnrolled() {
 // UnmarkEnrolled removes the installer's mark (uninstall), so the next
 // installation asks for an enrollment code again.
 func UnmarkEnrolled() {
-	k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\BackupZit\Agent`, registry.SET_VALUE)
+	k, err := registry.OpenKey(registry.LOCAL_MACHINE, `SOFTWARE\Huawei Cloud Backup\Agent`, registry.SET_VALUE)
 	if err != nil {
 		return
 	}

@@ -53,11 +53,11 @@ type permInfo struct {
 
 var permInfos = map[permKey]permInfo{
 	keyAgent: {"Agent allowed in the background", macperm.BackgroundItemsSettingsURL,
-		"Login Items & Extensions > Allow in the Background: BackupZit must be on, or no backup runs."},
+		"Login Items & Extensions > Allow in the Background: Huawei Cloud Backup must be on, or no backup runs."},
 	keyFDA: {"Full Disk Access for the agent", macperm.FullDiskAccessSettingsURL,
 		"Privacy & Security > Full Disk Access: without it macOS hides protected folders from backups."},
 	keyNotify: {"Notifications", macperm.NotificationsSettingsURL,
-		"Notifications > BackupZit: to be told when a backup fails."},
+		"Notifications > Huawei Cloud Backup: to be told when a backup fails."},
 	keyLogin: {"Open at login", macperm.BackgroundItemsSettingsURL,
 		"Login Items & Extensions > Allow in the Background: shows this menu after each login."},
 }
@@ -262,7 +262,7 @@ func fdaSteps(p perms, readd bool) string {
 	}
 	b.WriteString("2. In Full Disk Access, switch on backupzit-agent.\n")
 	b.WriteString("   Not in the list? Click +, press ⌘⇧G, enter " + agentName(p) + " and click Open.\n")
-	b.WriteString("3. The BackupZit menu shows ✅ once it is done.")
+	b.WriteString("3. The Huawei Cloud Backup menu shows ✅ once it is done.")
 	return b.String()
 }
 
@@ -270,20 +270,20 @@ func fdaSteps(p perms, readd bool) string {
 func guideText(k permKey, p perms) string {
 	switch k {
 	case keyFDA:
-		return "BackupZit needs Full Disk Access: without it macOS hides your mail, messages, Safari data and other protected folders from backups.\n\n" + fdaSteps(p, false)
+		return "Huawei Cloud Backup needs Full Disk Access: without it macOS hides your mail, messages, Safari data and other protected folders from backups.\n\n" + fdaSteps(p, false)
 	case keyLogin:
-		return "The BackupZit menu is switched off in Login Items, so it will not be there after your next login.\n\n" +
-			"1. Click “Open System Settings”.\n2. Under “Allow in the Background”, switch on BackupZit."
+		return "The Huawei Cloud Backup menu is switched off in Login Items, so it will not be there after your next login.\n\n" +
+			"1. Click “Open System Settings”.\n2. Under “Allow in the Background”, switch on Huawei Cloud Backup."
 	case keyNotify:
-		return "BackupZit may not show notifications, so you would not be told when a backup fails.\n\n" +
-			"1. Click “Open System Settings”.\n2. Select BackupZit in the list.\n3. Switch on “Allow notifications”."
+		return "Huawei Cloud Backup may not show notifications, so you would not be told when a backup fails.\n\n" +
+			"1. Click “Open System Settings”.\n2. Select Huawei Cloud Backup in the list.\n3. Switch on “Allow notifications”."
 	}
 	return ""
 }
 
 // fdaLostText explains a Full Disk Access that was granted and is gone.
 func fdaLostText(p perms, grantedVersion string) string {
-	why := "macOS no longer gives Full Disk Access to the BackupZit agent"
+	why := "macOS no longer gives Full Disk Access to the Huawei Cloud Backup agent"
 	if grantedVersion != p.agentVersion && p.agentVersion != "" {
 		why += " since its update to version " + p.agentVersion
 	}

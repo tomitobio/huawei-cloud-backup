@@ -79,7 +79,7 @@ func Backup(ctx context.Context, r *repo.Repository, opts BackupOptions) (*repo.
 			case !ok:
 				addErr(fmt.Sprintf("guest %d", id), errors.New("does not exist (any more)"))
 			case g.Node != inv.Node:
-				addErr(guestLabel(g), fmt.Errorf("runs on node %s; this agent is on %s — install the BackupZit agent on %s", g.Node, inv.Node, g.Node))
+				addErr(guestLabel(g), fmt.Errorf("runs on node %s; this agent is on %s — install the Huawei Cloud Backup agent on %s", g.Node, inv.Node, g.Node))
 			default:
 				guests = append(guests, g)
 			}
@@ -232,7 +232,7 @@ func snapshotCapable(st storage, volname string) bool {
 func vmLockKey(vmid int) string { return fmt.Sprintf("pve-%d", vmid) }
 
 func backupGuest(ctx context.Context, r *repo.Repository, stores map[string]storage, g Guest, sn *repo.Snapshot, run guestRun) (*repo.Guest, *tracker, []string, error) {
-	// One BackupZit operation per guest at a time: the sweep of old
+	// One Huawei Cloud Backup operation per guest at a time: the sweep of old
 	// snapshots removes every backupzit_* snapshot, also the live one of a
 	// parallel run (M-13). The lock comes first, so the guest's state
 	// (running, configuration, disks) is read after a long wait and not
@@ -311,7 +311,7 @@ func backupGuestDisks(ctx context.Context, r *repo.Repository, stores map[string
 		// Recorded before it exists: a crash or cancel during the creation
 		// leaves a record the janitor finds it by (S-1).
 		leftover.Add(ctx, snapshotItem(g, snap))
-		args := []string{"snapshot", strconv.Itoa(g.VMID), snap, "--description", "Temporary snapshot for a BackupZit backup; removed automatically"}
+		args := []string{"snapshot", strconv.Itoa(g.VMID), snap, "--description", "Temporary snapshot for a Huawei Cloud Backup backup; removed automatically"}
 		if g.Type == "qemu" {
 			args = append(args, "--vmstate", "0")
 		}
@@ -779,7 +779,7 @@ func lockGuest(ctx context.Context, g Guest) error {
 			// Proxmox VE's own backups (vzdump) use the same lock: the agent
 			// removes only one its ledger says it set (CleanLeftovers); the
 			// message names the way out for any other (M-N11).
-			return fmt.Errorf("guest %d already has the backup lock: if no backup of it is running (BackupZit or vzdump), it may be left over from an interrupted run (agent crash, power loss); the agent removes a lock it set itself within 15 minutes, `%s unlock %d` removes any other: %w", g.VMID, guestTool(g.Type), g.VMID, err)
+			return fmt.Errorf("guest %d already has the backup lock: if no backup of it is running (Huawei Cloud Backup or vzdump), it may be left over from an interrupted run (agent crash, power loss); the agent removes a lock it set itself within 15 minutes, `%s unlock %d` removes any other: %w", g.VMID, guestTool(g.Type), g.VMID, err)
 		}
 		return fmt.Errorf("lock the guest for the backup (is it locked by another operation?): %w", err)
 	}

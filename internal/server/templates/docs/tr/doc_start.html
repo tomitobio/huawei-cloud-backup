@@ -1,8 +1,8 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Başlarken</h1>
-<p class="lead">BackupZit; Windows, Linux ve macOS makineleri, Proxmox VE, Hyper-V ve VMware ESXi sanal makinelerini, veritabanlarını (SQL Server, PostgreSQL, MySQL/MariaDB), NAS paylaşımlarını ve Microsoft 365'i — dosyaları, tüm diskleri, tüm sistemleri ve posta kutularını — kendi ağınızda çalışan tek bir web konsolundan korur.</p>
+<p class="lead">Huawei Cloud Backup; Windows, Linux ve macOS makineleri, Proxmox VE, Hyper-V ve VMware ESXi sanal makinelerini, veritabanlarını (SQL Server, PostgreSQL, MySQL/MariaDB), NAS paylaşımlarını ve Microsoft 365'i — dosyaları, tüm diskleri, tüm sistemleri ve posta kutularını — kendi ağınızda çalışan tek bir web konsolundan korur.</p>
 
-<h2>BackupZit neleri korur</h2>
+<h2>Huawei Cloud Backup neleri korur</h2>
 <table>
   <tr><th>Ne</th><th>Nasıl</th><th>Geri yükleme</th></tr>
   <tr><td>Dosyalar ve klasörler (Windows, Linux, macOS)</td><td>Makinede aracı; Windows'ta açık dosyalar VSS üzerinden, bir Mac'te bir APFS yerel anlık görüntüsü üzerinden. <a href="/docs/jobs">Yedekleme işleri</a>, <a href="/docs/macos">macOS aracıları</a></td><td>Tüm yedek veya tek tek klasörler; herhangi bir aracıya, özgün konuma veya başka bir klasöre. <a href="/docs/restore">Geri yükleme</a></td></tr>
@@ -16,11 +16,11 @@
   <tr><td>Microsoft 365</td><td>İnternet erişimi olan herhangi bir aracı, Exchange Online postalarını, takvimleri ve kişileri, OneDrive ve SharePoint'i Microsoft Graph üzerinden salt okuma izinleriyle okur; kiracıya hiçbir şey kurulmaz. <a href="/docs/m365">Microsoft 365</a></td><td>İletilere (.eml) ve dosyalara göz atma ve indirme ya da bir aracıdaki klasöre geri yükleme.</td></tr>
 </table>
 
-<h2>BackupZit nasıl çalışır</h2>
+<h2>Huawei Cloud Backup nasıl çalışır</h2>
 <ul>
   <li><b>Yönetim konsolu</b> (bu web uygulaması) — ağınızdaki bir Linux sunucusunda çalışır. Yapılandırmayı saklar, işleri zamanlar, sonuçları toplar ve raporları gösterir. İnternetten erişilebilir olması hiçbir zaman gerekmez.</li>
   <li><b>Aracılar</b> — korunan her makinede (Windows MSI, Linux deb/rpm, macOS pkg) ve Proxmox ile Hyper-V ana bilgisayarlarında çalışan küçük bir hizmet; VMware ESXi ana bilgisayarlarına proxy olarak çalışan bir aracı üzerinden ulaşılır. Aracılar konsola HTTPS ile bağlanır, işleri alır ve yedek verilerini <i>doğrudan</i> depolamaya gönderir. Windows'ta aracı durumunu saatin yanında, bir Mac'te menü çubuğunda gösterir.</li>
-  <li><b>Depolama hedefleri</b> — yedeklerin tutulduğu yer: SFTP, S3 uyumlu nesne depolama (AWS, Wasabi, Backblaze B2, MinIO, Google Cloud…), Azure Blob Storage, bir SMB paylaşımı/NAS, dönüşümlü USB diskler, yerel veya bağlanmış bir disk ya da bir BackupZit güçlendirilmiş deposu.</li>
+  <li><b>Depolama hedefleri</b> — yedeklerin tutulduğu yer: SFTP, S3 uyumlu nesne depolama (AWS, Wasabi, Backblaze B2, MinIO, Google Cloud…), Azure Blob Storage, bir SMB paylaşımı/NAS, dönüşümlü USB diskler, yerel veya bağlanmış bir disk ya da bir Huawei Cloud Backup güçlendirilmiş deposu.</li>
 </ul>
 <div class="callout tip"><p>Yedek verileri hiçbir zaman konsoldan geçmez. Konsol yalnızca koordine eder; bu yüzden küçük bir sanal makine yeterlidir.</p></div>
 
@@ -50,7 +50,7 @@
   <tr><td><a href="/recovery">Kurtarma ortamı</a></td><td>Kurtarma ISO'ları (disk görüntüleri için Windows, Linux sistemleri için Linux) ve bare metal geri yüklemeler için kurtarma kodları.</td></tr>
   <tr><td><a href="/approvals">Onaylar</a></td><td>Dört göz onayı açıkken gösterilir: ikinci bir kullanıcıyı bekleyen değişiklikler. Bkz. <a href="/docs/users">Kullanıcılar, roller ve LDAP</a>.</td></tr>
   <tr><td><a href="/users">Kullanıcılar</a></td><td>Hesaplar, roller, tüm kullanıcıların API belirteçleri, denetim günlüğü.</td></tr>
-  <tr><td><a href="/settings/email">Ayarlar</a></td><td>E-posta bildirimleri; Slack, Teams ve webhook'lar; oturum açma oturumları, iki faktör ilkesi, kaba kuvvet koruması, dört göz onayı ve saklanan gizli bilgiler; geri yükleme testleri; tarayıcılar için HTTPS sertifikası; appliance'ta ağı (adres, sunucu adı, SSH — bkz. <a href="/docs/install#setup-menu">Kurulum</a>); BackupZit ve işletim sistemi güncellemeleri; konsolun kendi yedeği; LDAP / Active Directory; SAML veya OpenID Connect ile çoklu oturum açma; tanılama: konsol günlüğü ve destek talepleri için bir zip.</td></tr>
+  <tr><td><a href="/settings/email">Ayarlar</a></td><td>E-posta bildirimleri; Slack, Teams ve webhook'lar; oturum açma oturumları, iki faktör ilkesi, kaba kuvvet koruması, dört göz onayı ve saklanan gizli bilgiler; geri yükleme testleri; tarayıcılar için HTTPS sertifikası; appliance'ta ağı (adres, sunucu adı, SSH — bkz. <a href="/docs/install#setup-menu">Kurulum</a>); Huawei Cloud Backup ve işletim sistemi güncellemeleri; konsolun kendi yedeği; LDAP / Active Directory; SAML veya OpenID Connect ile çoklu oturum açma; tanılama: konsol günlüğü ve destek talepleri için bir zip.</td></tr>
   <tr><td><a href="/account">Hesabım</a> (adınız, sağ üstte)</td><td>Profiliniz ve rolünüz, parola, iki faktörlü kimlik doğrulama, API belirteçleri.</td></tr>
   <tr><td><a href="/docs">Belgeler</a></td><td>Bu kılavuz.</td></tr>
 </table>
@@ -68,7 +68,7 @@
 <p>Microsoft 365 yedekleri kiracı başına (<code>m365-&lt;tenant&gt;</code>), VMware ESXi yedekleri ana bilgisayar başına tutulur; böylece onları okuyan aracı baştan başlamadan değiştirilebilir.</p>
 <h3>Saklama</h3>
 <p>Her iş belirli sayıda son, günlük, haftalık ve aylık yedeği tutar. Daha eski anlık görüntüler her çalıştırmadan sonra kaldırılır ve kullandıkları alan boşaltılır.</p>
-<h3>BackupZit sizin için neleri denetler</h3>
+<h3>Huawei Cloud Backup sizin için neleri denetler</h3>
 <ul>
   <li><b>Geri yükleme testleri</b> — her işin en yeni yedeği haftalık olarak kısmen geri yüklenir ve doğrulanır (<a href="/docs/restore">Geri yükleme</a>).</li>
   <li><b>Fidye yazılımı algılama</b> — olağandışı yedekler (toplu değişiklikler, şifrelenmiş veriler, toplu silme, veri hacminde ani sıçramalar) işaretlenir ve saklama duraklatılır (<a href="/docs/ransomware">Fidye yazılımı koruması</a>).</li>
@@ -78,6 +78,6 @@
 </ul>
 
 <h2>Lisans ve destek</h2>
-<p>BackupZit, <b>GNU Affero General Public License v3</b> kapsamında özgür yazılımdır: ücret ödemeden, istediğiniz sayıda makineye kurup kullanabilirsiniz. Ticari destek MaxZit'ten alınabilir. BackupZit, kendi lisanslarına (MIT, BSD, Apache 2.0, ISC, MPL 2.0, zlib) tabi açık kaynak bileşenler içerir; bunların metinleri her paketle birlikte <code>THIRD_PARTY_LICENSES.txt</code> olarak kurulur (Linux'ta <code>/usr/share/doc/backupzit-*/</code>, Windows'ta aracının program klasörü).</p>
+<p>Huawei Cloud Backup, <b>GNU Affero General Public License v3</b> kapsamında özgür yazılımdır: ücret ödemeden, istediğiniz sayıda makineye kurup kullanabilirsiniz. Ticari destek Huawei Cloud Backup'ten alınabilir. Huawei Cloud Backup, kendi lisanslarına (MIT, BSD, Apache 2.0, ISC, MPL 2.0, zlib) tabi açık kaynak bileşenler içerir; bunların metinleri her paketle birlikte <code>THIRD_PARTY_LICENSES.txt</code> olarak kurulur (Linux'ta <code>/usr/share/doc/backupzit-*/</code>, Windows'ta aracının program klasörü).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

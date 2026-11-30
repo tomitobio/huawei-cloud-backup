@@ -644,7 +644,7 @@ func startRecovered(ctx context.Context, work, base, walDir string, stopAt time.
 		conf += "recovery_target_time = '" + stopAt.Format("2006-01-02 15:04:05-07:00") + "'\n"
 	}
 	if _, err := os.Stat(filepath.Join(data, "postgresql.conf")); err != nil {
-		_ = os.WriteFile(filepath.Join(data, "postgresql.conf"), []byte("# written by BackupZit for a restored cluster\n"), 0o600)
+		_ = os.WriteFile(filepath.Join(data, "postgresql.conf"), []byte("# written by Huawei Cloud Backup for a restored cluster\n"), 0o600)
 	}
 	_ = os.WriteFile(filepath.Join(data, "postgresql.auto.conf"), []byte(conf), 0o600)
 	_ = os.WriteFile(filepath.Join(data, "pg_hba.conf"), []byte("local all all peer\n"), 0o600)

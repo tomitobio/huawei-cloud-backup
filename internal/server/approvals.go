@@ -206,7 +206,7 @@ func (s *Server) needsApproval(w http.ResponseWriter, r *http.Request, back, act
 	}
 	s.audit(r, "approval.request", "%s: %s", a.Title(), objectName)
 	s.mailAdmins(ctx, func(l *language) (string, string) {
-		return "BackupZit: " + l.T("approval needed — %s", l.T(a.Title())),
+		return "Huawei Cloud Backup: " + l.T("approval needed — %s", l.T(a.Title())),
 			l.T("%s requested: %s (%s).", me.Username, l.T(a.Title()), objectName) + "\n\n" +
 				l.T("Another user must approve or reject it in the console under Approvals:") + "\n" + s.ConsoleURL() + "/approvals\n\n" +
 				l.T("The request expires after 7 days.")

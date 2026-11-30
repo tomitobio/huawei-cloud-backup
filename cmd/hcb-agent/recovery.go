@@ -71,7 +71,7 @@ func cmdRecovery(ctx context.Context, args []string) error {
 	_ = fs.Parse(args)
 
 	fmt.Println("==============================================")
-	fmt.Println(" BackupZit recovery environment  " + version)
+	fmt.Println(" Huawei Cloud Backup recovery environment  " + version)
 	fmt.Println("==============================================")
 	if c.Server == "" {
 		if fc, path := findRecoveryConfig(); path != "" {

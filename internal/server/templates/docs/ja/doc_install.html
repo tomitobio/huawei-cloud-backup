@@ -31,7 +31,7 @@
   <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/SHA256SUMS">SHA256SUMS</a></td><td>イメージと ISO のチェックサム</td></tr>
 </table>
 <p>パッケージ（<code>backupzit-server_X_amd64.deb</code>、<code>backupzit-server-X.x86_64.rpm</code>、エージェント）はリリース ページに掲載されています。イメージはそれぞれ約 1.5 GB です。ダウンロードは <code>sha256sum -c SHA256SUMS --ignore-missing</code>（Linux）または <code>Get-FileHash file -Algorithm SHA256</code>（Windows）で確認してください。</p>
-<p>チェックサム自体が BackupZit のものであることを確認するには、まず署名 <code>SHA256SUMS.sig</code> をリリース キーで検証します（OpenSSL 3）。<code>release-files.sha256</code> と <code>release-files.sha256.sig</code> は、<code>install.sh</code>、<code>build-winpe.ps1</code>、復旧 ISO について同じ役割を果たします。</p>
+<p>チェックサム自体が Huawei Cloud Backup のものであることを確認するには、まず署名 <code>SHA256SUMS.sig</code> をリリース キーで検証します（OpenSSL 3）。<code>release-files.sha256</code> と <code>release-files.sha256.sig</code> は、<code>install.sh</code>、<code>build-winpe.ps1</code>、復旧 ISO について同じ役割を果たします。</p>
 <pre>printf -- '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA+ad/LUTVtGXwVv4qyca7QgmSErAbXTFmje1iWyFlmGo=\n-----END PUBLIC KEY-----\n' &gt; backupzit-release.pem
 base64 -d SHA256SUMS.sig &gt; SHA256SUMS.sig.bin
 openssl pkeyutl -verify -pubin -inkey backupzit-release.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
@@ -60,7 +60,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <li>日常業務用の Web コンソール（<code>https://&lt;address&gt;:8443</code>）の <b>admin</b>。初期パスワードは初回起動後にサーバーの画面に表示されます。<b>マイ アカウント</b>で変更してください。</li>
   <li>サーバー自体（ハイパーバイザー コンソール上の画面、または SSH）の <b>bzadmin</b>。初期パスワードはサーバーの画面に表示されます（0.56 以降はアプライアンスごとにランダム、以前は <code>backupzit</code>）。初回サインイン時に変更が必要です。このユーザーは <code>sudo</code> を使えます。root はサインインできません。</li>
 </ul>
-<p>BackupZit とオペレーティング システムの更新はコンソールから管理します（下記参照）。VMware Tools と QEMU ゲスト エージェントが含まれているため、ハイパーバイザーにアプライアンスのアドレスが表示されます。</p>
+<p>Huawei Cloud Backup とオペレーティング システムの更新はコンソールから管理します（下記参照）。VMware Tools と QEMU ゲスト エージェントが含まれているため、ハイパーバイザーにアプライアンスのアドレスが表示されます。</p>
 <h3 id="setup-menu">サーバー画面のセットアップ メニュー</h3>
 <p>bzadmin がサーバー自体の画面で（SSH 経由ではなく）サインインすると、メニューが開きます:</p>
 <table>
@@ -81,7 +81,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
 <h2>3. インストール スクリプト</h2>
 <p><b>Debian 12 以降、Ubuntu 22.04 以降、AlmaLinux または Rocky Linux 9 以降</b>（x86-64）の既存サーバーで、root として:</p>
 <pre>curl -fsSL https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh | sudo sh</pre>
-<p>スクリプトは PostgreSQL をインストールし、最新リリースをダウンロードして、BackupZit のリリース キーで<b>署名を確認</b>し、パッケージのチェックサムも確認します。さらにコンソールをインストールし、ランダムなパスワードでデータベースを作成し、<code>/etc/backupzit/server.env</code> を書き込み、自動セキュリティ更新をオンにし、firewalld または ufw が有効ならポート 8443 を開き、コンソールを起動して、アドレスと初期 admin パスワードを表示します。オプション（<code>sh -s --</code> の後）:</p>
+<p>スクリプトは PostgreSQL をインストールし、最新リリースをダウンロードして、Huawei Cloud Backup のリリース キーで<b>署名を確認</b>し、パッケージのチェックサムも確認します。さらにコンソールをインストールし、ランダムなパスワードでデータベースを作成し、<code>/etc/backupzit/server.env</code> を書き込み、自動セキュリティ更新をオンにし、firewalld または ufw が有効ならポート 8443 を開き、コンソールを起動して、アドレスと初期 admin パスワードを表示します。オプション（<code>sh -s --</code> の後）:</p>
 <table>
   <tr><th>オプション</th><th>効果</th></tr>
   <tr><td><code>--version 0.32.0</code></td><td>最新ではなくこのリリースをインストール</td></tr>
@@ -89,7 +89,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <tr><td><code>--hosts backup.example.local,10.0.0.10</code></td><td>コンソールの証明書に使う名前とアドレス（既定: サーバーのアドレスと名前）</td></tr>
   <tr><td><code>--no-auto-updates</code></td><td>自動セキュリティ更新の設定を変更しない</td></tr>
 </table>
-<p>例: <code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>。インストール済みのコンソールでスクリプトを再度実行すると、構成とデータを保持したまま BackupZit が更新されます。実行前にスクリプトを読むには、先にダウンロードしてください: <code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>。</p>
+<p>例: <code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>。インストール済みのコンソールでスクリプトを再度実行すると、構成とデータを保持したまま Huawei Cloud Backup が更新されます。実行前にスクリプトを読むには、先にダウンロードしてください: <code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>。</p>
 
 <h2>4. パッケージを手動で</h2>
 <h3>Debian / Ubuntu</h3>
@@ -132,7 +132,7 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
   <li>社内 CA または公的 CA の<b>証明書をアップロード</b>します。<code>*.example.com</code> のようなワイルドカード証明書も使えます。証明書（中間証明書を含む）と秘密キーを PEM で貼り付けるか、ファイルを選択します。コンソールは、キーが証明書と一致すること、証明書が現在有効であること、DNS 名をカバーしていることを確認します。社内 DNS がない場合は、代わりにコンソールの IP アドレスを入力し、その IP アドレス向けに発行された証明書（サブジェクト代替名 <code>IP:192.168.1.20</code>）を使ってください。その場合はコンソールに固定アドレスを割り当ててください。有効期限の 21 日前にメールが届きます。</li>
   <li><b>Let's Encrypt</b>: 無料の証明書で、有効期限の 30 日前に自動更新されます。Let's Encrypt は、次の 2 つの方法のいずれかで名前の管理権を確認する必要があります:
     <ul>
-      <li><b>Cloudflare による DNS 確認</b>。インターネットから到達できないコンソールにはこちらをお勧めします。BackupZit は Cloudflare API トークンを使って一時的な TXT レコードを作成します。Cloudflare で My Profile → API Tokens → Create Token に進み、テンプレート <i>Edit zone DNS</i> を使い、対象をお使いのゾーンに限定してください。</li>
+      <li><b>Cloudflare による DNS 確認</b>。インターネットから到達できないコンソールにはこちらをお勧めします。Huawei Cloud Backup は Cloudflare API トークンを使って一時的な TXT レコードを作成します。Cloudflare で My Profile → API Tokens → Create Token に進み、テンプレート <i>Edit zone DNS</i> を使い、対象をお使いのゾーンに限定してください。</li>
       <li><b>HTTP 確認</b>: コンソールのポート 80 が DNS 名でインターネットから到達できる必要があります。バックアップ サーバーではあまり望ましくありません。</li>
     </ul>
     まずは <i>Let's Encrypt のテストシステムを使用</i>で設定を試してください。その証明書はブラウザーに信頼されませんが、レート制限がありません。</li>
@@ -160,12 +160,12 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
 </table>
 <p>コンソールは、ディスク イメージや VM バックアップ内のファイルを参照（およびダウンロード）できるよう、自らもストレージに接続します。そのため、エージェントと同じストレージ アクセスが必要です。</p>
 
-<h2>BackupZit の更新</h2>
-<p>既定では、コンソールは GitHub 上の BackupZit 公式リリース（<code>https://github.com/Max-Zit/backupzit/releases</code>）から更新を取得します。<a href="/settings/updates">設定 → 更新</a>で、代わりに別の<b>更新ソース</b>（独自の HTTPS ミラーまたはサーバー上のフォルダー）を指定できます。ソースが何であれ、すべてのリリースには有効な BackupZit 署名が必要です。コンソールは毎日新しいリリースを確認し、利用可能になると管理者にメールを送ります。インストールするには<b>インストール</b>をクリックします:</p>
+<h2>Huawei Cloud Backup の更新</h2>
+<p>既定では、コンソールは GitHub 上の Huawei Cloud Backup 公式リリース（<code>https://github.com/Max-Zit/backupzit/releases</code>）から更新を取得します。<a href="/settings/updates">設定 → 更新</a>で、代わりに別の<b>更新ソース</b>（独自の HTTPS ミラーまたはサーバー上のフォルダー）を指定できます。ソースが何であれ、すべてのリリースには有効な Huawei Cloud Backup 署名が必要です。コンソールは毎日新しいリリースを確認し、利用可能になると管理者にメールを送ります。インストールするには<b>インストール</b>をクリックします:</p>
 <p><b>リリース候補:</b> 各バージョンはまず<i>プレリリース</i>として公開され、テストされます。その後に初めて、同じファイルのまま正式リリースになります。更新元 <code>https://github.com/Max-Zit/backupzit/releases/download/testing</code> には常に最新の候補が入っています。候補は修正版に置き換えられることがあるため、テスト用コンソールでのみ使用してください。既定の更新元を使うコンソールには承認済みのリリースのみが届きます。</p>
 <ol>
   <li>コンソールはリリースの署名とパッケージのチェックサムを確認します。バックアップや復元の実行中は更新の開始を拒否するため、それらが終わってからインストールしてください。</li>
-  <li>システム サービス（<code>backupzit-update</code>、root として実行）が、BackupZit に組み込まれたリリース キーで署名を再確認します。コンソールが侵害されても、他のパッケージをインストールさせることはできません。</li>
+  <li>システム サービス（<code>backupzit-update</code>、root として実行）が、Huawei Cloud Backup に組み込まれたリリース キーで署名を再確認します。コンソールが侵害されても、他のパッケージをインストールさせることはできません。</li>
   <li>データベースをバックアップし（<code>pg_dump</code>）、現在のプログラムを保持し、パッケージをインストールしてコンソールを再起動します。</li>
   <li>新しいバージョンが 2 分以内に応答しない場合は、以前のプログラムと元の状態のデータベースが自動的に復元されます。起動失敗のログを含む結果は、更新ページに表示され、監査ログに記録され、メールで送信されます。</li>
   <li>更新が成功すると、エージェントも更新されます。各エージェントはアイドル時に新しいバージョンをインストールします。自分で更新したい場合は、同じページでこれを無効にしてください。</li>

@@ -19,11 +19,11 @@
   <li><b>失败</b>（推荐）—— 每次运行失败发送一封邮件并说明原因：备份、复制、还原以及失败的<b>还原测试</b>。开启此项后，当备份看起来像勒索软件或大规模删除时，您还会收到 <b>SUSPICIOUS</b> 警报。</li>
   <li><b>警告</b> —— 有些文件无法读取的运行。</li>
   <li><b>成功</b> —— 每次成功的运行（通常太多；建议使用每日报告）。</li>
-  <li><b>每日报告</b> —— 在所选时间发送：过去 24 小时的运行、问题和离线代理。主题以 <i>OK</i>、<i>WARNINGS</i> 或 <i>ATTENTION</i> 结尾（例如 <code>[BackupZit] Daily report 2026-11-17: OK</code>），便于邮件规则分类。</li>
+  <li><b>每日报告</b> —— 在所选时间发送：过去 24 小时的运行、问题和离线代理。主题以 <i>OK</i>、<i>WARNINGS</i> 或 <i>ATTENTION</i> 结尾（例如 <code>[Huawei Cloud Backup] Daily report 2026-11-17: OK</code>），便于邮件规则分类。</li>
 </ul>
 <p>开启<b>失败</b>后，未达到恢复点目标（RPO）的作业也会被通知——只通知一次，期间重新达标后才会再次通知。被用户停止的运行（状态<i>已取消</i>）不发送失败邮件；因时间限制而停止的运行会发送。</p>
 <h3 id="mail-filters">每个作业一封邮件,以及邮件过滤</h3>
-<p>同时打开<b>成功</b>,即可为每个作业的每次完成运行收到一封邮件(主题中包含作业和计算机),而不仅仅是每日摘要。如需每个作业一份摘要,请为该作业创建<a href="/docs/monitoring">计划报告</a>。主题使用邮件语言书写,因此为便于邮件规则,每封运行邮件还带有不随语言变化的标头:<code>X-BackupZit-Status</code>(<code>success</code>、<code>warning</code> 或 <code>failed</code>)、<code>X-BackupZit-Job</code>、<code>X-BackupZit-Agent</code>(控制台中显示的名称)、<code>X-BackupZit-Host</code>(计算机报告的主机名)、<code>X-BackupZit-Kind</code> 和 <code>X-BackupZit-Run</code>。看起来像勒索软件的备份还会带有 <code>X-BackupZit-Suspicious: yes</code>——不要让归档成功运行的规则把它隐藏。</p>
+<p>同时打开<b>成功</b>,即可为每个作业的每次完成运行收到一封邮件(主题中包含作业和计算机),而不仅仅是每日摘要。如需每个作业一份摘要,请为该作业创建<a href="/docs/monitoring">计划报告</a>。主题使用邮件语言书写,因此为便于邮件规则,每封运行邮件还带有不随语言变化的标头:<code>X-Huawei Cloud Backup-Status</code>(<code>success</code>、<code>warning</code> 或 <code>failed</code>)、<code>X-Huawei Cloud Backup-Job</code>、<code>X-Huawei Cloud Backup-Agent</code>(控制台中显示的名称)、<code>X-Huawei Cloud Backup-Host</code>(计算机报告的主机名)、<code>X-Huawei Cloud Backup-Kind</code> 和 <code>X-Huawei Cloud Backup-Run</code>。看起来像勒索软件的备份还会带有 <code>X-Huawei Cloud Backup-Suspicious: yes</code>——不要让归档成功运行的规则把它隐藏。</p>
 <p>无论这些选项如何，以下情况通知收件人也会收到邮件：</p>
 <ul>
   <li>某项更改等待第二位用户批准（四眼审批）；</li>
@@ -31,10 +31,10 @@
   <li>审计日志被更改；</li>
   <li>控制台自身的备份失败；</li>
   <li>浏览器 HTTPS 证书续订失败，或上传的证书将在 21 天内过期；</li>
-  <li>有新的 BackupZit 版本可用（可在“设置 → 更新”中关闭），或控制台更新失败；</li>
+  <li>有新的 Huawei Cloud Backup 版本可用（可在“设置 → 更新”中关闭），或控制台更新失败；</li>
   <li>某个地址因登录失败次数过多被封锁（可在暴力破解防护中关闭）。</li>
 </ul>
-<p>如需每周或每月摘要，请使用<a href="/docs/monitoring">计划报告</a>；它们使用相同的邮件设置发送，并有自己的收件人。主题以 <code>[BackupZit]</code> 开头，便于邮件规则分类。SMTP 密码加密存储。邮件、聊天消息和报告中的链接指向您在浏览器中打开控制台所用的地址（或通过 <code>--public-url</code> 设置的地址）。</p>
+<p>如需每周或每月摘要，请使用<a href="/docs/monitoring">计划报告</a>；它们使用相同的邮件设置发送，并有自己的收件人。主题以 <code>[Huawei Cloud Backup]</code> 开头，便于邮件规则分类。SMTP 密码加密存储。邮件、聊天消息和报告中的链接指向您在浏览器中打开控制台所用的地址（或通过 <code>--public-url</code> 设置的地址）。</p>
 <p>启用了带受信任证书的 HTTPS Web 端口时(设置 → 证书),邮件、聊天消息和报告中的链接使用该端口的地址,即使 8443 端口只服务代理。</p>
 
 <h2>Slack、Microsoft Teams 和 Webhook</h2>
@@ -42,7 +42,7 @@
 <ul>
   <li><b>Slack</b>：为频道创建 <i>incoming webhook</i>（Slack 应用设置 → Incoming Webhooks），并粘贴其 URL（<code>https://hooks.slack.com/services/…</code>）。</li>
   <li><b>Microsoft Teams</b>：在频道中添加工作流 <i>Post to a channel when a webhook request is received</i>，并粘贴其 URL。消息以卡片形式到达，卡片上有一个按钮可在控制台中打开该运行。</li>
-  <li><b>Webhook</b>：任何接受 JSON POST 的 URL —— 工单系统、监控或自动化工具。配置签名密钥后，每个请求都带有 <code>X-BackupZit-Signature: sha256=&lt;hex&gt;</code>，即请求体的 HMAC-SHA256，接收方可据此验证请求来自您的控制台。</li>
+  <li><b>Webhook</b>：任何接受 JSON POST 的 URL —— 工单系统、监控或自动化工具。配置签名密钥后，每个请求都带有 <code>X-Huawei Cloud Backup-Signature: sha256=&lt;hex&gt;</code>，即请求体的 HMAC-SHA256，接收方可据此验证请求来自您的控制台。</li>
 </ul>
 <p>Webhook 的 JSON：</p>
 <pre>{"event": "run.finished", "run_id": 412, "kind": "vm-backup", "kind_title": "VM backup",

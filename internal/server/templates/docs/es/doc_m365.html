@@ -1,16 +1,16 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Microsoft 365: Exchange Online, OneDrive y SharePoint</h1>
-<p class="lead">BackupZit copia los buzones (Exchange Online), calendarios, contactos, OneDrive y sitios de SharePoint de un inquilino de Microsoft 365 mediante Microsoft Graph. Solo lee: no se cambia ni se borra nada en el inquilino. Cualquier agente con acceso a Internet descarga los datos —por ejemplo el agente de la máquina de la consola— y los guarda como cualquier copia: deduplicados, cifrados, con retención, trabajos de copia secundaria y pruebas de restauración.</p>
+<p class="lead">Huawei Cloud Backup copia los buzones (Exchange Online), calendarios, contactos, OneDrive y sitios de SharePoint de un inquilino de Microsoft 365 mediante Microsoft Graph. Solo lee: no se cambia ni se borra nada en el inquilino. Cualquier agente con acceso a Internet descarga los datos —por ejemplo el agente de la máquina de la consola— y los guarda como cualquier copia: deduplicados, cifrados, con retención, trabajos de copia secundaria y pruebas de restauración.</p>
 
 <h2 id="app">1. Registrar una aplicación en Microsoft Entra ID</h2>
 <p>Una vez por inquilino, como administrador global, en el <a href="https://entra.microsoft.com" rel="noopener">centro de administración de Microsoft Entra</a>:</p>
 <ol>
-  <li><b>App registrations → New registration</b>: nombre p. ej. <i>BackupZit</i>, <i>Accounts in this organizational directory only</i>, sin URI de redirección. Anote el <b>Application (client) ID</b> y el <b>Directory (tenant) ID</b> de su información general.</li>
+  <li><b>App registrations → New registration</b>: nombre p. ej. <i>Huawei Cloud Backup</i>, <i>Accounts in this organizational directory only</i>, sin URI de redirección. Anote el <b>Application (client) ID</b> y el <b>Directory (tenant) ID</b> de su información general.</li>
   <li><b>Certificates &amp; secrets → New client secret</b>: elija una vigencia (p. ej. 24 meses) y copie enseguida el <b>Value</b> del secreto; solo se muestra una vez. El <i>Secret ID</i> no es el secreto.</li>
   <li><b>API permissions → Add a permission → Microsoft Graph → Application permissions</b> (no <i>delegated</i>): <code>User.Read.All</code>, <code>Mail.Read</code> y <code>Files.Read.All</code>; para calendarios y contactos también <code>Calendars.Read</code> y <code>Contacts.Read</code>, para SharePoint <code>Sites.Read.All</code>.</li>
   <li>Haga clic en <b>Grant admin consent for …</b>. Hasta entonces el estado muestra <i>Not granted</i> y las copias se rechazan.</li>
 </ol>
-<p>Son solo permisos de lectura. Restaurar más adelante en los buzones necesita permisos de escritura, que BackupZit no solicita.</p>
+<p>Son solo permisos de lectura. Restaurar más adelante en los buzones necesita permisos de escritura, que Huawei Cloud Backup no solicita.</p>
 <p class="muted">Para limitar la aplicación a algunos buzones, un administrador de Exchange puede añadir una <a href="https://learn.microsoft.com/graph/auth-limit-mailbox-access" rel="noopener">application access policy</a> o un ámbito de RBAC for Applications; las cuentas fuera de él se notifican entonces como no legibles.</p>
 
 <h2 id="job">2. Crear el trabajo</h2>
@@ -34,7 +34,7 @@
   <li><b>SharePoint</b>: todas las bibliotecas de documentos de cada sitio (Documentos, Activos del sitio y las bibliotecas que haya creado), con todas las carpetas y archivos.</li>
 </ul>
 <p>No incluido: adjuntos de eventos del calendario, fotos de contactos, apariciones de una serie modificadas por separado, listas y páginas de SharePoint (solo bibliotecas de documentos), chats de Teams y mensajes de canal (los archivos de Teams están en SharePoint y se copian con él) y buzones compartidos sin cuenta de usuario.</p>
-<p>Una copia contiene una carpeta por cuenta —<code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code>— y <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. La primera copia lo descarga todo; cada copia posterior vuelve a listar las carpetas pero solo descarga los mensajes y archivos nuevos o cambiados desde la copia anterior (los mensajes leídos, marcados, movidos o editados cuentan como cambiados); los datos sin cambios se toman de la copia anterior. Microsoft limita la velocidad a la que puede leer una aplicación; BackupZit espera cuando Microsoft se lo pide y continúa, así que una primera copia de buzones grandes puede tardar horas.</p>
+<p>Una copia contiene una carpeta por cuenta —<code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code>— y <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. La primera copia lo descarga todo; cada copia posterior vuelve a listar las carpetas pero solo descarga los mensajes y archivos nuevos o cambiados desde la copia anterior (los mensajes leídos, marcados, movidos o editados cuentan como cambiados); los datos sin cambios se toman de la copia anterior. Microsoft limita la velocidad a la que puede leer una aplicación; Huawei Cloud Backup espera cuando Microsoft se lo pide y continúa, así que una primera copia de buzones grandes puede tardar horas.</p>
 <p>Las copias de un inquilino se guardan en su propio repositorio en el destino de almacenamiento (carpeta <code>m365-&lt;tenant ID&gt;</code>), de modo que el agente que descarga puede sustituirse sin empezar de cero.</p>
 
 <h2 id="restore">Restaurar</h2>

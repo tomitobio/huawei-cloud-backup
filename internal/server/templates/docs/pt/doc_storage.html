@@ -49,7 +49,7 @@
 <p>Para proteção contra ransomware, ative no contêiner a <b>imutabilidade em nível de versão</b> com uma política de retenção baseada em tempo; os backups excluídos ou sobrescritos continuam recuperáveis durante esse tempo. O campo endpoint em <i>Avançado</i> só é necessário para Azure Government/China, Azure Stack Hub ou o emulador Azurite.</p>
 
 <h2>Discos USB em rotação</h2>
-<p>Discos desconectados e levados para fora do local são a proteção mais simples contra ransomware, incêndio e roubo para pequenos escritórios. O BackupZit encontra o disco pelo seu <b>rótulo de volume</b>, qualquer que seja a letra de unidade atribuída pelo Windows:</p>
+<p>Discos desconectados e levados para fora do local são a proteção mais simples contra ransomware, incêndio e roubo para pequenos escritórios. O Huawei Cloud Backup encontra o disco pelo seu <b>rótulo de volume</b>, qualquer que seja a letra de unidade atribuída pelo Windows:</p>
 <ol>
   <li>Formate dois ou mais discos com NTFS (Linux: ext4) e chame-os <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … (Windows: clique com o botão direito na unidade → Propriedades → nome).</li>
   <li>Adicione um destino de armazenamento do tipo <i>Discos USB / removíveis em rotação</i> com o rótulo <code>BZBACKUP*</code>.</li>
@@ -81,7 +81,7 @@ backupzit-repo keys                           # chaves e os seus limites</pre>
 <h2>Criptografia e a chave de recuperação</h2>
 <p>Com <i>Criptografar backups</i> (o padrão), tudo no repositório — conteúdo e nomes dos arquivos, estrutura de pastas, listas de snapshots — é criptografado com <b>AES-256-GCM</b> antes de sair do agente. O provedor de armazenamento só vê dados aleatórios.</p>
 <p>Quando cria um destino criptografado, a console mostra uma <b>chave de recuperação</b> e oferece uma <b>ficha de recuperação</b> para baixar.</p>
-<div class="callout warn"><p><b>Imprima a ficha de recuperação ou guarde-a num gerenciador de senhas, separada dos backups.</b> Se a console se perder, a chave de recuperação mais o local e as credenciais do armazenamento são tudo o que precisa para restaurar. Sem a chave, ninguém consegue ler os backups criptografados — nem o suporte do BackupZit.</p></div>
+<div class="callout warn"><p><b>Imprima a ficha de recuperação ou guarde-a num gerenciador de senhas, separada dos backups.</b> Se a console se perder, a chave de recuperação mais o local e as credenciais do armazenamento são tudo o que precisa para restaurar. Sem a chave, ninguém consegue ler os backups criptografados — nem o suporte do Huawei Cloud Backup.</p></div>
 <p>Pode voltar a mostrar a chave mais tarde com <i>Chave de recuperação</i> na lista de armazenamento; isto fica registrado.</p>
 <p>Para ler backups feitos antes com uma chave conhecida — por exemplo após reinstalar o console sem backup do console —, insira-a em <b>Chave de recuperação existente</b> ao adicionar o destino com a mesma localização e credenciais e depois use <a href="#find">Localizar backups</a>.</p>
 

@@ -12,7 +12,7 @@
   <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>、<code>--smb-domain</code></td></tr>
   <tr><td><code>azure://account/container/path</code>（主权云、Azure Stack、Azurite 用 <code>?endpoint=URL</code>）</td><td><code>BACKUPZIT_AZURE_KEY</code> 或 <code>BACKUPZIT_AZURE_SAS</code></td></tr>
   <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>、<code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
-  <tr><td><code>usb://LABEL/path</code>（通配符：<code>usb://BZBACKUP*/BackupZit</code>）</td><td>—（使用带有该卷标的已连接磁盘）</td></tr>
+  <tr><td><code>usb://LABEL/path</code>（通配符：<code>usb://BZBACKUP*/Huawei Cloud Backup</code>）</td><td>—（使用带有该卷标的已连接磁盘）</td></tr>
 </table>
 <p>加密的存储库需要在 <code>BACKUPZIT_PASSWORD</code>（或 <code>--password</code>）中提供恢复密钥。</p>
 <p><b>某一时刻的视图：</b>在启用 Object Lock 的 S3 和加固存储库上，<code>--as-of 2026-10-01T14:30</code>（或一个日期）会显示存储库在该时刻的样子——只读，用于在备份被删除或覆盖后进行恢复。</p>
@@ -65,7 +65,7 @@
 <h2>Hyper-V（Hyper-V 主机上的代理，以管理员身份）</h2>
 <table>
   <tr><th>命令</th><th>作用</th></tr>
-  <tr><td><code>hyperv list</code></td><td>列出主机的虚拟机及其 BackupZit 编号，以及用于还原磁盘的文件夹。</td></tr>
+  <tr><td><code>hyperv list</code></td><td>列出主机的虚拟机及其 Huawei Cloud Backup 编号，以及用于还原磁盘的文件夹。</td></tr>
   <tr><td><code>hyperv backup [--vmid N,N]</code></td><td>从使用 Resilient Change Tracking 的恢复检查点备份虚拟机（默认：全部）（仅在没有恢复检查点的主机上使用生产检查点）。</td></tr>
   <tr><td><code>hyperv restore --vmid N [--new] [--name X] [--folder DIR] [--overwrite] [--start] SNAPSHOT|latest</code></td><td>就地还原虚拟机（默认），或使用 <code>--new</code> 作为新虚拟机还原。<code>--overwrite</code> 替换现有虚拟机的磁盘。参见 <a href="/docs/hyperv">Hyper-V</a>。</td></tr>
 </table>
@@ -113,7 +113,7 @@
   <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>使用“Agent”页面上的注册码将代理连接到控制台（<code>--force</code> 替换现有注册）。旧形式 <code>--server URL --token T --fingerprint F</code> 仍然可用。</td></tr>
   <tr><td><code>set-server https://address:8443</code></td><td>将已注册的代理指向控制台的新地址（相同证书）；然后重启代理服务。参见 <a href="/docs/agents#new-address">Agent</a>。</td></tr>
   <tr><td><code>status</code></td><td>显示正在运行的代理在做什么及其备份作业（Windows 托盘图标显示相同内容）。在 Mac 上还会显示 <code>full disk access: granted</code> 或 <code>denied</code>，普通用户也可运行。</td></tr>
-  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>管理代理服务（安装程序会处理）。在 Mac 上，服务是 LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code>，程序是 <code>/Library/BackupZit/bin/backupzit-agent</code>，它不在 <code>PATH</code> 中；参见 <a href="/docs/macos">macOS 代理</a>。</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>管理代理服务（安装程序会处理）。在 Mac 上，服务是 LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code>，程序是 <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>，它不在 <code>PATH</code> 中；参见 <a href="/docs/macos">macOS 代理</a>。</td></tr>
   <tr><td><code>recovery</code></td><td>恢复模式，由恢复 ISO 自动启动；在任何 Linux 实时系统上：<code>sudo backupzit-agent recovery --server URL --token CODE</code>。</td></tr>
   <tr><td><code>version</code></td><td>打印版本。</td></tr>
   <tr><td><code>forget</code></td><td>将注册搁置（重命名而非删除）；由卸载程序运行，因此新的安装会再次要求注册码。</td></tr>
@@ -128,7 +128,7 @@ backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/p
 backupzit-agent check --repo s3://... --read-data
 
 backupzit-agent disks
-backupzit-agent image-ls --repo usb://BZBACKUP1/BackupZit/pc1_1a2b3c4d --partition 3 latest \Users
+backupzit-agent image-ls --repo usb://BZBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
 backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
 
 <h2>加固存储库（<code>backupzit-repo</code>）</h2>

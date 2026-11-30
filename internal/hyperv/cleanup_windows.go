@@ -11,7 +11,7 @@ import (
 	"time"
 )
 
-// staleCheckpointAge is when a BackupZit checkpoint without a completion
+// staleCheckpointAge is when a Huawei Cloud Backup checkpoint without a completion
 // marker counts as left behind by a backup that crashed or lost power.
 // Backups on this host are excluded by the VM lock; the age only has to
 // cover a backup still reading on another node after a live migration.
@@ -30,7 +30,7 @@ func doneMarker(vm vmInfo, name string) string {
 	return filepath.Join(filepath.Dir(vm.Disks[0].Path), ".backupzit-"+name+".done")
 }
 
-// CleanupCheckpoints removes BackupZit checkpoints of VMs on this host that
+// CleanupCheckpoints removes Huawei Cloud Backup checkpoints of VMs on this host that
 // no backup reads any more: those with a completion marker from their
 // backup on another node, and those older than staleCheckpointAge. VMs a
 // backup on this host is using (VM lock held) are skipped. It returns the

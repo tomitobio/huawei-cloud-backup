@@ -1,16 +1,16 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Microsoft 365: Exchange Online, OneDrive und SharePoint</h1>
-<p class="lead">BackupZit sichert die Postfächer (Exchange Online), Kalender, Kontakte, OneDrive und SharePoint-Websites eines Microsoft-365-Mandanten über Microsoft Graph. Es liest nur: Im Mandanten wird nichts geändert oder gelöscht. Ein beliebiger Agent mit Internetzugang lädt die Daten herunter — zum Beispiel der Agent auf der Konsolenmaschine — und speichert sie wie jede Sicherung: dedupliziert, verschlüsselt, mit Aufbewahrung, Kopieraufträgen und Wiederherstellungstests.</p>
+<p class="lead">Huawei Cloud Backup sichert die Postfächer (Exchange Online), Kalender, Kontakte, OneDrive und SharePoint-Websites eines Microsoft-365-Mandanten über Microsoft Graph. Es liest nur: Im Mandanten wird nichts geändert oder gelöscht. Ein beliebiger Agent mit Internetzugang lädt die Daten herunter — zum Beispiel der Agent auf der Konsolenmaschine — und speichert sie wie jede Sicherung: dedupliziert, verschlüsselt, mit Aufbewahrung, Kopieraufträgen und Wiederherstellungstests.</p>
 
 <h2 id="app">1. Eine App in Microsoft Entra ID registrieren</h2>
 <p>Einmal pro Mandant, als Globaler Administrator, im <a href="https://entra.microsoft.com" rel="noopener">Microsoft Entra Admin Center</a>:</p>
 <ol>
-  <li><b>App registrations → New registration</b>: Name z. B. <i>BackupZit</i>, <i>Accounts in this organizational directory only</i>, keine Umleitungs-URI. Notieren Sie die <b>Application (client) ID</b> und die <b>Directory (tenant) ID</b> aus der Übersicht.</li>
+  <li><b>App registrations → New registration</b>: Name z. B. <i>Huawei Cloud Backup</i>, <i>Accounts in this organizational directory only</i>, keine Umleitungs-URI. Notieren Sie die <b>Application (client) ID</b> und die <b>Directory (tenant) ID</b> aus der Übersicht.</li>
   <li><b>Certificates &amp; secrets → New client secret</b>: Wählen Sie eine Laufzeit (z. B. 24 Monate) und kopieren Sie sofort den <b>Value</b> des Geheimnisses — er wird nur einmal angezeigt. Die <i>Secret ID</i> ist nicht das Geheimnis.</li>
   <li><b>API permissions → Add a permission → Microsoft Graph → Application permissions</b> (nicht <i>delegated</i>): <code>User.Read.All</code>, <code>Mail.Read</code> und <code>Files.Read.All</code>; für Kalender und Kontakte zusätzlich <code>Calendars.Read</code> und <code>Contacts.Read</code>, für SharePoint <code>Sites.Read.All</code>.</li>
   <li>Klicken Sie auf <b>Grant admin consent for …</b>. Bis dahin zeigt der Status <i>Not granted</i>, und Sicherungen werden abgelehnt.</li>
 </ol>
-<p>Das sind nur Leseberechtigungen. Eine spätere Wiederherstellung in Postfächer braucht Schreibberechtigungen, die BackupZit nicht anfordert.</p>
+<p>Das sind nur Leseberechtigungen. Eine spätere Wiederherstellung in Postfächer braucht Schreibberechtigungen, die Huawei Cloud Backup nicht anfordert.</p>
 <p class="muted">Um die App auf einige Postfächer zu beschränken, kann ein Exchange-Administrator eine <a href="https://learn.microsoft.com/graph/auth-limit-mailbox-access" rel="noopener">Application Access Policy</a> oder einen RBAC-for-Applications-Bereich hinzufügen; Konten außerhalb davon werden dann als nicht lesbar gemeldet.</p>
 
 <h2 id="job">2. Den Auftrag erstellen</h2>
@@ -34,7 +34,7 @@
   <li><b>SharePoint</b>: jede Dokumentbibliothek jeder Website (Dokumente, Websiteobjekte und selbst erstellte Bibliotheken), mit allen Ordnern und Dateien.</li>
 </ul>
 <p>Nicht enthalten: Anhänge von Kalenderterminen, Kontaktfotos, einzeln geänderte Vorkommen einer Serie, SharePoint-Listen und -Seiten (nur Dokumentbibliotheken), Teams-Chats und Kanalnachrichten (Teams-Dateien liegen in SharePoint und werden mit gesichert) sowie freigegebene Postfächer ohne Benutzerkonto.</p>
-<p>Eine Sicherung enthält einen Ordner pro Konto — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — und <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. Die erste Sicherung lädt alles herunter; jede spätere Sicherung listet die Ordner erneut auf, lädt aber nur Nachrichten und Dateien herunter, die seit der vorigen Sicherung neu oder geändert sind (gelesene, markierte, verschobene oder bearbeitete Nachrichten gelten als geändert) — unveränderte Daten werden aus der vorigen Sicherung übernommen. Microsoft begrenzt, wie schnell eine App lesen darf; BackupZit wartet, wenn Microsoft darum bittet, und macht weiter, daher kann eine erste Sicherung großer Postfächer Stunden dauern.</p>
+<p>Eine Sicherung enthält einen Ordner pro Konto — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — und <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. Die erste Sicherung lädt alles herunter; jede spätere Sicherung listet die Ordner erneut auf, lädt aber nur Nachrichten und Dateien herunter, die seit der vorigen Sicherung neu oder geändert sind (gelesene, markierte, verschobene oder bearbeitete Nachrichten gelten als geändert) — unveränderte Daten werden aus der vorigen Sicherung übernommen. Microsoft begrenzt, wie schnell eine App lesen darf; Huawei Cloud Backup wartet, wenn Microsoft darum bittet, und macht weiter, daher kann eine erste Sicherung großer Postfächer Stunden dauern.</p>
 <p>Die Sicherungen eines Mandanten werden in einem eigenen Repository auf dem Speicherziel abgelegt (Ordner <code>m365-&lt;tenant ID&gt;</code>), sodass der herunterladende Agent ersetzt werden kann, ohne neu zu beginnen.</p>
 
 <h2 id="restore">Wiederherstellen</h2>

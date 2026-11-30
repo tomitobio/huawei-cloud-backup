@@ -31,7 +31,7 @@
   <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/SHA256SUMS">SHA256SUMS</a></td><td>Prüfsummen der Images und des ISO</td></tr>
 </table>
 <p>Die Pakete (<code>backupzit-server_X_amd64.deb</code>, <code>backupzit-server-X.x86_64.rpm</code>, Agenten) sind auf der Versionsseite aufgeführt. Die Images sind jeweils etwa 1,5 GB groß. Prüfen Sie einen Download mit <code>sha256sum -c SHA256SUMS --ignore-missing</code> (Linux) oder <code>Get-FileHash file -Algorithm SHA256</code> (Windows).</p>
-<p>Um zu prüfen, dass die Prüfsummen selbst von BackupZit stammen, verifizieren Sie zuerst die Signatur <code>SHA256SUMS.sig</code> mit dem Release-Schlüssel (OpenSSL 3); <code>release-files.sha256</code> und <code>release-files.sha256.sig</code> leisten dasselbe für <code>install.sh</code>, <code>build-winpe.ps1</code> und das Wiederherstellungs-ISO.</p>
+<p>Um zu prüfen, dass die Prüfsummen selbst von Huawei Cloud Backup stammen, verifizieren Sie zuerst die Signatur <code>SHA256SUMS.sig</code> mit dem Release-Schlüssel (OpenSSL 3); <code>release-files.sha256</code> und <code>release-files.sha256.sig</code> leisten dasselbe für <code>install.sh</code>, <code>build-winpe.ps1</code> und das Wiederherstellungs-ISO.</p>
 <pre>printf -- '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA+ad/LUTVtGXwVv4qyca7QgmSErAbXTFmje1iWyFlmGo=\n-----END PUBLIC KEY-----\n' &gt; backupzit-release.pem
 base64 -d SHA256SUMS.sig &gt; SHA256SUMS.sig.bin
 openssl pkeyutl -verify -pubin -inkey backupzit-release.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
@@ -60,7 +60,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <li><b>admin</b> in der Webkonsole (<code>https://&lt;address&gt;:8443</code>) für die tägliche Arbeit. Sein Anfangspasswort wird nach dem ersten Start auf dem Bildschirm des Servers angezeigt; ändern Sie es unter <b>Mein Konto</b>.</li>
   <li><b>bzadmin</b> auf dem Server selbst (sein Bildschirm in der Hypervisor-Konsole oder SSH), Anfangspasswort wird auf dem Bildschirm des Servers angezeigt (seit 0.56 für jede Appliance zufällig; davor <code>backupzit</code>). Sie müssen es bei der ersten Anmeldung ändern; der Benutzer kann <code>sudo</code> verwenden. Root kann sich nicht anmelden.</li>
 </ul>
-<p>Updates von BackupZit und dem Betriebssystem werden aus der Konsole verwaltet (siehe unten). VMware Tools und der QEMU-Gast-Agent sind enthalten, sodass Hypervisoren die Adresse der Appliance anzeigen.</p>
+<p>Updates von Huawei Cloud Backup und dem Betriebssystem werden aus der Konsole verwaltet (siehe unten). VMware Tools und der QEMU-Gast-Agent sind enthalten, sodass Hypervisoren die Adresse der Appliance anzeigen.</p>
 <h3 id="setup-menu">Setup-Menü auf dem Bildschirm des Servers</h3>
 <p>Wenn sich bzadmin am eigenen Bildschirm des Servers anmeldet (nicht über SSH), öffnet sich ein Menü:</p>
 <table>
@@ -81,7 +81,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
 <h2>3. Installationsskript</h2>
 <p>Auf einem vorhandenen Server mit <b>Debian 12+, Ubuntu 22.04+, AlmaLinux oder Rocky Linux 9+</b> (x86-64), als root:</p>
 <pre>curl -fsSL https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh | sudo sh</pre>
-<p>Das Skript installiert PostgreSQL, lädt die neueste Version herunter, <b>prüft ihre Signatur</b> mit dem BackupZit-Versionsschlüssel und die Paketprüfsumme, installiert die Konsole, legt die Datenbank mit einem zufälligen Passwort an, schreibt <code>/etc/backupzit/server.env</code>, schaltet automatische Sicherheitsupdates ein, öffnet Port 8443 in firewalld oder ufw, falls aktiv, startet die Konsole und gibt ihre Adresse und das anfängliche admin-Passwort aus. Optionen (nach <code>sh -s --</code>):</p>
+<p>Das Skript installiert PostgreSQL, lädt die neueste Version herunter, <b>prüft ihre Signatur</b> mit dem Huawei Cloud Backup-Versionsschlüssel und die Paketprüfsumme, installiert die Konsole, legt die Datenbank mit einem zufälligen Passwort an, schreibt <code>/etc/backupzit/server.env</code>, schaltet automatische Sicherheitsupdates ein, öffnet Port 8443 in firewalld oder ufw, falls aktiv, startet die Konsole und gibt ihre Adresse und das anfängliche admin-Passwort aus. Optionen (nach <code>sh -s --</code>):</p>
 <table>
   <tr><th>Option</th><th>Wirkung</th></tr>
   <tr><td><code>--version 0.32.0</code></td><td>diese Version statt der neuesten installieren</td></tr>
@@ -89,7 +89,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <tr><td><code>--hosts backup.example.local,10.0.0.10</code></td><td>Namen und Adressen für das Zertifikat der Konsole (Standard: Adresse und Name des Servers)</td></tr>
   <tr><td><code>--no-auto-updates</code></td><td>automatische Sicherheitsupdates unverändert lassen</td></tr>
 </table>
-<p>Beispiel: <code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>. Ein erneuter Aufruf des Skripts auf einer installierten Konsole aktualisiert BackupZit und behält Konfiguration und Daten. Um das Skript vor dem Ausführen zu lesen, laden Sie es zuerst herunter: <code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>.</p>
+<p>Beispiel: <code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>. Ein erneuter Aufruf des Skripts auf einer installierten Konsole aktualisiert Huawei Cloud Backup und behält Konfiguration und Daten. Um das Skript vor dem Ausführen zu lesen, laden Sie es zuerst herunter: <code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>.</p>
 
 <h2>4. Pakete von Hand</h2>
 <h3>Debian / Ubuntu</h3>
@@ -132,7 +132,7 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
   <li><b>Zertifikat hochladen</b> von Ihrer Firmen-CA oder einer öffentlichen CA, auch ein Wildcard-Zertifikat wie <code>*.example.com</code>. Fügen Sie das Zertifikat (mit seinen Zwischenzertifikaten) und den privaten Schlüssel als PEM ein oder wählen Sie die Dateien. Die Konsole prüft, dass der Schlüssel zum Zertifikat gehört, dass es jetzt gültig ist und den DNS-Namen abdeckt. Ohne internes DNS geben Sie stattdessen die IP-Adresse der Konsole ein und verwenden ein für diese IP-Adresse ausgestelltes Zertifikat (Subject Alternative Name <code>IP:192.168.1.20</code>); geben Sie der Konsole dann eine feste Adresse. Sie erhalten 21 Tage vor Ablauf eine E-Mail.</li>
   <li><b>Let's Encrypt</b>: kostenlose Zertifikate, automatisch 30 Tage vor Ablauf erneuert. Let's Encrypt muss prüfen, dass Sie den Namen kontrollieren, auf eine von zwei Arten:
     <ul>
-      <li><b>DNS-Prüfung über Cloudflare</b>, empfohlen für Konsolen, die nicht aus dem Internet erreichbar sind. BackupZit legt mit einem Cloudflare-API-Token einen temporären TXT-Eintrag an. Gehen Sie in Cloudflare zu My Profile → API Tokens → Create Token, verwenden Sie die Vorlage <i>Edit zone DNS</i> und beschränken Sie es auf Ihre Zone.</li>
+      <li><b>DNS-Prüfung über Cloudflare</b>, empfohlen für Konsolen, die nicht aus dem Internet erreichbar sind. Huawei Cloud Backup legt mit einem Cloudflare-API-Token einen temporären TXT-Eintrag an. Gehen Sie in Cloudflare zu My Profile → API Tokens → Create Token, verwenden Sie die Vorlage <i>Edit zone DNS</i> und beschränken Sie es auf Ihre Zone.</li>
       <li><b>HTTP-Prüfung</b>: Port 80 der Konsole muss unter dem DNS-Namen aus dem Internet erreichbar sein. Das ist für einen Sicherungsserver selten gewünscht.</li>
     </ul>
     Probieren Sie die Einrichtung zuerst mit <i>Das Let's-Encrypt-Testsystem verwenden</i>. Seinen Zertifikaten vertrauen Browser nicht, aber es hat keine Ratenbegrenzungen.</li>
@@ -160,12 +160,12 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
 </table>
 <p>Die Konsole verbindet sich auch selbst mit dem Speicher, damit Sie Dateien in Festplattenabbildern und VM-Sicherungen durchsuchen (und herunterladen) können; sie braucht daher denselben Speicherzugang wie die Agenten.</p>
 
-<h2>BackupZit aktualisieren</h2>
-<p>Standardmäßig bezieht die Konsole Updates aus den offiziellen BackupZit-Versionen auf GitHub (<code>https://github.com/Max-Zit/backupzit/releases</code>). Unter <a href="/settings/updates">Einstellungen → Updates</a> können Sie stattdessen eine andere <b>Update-Quelle</b> eintragen — Ihren eigenen HTTPS-Spiegel oder einen Ordner auf dem Server. Unabhängig von der Quelle muss jede Version eine gültige BackupZit-Signatur tragen. Die Konsole prüft täglich auf neue Versionen und schickt den Administratoren eine E-Mail, wenn eine verfügbar ist. Zum Installieren klicken Sie auf <b>Installieren</b>:</p>
+<h2>Huawei Cloud Backup aktualisieren</h2>
+<p>Standardmäßig bezieht die Konsole Updates aus den offiziellen Huawei Cloud Backup-Versionen auf GitHub (<code>https://github.com/Max-Zit/backupzit/releases</code>). Unter <a href="/settings/updates">Einstellungen → Updates</a> können Sie stattdessen eine andere <b>Update-Quelle</b> eintragen — Ihren eigenen HTTPS-Spiegel oder einen Ordner auf dem Server. Unabhängig von der Quelle muss jede Version eine gültige Huawei Cloud Backup-Signatur tragen. Die Konsole prüft täglich auf neue Versionen und schickt den Administratoren eine E-Mail, wenn eine verfügbar ist. Zum Installieren klicken Sie auf <b>Installieren</b>:</p>
 <p><b>Release-Kandidaten:</b> Jede Version wird zuerst als <i>Pre-Release</i> veröffentlicht und getestet; erst dann wird sie mit denselben Dateien zum offiziellen Release. Die Update-Quelle <code>https://github.com/Max-Zit/backupzit/releases/download/testing</code> enthält immer den neuesten Kandidaten – verwenden Sie sie nur auf einer Testkonsole, da ein Kandidat noch durch einen korrigierten ersetzt werden kann. Konsolen mit der Standardquelle erhalten nur freigegebene Releases.</p>
 <ol>
   <li>Die Konsole prüft die Versionssignatur und die Paketprüfsumme und startet das Update nicht, solange eine Sicherung oder Wiederherstellung läuft; installieren Sie es, wenn diese beendet sind.</li>
-  <li>Ein Systemdienst (<code>backupzit-update</code>, läuft als root) prüft die Signatur erneut mit den in BackupZit eingebauten Versionsschlüsseln. Selbst eine kompromittierte Konsole kann so kein anderes Paket installieren lassen.</li>
+  <li>Ein Systemdienst (<code>backupzit-update</code>, läuft als root) prüft die Signatur erneut mit den in Huawei Cloud Backup eingebauten Versionsschlüsseln. Selbst eine kompromittierte Konsole kann so kein anderes Paket installieren lassen.</li>
   <li>Er sichert die Datenbank (<code>pg_dump</code>), behält das aktuelle Programm, installiert das Paket und startet die Konsole neu.</li>
   <li>Antwortet die neue Version nicht innerhalb von zwei Minuten, werden das vorherige Programm und die Datenbank im vorherigen Zustand automatisch wiederhergestellt. Das Ergebnis mit dem Protokoll des fehlgeschlagenen Starts wird auf der Seite Updates angezeigt, im Audit-Protokoll festgehalten und per E-Mail versendet.</li>
   <li>Nach einem erfolgreichen Update werden auch die Agenten aktualisiert: Jeder installiert die neue Version, wenn er untätig ist. Schalten Sie das auf derselben Seite aus, wenn Sie sie lieber selbst aktualisieren.</li>

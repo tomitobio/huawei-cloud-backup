@@ -20,7 +20,7 @@ import (
 // stateDir is the service's own folder for its working files (updates,
 // object lock dates, leftovers, job commands), which only the service
 // account can change. Windows and macOS keep them next to the configuration
-// (macOS has no /var/lib; "/Library/Application Support/BackupZit" is
+// (macOS has no /var/lib; "/Library/Application Support/Huawei Cloud Backup" is
 // root's own, see protectDir), Linux in /var/lib/backupzit-agent.
 func stateDir() string {
 	if runtime.GOOS == "windows" || runtime.GOOS == "darwin" {

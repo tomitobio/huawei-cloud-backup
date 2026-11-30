@@ -1,8 +1,8 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Prise en main</h1>
-<p class="lead">BackupZit protège les machines Windows, Linux et macOS, les machines virtuelles Proxmox VE, Hyper-V et VMware ESXi, les bases de données (SQL Server, PostgreSQL, MySQL/MariaDB), les partages NAS et Microsoft 365 — fichiers, disques entiers, systèmes entiers et boîtes aux lettres — depuis une console web qui tourne sur votre propre réseau.</p>
+<p class="lead">Huawei Cloud Backup protège les machines Windows, Linux et macOS, les machines virtuelles Proxmox VE, Hyper-V et VMware ESXi, les bases de données (SQL Server, PostgreSQL, MySQL/MariaDB), les partages NAS et Microsoft 365 — fichiers, disques entiers, systèmes entiers et boîtes aux lettres — depuis une console web qui tourne sur votre propre réseau.</p>
 
-<h2>Ce que BackupZit protège</h2>
+<h2>Ce que Huawei Cloud Backup protège</h2>
 <table>
   <tr><th>Quoi</th><th>Comment</th><th>Restauration</th></tr>
   <tr><td>Fichiers et dossiers (Windows, Linux, macOS)</td><td>Agent sur la machine ; fichiers ouverts sous Windows via VSS, sur un Mac via un instantané local APFS. <a href="/docs/jobs">Tâches de sauvegarde</a>, <a href="/docs/macos">Agents macOS</a></td><td>Sauvegarde entière ou dossiers individuels, vers n'importe quel agent, à l'emplacement d'origine ou dans un autre dossier. <a href="/docs/restore">Restauration</a></td></tr>
@@ -16,11 +16,11 @@
   <tr><td>Microsoft 365</td><td>N'importe quel agent ayant accès à Internet lit les e-mails, calendriers et contacts Exchange Online, OneDrive et SharePoint via Microsoft Graph avec des droits en lecture seule ; rien n'est installé dans le tenant. <a href="/docs/m365">Microsoft 365</a></td><td>Parcourir et télécharger les messages (.eml) et fichiers, ou les restaurer dans un dossier sur un agent.</td></tr>
 </table>
 
-<h2>Comment fonctionne BackupZit</h2>
+<h2>Comment fonctionne Huawei Cloud Backup</h2>
 <ul>
   <li><b>Console de gestion</b> (cette application web) — tourne sur un serveur Linux de votre réseau. Elle stocke la configuration, planifie les tâches, collecte les résultats et affiche les rapports. Elle n'a jamais besoin d'être joignable depuis Internet.</li>
   <li><b>Agents</b> — un petit service sur chaque machine protégée (MSI Windows, deb/rpm Linux, pkg macOS) et sur les hôtes Proxmox et Hyper-V ; les hôtes VMware ESXi sont atteints via un agent servant de proxy. Les agents contactent la console en HTTPS, reçoivent les tâches et envoient les données de sauvegarde <i>directement</i> au stockage. Sous Windows, l'agent affiche son état à côté de l'horloge, sur un Mac dans la barre des menus.</li>
-  <li><b>Cibles de stockage</b> — là où les sauvegardes sont conservées : SFTP, stockage objet compatible S3 (AWS, Wasabi, Backblaze B2, MinIO, Google Cloud…), Azure Blob Storage, un partage SMB/NAS, des disques USB en rotation, un disque local ou monté, ou un dépôt renforcé BackupZit.</li>
+  <li><b>Cibles de stockage</b> — là où les sauvegardes sont conservées : SFTP, stockage objet compatible S3 (AWS, Wasabi, Backblaze B2, MinIO, Google Cloud…), Azure Blob Storage, un partage SMB/NAS, des disques USB en rotation, un disque local ou monté, ou un dépôt renforcé Huawei Cloud Backup.</li>
 </ul>
 <div class="callout tip"><p>Les données de sauvegarde ne passent jamais par la console. La console ne fait que coordonner ; une petite machine virtuelle lui suffit.</p></div>
 
@@ -50,7 +50,7 @@
   <tr><td><a href="/recovery">Supports de récupération</a></td><td>ISO de récupération (Windows pour les images disque, Linux pour les systèmes Linux) et codes de récupération pour les restaurations bare metal.</td></tr>
   <tr><td><a href="/approvals">Approbations</a></td><td>Affichée quand l'approbation à quatre yeux est active : modifications qui attendent un second utilisateur. Voir <a href="/docs/users">Utilisateurs, rôles et LDAP</a>.</td></tr>
   <tr><td><a href="/users">Utilisateurs</a></td><td>Comptes, rôles, jetons API de tous les utilisateurs, journal d'audit.</td></tr>
-  <tr><td><a href="/settings/email">Paramètres</a></td><td>Notifications par e-mail ; Slack, Teams et webhooks ; sessions de connexion, politique à deux facteurs, protection contre la force brute, approbation à quatre yeux et secrets enregistrés ; tests de restauration ; le certificat HTTPS pour les navigateurs ; sur l'appliance son réseau (adresse, nom du serveur, SSH — voir <a href="/docs/install#setup-menu">Installation</a>) ; mises à jour de BackupZit et du système d'exploitation ; sauvegarde de la console elle-même ; LDAP / Active Directory ; authentification unique avec SAML ou OpenID Connect ; diagnostic : le journal de la console et un zip pour les demandes de support.</td></tr>
+  <tr><td><a href="/settings/email">Paramètres</a></td><td>Notifications par e-mail ; Slack, Teams et webhooks ; sessions de connexion, politique à deux facteurs, protection contre la force brute, approbation à quatre yeux et secrets enregistrés ; tests de restauration ; le certificat HTTPS pour les navigateurs ; sur l'appliance son réseau (adresse, nom du serveur, SSH — voir <a href="/docs/install#setup-menu">Installation</a>) ; mises à jour de Huawei Cloud Backup et du système d'exploitation ; sauvegarde de la console elle-même ; LDAP / Active Directory ; authentification unique avec SAML ou OpenID Connect ; diagnostic : le journal de la console et un zip pour les demandes de support.</td></tr>
   <tr><td><a href="/account">Mon compte</a> (votre nom, en haut à droite)</td><td>Votre profil et votre rôle, mot de passe, authentification à deux facteurs, jetons API.</td></tr>
   <tr><td><a href="/docs">Documentation</a></td><td>Ce guide.</td></tr>
 </table>
@@ -68,7 +68,7 @@
 <p>Les sauvegardes Microsoft 365 sont conservées par tenant (<code>m365-&lt;tenant&gt;</code>) et les sauvegardes VMware ESXi par hôte, si bien que l'agent qui les lit peut être remplacé sans tout recommencer.</p>
 <h3>Rétention</h3>
 <p>Chaque tâche conserve un certain nombre de sauvegardes récentes, quotidiennes, hebdomadaires et mensuelles. Les instantanés plus anciens sont supprimés après chaque exécution et l'espace qu'ils occupaient est libéré.</p>
-<h3>Ce que BackupZit vérifie pour vous</h3>
+<h3>Ce que Huawei Cloud Backup vérifie pour vous</h3>
 <ul>
   <li><b>Tests de restauration</b> — la sauvegarde la plus récente de chaque tâche est partiellement restaurée et vérifiée chaque semaine (<a href="/docs/restore">Restauration</a>).</li>
   <li><b>Détection des rançongiciels</b> — les sauvegardes inhabituelles (modifications massives, données chiffrées, suppression massive, sauts soudains du volume de données) sont signalées et la rétention est suspendue (<a href="/docs/ransomware">Protection contre les rançongiciels</a>).</li>
@@ -78,6 +78,6 @@
 </ul>
 
 <h2>Licence et support</h2>
-<p>BackupZit est un logiciel libre sous la <b>GNU Affero General Public License v3</b> : vous pouvez l'installer et l'utiliser gratuitement, sur un nombre quelconque de machines. Un support commercial est proposé par MaxZit. BackupZit inclut des composants open source sous leurs propres licences (MIT, BSD, Apache 2.0, ISC, MPL 2.0, zlib) ; leurs textes sont installés avec chaque paquet sous <code>THIRD_PARTY_LICENSES.txt</code> (<code>/usr/share/doc/backupzit-*/</code> sous Linux, le dossier du programme de l'agent sous Windows).</p>
+<p>Huawei Cloud Backup est un logiciel libre sous la <b>GNU Affero General Public License v3</b> : vous pouvez l'installer et l'utiliser gratuitement, sur un nombre quelconque de machines. Un support commercial est proposé par Huawei Cloud Backup. Huawei Cloud Backup inclut des composants open source sous leurs propres licences (MIT, BSD, Apache 2.0, ISC, MPL 2.0, zlib) ; leurs textes sont installés avec chaque paquet sous <code>THIRD_PARTY_LICENSES.txt</code> (<code>/usr/share/doc/backupzit-*/</code> sous Linux, le dossier du programme de l'agent sous Windows).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

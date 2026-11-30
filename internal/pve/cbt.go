@@ -201,7 +201,7 @@ func startTracking(ctx context.Context, vmid int, keys []string, log func(string
 	return t, nil
 }
 
-// bitmapTime is when a BackupZit bitmap was created (zero if unknown).
+// bitmapTime is when a Huawei Cloud Backup bitmap was created (zero if unknown).
 func bitmapTime(name string) time.Time {
 	s, _, _ := strings.Cut(strings.TrimPrefix(name, bitmapPrefix), "-")
 	n, err := strconv.ParseInt(s, 10, 64)

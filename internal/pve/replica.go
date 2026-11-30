@@ -42,7 +42,9 @@ type ReplicaResult struct {
 	Notes       []string `json:"notes,omitempty"`
 }
 
-func replicaMarker(vmid int) string { return fmt.Sprintf("BackupZit replica of guest %d", vmid) }
+func replicaMarker(vmid int) string {
+	return fmt.Sprintf("Huawei Cloud Backup replica of guest %d", vmid)
+}
 
 // Replicate creates or updates the replica of guest opts.VMID from sn.
 func Replicate(ctx context.Context, r *repo.Repository, sn *repo.Snapshot, opts ReplicaOptions) (*ReplicaResult, error) {
@@ -122,7 +124,7 @@ func Replicate(ctx context.Context, r *repo.Repository, sn *repo.Snapshot, opts 
 	}
 	conf := string(b)
 	if !strings.Contains(conf, replicaMarker(g.VMID)) {
-		return nil, fmt.Errorf("guest %d is not the BackupZit replica of guest %d; it is left alone", existing.VMID, g.VMID)
+		return nil, fmt.Errorf("guest %d is not the Huawei Cloud Backup replica of guest %d; it is left alone", existing.VMID, g.VMID)
 	}
 	if strings.Contains(conf, "\n[") || strings.HasPrefix(conf, "[") {
 		return nil, fmt.Errorf("replica %d has snapshots; delete them so that it can be updated", existing.VMID)
@@ -291,22 +293,22 @@ func StartReplica(ctx context.Context, replicaVMID, vmid int) error {
 // when it was written. A started replica loses it (StartReplica), and so
 // does one while an update writes its disks (Replicate), so the next update
 // compares every block instead of only the changed ones.
-var stateToken = regexp.MustCompile(` ?\[BackupZit state [0-9a-f]+ [0-9]+\]`)
+var stateToken = regexp.MustCompile(` ?\[Huawei Cloud Backup state [0-9a-f]+ [0-9]+\]`)
 
 func replicaState(snapshotID string, at time.Time) string {
-	return fmt.Sprintf("[BackupZit state %s %d]", snapshotID, at.Unix())
+	return fmt.Sprintf("[Huawei Cloud Backup state %s %d]", snapshotID, at.Unix())
 }
 
 // replicaDiverged tells why a replica's disks may no longer hold the backup
 // prevID ("" when they do): the state token is missing (started through
-// BackupZit, an update cut short, or written by an older version) or names
+// Huawei Cloud Backup, an update cut short, or written by an older version) or names
 // another backup, or Proxmox VE started the guest since (for example in its
 // web interface), or its task log cannot tell.
 func replicaDiverged(ctx context.Context, conf, prevID, typ string, vmid int) string {
 	var id string
 	var at int64
 	if m := stateToken.FindString(conf); m != "" {
-		_, _ = fmt.Sscanf(strings.TrimSpace(m), "[BackupZit state %s %d]", &id, &at)
+		_, _ = fmt.Sscanf(strings.TrimSpace(m), "[Huawei Cloud Backup state %s %d]", &id, &at)
 	}
 	if id != prevID || at == 0 {
 		return "the replica may have been started since its last update"

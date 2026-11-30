@@ -1,6 +1,6 @@
 # Linux ECS backup
 
-> Phase 4. The engine and agent paths are inherited from BackupZit and are now
+> Phase 4. The engine and agent paths are inherited from the upstream project and are now
 > proven end-to-end against Huawei OBS by an automated test. Features below are
 > marked **implemented** only when built and tested; items requiring a real ECS
 > are marked **to validate**.

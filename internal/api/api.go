@@ -189,7 +189,7 @@ const (
 	KindRepoScan = "repo-scan"
 	// KindLeftoverCleanup removes what earlier backups left on a hypervisor:
 	// the agent's ledger (Proxmox VE, Hyper-V; VMware with Run.VMware) and the
-	// BackupZit snapshots in Run.Cleanup (agents 0.56+).
+	// Huawei Cloud Backup snapshots in Run.Cleanup (agents 0.56+).
 	KindLeftoverCleanup = "leftover-cleanup"
 	// KindVMwareProbe connects to the VMware host of Run.VMware through the
 	// proxy agent and returns what the console needs of it (Details:
@@ -323,7 +323,7 @@ type Run struct {
 	// agent acts as proxy). Nil for Proxmox and Hyper-V, where the agent
 	// runs on the hypervisor itself.
 	VMware *VMwareHost `json:"vmware,omitempty"`
-	// Cleanup: BackupZit snapshots a clean-up run removes (found by the
+	// Cleanup: Huawei Cloud Backup snapshots a clean-up run removes (found by the
 	// console in the VMware inventory).
 	Cleanup []leftover.Item `json:"cleanup,omitempty"`
 	// VM restore.

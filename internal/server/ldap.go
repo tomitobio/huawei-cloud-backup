@@ -48,7 +48,7 @@ const (
 	ldapUserFilter = "(&(objectClass=inetOrgPerson)(uid={username}))"
 )
 
-var errNoRole = errors.New("your directory account is not in any BackupZit group")
+var errNoRole = errors.New("your directory account is not in any Huawei Cloud Backup group")
 
 func (l LDAPSettings) Validate() error {
 	if !l.Enabled {

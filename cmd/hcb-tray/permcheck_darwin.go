@@ -43,7 +43,7 @@ func checkLoginItem(ctx context.Context) permState {
 // pasted into the script) with the two answers; an unanswered dialog closes
 // after 15 minutes.
 const dialogScript = `on run argv
-display dialog (item 1 of argv) with title "BackupZit" buttons {"Later", "` + dialogButtonOpen + `"} default button "` + dialogButtonOpen + `" with icon caution giving up after 900
+display dialog (item 1 of argv) with title "Huawei Cloud Backup" buttons {"Later", "` + dialogButtonOpen + `"} default button "` + dialogButtonOpen + `" with icon caution giving up after 900
 end run`
 
 // showDialog shows a native dialog and reports whether the user chose to
@@ -80,7 +80,7 @@ func appDir() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return filepath.Join(d, "BackupZit"), nil
+	return filepath.Join(d, "Huawei Cloud Backup"), nil
 }
 
 // guideFile holds the assistant's memory (guideMemory).
@@ -131,7 +131,7 @@ func lockInstance() (*os.File, error) {
 	if err != nil {
 		return nil, err
 	}
-	d = filepath.Join(d, "BackupZit")
+	d = filepath.Join(d, "Huawei Cloud Backup")
 	if err := os.MkdirAll(d, 0o700); err != nil {
 		return nil, err
 	}

@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Máquinas virtuales de Proxmox VE</h1>
-<p class="lead">BackupZit copia máquinas virtuales (QEMU) y contenedores (LXC) de Proxmox VE sin instalar nada dentro de los invitados. El agente se ejecuta en el host Proxmox, toma una instantánea de cada invitado, lee sus discos y los guarda deduplicados en cualquier destino de almacenamiento. Los discos de las VM se guardan como imágenes de disco; los contenedores en ZFS se copian archivo por archivo (vea <a href="#lxc-zfs">Contenedores (LXC) en ZFS</a>).</p>
+<p class="lead">Huawei Cloud Backup copia máquinas virtuales (QEMU) y contenedores (LXC) de Proxmox VE sin instalar nada dentro de los invitados. El agente se ejecuta en el host Proxmox, toma una instantánea de cada invitado, lee sus discos y los guarda deduplicados en cualquier destino de almacenamiento. Los discos de las VM se guardan como imágenes de disco; los contenedores en ZFS se copian archivo por archivo (vea <a href="#lxc-zfs">Contenedores (LXC) en ZFS</a>).</p>
 
 <h2>Configuración</h2>
 <ol>
@@ -11,7 +11,7 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>En menos de un minuto el nodo aparece en la página Agentes con la etiqueta <b>Proxmox VE · N guests</b>.</li>
   <li>En <a href="/jobs">Trabajos de copia</a> seleccione ese agente y elija <b>Máquinas virtuales (Proxmox VE, Hyper-V, VMware)</b>. Luego elija <b>Todas las VM (y contenedores) del host</b> (los invitados creados más tarde se incluyen automáticamente) o marque algunos.</li>
 </ol>
-<p id="pve-except">Para dejar fuera invitados concretos, p. ej., la VM de la consola de BackupZit, elija <b>Todas las VM (y contenedores) del host excepto las marcadas</b> y márquelos.</p>
+<p id="pve-except">Para dejar fuera invitados concretos, p. ej., la VM de la consola de Huawei Cloud Backup, elija <b>Todas las VM (y contenedores) del host excepto las marcadas</b> y márquelos.</p>
 <p>El agente usa las herramientas propias del nodo (<code>qm</code>, <code>pct</code>, <code>pvesm</code>, LVM, ZFS, Ceph); en la consola no se guarda ningún token de API ni contraseña.</p>
 
 <h2>Cómo se copia un invitado</h2>
@@ -39,12 +39,12 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>Los invitados con los que está trabajando una copia o restauración del agente, y aquellos para los que Proxmox VE ejecuta una tarea (una copia vzdump, una migración), no se tocan.</li>
   <li>Un bloqueo de instantánea (<code>lock: snapshot</code>) que dejó una creación interrumpida se elimina junto con la instantánea; antes se desasignan (unmap) los dispositivos Ceph RBD de la instantánea.</li>
   <li>También se eliminan las instantáneas <code>backupzit_…</code> de más de un día de las que el agente no tiene registro (por ejemplo, de versiones anteriores). Sus propias instantáneas nunca se tocan.</li>
-  <li>Un bloqueo de copia solo se elimina cuando el registro muestra que lo estableció BackupZit. Uno que no estableció se notifica junto con el comando que lo elimina (<code>qm unlock</code>, <code>pct unlock</code>), porque vzdump usa el mismo bloqueo.</li>
+  <li>Un bloqueo de copia solo se elimina cuando el registro muestra que lo estableció Huawei Cloud Backup. Uno que no estableció se notifica junto con el comando que lo elimina (<code>qm unlock</code>, <code>pct unlock</code>), porque vzdump usa el mismo bloqueo.</li>
   <li>Lo que no se puede eliminar aparece en el panel, en <i>Requiere atención</i>, con <b>Quitar ahora</b>, y se notifica una vez.</li>
 </ul>
 
 <h3 id="lxc-zfs">Contenedores (LXC) en ZFS</h3>
-<p>En un almacenamiento ZFS, Proxmox guarda los volúmenes de un contenedor (LXC) como datasets (<code>subvol-&lt;ID&gt;-disk-N</code>): sistemas de archivos, no discos virtuales como los zvols de una VM (QEMU). Por eso BackupZit copia estos contenedores archivo por archivo:</p>
+<p>En un almacenamiento ZFS, Proxmox guarda los volúmenes de un contenedor (LXC) como datasets (<code>subvol-&lt;ID&gt;-disk-N</code>): sistemas de archivos, no discos virtuales como los zvols de una VM (QEMU). Por eso Huawei Cloud Backup copia estos contenedores archivo por archivo:</p>
 <ul>
   <li>El snapshot temporal es el mismo; el agente lee los archivos del snapshot ZFS de cada subvolumen (<code>.zfs/snapshot</code>, también si está oculto) mientras el contenedor sigue en marcha.</li>
   <li>Se conservan propietarios (también los ID desplazados de los contenedores sin privilegios), permisos, fechas, atributos extendidos y ACL, enlaces duros y simbólicos y archivos de dispositivo. Los sockets se omiten, como con vzdump; los servicios del contenedor los vuelven a crear.</li>
@@ -57,7 +57,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Abra una ejecución de copia de VM (desde la página del trabajo o <a href="/runs">Actividad</a>) y use <b>Restaurar una VM o un contenedor</b>:</p>
 <ul>
   <li><b>Invitado</b>: uno de los invitados de esa copia.</li>
-  <li><b>Restaurar en el nodo de Proxmox</b>: cualquier nodo con el agente BackupZit, también un nodo de otro clúster.</li>
+  <li><b>Restaurar en el nodo de Proxmox</b>: cualquier nodo con el agente Huawei Cloud Backup, también un nodo de otro clúster.</li>
   <li><b>Como nuevo invitado con el siguiente ID libre</b> (por defecto) o <b>con el ID …</b>: el original sigue funcionando. Como existen ambos, las tarjetas de red de la copia reciben direcciones MAC nuevas.</li>
   <li><b>Con su ID original</b>: después de borrar el invitado. Si aún existe, marque <b>detenerlo y eliminarlo</b> para sustituirlo por la copia. Desde la 0.59 el invitado existente sigue funcionando mientras se escriben los discos de la copia, y solo se detiene y se elimina con sus discos cuando todos están restaurados: si la restauración falla antes (almacenamiento lleno, faltan datos), el invitado queda como estaba y los discos nuevos se eliminan. Para ello hace falta espacio para ambos durante un tiempo; con <b>Eliminarlo antes de escribir los discos</b> el invitado se elimina primero, como antes de la 0.59 (los agentes anteriores a la 0.59 siempre lo hacen así). Antes de escribir, la restauración comprueba que el almacenamiento tenga espacio para los discos nuevos y siga con un 5 % (al menos 1 GiB) libre, para que un pool thin no se llene; si no, se detiene con un mensaje y el invitado no cambia.</li>
   <li><b>Nombre</b> y <b>Almacenamiento para los discos</b>: p. ej., restaurar en un almacenamiento distinto del original.</li>
@@ -75,7 +75,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Mientras una VM se ejecuta desde una copia, la retención nunca elimina esa copia. La VM es tan rápida como permita el almacenamiento de copias: lo mejor es un repositorio en un disco local o un recurso de red rápido; las lecturas por SFTP o S3 desde lejos la ralentizan hasta que se finaliza. La recuperación instantánea es para VM (no contenedores) y crea una VM nueva; para restaurar en el sitio use una restauración normal. El disco EFI no se puede mover mientras la VM funciona; se queda entonces en <code>backupzit-instant</code> (vea el mensaje de la ejecución) y puede moverse tras apagar la VM: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
 
 <h2>Replicación</h2>
-<p>Para invitados que deben volver en minutos, un trabajo de VM puede mantener <b>réplicas</b>: en <b>Avanzado</b> del formulario del trabajo marque <b>Mantener réplicas de las VM</b> y elija el nodo (cualquier nodo con el agente BackupZit, también en otro clúster) y el almacenamiento. Tras cada copia, el agente de ese nodo actualiza una <b>copia detenida</b> de cada invitado del trabajo:</p>
+<p>Para invitados que deben volver en minutos, un trabajo de VM puede mantener <b>réplicas</b>: en <b>Avanzado</b> del formulario del trabajo marque <b>Mantener réplicas de las VM</b> y elija el nodo (cualquier nodo con el agente Huawei Cloud Backup, también en otro clúster) y el almacenamiento. Tras cada copia, el agente de ese nodo actualiza una <b>copia detenida</b> de cada invitado del trabajo:</p>
 <ul>
   <li>La primera vez, la réplica se restaura como un invitado nuevo (siguiente ID libre, nombre <i>original-replica</i>, direcciones MAC nuevas, nunca se inicia con el nodo).</li>
   <li>Después solo se escriben los bloques que cambiaron desde la copia que contiene la réplica: normalmente unos segundos por copia.</li>
@@ -102,7 +102,7 @@ backupzit-agent pve instant-discard --vmid 101</pre>
 <p>En la tabla de invitados de una ejecución de copia de VM, haga clic en <b>Examinar archivos</b>. La consola lee el disco directamente de la copia —no se restaura nada antes— y muestra sus particiones y volúmenes lógicos LVM; se pueden examinar NTFS (Windows), ext2/3/4 y XFS (Linux), también dentro de LVM. Marque archivos y carpetas y:</p>
 <ul>
   <li><b>Descargar</b>: un archivo tal cual, varios archivos o carpetas como archivo ZIP, directamente en el navegador;</li>
-  <li><b>Restaurar en el agente</b>: copiarlos a una carpeta de cualquier agente, p. ej., de vuelta a la VM (si ejecuta el agente BackupZit) o a un servidor de archivos.</li>
+  <li><b>Restaurar en el agente</b>: copiarlos a una carpeta de cualquier agente, p. ej., de vuelta a la VM (si ejecuta el agente Huawei Cloud Backup) o a un servidor de archivos.</li>
 </ul>
 <p>En la línea de comandos: <code>backupzit-agent pve ls --vmid 100 latest /etc</code> y <code>backupzit-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> selecciona una partición o volumen lógico (<code>pve ls</code> sin ruta los muestra). Examinar en la consola requiere que la copia esté en almacenamiento de red (SFTP, S3, SMB, Azure, repositorio reforzado).</p>
 <p>En los contenedores (LXC) en ZFS, <b>Examinar archivos</b> abre directamente sus archivos, como los de una copia de archivos; las carpetas <code>rootfs</code>, <code>mp0</code>, <code>mp1</code>… son los volúmenes del contenedor. Los archivos restaurados en un agente conservan sus propietarios y permisos. Se restauran en una carpeta, no en la ubicación original: las rutas de la copia son las de dentro del contenedor, no las del host. Un enlace simbólico solo se sigue dentro de su volumen. Las réplicas de contenedores copiados archivo por archivo aún no son compatibles; restáurelos en su lugar.</p>

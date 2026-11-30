@@ -11,7 +11,7 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-var errVMBusy = errors.New("another BackupZit operation is using this Hyper-V VM")
+var errVMBusy = errors.New("another Huawei Cloud Backup operation is using this Hyper-V VM")
 
 // lockVM serializes cooperating processes on this host, across Windows
 // sessions. A Windows mutex is owned by an OS thread: callers must release it
@@ -24,7 +24,7 @@ func lockVM(ctx context.Context, id string, wait bool) (func(), error) {
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	name, err := windows.UTF16PtrFromString(`Global\BackupZit.HyperV.` + strings.ToLower(id))
+	name, err := windows.UTF16PtrFromString(`Global\Huawei Cloud Backup.HyperV.` + strings.ToLower(id))
 	if err != nil {
 		return nil, err
 	}

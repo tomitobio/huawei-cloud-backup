@@ -64,7 +64,7 @@ func CreateSystemVM(ctx context.Context, o SystemVMOptions) (int, string, error)
 	args := []string{"create", strconv.Itoa(o.VMID), "--name", o.Name, "--memory", strconv.Itoa(o.Memory), "--cores", strconv.Itoa(o.Cores),
 		"--ostype", ostype, "--scsihw", "virtio-scsi-single", "--net0", "virtio,bridge=" + o.Bridge,
 		"--scsi0", fmt.Sprintf("%s:%d", o.Storage, gib), "--boot", "order=scsi0", "--agent", "enabled=1",
-		"--description", "Restored by BackupZit"}
+		"--description", "Restored by Huawei Cloud Backup"}
 	if o.UEFI {
 		args = append(args, "--bios", "ovmf", "--machine", "q35", "--efidisk0", o.Storage+":1,efitype=4m,pre-enrolled-keys=0")
 	}

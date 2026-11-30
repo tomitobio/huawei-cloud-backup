@@ -6,7 +6,7 @@
 
 ## 1. Executive summary
 
-The foundation is sound: a clean fork of BackupZit (AGPLv3) that keeps the
+The foundation is sound: a clean fork of the upstream project (AGPLv3) that keeps the
 proven control-plane/data-plane architecture and adds a first-class Huawei OBS
 storage provider. The OBS addressing defect that made the original S3 backend
 fail against OBS ("Virtual host domain is required…") is fixed and covered by

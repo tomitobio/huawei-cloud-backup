@@ -86,7 +86,7 @@ func TestChatNotifications(t *testing.T) {
 	if !strings.Contains(slack.Text, "FAILED") || !strings.Contains(slack.Text, "disk &lt;full&gt;") || !strings.Contains(slack.Text, "<https://backup.example/runs/") {
 		t.Errorf("slack: %v", bodies["/slack"])
 	}
-	if len(bodies["/teams"]) != 1 || !strings.Contains(bodies["/teams"][0], "AdaptiveCard") || !strings.Contains(bodies["/teams"][0], "Open in BackupZit") {
+	if len(bodies["/teams"]) != 1 || !strings.Contains(bodies["/teams"][0], "AdaptiveCard") || !strings.Contains(bodies["/teams"][0], "Open in Huawei Cloud Backup") {
 		t.Errorf("teams: %v", bodies["/teams"])
 	}
 	if len(bodies["/hook"]) != 1 {
@@ -100,7 +100,7 @@ func TestChatNotifications(t *testing.T) {
 	}
 	m := hmac.New(sha256.New, []byte("s3cret"))
 	m.Write([]byte(bodies["/hook"][0]))
-	if sig := got["/hook"][0].Get("X-BackupZit-Signature"); sig != "sha256="+hex.EncodeToString(m.Sum(nil)) {
+	if sig := got["/hook"][0].Get("X-Huawei Cloud Backup-Signature"); sig != "sha256="+hex.EncodeToString(m.Sum(nil)) {
 		t.Errorf("signature %q", sig)
 	}
 	if len(bodies["/broken"]) != 1 {
@@ -122,7 +122,7 @@ func TestChatNotifications(t *testing.T) {
 	e.store.FinishRun(ctx, agents[0].ID, runID, api.RunResult{Status: api.StatusFailed, Message: "disk full"})
 	n.Pass(ctx, time.Date(2026, 10, 2, 11, 0, 0, 0, time.Local))
 	mu.Lock()
-	if len(bodies["/teams"]) != 2 || !strings.Contains(bodies["/teams"][1], "Otvori u BackupZit-u") || !strings.Contains(bodies["/teams"][1], `\"docs\" na `) {
+	if len(bodies["/teams"]) != 2 || !strings.Contains(bodies["/teams"][1], "Otvori u Huawei Cloud Backup-u") || !strings.Contains(bodies["/teams"][1], `\"docs\" na `) {
 		t.Errorf("teams in Serbian: %v", bodies["/teams"][1:])
 	}
 	mu.Unlock()

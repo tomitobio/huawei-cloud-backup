@@ -9,7 +9,7 @@
   <li>Cada sistema de arquivos local (ext2/3/4, xfs, vfat), também sobre LVM, arquivo por arquivo com donos, permissões, bits setuid, ACLs, atributos estendidos (rótulos SELinux, capabilities de arquivo), links físicos e arquivos de dispositivo. Cada sistema de arquivos é copiado separadamente; compartilhamentos de rede e sistemas de arquivos virtuais (<code>/proc</code>, <code>/sys</code>, <code>/run</code>) são ignorados.</li>
   <li>O layout dos discos: tabelas de partição GPT ou MBR com seus IDs, grupos de volumes LVM (<code>vgcfgbackup</code>), UUIDs, rótulos e recursos dos sistemas de arquivos, e o código de boot (MBR e a partição de boot BIOS do GRUB).</li>
 </ul>
-<p>Assim como o Relax-and-Recover, o BackupZit não copia o disco em uso bloco a bloco: o Linux não tem snapshot embutido de um disco em funcionamento, então uma cópia bruta seria inconsistente. Cada arquivo é lido inteiro, e o layout torna o disco restaurado inicializável de novo. Bancos de dados devem ser exportados antes do backup ou copiados com suas próprias ferramentas.</p>
+<p>Assim como o Relax-and-Recover, o Huawei Cloud Backup não copia o disco em uso bloco a bloco: o Linux não tem snapshot embutido de um disco em funcionamento, então uma cópia bruta seria inconsistente. Cada arquivo é lido inteiro, e o layout torna o disco restaurado inicializável de novo. Bancos de dados devem ser exportados antes do backup ou copiados com suas próprias ferramentas.</p>
 <p>Arquivos e pastas avulsos são restaurados de um backup de sistema como de qualquer backup de arquivos (<b>Restaurar arquivos deste backup</b> na página da execução).</p>
 <h3>Ainda não suportado</h3>
 <p>Discos criptografados (LUKS), RAID por software (mdadm) e btrfs: a tarefa informa isso claramente em vez de criar um backup incompleto. Sistemas espalhados por vários discos são copiados, mas a restauração do sistema inteiro recria um único disco (na linha de comando ele é escolhido com <code>--disk</code>); discos MBR com partições lógicas não podem ser restaurados por inteiro. O campo <b>Excluir</b> da tarefa deixa caminhos de fora, como <code>--exclude</code> na linha de comando.</p>
@@ -17,10 +17,10 @@
 <h2>Restaurar o sistema inteiro</h2>
 <p>Abra a execução do backup do sistema (página da tarefa ou <a href="/runs">Atividade</a>) e use <b>Restaurar o sistema inteiro</b>:</p>
 <h3>Como nova VM do Proxmox</h3>
-<p>Escolha o nó Proxmox (o agente BackupZit dele faz o trabalho), o armazenamento, o ID da VM, o nome, a memória (padrão 2048 MiB), os núcleos (padrão 2) e a bridge de rede (padrão <code>vmbr0</code>). O BackupZit cria a VM com o mesmo firmware do original (UEFI/OVMF ou BIOS), um disco e uma placa de rede VirtIO SCSI, recria o disco, restaura todos os arquivos e pode iniciar a VM. Como a VM é uma cópia que pode rodar ao lado do original:</p>
+<p>Escolha o nó Proxmox (o agente Huawei Cloud Backup dele faz o trabalho), o armazenamento, o ID da VM, o nome, a memória (padrão 2048 MiB), os núcleos (padrão 2) e a bridge de rede (padrão <code>vmbr0</code>). O Huawei Cloud Backup cria a VM com o mesmo firmware do original (UEFI/OVMF ou BIOS), um disco e uma placa de rede VirtIO SCSI, recria o disco, restaura todos os arquivos e pode iniciar a VM. Como a VM é uma cópia que pode rodar ao lado do original:</p>
 <ul>
   <li>configurações de rede vinculadas aos endereços MAC antigos (comuns em imagens de nuvem: netplan <code>match: macaddress</code>) são alteradas para valer para qualquer interface cabeada,</li>
-  <li>o agente BackupZit dentro da cópia tem o registro cancelado, para não se apresentar como a máquina original.</li>
+  <li>o agente Huawei Cloud Backup dentro da cópia tem o registro cancelado, para não se apresentar como a máquina original.</li>
   <li>a VM recebe o tipo de CPU <code>x86-64-v2-AES</code>, de que o RHEL 9 e os seus clones (Rocky, Alma) precisam para arrancar (nas versões do Proxmox VE sem ele, o tipo predefinido);</li>
   <li>um sistema com SELinux ativo (RHEL, Rocky, Alma, Fedora) volta a etiquetar os seus ficheiros no primeiro arranque e reinicia uma vez.</li>
 </ul>

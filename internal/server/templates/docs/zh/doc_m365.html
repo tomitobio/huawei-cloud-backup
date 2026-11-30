@@ -1,16 +1,16 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Microsoft 365：Exchange Online、OneDrive 和 SharePoint</h1>
-<p class="lead">BackupZit 通过 Microsoft Graph 备份 Microsoft 365 租户的邮箱（Exchange Online）、日历、联系人、OneDrive 和 SharePoint 网站。它只读取数据：不会更改或删除租户中的任何内容。任何能访问互联网的代理都可以下载数据 —— 例如控制台机器上的代理 —— 并像所有备份一样存储：重复数据删除、加密，并支持保留策略、复制作业和还原测试。</p>
+<p class="lead">Huawei Cloud Backup 通过 Microsoft Graph 备份 Microsoft 365 租户的邮箱（Exchange Online）、日历、联系人、OneDrive 和 SharePoint 网站。它只读取数据：不会更改或删除租户中的任何内容。任何能访问互联网的代理都可以下载数据 —— 例如控制台机器上的代理 —— 并像所有备份一样存储：重复数据删除、加密，并支持保留策略、复制作业和还原测试。</p>
 
 <h2 id="app">1. 在 Microsoft Entra ID 中注册应用</h2>
 <p>每个租户一次，以全局管理员身份在 <a href="https://entra.microsoft.com" rel="noopener">Microsoft Entra 管理中心</a> 中操作：</p>
 <ol>
-  <li><b>App registrations → New registration</b>：名称例如 <i>BackupZit</i>，选择 <i>Accounts in this organizational directory only</i>，不填重定向 URI。记下概览页上的 <b>Application (client) ID</b> 和 <b>Directory (tenant) ID</b>。</li>
+  <li><b>App registrations → New registration</b>：名称例如 <i>Huawei Cloud Backup</i>，选择 <i>Accounts in this organizational directory only</i>，不填重定向 URI。记下概览页上的 <b>Application (client) ID</b> 和 <b>Directory (tenant) ID</b>。</li>
   <li><b>Certificates &amp; secrets → New client secret</b>：选择有效期（例如 24 个月），并立即复制密钥的 <b>Value</b> —— 它只显示一次。<i>Secret ID</i> 不是密钥。</li>
   <li><b>API permissions → Add a permission → Microsoft Graph → Application permissions</b>（不是 <i>delegated</i>）：<code>User.Read.All</code>、<code>Mail.Read</code> 和 <code>Files.Read.All</code>；日历和联系人还需 <code>Calendars.Read</code> 和 <code>Contacts.Read</code>，SharePoint 需 <code>Sites.Read.All</code>。</li>
   <li>点击 <b>Grant admin consent for …</b>。在此之前状态显示 <i>Not granted</i>，备份会被拒绝。</li>
 </ol>
-<p>这些只是读取权限。将来还原到邮箱需要写入权限，BackupZit 不会请求这些权限。</p>
+<p>这些只是读取权限。将来还原到邮箱需要写入权限，Huawei Cloud Backup 不会请求这些权限。</p>
 <p class="muted">如需将应用限制为部分邮箱，Exchange 管理员可以添加 <a href="https://learn.microsoft.com/graph/auth-limit-mailbox-access" rel="noopener">application access policy</a> 或 RBAC for Applications 作用域；作用域之外的帐户会被报告为无法读取。</p>
 
 <h2 id="job">2. 创建作业</h2>
@@ -34,7 +34,7 @@
   <li><b>SharePoint</b>：每个网站的每个文档库（文档、网站资产以及您创建的库），包括所有文件夹和文件。</li>
 </ul>
 <p>不包括：日历事件的附件、联系人照片、系列中单独修改的事件、SharePoint 列表和页面（仅文档库）、Teams 聊天和频道消息（Teams 文件位于 SharePoint 中，会随之备份），以及没有用户帐户的共享邮箱。</p>
-<p>一个备份中每个帐户一个文件夹 —— <code>ana@contoso.com/Mail/Inbox/…</code>、<code>…/OneDrive/…</code>、<code>…/Calendar/Calendar/…</code>、<code>…/Contacts/…</code> —— 以及 <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>。第一次备份下载所有内容；之后的每次备份会重新列出文件夹，但只下载自上次备份以来新增或更改的邮件和文件（已读、已标记、已移动或已编辑的邮件均视为已更改）—— 未更改的数据取自上一次备份。Microsoft 会限制应用的读取速度；当 Microsoft 要求时 BackupZit 会等待然后继续，因此大型邮箱的第一次备份可能需要数小时。</p>
+<p>一个备份中每个帐户一个文件夹 —— <code>ana@contoso.com/Mail/Inbox/…</code>、<code>…/OneDrive/…</code>、<code>…/Calendar/Calendar/…</code>、<code>…/Contacts/…</code> —— 以及 <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>。第一次备份下载所有内容；之后的每次备份会重新列出文件夹，但只下载自上次备份以来新增或更改的邮件和文件（已读、已标记、已移动或已编辑的邮件均视为已更改）—— 未更改的数据取自上一次备份。Microsoft 会限制应用的读取速度；当 Microsoft 要求时 Huawei Cloud Backup 会等待然后继续，因此大型邮箱的第一次备份可能需要数小时。</p>
 <p>一个租户的备份存储在存储目标上它自己的存储库中（文件夹 <code>m365-&lt;tenant ID&gt;</code>），因此可以更换执行下载的代理而无需从头开始。</p>
 
 <h2 id="restore">还原</h2>

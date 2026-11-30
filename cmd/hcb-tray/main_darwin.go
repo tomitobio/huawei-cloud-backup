@@ -1,4 +1,4 @@
-// Command backupzit-tray shows the BackupZit agent in the macOS menu bar:
+// Command backupzit-tray shows the Huawei Cloud Backup agent in the macOS menu bar:
 // its state as a template icon (tinted by macOS for light and dark menu
 // bars), a menu with "Back up now", the console, and the permission
 // assistant that guides the user through the privacy permissions only he
@@ -85,8 +85,8 @@ func main() {
 
 func (t *tray) ready() {
 	systray.SetTemplateIcon(icoOffline, icoOffline)
-	systray.SetTooltip("BackupZit")
-	t.status = systray.AddMenuItem("BackupZit", "")
+	systray.SetTooltip("Huawei Cloud Backup")
+	t.status = systray.AddMenuItem("Huawei Cloud Backup", "")
 	t.status.Disable()
 	t.detail = systray.AddMenuItem("", "")
 	t.detail.Disable()
@@ -109,7 +109,7 @@ func (t *tray) ready() {
 			}
 		}(i, it)
 	}
-	t.console = systray.AddMenuItem("Open console in browser", "Open the BackupZit management console")
+	t.console = systray.AddMenuItem("Open console in browser", "Open the Huawei Cloud Backup management console")
 	systray.AddSeparator()
 	t.addPermissionItems()
 	systray.AddSeparator()
@@ -294,7 +294,7 @@ func (t *tray) runJob(id int64) {
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
 	if _, err := localipc.Call(ctx, localipc.Request{Cmd: localipc.CmdRun, JobID: id}); err != nil {
-		systray.SetTooltip("BackupZit — " + strings.TrimSpace(err.Error()))
+		systray.SetTooltip("Huawei Cloud Backup — " + strings.TrimSpace(err.Error()))
 		return
 	}
 	go func() {

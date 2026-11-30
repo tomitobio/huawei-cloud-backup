@@ -1,16 +1,16 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Microsoft 365: Exchange Online, OneDrive и SharePoint</h1>
-<p class="lead">BackupZit копирует почтовые ящики (Exchange Online), календари, контакты, OneDrive и сайты SharePoint клиента Microsoft 365 через Microsoft Graph. Он только читает: в клиенте ничего не изменяется и не удаляется. Данные скачивает любой агент с доступом в интернет — например, агент на машине консоли — и сохраняет их как любую копию: с дедупликацией, шифрованием, хранением, заданиями вторичного копирования и тестами восстановления.</p>
+<p class="lead">Huawei Cloud Backup копирует почтовые ящики (Exchange Online), календари, контакты, OneDrive и сайты SharePoint клиента Microsoft 365 через Microsoft Graph. Он только читает: в клиенте ничего не изменяется и не удаляется. Данные скачивает любой агент с доступом в интернет — например, агент на машине консоли — и сохраняет их как любую копию: с дедупликацией, шифрованием, хранением, заданиями вторичного копирования и тестами восстановления.</p>
 
 <h2 id="app">1. Регистрация приложения в Microsoft Entra ID</h2>
 <p>Один раз для каждого клиента, от имени глобального администратора, в <a href="https://entra.microsoft.com" rel="noopener">центре администрирования Microsoft Entra</a>:</p>
 <ol>
-  <li><b>App registrations → New registration</b>: имя, например <i>BackupZit</i>, <i>Accounts in this organizational directory only</i>, без URI перенаправления. Запишите <b>Application (client) ID</b> и <b>Directory (tenant) ID</b> со страницы обзора.</li>
+  <li><b>App registrations → New registration</b>: имя, например <i>Huawei Cloud Backup</i>, <i>Accounts in this organizational directory only</i>, без URI перенаправления. Запишите <b>Application (client) ID</b> и <b>Directory (tenant) ID</b> со страницы обзора.</li>
   <li><b>Certificates &amp; secrets → New client secret</b>: выберите срок действия (например, 24 месяца) и сразу скопируйте <b>Value</b> секрета — оно показывается только один раз. <i>Secret ID</i> — это не секрет.</li>
   <li><b>API permissions → Add a permission → Microsoft Graph → Application permissions</b> (не <i>delegated</i>): <code>User.Read.All</code>, <code>Mail.Read</code> и <code>Files.Read.All</code>; для календарей и контактов также <code>Calendars.Read</code> и <code>Contacts.Read</code>, для SharePoint — <code>Sites.Read.All</code>.</li>
   <li>Нажмите <b>Grant admin consent for …</b>. До этого статус показывает <i>Not granted</i>, и копирование отклоняется.</li>
 </ol>
-<p>Это только разрешения на чтение. Для будущего восстановления в почтовые ящики понадобятся разрешения на запись, которых BackupZit не запрашивает.</p>
+<p>Это только разрешения на чтение. Для будущего восстановления в почтовые ящики понадобятся разрешения на запись, которых Huawei Cloud Backup не запрашивает.</p>
 <p class="muted">Чтобы ограничить приложение некоторыми почтовыми ящиками, администратор Exchange может добавить <a href="https://learn.microsoft.com/graph/auth-limit-mailbox-access" rel="noopener">application access policy</a> или область RBAC for Applications; учётные записи вне её будут отображаться как недоступные для чтения.</p>
 
 <h2 id="job">2. Создание задания</h2>
@@ -34,7 +34,7 @@
   <li><b>SharePoint</b>: каждая библиотека документов каждого сайта (Документы, Ресурсы сайта и созданные вами библиотеки) со всеми папками и файлами.</li>
 </ul>
 <p>Не включается: вложения событий календаря, фотографии контактов, отдельно изменённые повторения серии, списки и страницы SharePoint (только библиотеки документов), чаты Teams и сообщения каналов (файлы Teams лежат в SharePoint и копируются вместе с ним), а также общие почтовые ящики без учётной записи пользователя.</p>
-<p>Копия содержит по одной папке на учётную запись — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — и <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. Первая копия скачивает всё; каждая следующая снова перечисляет папки, но скачивает только письма и файлы, новые или изменённые с прошлой копии (прочитанные, помеченные, перемещённые или отредактированные письма считаются изменёнными), — неизменённые данные берутся из прошлой копии. Microsoft ограничивает скорость чтения приложением; BackupZit ждёт, когда Microsoft об этом просит, и продолжает, поэтому первая копия больших почтовых ящиков может занять часы.</p>
+<p>Копия содержит по одной папке на учётную запись — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — и <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. Первая копия скачивает всё; каждая следующая снова перечисляет папки, но скачивает только письма и файлы, новые или изменённые с прошлой копии (прочитанные, помеченные, перемещённые или отредактированные письма считаются изменёнными), — неизменённые данные берутся из прошлой копии. Microsoft ограничивает скорость чтения приложением; Huawei Cloud Backup ждёт, когда Microsoft об этом просит, и продолжает, поэтому первая копия больших почтовых ящиков может занять часы.</p>
 <p>Копии клиента хранятся в собственном репозитории в хранилище (папка <code>m365-&lt;tenant ID&gt;</code>), поэтому скачивающего агента можно заменить, не начиная заново.</p>
 
 <h2 id="restore">Восстановление</h2>

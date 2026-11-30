@@ -173,8 +173,8 @@ func InstantStart(ctx context.Context, sn *repo.Snapshot, opts InstantOptions) (
 	if opts.Name != "" {
 		res.Name = opts.Name
 	}
-	conf = "description: BackupZit instant recovery from backup " + sn.ID.Short() + " of " + sn.Time.Local().Format("2006-01-02 15:04") +
-		". Finish (move the disks to their storage) or discard it in the BackupZit console.\n" + stripDescription(conf)
+	conf = "description: Huawei Cloud Backup instant recovery from backup " + sn.ID.Short() + " of " + sn.Time.Local().Format("2006-01-02 15:04") +
+		". Finish (move the disks to their storage) or discard it in the Huawei Cloud Backup console.\n" + stripDescription(conf)
 	if opts.Isolated {
 		conf = isolateConfig(conf)
 	}

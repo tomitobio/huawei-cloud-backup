@@ -49,7 +49,7 @@
 <p>Pro ochranu proti ransomwaru zapněte na kontejneru <b>neměnnost na úrovni verzí</b> s časovou zásadou uchovávání; smazané nebo přepsané zálohy pak zůstanou po tuto dobu obnovitelné. Pole koncového bodu v části <i>Pokročilé</i> je potřeba jen pro Azure Government/China, Azure Stack Hub nebo emulátor Azurite.</p>
 
 <h2>Rotující disky USB</h2>
-<p>Disky, které se odpojují a odvážejí mimo pracoviště, jsou pro malé kanceláře nejjednodušší ochranou proti ransomwaru, požáru a krádeži. BackupZit najde disk podle <b>jmenovky svazku</b>, ať mu Windows přidělí jakékoli písmeno:</p>
+<p>Disky, které se odpojují a odvážejí mimo pracoviště, jsou pro malé kanceláře nejjednodušší ochranou proti ransomwaru, požáru a krádeži. Huawei Cloud Backup najde disk podle <b>jmenovky svazku</b>, ať mu Windows přidělí jakékoli písmeno:</p>
 <ol>
   <li>Naformátujte dva nebo více disků na NTFS (Linux: ext4) a pojmenujte je <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … (Windows: pravé tlačítko na jednotce → Vlastnosti → název).</li>
   <li>Přidejte cíl úložiště typu <i>Rotující disky USB / vyměnitelné disky</i> se jmenovkou <code>BZBACKUP*</code>.</li>
@@ -81,7 +81,7 @@ backupzit-repo keys                           # klíče a jejich limity</pre>
 <h2>Šifrování a klíč pro obnovení</h2>
 <p>Se zapnutým <i>Šifrovat zálohy</i> (výchozí) se vše v repozitáři — obsah a názvy souborů, struktura složek, seznamy snímků — zašifruje pomocí <b>AES-256-GCM</b> dřív, než opustí agenta. Poskytovatel úložiště vidí jen náhodná data.</p>
 <p>Když vytvoříte šifrovaný cíl, konzole zobrazí <b>klíč pro obnovení</b> a nabídne ke stažení <b>list pro obnovu</b>.</p>
-<div class="callout warn"><p><b>List pro obnovu vytiskněte nebo uložte do správce hesel, odděleně od záloh.</b> Pokud o konzoli přijdete, k obnově stačí klíč pro obnovení plus umístění a přihlašovací údaje úložiště. Bez klíče šifrované zálohy nikdo nepřečte — ani podpora BackupZit.</p></div>
+<div class="callout warn"><p><b>List pro obnovu vytiskněte nebo uložte do správce hesel, odděleně od záloh.</b> Pokud o konzoli přijdete, k obnově stačí klíč pro obnovení plus umístění a přihlašovací údaje úložiště. Bez klíče šifrované zálohy nikdo nepřečte — ani podpora Huawei Cloud Backup.</p></div>
 <p>Klíč můžete později znovu zobrazit tlačítkem <i>Klíč obnovy</i> v seznamu úložišť; zaznamená se to.</p>
 <p>Chcete-li číst zálohy vytvořené dříve známým klíčem — například po přeinstalaci konzole bez zálohy konzole —, zadejte jej do pole <b>Stávající klíč pro obnovení</b> při přidávání cíle se stejným umístěním a přihlašovacími údaji a poté použijte <a href="#find">Najít zálohy</a>.</p>
 

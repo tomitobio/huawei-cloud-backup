@@ -1,16 +1,16 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Microsoft 365: Exchange Online, OneDrive a SharePoint</h1>
-<p class="lead">BackupZit zálohuje poštovní schránky (Exchange Online), kalendáře, kontakty, OneDrive a weby SharePoint tenanta Microsoft 365 přes Microsoft Graph. Pouze čte: v tenantovi se nic nemění ani nemaže. Data stáhne libovolný agent s přístupem k internetu — například agent na počítači konzole — a uloží je jako každou zálohu: deduplikovaně, šifrovaně, s uchováváním, úlohami kopírování a testy obnovy.</p>
+<p class="lead">Huawei Cloud Backup zálohuje poštovní schránky (Exchange Online), kalendáře, kontakty, OneDrive a weby SharePoint tenanta Microsoft 365 přes Microsoft Graph. Pouze čte: v tenantovi se nic nemění ani nemaže. Data stáhne libovolný agent s přístupem k internetu — například agent na počítači konzole — a uloží je jako každou zálohu: deduplikovaně, šifrovaně, s uchováváním, úlohami kopírování a testy obnovy.</p>
 
 <h2 id="app">1. Registrace aplikace v Microsoft Entra ID</h2>
 <p>Jednou pro každého tenanta, jako globální správce, v <a href="https://entra.microsoft.com" rel="noopener">centru pro správu Microsoft Entra</a>:</p>
 <ol>
-  <li><b>App registrations → New registration</b>: název např. <i>BackupZit</i>, <i>Accounts in this organizational directory only</i>, bez URI přesměrování. Poznamenejte si <b>Application (client) ID</b> a <b>Directory (tenant) ID</b> z přehledu.</li>
+  <li><b>App registrations → New registration</b>: název např. <i>Huawei Cloud Backup</i>, <i>Accounts in this organizational directory only</i>, bez URI přesměrování. Poznamenejte si <b>Application (client) ID</b> a <b>Directory (tenant) ID</b> z přehledu.</li>
   <li><b>Certificates &amp; secrets → New client secret</b>: zvolte platnost (např. 24 měsíců) a hned zkopírujte <b>Value</b> tajného klíče — zobrazí se jen jednou. <i>Secret ID</i> není tajný klíč.</li>
   <li><b>API permissions → Add a permission → Microsoft Graph → Application permissions</b> (ne <i>delegated</i>): <code>User.Read.All</code>, <code>Mail.Read</code> a <code>Files.Read.All</code>; pro kalendáře a kontakty také <code>Calendars.Read</code> a <code>Contacts.Read</code>, pro SharePoint <code>Sites.Read.All</code>.</li>
   <li>Klikněte na <b>Grant admin consent for …</b>. Do té doby stav ukazuje <i>Not granted</i> a zálohy se odmítají.</li>
 </ol>
-<p>Jde jen o oprávnění ke čtení. Pozdější obnova do schránek potřebuje oprávnění k zápisu, o která BackupZit nežádá.</p>
+<p>Jde jen o oprávnění ke čtení. Pozdější obnova do schránek potřebuje oprávnění k zápisu, o která Huawei Cloud Backup nežádá.</p>
 <p class="muted">Chcete-li aplikaci omezit na některé schránky, může správce Exchange přidat <a href="https://learn.microsoft.com/graph/auth-limit-mailbox-access" rel="noopener">application access policy</a> nebo obor RBAC for Applications; účty mimo něj se pak hlásí jako nečitelné.</p>
 
 <h2 id="job">2. Vytvoření úlohy</h2>
@@ -34,7 +34,7 @@
   <li><b>SharePoint</b>: každá knihovna dokumentů každého webu (Dokumenty, Prostředky webu a knihovny, které jste vytvořili), se všemi složkami a soubory.</li>
 </ul>
 <p>Nezahrnuto: přílohy událostí kalendáře, fotografie kontaktů, jednotlivě změněné výskyty série, seznamy a stránky SharePoint (jen knihovny dokumentů), chaty Teams a zprávy kanálů (soubory Teams jsou na SharePointu a zálohují se s ním) a sdílené schránky bez uživatelského účtu.</p>
-<p>Záloha obsahuje jednu složku na účet — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — a <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. První záloha stáhne vše; každá další znovu vypíše složky, ale stáhne jen zprávy a soubory nové nebo změněné od předchozí zálohy (přečtené, označené, přesunuté nebo upravené zprávy se počítají jako změněné) — nezměněná data se převezmou z předchozí zálohy. Microsoft omezuje, jak rychle smí aplikace číst; BackupZit počká, když o to Microsoft požádá, a pokračuje, takže první záloha velkých schránek může trvat hodiny.</p>
+<p>Záloha obsahuje jednu složku na účet — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — a <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. První záloha stáhne vše; každá další znovu vypíše složky, ale stáhne jen zprávy a soubory nové nebo změněné od předchozí zálohy (přečtené, označené, přesunuté nebo upravené zprávy se počítají jako změněné) — nezměněná data se převezmou z předchozí zálohy. Microsoft omezuje, jak rychle smí aplikace číst; Huawei Cloud Backup počká, když o to Microsoft požádá, a pokračuje, takže první záloha velkých schránek může trvat hodiny.</p>
 <p>Zálohy tenanta se ukládají do vlastního úložiště na cílovém úložišti (složka <code>m365-&lt;tenant ID&gt;</code>), takže stahujícího agenta lze vyměnit, aniž by se začínalo znovu.</p>
 
 <h2 id="restore">Obnova</h2>

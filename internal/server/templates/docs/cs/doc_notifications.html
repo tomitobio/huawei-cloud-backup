@@ -19,11 +19,11 @@
   <li><b>Chyby</b> (doporučeno) — jeden e-mail za každý neúspěšný běh s důvodem: zálohy, kopie, obnovy a neúspěšné <b>testy obnovy</b>. S touto volbou dostanete také upozornění <b>SUSPICIOUS</b>, když záloha vypadá jako ransomware nebo hromadné mazání.</li>
   <li><b>Varování</b> — běhy, ve kterých nešlo přečíst některé soubory.</li>
   <li><b>Úspěchy</b> — každý úspěšný běh (obvykle příliš mnoho; lepší je denní zpráva).</li>
-  <li><b>Denní zpráva</b> — ve zvolenou hodinu: běhy za posledních 24 hodin, problémy a agenti offline. Předmět končí na <i>OK</i>, <i>WARNINGS</i> nebo <i>ATTENTION</i> (např. <code>[BackupZit] Daily report 2026-11-17: OK</code>), takže je pravidla pošty mohou třídit.</li>
+  <li><b>Denní zpráva</b> — ve zvolenou hodinu: běhy za posledních 24 hodin, problémy a agenti offline. Předmět končí na <i>OK</i>, <i>WARNINGS</i> nebo <i>ATTENTION</i> (např. <code>[Huawei Cloud Backup] Daily report 2026-11-17: OK</code>), takže je pravidla pošty mohou třídit.</li>
 </ul>
 <p>Při zapnutých <b>Chybách</b> se ohlásí i úloha, která nedodrží svůj cíl bodu obnovy (RPO) — jednou a znovu až poté, co ho mezitím dodržela. Běhy zastavené uživatelem (stav <i>zrušeno</i>) neposílají e-mail o selhání; běh zastavený časovým limitem ano.</p>
 <h3 id="mail-filters">Jeden e-mail na úlohu a poštovní filtry</h3>
-<p>Zapněte také <b>Úspěchy</b>, abyste dostávali jeden e-mail za každé dokončené spuštění každé úlohy, s úlohou a počítačem v předmětu, místo pouze denního přehledu. Pro jeden přehled na úlohu vytvořte pro tu úlohu <a href="/docs/monitoring">plánovaný report</a>. Předmět je psaný v jazyce e-mailů, proto pro poštovní pravidla nese každý e-mail o spuštění také hlavičky, které se s jazykem nemění: <code>X-BackupZit-Status</code> (<code>success</code>, <code>warning</code> nebo <code>failed</code>), <code>X-BackupZit-Job</code>, <code>X-BackupZit-Agent</code> (název zobrazený v konzoli), <code>X-BackupZit-Host</code> (název hostitele hlášený počítačem), <code>X-BackupZit-Kind</code> a <code>X-BackupZit-Run</code>. Záloha, která vypadá jako ransomware, nese navíc <code>X-BackupZit-Suspicious: yes</code> — nedovolte, aby ji pravidla odkládající úspěšná spuštění skryla.</p>
+<p>Zapněte také <b>Úspěchy</b>, abyste dostávali jeden e-mail za každé dokončené spuštění každé úlohy, s úlohou a počítačem v předmětu, místo pouze denního přehledu. Pro jeden přehled na úlohu vytvořte pro tu úlohu <a href="/docs/monitoring">plánovaný report</a>. Předmět je psaný v jazyce e-mailů, proto pro poštovní pravidla nese každý e-mail o spuštění také hlavičky, které se s jazykem nemění: <code>X-Huawei Cloud Backup-Status</code> (<code>success</code>, <code>warning</code> nebo <code>failed</code>), <code>X-Huawei Cloud Backup-Job</code>, <code>X-Huawei Cloud Backup-Agent</code> (název zobrazený v konzoli), <code>X-Huawei Cloud Backup-Host</code> (název hostitele hlášený počítačem), <code>X-Huawei Cloud Backup-Kind</code> a <code>X-Huawei Cloud Backup-Run</code>. Záloha, která vypadá jako ransomware, nese navíc <code>X-Huawei Cloud Backup-Suspicious: yes</code> — nedovolte, aby ji pravidla odkládající úspěšná spuštění skryla.</p>
 <p>Nezávisle na těchto volbách dostanou příjemci oznámení e-mail také, když:</p>
 <ul>
   <li>změna čeká na schválení druhým uživatelem (princip čtyř očí);</li>
@@ -31,10 +31,10 @@
   <li>byl změněn protokol auditu;</li>
   <li>selhala záloha samotné konzole;</li>
   <li>selhalo obnovení certifikátu HTTPS pro prohlížeče nebo nahraný certifikát vyprší do 21 dnů;</li>
-  <li>je k dispozici nová verze BackupZit (lze vypnout v Nastavení → Aktualizace) nebo selhala aktualizace konzole;</li>
+  <li>je k dispozici nová verze Huawei Cloud Backup (lze vypnout v Nastavení → Aktualizace) nebo selhala aktualizace konzole;</li>
   <li>byla zablokována adresa po příliš mnoha neúspěšných přihlášeních (lze vypnout v ochraně proti útokům hrubou silou).</li>
 </ul>
-<p>Pro týdenní nebo měsíční souhrny použijte <a href="/docs/monitoring">plánované přehledy</a>; odesílají se se stejným nastavením pošty a mají vlastní příjemce. Předměty začínají <code>[BackupZit]</code>, takže je pravidla pošty mohou třídit. Heslo SMTP se ukládá šifrovaně. Odkazy v e-mailech, zprávách do chatu a sestavách vedou na konzoli na adrese, kterou ji otevíráte v prohlížeči (nebo na adrese nastavené přes <code>--public-url</code>).</p>
+<p>Pro týdenní nebo měsíční souhrny použijte <a href="/docs/monitoring">plánované přehledy</a>; odesílají se se stejným nastavením pošty a mají vlastní příjemce. Předměty začínají <code>[Huawei Cloud Backup]</code>, takže je pravidla pošty mohou třídit. Heslo SMTP se ukládá šifrovaně. Odkazy v e-mailech, zprávách do chatu a sestavách vedou na konzoli na adrese, kterou ji otevíráte v prohlížeči (nebo na adrese nastavené přes <code>--public-url</code>).</p>
 <p>Když je zapnutý webový port HTTPS s důvěryhodným certifikátem (Nastavení → Certifikát), odkazy v e-mailech, zprávách chatu a reportech používají jeho adresu, i když port 8443 slouží jen agentům.</p>
 
 <h2>Slack, Microsoft Teams a webhooky</h2>
@@ -42,7 +42,7 @@
 <ul>
   <li><b>Slack</b>: vytvořte pro kanál <i>incoming webhook</i> (nastavení aplikace Slack → Incoming Webhooks) a vložte jeho URL (<code>https://hooks.slack.com/services/…</code>).</li>
   <li><b>Microsoft Teams</b>: v kanálu přidejte workflow <i>Post to a channel when a webhook request is received</i> a vložte jeho URL. Zprávy přicházejí jako karty s tlačítkem, které otevře běh v konzoli.</li>
-  <li><b>Webhook</b>: libovolná URL, která přijímá JSON POST — systém tiketů, monitoring nebo nástroj pro automatizaci. S podpisovým tajemstvím nese každý požadavek <code>X-BackupZit-Signature: sha256=&lt;hex&gt;</code>, HMAC-SHA256 těla, takže příjemce může ověřit, že pochází z vaší konzole.</li>
+  <li><b>Webhook</b>: libovolná URL, která přijímá JSON POST — systém tiketů, monitoring nebo nástroj pro automatizaci. S podpisovým tajemstvím nese každý požadavek <code>X-Huawei Cloud Backup-Signature: sha256=&lt;hex&gt;</code>, HMAC-SHA256 těla, takže příjemce může ověřit, že pochází z vaší konzole.</li>
 </ul>
 <p>JSON webhooku:</p>
 <pre>{"event": "run.finished", "run_id": 412, "kind": "vm-backup", "kind_title": "VM backup",

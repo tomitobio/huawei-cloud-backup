@@ -29,8 +29,8 @@ func TestLDAPLive(t *testing.T) {
 	l := LDAPSettings{Enabled: true, URL: url, Fingerprint: fp,
 		BindDN: "cn=svc-backupzit,ou=services,dc=lab,dc=local", BindPassword: os.Getenv("BACKUPZIT_TEST_LDAP_BIND_PW"),
 		BaseDN: "dc=lab,dc=local", UserFilter: ldapUserFilter,
-		AdminGroup:    "cn=BackupZit Admins,ou=groups,dc=lab,dc=local",
-		OperatorGroup: "cn=BackupZit Operators,ou=groups,dc=lab,dc=local",
+		AdminGroup:    "cn=Huawei Cloud Backup Admins,ou=groups,dc=lab,dc=local",
+		OperatorGroup: "cn=Huawei Cloud Backup Operators,ou=groups,dc=lab,dc=local",
 	}
 	if err := l.Validate(); err != nil {
 		t.Fatal(err)

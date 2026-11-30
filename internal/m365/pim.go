@@ -241,7 +241,7 @@ func (e *Event) rrule() string {
 
 // ICS is the event as an iCalendar file.
 func (e *Event) ICS() []byte {
-	l := []string{"BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//MaxZit//BackupZit//EN", "BEGIN:VEVENT"}
+	l := []string{"BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Huawei Cloud Backup//Huawei Cloud Backup//EN", "BEGIN:VEVENT"}
 	uid := e.ICalUID
 	if uid == "" {
 		uid = e.ID

@@ -1,8 +1,8 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Erste Schritte</h1>
-<p class="lead">BackupZit schützt Windows-, Linux- und macOS-Rechner, virtuelle Maschinen unter Proxmox VE, Hyper-V und VMware ESXi, Datenbanken (SQL Server, PostgreSQL, MySQL/MariaDB), NAS-Freigaben und Microsoft 365 — Dateien, ganze Festplatten, ganze Systeme und Postfächer — aus einer Webkonsole, die in Ihrem eigenen Netzwerk läuft.</p>
+<p class="lead">Huawei Cloud Backup schützt Windows-, Linux- und macOS-Rechner, virtuelle Maschinen unter Proxmox VE, Hyper-V und VMware ESXi, Datenbanken (SQL Server, PostgreSQL, MySQL/MariaDB), NAS-Freigaben und Microsoft 365 — Dateien, ganze Festplatten, ganze Systeme und Postfächer — aus einer Webkonsole, die in Ihrem eigenen Netzwerk läuft.</p>
 
-<h2>Was BackupZit schützt</h2>
+<h2>Was Huawei Cloud Backup schützt</h2>
 <table>
   <tr><th>Was</th><th>Wie</th><th>Wiederherstellung</th></tr>
   <tr><td>Dateien und Ordner (Windows, Linux, macOS)</td><td>Agent auf dem Rechner; geöffnete Dateien unter Windows über VSS, auf einem Mac über einen lokalen APFS-Snapshot. <a href="/docs/jobs">Sicherungsaufträge</a>, <a href="/docs/macos">macOS-Agenten</a></td><td>Ganze Sicherung oder einzelne Ordner, auf jeden Agenten, an den ursprünglichen Ort oder in einen anderen Ordner. <a href="/docs/restore">Wiederherstellen</a></td></tr>
@@ -16,11 +16,11 @@
   <tr><td>Microsoft 365</td><td>Ein beliebiger Agent mit Internetzugang liest Exchange-Online-Mails, Kalender und Kontakte, OneDrive und SharePoint über Microsoft Graph mit reinen Leserechten; im Tenant wird nichts installiert. <a href="/docs/m365">Microsoft 365</a></td><td>Nachrichten (.eml) und Dateien durchsuchen und herunterladen oder in einen Ordner auf einem Agenten wiederherstellen.</td></tr>
 </table>
 
-<h2>Wie BackupZit funktioniert</h2>
+<h2>Wie Huawei Cloud Backup funktioniert</h2>
 <ul>
   <li><b>Verwaltungskonsole</b> (diese Webanwendung) — läuft auf einem Linux-Server in Ihrem Netzwerk. Sie speichert die Konfiguration, plant Aufträge, sammelt Ergebnisse und zeigt Berichte. Sie muss nie aus dem Internet erreichbar sein.</li>
   <li><b>Agenten</b> — ein kleiner Dienst auf jedem geschützten Rechner (Windows-MSI, Linux deb/rpm, macOS pkg) und auf Proxmox- und Hyper-V-Hosts; VMware-ESXi-Hosts werden über einen Agenten als Proxy erreicht. Agenten kontaktieren die Konsole über HTTPS, erhalten Aufträge und senden die Sicherungsdaten <i>direkt</i> an den Speicher. Unter Windows zeigt der Agent seinen Zustand neben der Uhr, auf einem Mac in der Menüleiste.</li>
-  <li><b>Speicherziele</b> — wo Sicherungen aufbewahrt werden: SFTP, S3-kompatibler Objektspeicher (AWS, Wasabi, Backblaze B2, MinIO, Google Cloud…), Azure Blob Storage, eine SMB-Freigabe/NAS, rotierende USB-Festplatten, eine lokale oder eingebundene Festplatte oder ein gehärtetes BackupZit-Repository.</li>
+  <li><b>Speicherziele</b> — wo Sicherungen aufbewahrt werden: SFTP, S3-kompatibler Objektspeicher (AWS, Wasabi, Backblaze B2, MinIO, Google Cloud…), Azure Blob Storage, eine SMB-Freigabe/NAS, rotierende USB-Festplatten, eine lokale oder eingebundene Festplatte oder ein gehärtetes Huawei Cloud Backup-Repository.</li>
 </ul>
 <div class="callout tip"><p>Sicherungsdaten laufen nie durch die Konsole. Die Konsole koordiniert nur, daher genügt eine kleine virtuelle Maschine.</p></div>
 
@@ -50,7 +50,7 @@
   <tr><td><a href="/recovery">Wiederherstellungsmedien</a></td><td>Wiederherstellungs-ISOs (Windows für Festplattenabbilder, Linux für Linux-Systeme) und Wiederherstellungscodes für Bare-Metal-Wiederherstellungen.</td></tr>
   <tr><td><a href="/approvals">Freigaben</a></td><td>Wird angezeigt, wenn die Vier-Augen-Freigabe aktiv ist: Änderungen, die auf einen zweiten Benutzer warten. Siehe <a href="/docs/users">Benutzer, Rollen und LDAP</a>.</td></tr>
   <tr><td><a href="/users">Benutzer</a></td><td>Konten, Rollen, API-Tokens aller Benutzer, Audit-Protokoll.</td></tr>
-  <tr><td><a href="/settings/email">Einstellungen</a></td><td>E-Mail-Benachrichtigungen; Slack, Teams und Webhooks; Anmeldesitzungen, Zwei-Faktor-Richtlinie, Brute-Force-Schutz, Vier-Augen-Freigabe und gespeicherte Geheimnisse; Wiederherstellungstests; das HTTPS-Zertifikat für Browser; auf der Appliance ihr Netzwerk (Adresse, Servername, SSH — siehe <a href="/docs/install#setup-menu">Installation</a>); Updates von BackupZit und dem Betriebssystem; Sicherung der Konsole selbst; LDAP / Active Directory; Single Sign-On mit SAML oder OpenID Connect; Diagnose: das Konsolenprotokoll und ein ZIP für Supportanfragen.</td></tr>
+  <tr><td><a href="/settings/email">Einstellungen</a></td><td>E-Mail-Benachrichtigungen; Slack, Teams und Webhooks; Anmeldesitzungen, Zwei-Faktor-Richtlinie, Brute-Force-Schutz, Vier-Augen-Freigabe und gespeicherte Geheimnisse; Wiederherstellungstests; das HTTPS-Zertifikat für Browser; auf der Appliance ihr Netzwerk (Adresse, Servername, SSH — siehe <a href="/docs/install#setup-menu">Installation</a>); Updates von Huawei Cloud Backup und dem Betriebssystem; Sicherung der Konsole selbst; LDAP / Active Directory; Single Sign-On mit SAML oder OpenID Connect; Diagnose: das Konsolenprotokoll und ein ZIP für Supportanfragen.</td></tr>
   <tr><td><a href="/account">Mein Konto</a> (Ihr Name oben rechts)</td><td>Ihr Profil und Ihre Rolle, Passwort, Zwei-Faktor-Authentifizierung, API-Tokens.</td></tr>
   <tr><td><a href="/docs">Dokumentation</a></td><td>Diese Anleitung.</td></tr>
 </table>
@@ -68,7 +68,7 @@
 <p>Microsoft-365-Sicherungen liegen pro Tenant (<code>m365-&lt;tenant&gt;</code>) und VMware-ESXi-Sicherungen pro Host, sodass der Agent, der sie liest, ersetzt werden kann, ohne von vorn zu beginnen.</p>
 <h3>Aufbewahrung</h3>
 <p>Jeder Auftrag behält eine Anzahl aktueller, täglicher, wöchentlicher und monatlicher Sicherungen. Ältere Snapshots werden nach jedem Lauf entfernt und ihr Platz freigegeben.</p>
-<h3>Was BackupZit für Sie prüft</h3>
+<h3>Was Huawei Cloud Backup für Sie prüft</h3>
 <ul>
   <li><b>Wiederherstellungstests</b> — die neueste Sicherung jedes Auftrags wird wöchentlich teilweise wiederhergestellt und überprüft (<a href="/docs/restore">Wiederherstellen</a>).</li>
   <li><b>Ransomware-Erkennung</b> — ungewöhnliche Sicherungen (Massenänderungen, verschlüsselte Daten, Massenlöschung, plötzliche Sprünge der Datenmenge) werden markiert und die Aufbewahrung pausiert (<a href="/docs/ransomware">Ransomware-Schutz</a>).</li>
@@ -78,6 +78,6 @@
 </ul>
 
 <h2>Lizenz und Support</h2>
-<p>BackupZit ist freie Software unter der <b>GNU Affero General Public License v3</b>: Sie dürfen es kostenlos installieren und auf beliebig vielen Rechnern nutzen. Kommerzieller Support ist bei MaxZit erhältlich. BackupZit enthält Open-Source-Komponenten unter ihren eigenen Lizenzen (MIT, BSD, Apache 2.0, ISC, MPL 2.0, zlib); deren Texte werden mit jedem Paket als <code>THIRD_PARTY_LICENSES.txt</code> installiert (<code>/usr/share/doc/backupzit-*/</code> unter Linux, der Programmordner des Agenten unter Windows).</p>
+<p>Huawei Cloud Backup ist freie Software unter der <b>GNU Affero General Public License v3</b>: Sie dürfen es kostenlos installieren und auf beliebig vielen Rechnern nutzen. Kommerzieller Support ist bei Huawei Cloud Backup erhältlich. Huawei Cloud Backup enthält Open-Source-Komponenten unter ihren eigenen Lizenzen (MIT, BSD, Apache 2.0, ISC, MPL 2.0, zlib); deren Texte werden mit jedem Paket als <code>THIRD_PARTY_LICENSES.txt</code> installiert (<code>/usr/share/doc/backupzit-*/</code> unter Linux, der Programmordner des Agenten unter Windows).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

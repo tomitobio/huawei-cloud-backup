@@ -55,7 +55,7 @@ func TestAgentLog(t *testing.T) {
 		t.Error("run page lacks the end of the log")
 	}
 	code, _, file := admin.do("GET", fmt.Sprintf("/runs/%d/log", r.ID), nil)
-	if code != 200 || !strings.Contains(file, "BackupZit agent test") || !strings.Contains(file, `"line 0"`) || !strings.Contains(file, `"line 299"`) {
+	if code != 200 || !strings.Contains(file, "Huawei Cloud Backup agent test") || !strings.Contains(file, `"line 0"`) || !strings.Contains(file, `"line 299"`) {
 		t.Errorf("download: %d %.200s", code, file)
 	}
 

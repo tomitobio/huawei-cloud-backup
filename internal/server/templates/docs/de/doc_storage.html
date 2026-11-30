@@ -49,7 +49,7 @@
 <p>Für Ransomware-Schutz aktivieren Sie auf dem Container die <b>Unveränderlichkeit auf Versionsebene</b> mit einer zeitbasierten Aufbewahrungsrichtlinie; gelöschte oder überschriebene Sicherungen bleiben dann für diese Zeit wiederherstellbar. Das Feld Endpunkt unter <i>Erweitert</i> wird nur für Azure Government/China, Azure Stack Hub oder den Azurite-Emulator benötigt.</p>
 
 <h2>Wechselnde USB-Festplatten</h2>
-<p>Festplatten, die getrennt und außer Haus gebracht werden, sind für kleine Büros der einfachste Schutz gegen Ransomware, Feuer und Diebstahl. BackupZit findet die Festplatte über ihre <b>Volumebezeichnung</b>, egal welchen Laufwerksbuchstaben Windows vergibt:</p>
+<p>Festplatten, die getrennt und außer Haus gebracht werden, sind für kleine Büros der einfachste Schutz gegen Ransomware, Feuer und Diebstahl. Huawei Cloud Backup findet die Festplatte über ihre <b>Volumebezeichnung</b>, egal welchen Laufwerksbuchstaben Windows vergibt:</p>
 <ol>
   <li>Formatieren Sie zwei oder mehr Festplatten mit NTFS (Linux: ext4) und benennen Sie sie <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … (Windows: Rechtsklick auf das Laufwerk → Eigenschaften → Name).</li>
   <li>Fügen Sie ein Speicherziel vom Typ <i>Wechselnde USB- / Wechseldatenträger</i> mit der Bezeichnung <code>BZBACKUP*</code> hinzu.</li>
@@ -81,7 +81,7 @@ backupzit-repo keys                           # Schlüssel und ihre Limits</pre>
 <h2>Verschlüsselung und der Wiederherstellungsschlüssel</h2>
 <p>Mit <i>Sicherungen verschlüsseln</i> (Standard) wird alles im Repository — Dateiinhalte, Dateinamen, Ordnerstruktur, Snapshot-Listen — mit <b>AES-256-GCM</b> verschlüsselt, bevor es den Agenten verlässt. Der Speicheranbieter sieht nur Zufallsdaten.</p>
 <p>Wenn Sie ein verschlüsseltes Ziel erstellen, zeigt die Konsole einen <b>Wiederherstellungsschlüssel</b> und bietet ein <b>Wiederherstellungsblatt</b> zum Download an.</p>
-<div class="callout warn"><p><b>Drucken Sie das Wiederherstellungsblatt aus oder speichern Sie es in einem Passwortmanager, getrennt von den Sicherungen.</b> Geht die Konsole verloren, brauchen Sie zur Wiederherstellung nur den Wiederherstellungsschlüssel sowie Speicherort und Zugangsdaten. Ohne den Schlüssel kann niemand verschlüsselte Sicherungen lesen — auch nicht der BackupZit-Support.</p></div>
+<div class="callout warn"><p><b>Drucken Sie das Wiederherstellungsblatt aus oder speichern Sie es in einem Passwortmanager, getrennt von den Sicherungen.</b> Geht die Konsole verloren, brauchen Sie zur Wiederherstellung nur den Wiederherstellungsschlüssel sowie Speicherort und Zugangsdaten. Ohne den Schlüssel kann niemand verschlüsselte Sicherungen lesen — auch nicht der Huawei Cloud Backup-Support.</p></div>
 <p>Sie können den Schlüssel später mit <i>Wiederherstellungsschlüssel</i> in der Speicherliste erneut anzeigen; das wird protokolliert.</p>
 <p>Um früher mit einem bekannten Schlüssel erstellte Sicherungen zu lesen – etwa nach einer Neuinstallation der Konsole ohne Konsolensicherung –, geben Sie ihn beim Hinzufügen des Ziels mit demselben Ort und denselben Zugangsdaten unter <b>Vorhandener Wiederherstellungsschlüssel</b> ein und verwenden dann <a href="#find">Sicherungen suchen</a>.</p>
 

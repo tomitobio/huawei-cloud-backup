@@ -1,7 +1,7 @@
 # Windows ECS support
 
 > Phase 7. The Windows agent, VSS, disk imaging and WinPE recovery are inherited
-> from BackupZit. This project adds Huawei Cloud specifics. Nothing is claimed
+> from the upstream project. This project adds Huawei Cloud specifics. Nothing is claimed
 > as supported until validated on a real Windows ECS instance.
 
 ## Objective

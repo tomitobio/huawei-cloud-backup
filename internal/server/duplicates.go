@@ -145,7 +145,7 @@ func (s *Server) agentDuplicate(ctx context.Context, a Agent, instance, host str
 			s.log.Error("audit log", "err", err)
 		}
 		go s.mailAdmins(context.WithoutCancel(ctx), func(l *language) (string, string) {
-			return "[BackupZit] " + l.T("Two machines use one agent: %s", strings.Join(m, ", ")),
+			return "[Huawei Cloud Backup] " + l.T("Two machines use one agent: %s", strings.Join(m, ", ")),
 				l.T("Two machines are connected to the console as the agent %q right now: %v.", a.Hostname, m) + "\n\n" +
 					l.T("This happens when a copy of the machine runs (a VM restored as a new VM, an instant recovery, a started replica or a cloned disk).") + " " +
 					l.T("Backups and restores of this agent are held so they cannot run on the wrong machine.") + "\n\n" +

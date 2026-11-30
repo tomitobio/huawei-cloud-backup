@@ -1,4 +1,4 @@
-// Package netcfg reads and changes the network settings of the BackupZit
+// Package netcfg reads and changes the network settings of the Huawei Cloud Backup
 // appliance: DHCP or a static address, gateway, DNS servers and the server
 // name. The appliance uses systemd-networkd; installations from the ISO
 // that still use ifupdown are switched to systemd-networkd on the first
@@ -20,10 +20,10 @@ import (
 	"time"
 )
 
-// NetworkFile is the systemd-networkd file BackupZit manages.
+// NetworkFile is the systemd-networkd file Huawei Cloud Backup manages.
 const NetworkFile = "/etc/systemd/network/50-dhcp.network"
 
-// ApplianceMarker exists on the BackupZit appliance (written by its first
+// ApplianceMarker exists on the Huawei Cloud Backup appliance (written by its first
 // start). Network settings are only offered there: on other servers they
 // belong to the administrator of that server.
 const ApplianceMarker = "/var/lib/backupzit/.appliance-ready"
@@ -65,7 +65,7 @@ var Default = &System{Run: func(ctx context.Context, name string, args ...string
 
 func (s *System) path(p string) string { return filepath.Join(s.Root, p) }
 
-// IsAppliance tells whether this server is the BackupZit appliance.
+// IsAppliance tells whether this server is the Huawei Cloud Backup appliance.
 func (s *System) IsAppliance() bool {
 	_, err := os.Stat(s.path(ApplianceMarker))
 	return err == nil
@@ -127,7 +127,7 @@ func (c *Config) Validate() error {
 // networkFile renders the systemd-networkd file for c.
 func networkFile(c Config) string {
 	var b strings.Builder
-	b.WriteString("# Managed by BackupZit (appliance menu or Settings → Network).\n[Match]\nName=en* eth*\n\n[Network]\n")
+	b.WriteString("# Managed by Huawei Cloud Backup (appliance menu or Settings → Network).\n[Match]\nName=en* eth*\n\n[Network]\n")
 	if c.DHCP {
 		b.WriteString("DHCP=yes\n")
 	} else {
@@ -290,7 +290,7 @@ func (s *System) writeResolv(dns []string) {
 		return
 	}
 	var b strings.Builder
-	b.WriteString("# Written by BackupZit (appliance network settings).\n")
+	b.WriteString("# Written by Huawei Cloud Backup (appliance network settings).\n")
 	for _, d := range dns {
 		fmt.Fprintf(&b, "nameserver %s\n", d)
 	}

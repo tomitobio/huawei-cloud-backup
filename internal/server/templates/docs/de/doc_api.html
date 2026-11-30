@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>REST API</h1>
-<p class="lead">Binden Sie BackupZit an RMM-Plattformen, Überwachung (PRTG, Zabbix, Nagios, Uptime Kuma …) und eigene Skripte an.</p>
+<p class="lead">Binden Sie Huawei Cloud Backup an RMM-Plattformen, Überwachung (PRTG, Zabbix, Nagios, Uptime Kuma …) und eigene Skripte an.</p>
 
 <h2>Token</h2>
 <p>Erstellen Sie ein Token unter <a href="/account#tokens">Mein Konto → API-Token</a>. Geben Sie ihm die niedrigste Rolle, die genügt — <b>Betrachter</b> für die Überwachung, <b>Wiederherstellungsoperator</b>, um auch Sicherungen und Wiederherstellungstests zu starten. Das Token wird nur einmal angezeigt; senden Sie es mit jeder Anfrage:</p>
@@ -40,7 +40,7 @@ curl -sk -X POST -H "Authorization: Bearer $BZ_TOKEN" https://backup.example.loc
 <h3>PowerShell</h3>
 <pre>$h = @{ Authorization = "Bearer $env:BZ_TOKEN" }
 $s = Invoke-RestMethod -Uri https://backup.example.local:8443/api/v1/status -Headers $h -SkipCertificateCheck
-if (-not $s.ok) { Write-Warning "BackupZit needs attention: $($s.failed_24h) failed backups" }</pre>
+if (-not $s.ok) { Write-Warning "Huawei Cloud Backup needs attention: $($s.failed_24h) failed backups" }</pre>
 <p>Verwenden Sie <code>-k</code> / <code>-SkipCertificateCheck</code> nur mit dem selbstsignierten Zertifikat der Konsole in einem vertrauenswürdigen Netz, oder installieren Sie das Konsolenzertifikat auf dem Überwachungshost.</p>
 <h3>Überwachungsprüfung</h3>
 <p>Fragen Sie <code>/api/v1/status</code> alle paar Minuten ab und alarmieren Sie, wenn <code>ok</code> false ist. Für Prüfungen pro Auftrag verwenden Sie <code>/api/v1/jobs</code> und alarmieren, wenn <code>last_status</code> <code>failed</code> ist oder <code>last_finished</code> älter als erwartet ist.</p>

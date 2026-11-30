@@ -31,7 +31,7 @@
   <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/SHA256SUMS">SHA256SUMS</a></td><td>映像和 ISO 的校验和</td></tr>
 </table>
 <p>软件包（<code>backupzit-server_X_amd64.deb</code>、<code>backupzit-server-X.x86_64.rpm</code>、代理）列在发布页面上。每个映像约 1.5 GB。使用 <code>sha256sum -c SHA256SUMS --ignore-missing</code>（Linux）或 <code>Get-FileHash file -Algorithm SHA256</code>（Windows）校验下载文件。</p>
-<p>要确认校验和本身来自 BackupZit，请先用发布密钥验证签名 <code>SHA256SUMS.sig</code>（OpenSSL 3）；<code>release-files.sha256</code> 和 <code>release-files.sha256.sig</code> 对 <code>install.sh</code>、<code>build-winpe.ps1</code> 和恢复 ISO 起同样的作用。</p>
+<p>要确认校验和本身来自 Huawei Cloud Backup，请先用发布密钥验证签名 <code>SHA256SUMS.sig</code>（OpenSSL 3）；<code>release-files.sha256</code> 和 <code>release-files.sha256.sig</code> 对 <code>install.sh</code>、<code>build-winpe.ps1</code> 和恢复 ISO 起同样的作用。</p>
 <pre>printf -- '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA+ad/LUTVtGXwVv4qyca7QgmSErAbXTFmje1iWyFlmGo=\n-----END PUBLIC KEY-----\n' &gt; backupzit-release.pem
 base64 -d SHA256SUMS.sig &gt; SHA256SUMS.sig.bin
 openssl pkeyutl -verify -pubin -inkey backupzit-release.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
@@ -60,7 +60,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <li>Web 控制台（<code>https://&lt;address&gt;:8443</code>）中的 <b>admin</b>，用于日常工作。其初始密码在首次启动后显示在服务器屏幕上；请在<b>我的帐户</b>中更改。</li>
   <li>服务器本身上的 <b>bzadmin</b>（虚拟化平台控制台中的屏幕或 SSH），初始密码显示在服务器屏幕上（自 0.56 起每台设备随机生成；此前为 <code>backupzit</code>）。首次登录时必须更改；该用户可以使用 <code>sudo</code>。root 无法登录。</li>
 </ul>
-<p>BackupZit 和操作系统的更新从控制台管理（见下文）。已包含 VMware Tools 和 QEMU 客户机代理，因此虚拟化平台会显示设备的地址。</p>
+<p>Huawei Cloud Backup 和操作系统的更新从控制台管理（见下文）。已包含 VMware Tools 和 QEMU 客户机代理，因此虚拟化平台会显示设备的地址。</p>
 <h3 id="setup-menu">服务器屏幕上的设置菜单</h3>
 <p>当 bzadmin 在服务器自身屏幕上（而非通过 SSH）登录时，会打开一个菜单：</p>
 <table>
@@ -81,7 +81,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
 <h2>3. 安装脚本</h2>
 <p>在运行 <b>Debian 12+、Ubuntu 22.04+、AlmaLinux 或 Rocky Linux 9+</b>（x86-64）的现有服务器上，以 root 身份运行：</p>
 <pre>curl -fsSL https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh | sudo sh</pre>
-<p>脚本会安装 PostgreSQL，下载最新版本，使用 BackupZit 发布密钥<b>检查其签名</b>以及软件包校验和，安装控制台，使用随机密码创建数据库，写入 <code>/etc/backupzit/server.env</code>，开启自动安全更新，如果 firewalld 或 ufw 处于活动状态则在其中开放 8443 端口，启动控制台并打印其地址和初始 admin 密码。选项（位于 <code>sh -s --</code> 之后）：</p>
+<p>脚本会安装 PostgreSQL，下载最新版本，使用 Huawei Cloud Backup 发布密钥<b>检查其签名</b>以及软件包校验和，安装控制台，使用随机密码创建数据库，写入 <code>/etc/backupzit/server.env</code>，开启自动安全更新，如果 firewalld 或 ufw 处于活动状态则在其中开放 8443 端口，启动控制台并打印其地址和初始 admin 密码。选项（位于 <code>sh -s --</code> 之后）：</p>
 <table>
   <tr><th>选项</th><th>效果</th></tr>
   <tr><td><code>--version 0.32.0</code></td><td>安装此版本而非最新版本</td></tr>
@@ -89,7 +89,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <tr><td><code>--hosts backup.example.local,10.0.0.10</code></td><td>控制台证书使用的名称和地址（默认：服务器的地址和名称）</td></tr>
   <tr><td><code>--no-auto-updates</code></td><td>保持自动安全更新的现状</td></tr>
 </table>
-<p>示例：<code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>。在已安装的控制台上再次运行脚本会更新 BackupZit，并保留配置和数据。若要在运行前阅读脚本，请先下载：<code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>。</p>
+<p>示例：<code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>。在已安装的控制台上再次运行脚本会更新 Huawei Cloud Backup，并保留配置和数据。若要在运行前阅读脚本，请先下载：<code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>。</p>
 
 <h2>4. 手动安装软件包</h2>
 <h3>Debian / Ubuntu</h3>
@@ -132,7 +132,7 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
   <li><b>上传证书</b>，来自您公司的 CA 或公共 CA，也可以是通配符证书，例如 <code>*.example.com</code>。以 PEM 格式粘贴证书（含中间证书）和私钥，或选择文件。控制台会检查密钥与证书匹配、证书当前有效且涵盖该 DNS 名称。没有内部 DNS 时，请改为输入控制台的 IP 地址，并使用为该 IP 地址颁发的证书（使用者可选名称 <code>IP:192.168.1.20</code>）；此时请为控制台分配固定地址。证书到期前 21 天您会收到电子邮件。</li>
   <li><b>Let's Encrypt</b>：免费证书，在到期前 30 天自动续订。Let's Encrypt 需要通过以下两种方式之一验证您控制该名称：
     <ul>
-      <li><b>通过 Cloudflare 进行 DNS 验证</b>，推荐用于无法从互联网访问的控制台。BackupZit 使用 Cloudflare API 令牌创建临时 TXT 记录。在 Cloudflare 中，转到 My Profile → API Tokens → Create Token，使用模板 <i>Edit zone DNS</i> 并将其限制在您的区域。</li>
+      <li><b>通过 Cloudflare 进行 DNS 验证</b>，推荐用于无法从互联网访问的控制台。Huawei Cloud Backup 使用 Cloudflare API 令牌创建临时 TXT 记录。在 Cloudflare 中，转到 My Profile → API Tokens → Create Token，使用模板 <i>Edit zone DNS</i> 并将其限制在您的区域。</li>
       <li><b>HTTP 验证</b>：控制台的 80 端口必须能通过该 DNS 名称从互联网访问。对于备份服务器，很少希望这样做。</li>
     </ul>
     请先使用<i>使用 Let's Encrypt 测试系统</i>试用设置。浏览器不信任其证书，但它没有速率限制。</li>
@@ -160,12 +160,12 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
 </table>
 <p>控制台还会自行连接存储，以便您浏览磁盘映像和虚拟机备份中的文件（并下载），因此它需要与代理相同的存储访问权限。</p>
 
-<h2>更新 BackupZit</h2>
-<p>默认情况下，控制台从 GitHub 上的 BackupZit 官方发布获取更新（<code>https://github.com/Max-Zit/backupzit/releases</code>）。在 <a href="/settings/updates">设置 → 更新</a> 下，您可以改为输入另一个<b>更新源</b>——您自己的 HTTPS 镜像或服务器上的文件夹。无论来源如何，每个版本都必须带有有效的 BackupZit 签名。控制台每天检查新版本，有可用版本时会向管理员发送电子邮件。要安装它，请点击<b>安装</b>：</p>
+<h2>更新 Huawei Cloud Backup</h2>
+<p>默认情况下，控制台从 GitHub 上的 Huawei Cloud Backup 官方发布获取更新（<code>https://github.com/Max-Zit/backupzit/releases</code>）。在 <a href="/settings/updates">设置 → 更新</a> 下，您可以改为输入另一个<b>更新源</b>——您自己的 HTTPS 镜像或服务器上的文件夹。无论来源如何，每个版本都必须带有有效的 Huawei Cloud Backup 签名。控制台每天检查新版本，有可用版本时会向管理员发送电子邮件。要安装它，请点击<b>安装</b>：</p>
 <p><b>候选版本：</b>每个版本都会先作为<i>预发布版</i>发布并测试，之后才以相同的文件成为正式版本。更新源 <code>https://github.com/Max-Zit/backupzit/releases/download/testing</code> 始终包含最新的候选版本——请仅在测试控制台上使用，因为候选版本仍可能被修正后的版本替换。使用默认更新源的控制台只会获得已批准的版本。</p>
 <ol>
   <li>控制台检查版本签名和软件包校验和；有备份或还原正在运行时，控制台会拒绝开始更新，请在它们完成后再安装。</li>
-  <li>系统服务（<code>backupzit-update</code>，以 root 身份运行）使用 BackupZit 内置的发布密钥再次检查签名。即使控制台被入侵，也无法让其他软件包被安装。</li>
+  <li>系统服务（<code>backupzit-update</code>，以 root 身份运行）使用 Huawei Cloud Backup 内置的发布密钥再次检查签名。即使控制台被入侵，也无法让其他软件包被安装。</li>
   <li>它会备份数据库（<code>pg_dump</code>），保留当前程序，安装软件包并重启控制台。</li>
   <li>如果新版本在两分钟内没有响应，会自动恢复之前的程序和原先状态的数据库。结果连同启动失败的日志会显示在更新页面上，记录在审计日志中并通过电子邮件发送。</li>
   <li>更新成功后，代理也会随之更新：每个代理在空闲时安装新版本。如果您希望自行更新代理，可在同一页面上关闭此功能。</li>

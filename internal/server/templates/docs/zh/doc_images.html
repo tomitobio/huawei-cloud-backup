@@ -32,7 +32,7 @@
   <li>运行完成后，拔出 U 盘并重新启动。</li>
 </ol>
 <h2>还原到不同硬件</h2>
-<p>Windows 只有在具备其引导所用磁盘控制器的驱动程序时才能启动，而 Windows 安装程序会禁用它不需要的驱动程序。因此，带 Intel 控制器的 PC 的映像在 AMD 主板、NVMe 驱动器、Hyper-V 或 Proxmox 虚拟机中会停在 <i>INACCESSIBLE_BOOT_DEVICE</i>。在还原表单中勾选 <b>还原到不同硬件</b>，BackupZit 会在写入映像后对还原的 Windows 进行准备：</p>
+<p>Windows 只有在具备其引导所用磁盘控制器的驱动程序时才能启动，而 Windows 安装程序会禁用它不需要的驱动程序。因此，带 Intel 控制器的 PC 的映像在 AMD 主板、NVMe 驱动器、Hyper-V 或 Proxmox 虚拟机中会停在 <i>INACCESSIBLE_BOOT_DEVICE</i>。在还原表单中勾选 <b>还原到不同硬件</b>，Huawei Cloud Backup 会在写入映像后对还原的 Windows 进行准备：</p>
 <ol>
   <li>Windows 自带的常见磁盘控制器驱动程序会在启动时重新加载：AHCI/SATA、NVMe、Intel RST、LSI/Broadcom/Dell PERC SAS 和 RAID、HPE Smart Array、Hyper-V 和 VMware。</li>
   <li>使用 DISM 添加其他驱动程序：恢复 ISO 上的驱动程序（包含用于 Proxmox/KVM 的 VirtIO 驱动程序）以及您在 <b>附加驱动程序</b> 中输入的文件夹 —— 例如新主板的存储和网络驱动程序，解压到 U 盘上（<code>E:\Drivers</code>；会搜索子文件夹）。</li>

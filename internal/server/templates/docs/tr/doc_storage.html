@@ -49,7 +49,7 @@
 <p>Fidye yazılımı koruması için kapsayıcıda zamana dayalı bir saklama ilkesiyle <b>sürüm düzeyinde değiştirilemezliği</b> etkinleştirin; silinen veya üzerine yazılan yedekler bu süre boyunca kurtarılabilir kalır. <i>Gelişmiş</i> altındaki uç nokta alanı yalnızca Azure Government/China, Azure Stack Hub veya Azurite öykünücüsü için gerekir.</p>
 
 <h2>Dönüşümlü USB diskler</h2>
-<p>Bağlantısı kesilip dışarı götürülen diskler, küçük ofisler için fidye yazılımına, yangına ve hırsızlığa karşı en basit korumadır. BackupZit, Windows hangi sürücü harfini atarsa atasın diski <b>birim etiketiyle</b> bulur:</p>
+<p>Bağlantısı kesilip dışarı götürülen diskler, küçük ofisler için fidye yazılımına, yangına ve hırsızlığa karşı en basit korumadır. Huawei Cloud Backup, Windows hangi sürücü harfini atarsa atasın diski <b>birim etiketiyle</b> bulur:</p>
 <ol>
   <li>İki veya daha fazla diski NTFS (Linux: ext4) ile biçimlendirin ve <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … olarak adlandırın (Windows: sürücüye sağ tıklayın → Özellikler → ad).</li>
   <li><code>BZBACKUP*</code> etiketiyle <i>Dönüşümlü USB / çıkarılabilir diskler</i> türünde bir depolama hedefi ekleyin.</li>
@@ -81,7 +81,7 @@ backupzit-repo keys                           # anahtarlar ve sınırları</pre>
 <h2>Şifreleme ve kurtarma anahtarı</h2>
 <p><i>Yedekleri şifrele</i> (varsayılan) ile depodaki her şey — dosya içerikleri, dosya adları, klasör yapısı, anlık görüntü listeleri — aracıdan çıkmadan önce <b>AES-256-GCM</b> ile şifrelenir. Depolama sağlayıcısı yalnızca rastgele veri görür.</p>
 <p>Şifreli bir hedef oluşturduğunuzda konsol bir <b>kurtarma anahtarı</b> gösterir ve indirmek için bir <b>kurtarma sayfası</b> sunar.</p>
-<div class="callout warn"><p><b>Kurtarma sayfasını yazdırın veya yedeklerden ayrı olarak bir parola yöneticisinde saklayın.</b> Konsol kaybolursa geri yükleme için kurtarma anahtarı ile depolama konumu ve kimlik bilgileri yeterlidir. Anahtar olmadan şifreli yedekleri kimse okuyamaz — BackupZit desteği dahil.</p></div>
+<div class="callout warn"><p><b>Kurtarma sayfasını yazdırın veya yedeklerden ayrı olarak bir parola yöneticisinde saklayın.</b> Konsol kaybolursa geri yükleme için kurtarma anahtarı ile depolama konumu ve kimlik bilgileri yeterlidir. Anahtar olmadan şifreli yedekleri kimse okuyamaz — Huawei Cloud Backup desteği dahil.</p></div>
 <p>Anahtarı daha sonra depolama listesindeki <i>Kurtarma anahtarı</i> ile yeniden gösterebilirsiniz; bu günlüğe kaydedilir.</p>
 <p>Bilinen bir anahtarla daha önce oluşturulmuş yedekleri okumak için — örneğin konsol yedeği olmadan konsol yeniden kurulduktan sonra — hedefi aynı konum ve kimlik bilgileriyle eklerken anahtarı <b>Mevcut kurtarma anahtarı</b> alanına girin, ardından <a href="#find">Yedekleri bul</a>'u kullanın.</p>
 

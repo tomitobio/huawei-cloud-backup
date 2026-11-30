@@ -33,7 +33,7 @@ func (a *Applier) netAction(ctx context.Context, req Request) (*Result, error) {
 	var err error
 	switch {
 	case !sys.IsAppliance():
-		err = errors.New("network settings can only be changed on the BackupZit appliance")
+		err = errors.New("network settings can only be changed on the Huawei Cloud Backup appliance")
 	case req.Action == ActionNetwork && req.Network != nil:
 		// From the web console a static address whose gateway does not
 		// answer is undone, so the appliance stays reachable.

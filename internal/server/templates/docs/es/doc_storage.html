@@ -49,7 +49,7 @@
 <p>Para protegerse del ransomware, active en el contenedor la <b>inmutabilidad a nivel de versión</b> con una directiva de retención basada en tiempo; las copias borradas o sobrescritas siguen siendo recuperables durante ese tiempo. El campo endpoint de <i>Avanzado</i> solo hace falta para Azure Government/China, Azure Stack Hub o el emulador Azurite.</p>
 
 <h2>Discos USB rotativos</h2>
-<p>Los discos que se desconectan y se llevan fuera de la oficina son la protección más sencilla contra ransomware, incendios y robos en oficinas pequeñas. BackupZit encuentra el disco por su <b>etiqueta de volumen</b>, sea cual sea la letra de unidad que asigne Windows:</p>
+<p>Los discos que se desconectan y se llevan fuera de la oficina son la protección más sencilla contra ransomware, incendios y robos en oficinas pequeñas. Huawei Cloud Backup encuentra el disco por su <b>etiqueta de volumen</b>, sea cual sea la letra de unidad que asigne Windows:</p>
 <ol>
   <li>Formatee dos o más discos con NTFS (Linux: ext4) y llámelos <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … (Windows: clic derecho en la unidad → Propiedades → nombre).</li>
   <li>Añada un destino de almacenamiento de tipo <i>Discos USB / extraíbles rotativos</i> con la etiqueta <code>BZBACKUP*</code>.</li>
@@ -81,7 +81,7 @@ backupzit-repo keys                           # claves y sus límites</pre>
 <h2>Cifrado y clave de recuperación</h2>
 <p>Con <i>Cifrar copias</i> (la opción predeterminada), todo lo que hay en el repositorio —contenido y nombres de archivos, estructura de carpetas, listas de instantáneas— se cifra con <b>AES-256-GCM</b> antes de salir del agente. El proveedor de almacenamiento solo ve datos aleatorios.</p>
 <p>Al crear un destino cifrado, la consola muestra una <b>clave de recuperación</b> y ofrece una <b>hoja de recuperación</b> para descargar.</p>
-<div class="callout warn"><p><b>Imprima la hoja de recuperación o guárdela en un gestor de contraseñas, separada de las copias.</b> Si se pierde la consola, la clave de recuperación junto con la ubicación y las credenciales del almacenamiento es todo lo que necesita para restaurar. Sin la clave, nadie puede leer las copias cifradas, ni siquiera el soporte de BackupZit.</p></div>
+<div class="callout warn"><p><b>Imprima la hoja de recuperación o guárdela en un gestor de contraseñas, separada de las copias.</b> Si se pierde la consola, la clave de recuperación junto con la ubicación y las credenciales del almacenamiento es todo lo que necesita para restaurar. Sin la clave, nadie puede leer las copias cifradas, ni siquiera el soporte de Huawei Cloud Backup.</p></div>
 <p>Puede volver a mostrar la clave más tarde con <i>Clave de recuperación</i> en la lista de almacenamiento; esto queda registrado.</p>
 <p>Para leer copias hechas antes con una clave conocida —por ejemplo, tras reinstalar la consola sin copia de la consola—, introdúzcala en <b>Clave de recuperación existente</b> al añadir el destino con la misma ubicación y credenciales, y después use <a href="#find">Buscar copias</a>.</p>
 

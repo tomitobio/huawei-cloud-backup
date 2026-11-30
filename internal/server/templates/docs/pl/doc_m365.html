@@ -1,16 +1,16 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Microsoft 365: Exchange Online, OneDrive i SharePoint</h1>
-<p class="lead">BackupZit tworzy kopie skrzynek pocztowych (Exchange Online), kalendarzy, kontaktów, OneDrive i witryn SharePoint dzierżawy Microsoft 365 przez Microsoft Graph. Tylko odczytuje: w dzierżawie nic nie jest zmieniane ani usuwane. Dane pobiera dowolny agent z dostępem do internetu — na przykład agent na maszynie konsoli — i zapisuje je jak każdą kopię: z deduplikacją, szyfrowaniem, przechowywaniem, zadaniami kopii wtórnych i testami przywracania.</p>
+<p class="lead">Huawei Cloud Backup tworzy kopie skrzynek pocztowych (Exchange Online), kalendarzy, kontaktów, OneDrive i witryn SharePoint dzierżawy Microsoft 365 przez Microsoft Graph. Tylko odczytuje: w dzierżawie nic nie jest zmieniane ani usuwane. Dane pobiera dowolny agent z dostępem do internetu — na przykład agent na maszynie konsoli — i zapisuje je jak każdą kopię: z deduplikacją, szyfrowaniem, przechowywaniem, zadaniami kopii wtórnych i testami przywracania.</p>
 
 <h2 id="app">1. Rejestracja aplikacji w Microsoft Entra ID</h2>
 <p>Raz na dzierżawę, jako administrator globalny, w <a href="https://entra.microsoft.com" rel="noopener">centrum administracyjnym Microsoft Entra</a>:</p>
 <ol>
-  <li><b>App registrations → New registration</b>: nazwa np. <i>BackupZit</i>, <i>Accounts in this organizational directory only</i>, bez URI przekierowania. Zanotuj <b>Application (client) ID</b> i <b>Directory (tenant) ID</b> z przeglądu.</li>
+  <li><b>App registrations → New registration</b>: nazwa np. <i>Huawei Cloud Backup</i>, <i>Accounts in this organizational directory only</i>, bez URI przekierowania. Zanotuj <b>Application (client) ID</b> i <b>Directory (tenant) ID</b> z przeglądu.</li>
   <li><b>Certificates &amp; secrets → New client secret</b>: wybierz okres ważności (np. 24 miesiące) i od razu skopiuj <b>Value</b> klucza tajnego — jest pokazywana tylko raz. <i>Secret ID</i> nie jest kluczem tajnym.</li>
   <li><b>API permissions → Add a permission → Microsoft Graph → Application permissions</b> (nie <i>delegated</i>): <code>User.Read.All</code>, <code>Mail.Read</code> i <code>Files.Read.All</code>; dla kalendarzy i kontaktów także <code>Calendars.Read</code> i <code>Contacts.Read</code>, dla SharePoint <code>Sites.Read.All</code>.</li>
   <li>Kliknij <b>Grant admin consent for …</b>. Do tego czasu stan pokazuje <i>Not granted</i>, a kopie są odrzucane.</li>
 </ol>
-<p>To wyłącznie uprawnienia do odczytu. Przywracanie do skrzynek w przyszłości wymaga uprawnień do zapisu, o które BackupZit nie prosi.</p>
+<p>To wyłącznie uprawnienia do odczytu. Przywracanie do skrzynek w przyszłości wymaga uprawnień do zapisu, o które Huawei Cloud Backup nie prosi.</p>
 <p class="muted">Aby ograniczyć aplikację do niektórych skrzynek, administrator Exchange może dodać <a href="https://learn.microsoft.com/graph/auth-limit-mailbox-access" rel="noopener">application access policy</a> lub zakres RBAC for Applications; konta spoza niego są wtedy zgłaszane jako nieczytelne.</p>
 
 <h2 id="job">2. Tworzenie zadania</h2>
@@ -34,7 +34,7 @@
   <li><b>SharePoint</b>: każda biblioteka dokumentów każdej witryny (Dokumenty, Zasoby witryny i utworzone przez Ciebie biblioteki), ze wszystkimi folderami i plikami.</li>
 </ul>
 <p>Nie są objęte: załączniki wydarzeń kalendarza, zdjęcia kontaktów, pojedynczo zmienione wystąpienia serii, listy i strony SharePoint (tylko biblioteki dokumentów), czaty Teams i wiadomości kanałów (pliki Teams są w SharePoint i są kopiowane razem z nim) oraz skrzynki współdzielone bez konta użytkownika.</p>
-<p>Kopia zawiera jeden folder na konto — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — oraz <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. Pierwsza kopia pobiera wszystko; każda kolejna ponownie listuje foldery, ale pobiera tylko wiadomości i pliki nowe lub zmienione od poprzedniej kopii (przeczytane, oflagowane, przeniesione lub edytowane wiadomości liczą się jako zmienione) — niezmienione dane są brane z poprzedniej kopii. Microsoft ogranicza tempo odczytu przez aplikację; BackupZit czeka, gdy Microsoft o to prosi, i kontynuuje, więc pierwsza kopia dużych skrzynek może trwać godzinami.</p>
+<p>Kopia zawiera jeden folder na konto — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — oraz <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. Pierwsza kopia pobiera wszystko; każda kolejna ponownie listuje foldery, ale pobiera tylko wiadomości i pliki nowe lub zmienione od poprzedniej kopii (przeczytane, oflagowane, przeniesione lub edytowane wiadomości liczą się jako zmienione) — niezmienione dane są brane z poprzedniej kopii. Microsoft ogranicza tempo odczytu przez aplikację; Huawei Cloud Backup czeka, gdy Microsoft o to prosi, i kontynuuje, więc pierwsza kopia dużych skrzynek może trwać godzinami.</p>
 <p>Kopie dzierżawy są zapisywane we własnym repozytorium w magazynie (folder <code>m365-&lt;tenant ID&gt;</code>), więc pobierającego agenta można wymienić bez zaczynania od nowa.</p>
 
 <h2 id="restore">Przywracanie</h2>

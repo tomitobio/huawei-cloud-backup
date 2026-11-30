@@ -499,7 +499,7 @@ func Available() bool { return available }
 // CleanLeftovers removes the snapshots earlier backups of this agent left
 // (a crash, a power loss, a failed removal), from the leftover ledger.
 // Snapshots a running backup reads are skipped. Time Machine's own
-// snapshots are never touched: only those in the ledger are BackupZit's.
+// snapshots are never touched: only those in the ledger are Huawei Cloud Backup's.
 func CleanLeftovers(ctx context.Context, log func(string, ...any)) (removed []string, err error) {
 	return sys.cleanLeftovers(ctx, leftover.List(), log)
 }

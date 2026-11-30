@@ -12,7 +12,7 @@
   <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
   <tr><td><code>azure://account/container/path</code> (<code>?endpoint=URL</code> voor soevereine clouds, Azure Stack, Azurite)</td><td><code>BACKUPZIT_AZURE_KEY</code> of <code>BACKUPZIT_AZURE_SAS</code></td></tr>
   <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>, <code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
-  <tr><td><code>usb://LABEL/path</code> (jokertekens: <code>usb://BZBACKUP*/BackupZit</code>)</td><td>— (de aangesloten schijf met dat volumelabel wordt gebruikt)</td></tr>
+  <tr><td><code>usb://LABEL/path</code> (jokertekens: <code>usb://BZBACKUP*/Huawei Cloud Backup</code>)</td><td>— (de aangesloten schijf met dat volumelabel wordt gebruikt)</td></tr>
 </table>
 <p>Versleutelde repositories hebben de herstelsleutel nodig in <code>BACKUPZIT_PASSWORD</code> (of <code>--password</code>).</p>
 <p><b>Weergave op een tijdstip:</b> op S3 met Object Lock en op een geharde repository toont <code>--as-of 2026-10-01T14:30</code> (of een datum) de repository zoals die op dat moment was — alleen-lezen, om te herstellen nadat back-ups zijn verwijderd of overschreven.</p>
@@ -65,7 +65,7 @@
 <h2>Hyper-V (agent op de Hyper-V-host, als beheerder)</h2>
 <table>
   <tr><th>Opdracht</th><th>Wat het doet</th></tr>
-  <tr><td><code>hyperv list</code></td><td>Toont de VM's van de host met hun BackupZit-nummers, en de mappen voor herstelde schijven.</td></tr>
+  <tr><td><code>hyperv list</code></td><td>Toont de VM's van de host met hun Huawei Cloud Backup-nummers, en de mappen voor herstelde schijven.</td></tr>
   <tr><td><code>hyperv backup [--vmid N,N]</code></td><td>Maakt een back-up van VM's (standaard: alle) vanuit herstelcontrolepunten met Resilient Change Tracking (productiecontrolepunten alleen op hosts zonder herstelcontrolepunten).</td></tr>
   <tr><td><code>hyperv restore --vmid N [--new] [--name X] [--folder DIR] [--overwrite] [--start] SNAPSHOT|latest</code></td><td>Herstelt een VM ter plaatse (standaard) of als nieuwe VM met <code>--new</code>. <code>--overwrite</code> vervangt de schijven van een bestaande VM. Zie <a href="/docs/hyperv">Hyper-V</a>.</td></tr>
 </table>
@@ -113,7 +113,7 @@
   <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>Verbindt de agent met een console met de registratiecode van de pagina Agents (<code>--force</code> vervangt een bestaande registratie). De oudere vorm <code>--server URL --token T --fingerprint F</code> werkt nog steeds.</td></tr>
   <tr><td><code>set-server https://address:8443</code></td><td>Wijst een geregistreerde agent naar een nieuw adres van de console (zelfde certificaat); start daarna de agentservice opnieuw. Zie <a href="/docs/agents#new-address">Agents</a>.</td></tr>
   <tr><td><code>status</code></td><td>Toont wat de draaiende agent doet en zijn back-uptaken (het Windows-systeemvakpictogram toont hetzelfde). Op een Mac toont het ook <code>full disk access: granted</code> of <code>denied</code>, ook voor een gewone gebruiker.</td></tr>
-  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Beheert de agentservice (de installatieprogramma's doen dit). Op een Mac is de service de LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> en het programma <code>/Library/BackupZit/bin/backupzit-agent</code>, dat niet in het <code>PATH</code> staat; zie <a href="/docs/macos">macOS-agents</a>.</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Beheert de agentservice (de installatieprogramma's doen dit). Op een Mac is de service de LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> en het programma <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>, dat niet in het <code>PATH</code> staat; zie <a href="/docs/macos">macOS-agents</a>.</td></tr>
   <tr><td><code>recovery</code></td><td>Herstelmodus, automatisch gestart door de herstel-ISO's; op elk live Linux-systeem: <code>sudo backupzit-agent recovery --server URL --token CODE</code>.</td></tr>
   <tr><td><code>version</code></td><td>Toont de versie.</td></tr>
   <tr><td><code>forget</code></td><td>Zet de registratie opzij (hernoemd, niet verwijderd); de verwijderprogramma's voeren het uit, zodat een nieuwe installatie opnieuw om een registratiecode vraagt.</td></tr>
@@ -128,7 +128,7 @@ backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/p
 backupzit-agent check --repo s3://... --read-data
 
 backupzit-agent disks
-backupzit-agent image-ls --repo usb://BZBACKUP1/BackupZit/pc1_1a2b3c4d --partition 3 latest \Users
+backupzit-agent image-ls --repo usb://BZBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
 backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
 
 <h2>Geharde repository (<code>backupzit-repo</code>)</h2>

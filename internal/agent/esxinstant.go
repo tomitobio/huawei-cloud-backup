@@ -230,7 +230,7 @@ func startESXiNFS(ctx context.Context) error {
 		}
 		_ = exec.CommandContext(ctx, "systemctl", "reset-failed", esxiInstantUnit).Run()
 		// #nosec G204 -- fixed program; arguments are separate values, no shell
-		out, err := exec.CommandContext(ctx, "systemd-run", "--unit", esxiInstantUnit, "--description", "BackupZit instant recovery NFS server for VMware ESXi",
+		out, err := exec.CommandContext(ctx, "systemd-run", "--unit", esxiInstantUnit, "--description", "Huawei Cloud Backup instant recovery NFS server for VMware ESXi",
 			"--property=Restart=on-failure", exe, "esxi-nfs-serve").CombinedOutput()
 		if err != nil {
 			return fmt.Errorf("systemd-run: %v: %s", err, strings.TrimSpace(string(out)))

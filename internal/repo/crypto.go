@@ -199,7 +199,7 @@ func unlock(ctx context.Context, be backend.Backend, password string) (*masterKe
 		var kf keyFile
 		// Anyone who can write to the storage can plant a key file: argon2
 		// panics on 0 rounds or threads, which would end the agent or the
-		// console, and huge costs would exhaust its memory and time (BackupZit
+		// console, and huge costs would exhaust its memory and time (Huawei Cloud Backup
 		// writes 64 MiB, 3 passes).
 		if json.Unmarshal(b, &kf) != nil || kf.KDF != "argon2id" || kf.Memory > 1<<20 || kf.Time < 1 || kf.Time > 10 || kf.Threads < 1 {
 			continue

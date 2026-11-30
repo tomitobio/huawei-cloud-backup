@@ -24,7 +24,7 @@ var fullDiskAccess = macperm.FullDiskAccess
 // read the folders macOS protects: the backup is incomplete without anyone
 // noticing otherwise. The permission can only be granted by the user; an
 // update of an unsigned agent may also take it away.
-const fullDiskAccessWarning = "Full Disk Access is not granted to the BackupZit agent: folders macOS protects (Mail, Messages, Safari, Desktop, Documents, other apps' data) are skipped. Grant it in System Settings > Privacy & Security > Full Disk Access."
+const fullDiskAccessWarning = "Full Disk Access is not granted to the Huawei Cloud Backup agent: folders macOS protects (Mail, Messages, Safari, Desktop, Documents, other apps' data) are skipped. Grant it in System Settings > Privacy & Security > Full Disk Access."
 
 // permissionWarning returns the warning of a missing permission for a
 // backup of paths ("" when granted or undetermined, or when none of the

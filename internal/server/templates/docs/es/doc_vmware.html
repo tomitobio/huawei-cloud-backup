@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Máquinas virtuales de VMware ESXi</h1>
-<p class="lead">BackupZit copia las máquinas virtuales de los hosts VMware ESXi sin instalar nada en ESXi ni dentro de las VM. Un agente BackupZit en cualquier máquina de la red actúa como <b>proxy</b> del host. Toma instantáneas, lee solo los bloques cambiados de los discos virtuales y los escribe en su almacenamiento.</p>
+<p class="lead">Huawei Cloud Backup copia las máquinas virtuales de los hosts VMware ESXi sin instalar nada en ESXi ni dentro de las VM. Un agente Huawei Cloud Backup en cualquier máquina de la red actúa como <b>proxy</b> del host. Toma instantáneas, lee solo los bloques cambiados de los discos virtuales y los escribe en su almacenamiento.</p>
 
 <h2>Requisitos</h2>
 <ul>
@@ -8,14 +8,14 @@
   <li><b>Un usuario con derechos de administrador en el host</b>, normalmente <code>root</code>.</li>
   <li><b>SSH habilitado en los hosts con licencia gratuita:</b> Host → Actions → Services → Enable Secure Shell. La licencia gratuita de ESXi deja la API en solo lectura, así que las instantáneas y restauraciones van por SSH. Los hosts con licencia se modifican mediante la API de vSphere y no necesitan SSH.</li>
   <li><b>Un agente proxy:</b> cualquier agente Windows o Linux que llegue al host por el puerto 443 (y el 22 cuando se usa SSH). Los datos de copia pasan por él, así que colóquelo en una red rápida cerca del host y del almacenamiento.</li>
-  <li><b>Espacio libre en el datastore de la VM</b> mientras se copia una VM en marcha. BackupZit copia allí el disco por un momento (ver abajo). La copia es thin, así que necesita tanto espacio como el disco usa realmente. Con <a href="#hot-add">hot-add</a> no se hace ninguna copia.</li>
+  <li><b>Espacio libre en el datastore de la VM</b> mientras se copia una VM en marcha. Huawei Cloud Backup copia allí el disco por un momento (ver abajo). La copia es thin, así que necesita tanto espacio como el disco usa realmente. Con <a href="#hot-add">hot-add</a> no se hace ninguna copia.</li>
 </ul>
 
 <h2>Añadir un host</h2>
 <ol>
   <li>Abra <a href="/agents#vmware">Agentes → Hosts VMware ESXi</a> → <i>Añadir un host ESXi o vCenter Server</i>.</li>
   <li>Introduzca la dirección, el usuario, la contraseña y el agente proxy.</li>
-  <li>La consola se conecta una vez para comprobarlos. Lee la lista de VM y la licencia, y <b>fija el certificado HTTPS y la clave de host SSH del host</b>. Si más adelante el host se sustituye por otra máquina con la misma dirección, BackupZit se niega a conectarse en lugar de enviarle la contraseña. Si el certificado cambia por un motivo conocido — el host se reinstaló, recibió un nuevo certificado o se añadió a vCenter (que sustituye los certificados de sus hosts) —, el host muestra la nueva huella con un botón <b>Aceptar el nuevo certificado</b> en la página Agentes. Compare la huella con la del host antes de aceptarla.</li>
+  <li>La consola se conecta una vez para comprobarlos. Lee la lista de VM y la licencia, y <b>fija el certificado HTTPS y la clave de host SSH del host</b>. Si más adelante el host se sustituye por otra máquina con la misma dirección, Huawei Cloud Backup se niega a conectarse en lugar de enviarle la contraseña. Si el certificado cambia por un motivo conocido — el host se reinstaló, recibió un nuevo certificado o se añadió a vCenter (que sustituye los certificados de sus hosts) —, el host muestra la nueva huella con un botón <b>Aceptar el nuevo certificado</b> en la página Agentes. Compare la huella con la del host antes de aceptarla.</li>
 </ol>
 <p>La contraseña se guarda cifrada, como todos los demás secretos. La propia consola se conecta al host (HTTPS 443, y SSH 22 con la licencia gratuita) al añadirlo, con <i>Actualizar</i> y cada 10 minutos para actualizar la lista de VM, salvo que se llegue al host <a href="#via-proxy">a través del agente proxy</a>. <i>Quitar</i> elimina el host junto con sus trabajos de copia; las copias permanecen en el almacenamiento. La tabla muestra el modo de cada host:</p>
 <ul>
@@ -28,25 +28,25 @@
 <p>Con <b>Automático</b> la consola elige sola, así que un host que reciba una licencia más tarde pasa a la API sin más configuración. <b>Cómo se modifica el host</b>, en la fila del host (y al añadirlo), puede forzar <b>Siempre SSH</b> o <b>Siempre la API de vSphere</b>; el cambio se comprueba al instante. Las copias anteriores y sus puntos de restauración no dependen del método.</p>
 
 <h2 id="vcenter">vCenter Server</h2>
-<p>Añada un vCenter Server como un host: su dirección, <code>administrator@vsphere.local</code> (o un usuario con el rol Administrator) y un agente proxy. BackupZit ve entonces las VM de todos los hosts ESXi y clústeres del datacenter a través de esta única conexión; no se cambia nada por SSH y no hace falta la contraseña de ningún host.</p>
+<p>Añada un vCenter Server como un host: su dirección, <code>administrator@vsphere.local</code> (o un usuario con el rol Administrator) y un agente proxy. Huawei Cloud Backup ve entonces las VM de todos los hosts ESXi y clústeres del datacenter a través de esta única conexión; no se cambia nada por SSH y no hace falta la contraseña de ningún host.</p>
 <ul>
   <li>Una VM movida a otro host con vMotion se sigue copiando: las VM se reconocen por su UUID de instancia, no por su host.</li>
   <li>Una restauración puede elegir el <b>host ESXi</b> que ejecuta la VM (por defecto: el host de la VM original) y el datastore.</li>
   <li>La recuperación instantánea arranca la VM en el host elegido; <b>Finalizar</b> la mueve a un datastore con <b>Storage vMotion mientras sigue funcionando</b>, sin interrupción.</li>
   <li>Todavía no se puede añadir un vCenter con varios datacenters; añada directamente los hosts de los demás datacenters.</li>
 </ul>
-<p>No añada el mismo host ESXi directamente y además a través de vCenter: cada conexión tiene su propio repositorio, así que sus VM se copiarían dos veces. Si un host que BackupZit respalda directamente se añade después a vCenter, acepte su nuevo certificado en la página Agentes; sus trabajos siguen funcionando: vCenter asigna un nuevo ID a las VM creadas en el host independiente y BackupZit pasa los trabajos a él en la siguiente actualización.</p>
+<p>No añada el mismo host ESXi directamente y además a través de vCenter: cada conexión tiene su propio repositorio, así que sus VM se copiarían dos veces. Si un host que Huawei Cloud Backup respalda directamente se añade después a vCenter, acepte su nuevo certificado en la página Agentes; sus trabajos siguen funcionando: vCenter asigna un nuevo ID a las VM creadas en el host independiente y Huawei Cloud Backup pasa los trabajos a él en la siguiente actualización.</p>
 
 <h2>Trabajos de copia</h2>
 <p>En <a href="/jobs">Trabajos de copia</a>, elija el host ESXi (aparece en <i>Hosts VMware ESXi</i> en la lista de agentes) y <b>Máquinas virtuales</b>. Copie todas las VM del host (las VM creadas más tarde se incluyen automáticamente) o marque algunas. El trabajo se ejecuta en el agente proxy del host. Si cambia el proxy, los trabajos existentes lo siguen.</p>
-<p id="vmware-except">Para dejar fuera VM concretas, p. ej., la VM de la consola de BackupZit, elija <b>Todas las VM (y contenedores) del host excepto las marcadas</b> y márquelas.</p>
+<p id="vmware-except">Para dejar fuera VM concretas, p. ej., la VM de la consola de Huawei Cloud Backup, elija <b>Todas las VM (y contenedores) del host excepto las marcadas</b> y márquelas.</p>
 
 <h3>Cómo se copia una VM</h3>
 <ol>
   <li>Se activa el <b>seguimiento de bloques cambiados (CBT)</b> para la VM si está desactivado.
     <ul>
       <li>En hosts con licencia esto ocurre automáticamente.</li>
-      <li>En hosts gratuitos, el CBT solo puede activarse con la VM apagada. BackupZit lo hace en la primera copia que encuentra la VM apagada. Hasta entonces, cada copia lee los discos completos y la ejecución muestra una advertencia.</li>
+      <li>En hosts gratuitos, el CBT solo puede activarse con la VM apagada. Huawei Cloud Backup lo hace en la primera copia que encuentra la VM apagada. Hasta entonces, cada copia lee los discos completos y la ejecución muestra una advertencia.</li>
     </ul>
   </li>
   <li>Se toma una instantánea <code>backupzit_…</code>. Cuando las <b>VMware Tools</b> se ejecutan en el invitado, la instantánea se <b>pone en reposo</b> (quiesced): primero se vacían las aplicaciones y los sistemas de archivos, lo que hace la copia coherente con las aplicaciones. Sin VMware Tools es coherente ante bloqueos. Instale <code>open-vm-tools</code> en las VM Linux y VMware Tools en las VM Windows. Para un invitado cuya puesta en reposo falla o se comporta mal, marque <i>Instantáneas coherentes ante bloqueos (sin puesta en reposo de VMware Tools)</i> en la tarea: sus copias son entonces coherentes ante bloqueos, como tras un corte de corriente (agente 0.58). En algunos hosts (ESXi 6.7) el disco de una instantánea puesta en reposo es un pequeño delta que escribió la propia puesta en reposo; el agente lo lee con la instantánea (agente 0.58; los agentes anteriores lo rechazaban como disco delta de instantánea).</li>
@@ -78,7 +78,7 @@
   <li><b>Un inicio:</b> el trabajo muestra las partes de un inicio como una sola: en ejecución mientras una parte se ejecuta, fallida si una parte falló. Las alertas de RPO y el panel cuentan una copia de seguridad cuando todas las partes tuvieron éxito; un trabajo encadenado o una copia «después de cada copia de seguridad» se inicia una vez, tras la última parte.</li>
   <li><b>Sin solapamiento:</b> las copias de seguridad y restauraciones de la conexión en distintos agentes proxy no se ejecutan a la vez (solo las partes de un mismo inicio), así que una VM movida entre hosts nunca la tratan dos agentes proxy al mismo tiempo.</li>
   <li><b>Retención por agente proxy:</b> cada parte conserva el número de copias de seguridad del trabajo para sus VM, y los trabajos de copia también las copian y conservan por parte. Las copias de seguridad de antes de dividir el trabajo y las de un agente proxy quitado se quedan como están: siguen siendo puntos de restauración de sus VM. Una VM movida a otro host (vMotion) pasa al agente proxy de ese host a partir de la siguiente actualización de la lista de VM.</li>
-  <li>BackupZit encuentra el host de un agente proxy por el BIOS UUID que informa su agente; la página Agentes lo muestra junto a cada agente. <i>Host ESXi no encontrado</i>: el agente no es una VM de este vCenter, o la lista de VM es anterior al agente (haga clic en <i>Actualizar</i>).</li>
+  <li>Huawei Cloud Backup encuentra el host de un agente proxy por el BIOS UUID que informa su agente; la página Agentes lo muestra junto a cada agente. <i>Host ESXi no encontrado</i>: el agente no es una VM de este vCenter, o la lista de VM es anterior al agente (haga clic en <i>Actualizar</i>).</li>
 </ul>
 <p><b>Cancelar</b> una copia de seguridad de VMware (Actividad → Cancelar) también detiene una copia de disco en curso en el datastore y elimina la copia parcial; la instantánea se elimina como tras cada copia de seguridad. Si al cancelar todavía se está creando una instantánea, se espera a que termine (hasta cinco minutos) y también se elimina.</p>
 <p id="leftovers"><b>Instantáneas que quedan atrás.</b> El agente proxy registra cada instantánea y cada copia temporal de disco antes de crearlas, y borra el registro solo cuando comprueba que el objeto ha desaparecido: tras la eliminación vuelve a listar las instantáneas de la VM, lo intenta hasta tres veces durante unos diez minutos, vuelve a iniciar sesión cuando la sesión de vSphere ha terminado (también antes de cada VM, para que una sesión perdida no haga fallar las VM siguientes) y consolida los discos cuando vSphere indica que lo necesitan; una VM sin instantáneas cuyos discos aún necesitan consolidación por una eliminación anterior se consolida antes de su siguiente copia. Si el agente se detiene a medias (fallo, corte de corriente) o la eliminación sigue fallando, el registro se mantiene:</p>
@@ -92,7 +92,7 @@
 <p>Use el <a href="/restore">asistente de restauración</a> (<i>Máquina virtual completa</i>) o la página de la copia en Actividad. Elija:</p>
 <ul>
   <li><b>Como VM nueva junto a la original:</b> una copia con nombre, UUID y direcciones MAC nuevos. El nombre predeterminado es el del original más <code>-restored-</code> y la fecha. La configuración de red del invitado vinculada a las direcciones MAC antiguas, como netplan <code>match: macaddress</code> en imágenes de nube, no se aplica a la copia.</li>
-  <li><b>En lugar de la VM original:</b> con <i>apagarla y sustituir sus discos</i>, BackupZit:
+  <li><b>En lugar de la VM original:</b> con <i>apagarla y sustituir sus discos</i>, Huawei Cloud Backup:
     <ul>
       <li>apaga la VM y elimina sus instantáneas;</li>
       <li>renombra los discos actuales a <code>….replaced-DATE.vmdk</code> (bórrelos cuando la VM restaurada funcione);</li>

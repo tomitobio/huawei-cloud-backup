@@ -30,7 +30,7 @@ func TestNetworkSettings(t *testing.T) {
 	admin.login("admin", "admin-pass-123")
 
 	// Not the appliance: explained, nothing to change.
-	if _, _, body := admin.do("GET", "/settings/network", nil); !strings.Contains(body, "only on the BackupZit appliance") {
+	if _, _, body := admin.do("GET", "/settings/network", nil); !strings.Contains(body, "only on the Huawei Cloud Backup appliance") {
 		t.Fatal("non-appliance not explained")
 	}
 	os.MkdirAll(filepath.Join(root, filepath.Dir(netcfg.ApplianceMarker)), 0o755)

@@ -151,7 +151,7 @@ func TestOIDCNoGroupRefused(t *testing.T) {
 	idp.nonce = au.Query().Get("nonce")
 	idp.mu.Unlock()
 	status, loc, body := user.do("GET", "/login/sso/callback?code=c1&state="+url.QueryEscape(au.Query().Get("state")), nil)
-	if status != http.StatusUnauthorized || loc == "/" || !strings.Contains(body, "not in any BackupZit group") {
+	if status != http.StatusUnauthorized || loc == "/" || !strings.Contains(body, "not in any Huawei Cloud Backup group") {
 		t.Fatalf("sign-in without a group: %d %q %.300s", status, loc, body)
 	}
 }

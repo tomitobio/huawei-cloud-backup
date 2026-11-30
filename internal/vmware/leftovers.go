@@ -69,9 +69,9 @@ func (c *Client) deleteCopy(ctx context.Context, vm VM, p dsPath) error {
 }
 
 // CleanLeftovers removes what earlier backups of this agent left on this
-// host or vCenter (the agent's ledger), and the BackupZit snapshots named in
+// host or vCenter (the agent's ledger), and the Huawei Cloud Backup snapshots named in
 // extra (asked for in the console). A VM a run of this agent works on is
-// skipped; so is a snapshot without the BackupZit prefix. It returns what was
+// skipped; so is a snapshot without the Huawei Cloud Backup prefix. It returns what was
 // removed; the errors of the others are recorded in the ledger.
 func (c *Client) CleanLeftovers(ctx context.Context, extra []leftover.Item, log func(string, ...any)) (removed []string, err error) {
 	if log == nil {
@@ -136,7 +136,7 @@ func (c *Client) CleanLeftovers(ctx context.Context, extra []leftover.Item, log 
 			var p dsPath
 			if p, rerr = parseDSPath(it.Name); rerr == nil {
 				if !strings.HasPrefix(p.Path, tmpDir+"/") {
-					rerr = errors.New("not a BackupZit disk copy")
+					rerr = errors.New("not a Huawei Cloud Backup disk copy")
 				} else {
 					rerr = c.deleteCopy(ctx, v, p)
 					c.removeDirIfEmpty(ctx, p.DS, tmpDir)

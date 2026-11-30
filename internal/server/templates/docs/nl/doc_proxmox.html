@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Virtuele machines in Proxmox VE</h1>
-<p class="lead">BackupZit maakt back-ups van virtuele machines (QEMU) en containers (LXC) in Proxmox VE zonder iets in de gasten te installeren. De agent draait op de Proxmox-host, maakt een snapshot van elke gast, leest de schijven en slaat ze gededupliceerd op elk opslagdoel op. VM-schijven worden als schijfimages opgeslagen; containers op ZFS worden bestand voor bestand geback-upt (zie <a href="#lxc-zfs">Containers (LXC) op ZFS</a>).</p>
+<p class="lead">Huawei Cloud Backup maakt back-ups van virtuele machines (QEMU) en containers (LXC) in Proxmox VE zonder iets in de gasten te installeren. De agent draait op de Proxmox-host, maakt een snapshot van elke gast, leest de schijven en slaat ze gededupliceerd op elk opslagdoel op. VM-schijven worden als schijfimages opgeslagen; containers op ZFS worden bestand voor bestand geback-upt (zie <a href="#lxc-zfs">Containers (LXC) op ZFS</a>).</p>
 
 <h2>Instellen</h2>
 <ol>
@@ -11,7 +11,7 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>Binnen een minuut verschijnt de node op de pagina Agents met het label <b>Proxmox VE · N guests</b>.</li>
   <li>Selecteer in <a href="/jobs">Back-uptaken</a> die agent en kies <b>Virtuele machines (Proxmox VE, Hyper-V, VMware)</b>. Kies daarna <b>Alle VM's (en containers) op de host</b> (later aangemaakte gasten worden automatisch opgenomen) of vink er enkele aan.</li>
 </ol>
-<p id="pve-except">Om losse gasten weg te laten, bijv. de VM van de BackupZit-console, kiest u <b>Alle VM's (en containers) op de host behalve de aangevinkte</b> en vinkt u ze aan.</p>
+<p id="pve-except">Om losse gasten weg te laten, bijv. de VM van de Huawei Cloud Backup-console, kiest u <b>Alle VM's (en containers) op de host behalve de aangevinkte</b> en vinkt u ze aan.</p>
 <p>De agent gebruikt de eigen tools van de node (<code>qm</code>, <code>pct</code>, <code>pvesm</code>, LVM, ZFS, Ceph); er wordt geen API-token of wachtwoord in de console opgeslagen.</p>
 
 <h2>Hoe een gast wordt geback-upt</h2>
@@ -39,12 +39,12 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>Gasten waaraan een back-up of herstel van de agent werkt, en gasten waarvoor Proxmox VE een taak uitvoert (een vzdump-back-up, een migratie), blijven ongemoeid.</li>
   <li>Een snapshotvergrendeling (<code>lock: snapshot</code>) die een onderbroken aanmaak heeft achtergelaten, wordt samen met de snapshot verwijderd; Ceph RBD-apparaten van de snapshot worden eerst ontkoppeld (unmap).</li>
   <li><code>backupzit_…</code>-snapshots ouder dan een dag waarvan de agent geen vastlegging heeft (bijvoorbeeld van oudere versies), worden ook verwijderd. Uw eigen snapshots blijven altijd onaangeroerd.</li>
-  <li>Een back-upvergrendeling wordt alleen verwijderd als de vastlegging laat zien dat BackupZit die heeft gezet. Een vergrendeling die BackupZit niet heeft gezet, wordt gemeld met de opdracht die haar verwijdert (<code>qm unlock</code>, <code>pct unlock</code>), omdat vzdump dezelfde vergrendeling gebruikt.</li>
+  <li>Een back-upvergrendeling wordt alleen verwijderd als de vastlegging laat zien dat Huawei Cloud Backup die heeft gezet. Een vergrendeling die Huawei Cloud Backup niet heeft gezet, wordt gemeld met de opdracht die haar verwijdert (<code>qm unlock</code>, <code>pct unlock</code>), omdat vzdump dezelfde vergrendeling gebruikt.</li>
   <li>Wat niet te verwijderen is, staat op het dashboard onder <i>Vraagt aandacht</i> met <b>Nu verwijderen</b> en wordt één keer gemeld.</li>
 </ul>
 
 <h3 id="lxc-zfs">Containers (LXC) op ZFS</h3>
-<p>Op een ZFS-opslag bewaart Proxmox de volumes van een container (LXC) als datasets (<code>subvol-&lt;ID&gt;-disk-N</code>): bestandssystemen, geen virtuele schijven zoals de zvols van een VM (QEMU). Daarom maakt BackupZit van deze containers bestand voor bestand een back-up:</p>
+<p>Op een ZFS-opslag bewaart Proxmox de volumes van een container (LXC) als datasets (<code>subvol-&lt;ID&gt;-disk-N</code>): bestandssystemen, geen virtuele schijven zoals de zvols van een VM (QEMU). Daarom maakt Huawei Cloud Backup van deze containers bestand voor bestand een back-up:</p>
 <ul>
   <li>De tijdelijke snapshot is dezelfde; de agent leest de bestanden uit de ZFS-snapshot van elk subvolume (<code>.zfs/snapshot</code>, ook als die verborgen is) terwijl de container blijft draaien.</li>
   <li>Eigenaren (ook de verschoven ID's van niet-geprivilegieerde containers), rechten, tijden, uitgebreide attributen en ACL's, harde en symbolische koppelingen en apparaatbestanden blijven behouden. Sockets worden overgeslagen, zoals bij vzdump; de diensten in de container maken ze opnieuw aan.</li>
@@ -57,7 +57,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Open een run van een VM-back-up (vanaf de taakpagina of <a href="/runs">Activiteit</a>) en gebruik <b>Een VM of container herstellen</b>:</p>
 <ul>
   <li><b>Gast</b> — een van de gasten in die back-up.</li>
-  <li><b>Herstellen op Proxmox-node</b> — elke node met de BackupZit-agent, ook een node van een ander cluster.</li>
+  <li><b>Herstellen op Proxmox-node</b> — elke node met de Huawei Cloud Backup-agent, ook een node van een ander cluster.</li>
   <li><b>Als nieuwe gast met de volgende vrije ID</b> (standaard) of <b>met ID …</b> — het origineel blijft draaien. Omdat beide bestaan, krijgen de netwerkkaarten van de kopie nieuwe MAC-adressen.</li>
   <li><b>Met het oorspronkelijke ID</b> — nadat de gast is verwijderd. Bestaat hij nog, vink dan <b>stoppen en verwijderen</b> aan om hem door de back-up te vervangen. Sinds 0.59 blijft de bestaande gast draaien terwijl de schijven van de back-up worden geschreven, en wordt hij pas gestopt en met zijn schijven verwijderd als ze allemaal hersteld zijn: mislukt het herstel eerder (opslag vol, gegevens ontbreken), dan blijft de gast zoals hij was en worden de nieuwe schijven verwijderd. Daarvoor is een tijd lang ruimte voor beide nodig; met <b>Verwijderen voordat de schijven worden geschreven</b> wordt de gast eerst verwijderd, zoals vóór 0.59 (agents vóór 0.59 doen dit altijd). Voordat het schrijft, controleert het herstel of de opslag ruimte heeft voor de nieuwe schijven en daarna nog 5 % (minstens 1 GiB) vrij houdt, zodat een thin pool niet volloopt; anders stopt het met een melding en blijft de gast ongewijzigd.</li>
   <li><b>Naam</b> en <b>Opslag voor de schijven</b> — bijv. herstellen naar een andere opslag dan het origineel.</li>
@@ -75,7 +75,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Zolang een VM vanuit een back-up draait, verwijdert het bewaarbeleid die back-up nooit. De VM is zo snel als de back-upopslag toelaat: een repository op een lokale schijf of een snelle netwerkshare werkt het best; lezen via SFTP of S3 van ver maakt hem traag tot hij is voltooid. Direct herstel is voor VM's (niet voor containers) en maakt een nieuwe VM — herstel ter plaatse doet u met een normaal herstel. De EFI-schijf kan niet worden verplaatst terwijl de VM draait; hij blijft dan op <code>backupzit-instant</code> (zie de runmelding) en kan na het afsluiten van de VM worden verplaatst: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
 
 <h2>Replicatie</h2>
-<p>Voor gasten die binnen minuten terug moeten zijn, kan een VM-taak <b>replica's</b> bijhouden: vink onder <b>Geavanceerd</b> in het taakformulier <b>Replica's van de VM's bijhouden</b> aan en kies de node (elke node met de BackupZit-agent, ook in een ander cluster) en de opslag. Na elke back-up werkt de agent op die node een <b>gestopte kopie</b> van elke gast van de taak bij:</p>
+<p>Voor gasten die binnen minuten terug moeten zijn, kan een VM-taak <b>replica's</b> bijhouden: vink onder <b>Geavanceerd</b> in het taakformulier <b>Replica's van de VM's bijhouden</b> aan en kies de node (elke node met de Huawei Cloud Backup-agent, ook in een ander cluster) en de opslag. Na elke back-up werkt de agent op die node een <b>gestopte kopie</b> van elke gast van de taak bij:</p>
 <ul>
   <li>De eerste keer wordt de replica hersteld als een nieuwe gast (volgende vrije ID, naam <i>original-replica</i>, nieuwe MAC-adressen, start nooit mee met de node).</li>
   <li>Daarna worden alleen de blokken geschreven die zijn gewijzigd sinds de back-up die de replica bevat — meestal een paar seconden per back-up.</li>
@@ -102,7 +102,7 @@ backupzit-agent pve instant-discard --vmid 101</pre>
 <p>Klik in de gastentabel van een VM-back-uprun op <b>Bestanden bladeren</b>. De console leest de schijf rechtstreeks uit de back-up — er wordt vooraf niets hersteld — en toont de partities en logische LVM-volumes; NTFS (Windows), ext2/3/4 en XFS (Linux) kunnen worden gebladerd, ook binnen LVM. Vink bestanden en mappen aan en:</p>
 <ul>
   <li><b>Downloaden</b> — één bestand zoals het is, meerdere bestanden of mappen als ZIP-archief, rechtstreeks naar uw browser;</li>
-  <li><b>Herstellen op agent</b> — kopieer ze naar een map op een willekeurige agent, bijv. terug in de VM (als die de BackupZit-agent draait) of naar een bestandsserver.</li>
+  <li><b>Herstellen op agent</b> — kopieer ze naar een map op een willekeurige agent, bijv. terug in de VM (als die de Huawei Cloud Backup-agent draait) of naar een bestandsserver.</li>
 </ul>
 <p>Op de opdrachtregel: <code>backupzit-agent pve ls --vmid 100 latest /etc</code> en <code>backupzit-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> kiest een partitie of logisch volume (<code>pve ls</code> zonder pad toont ze). Bladeren in de console vereist dat de back-up op netwerkopslag staat (SFTP, S3, SMB, Azure, geharde repository).</p>
 <p>Bij containers (LXC) op ZFS opent <b>Bestanden bladeren</b> direct hun bestanden, zoals die van een bestandsback-up; de mappen <code>rootfs</code>, <code>mp0</code>, <code>mp1</code>… zijn de volumes van de container. Bestanden die op een agent worden teruggezet, behouden hun eigenaren en rechten. Ze worden naar een map hersteld, niet naar de oorspronkelijke locatie: de paden in de back-up zijn die in de container, niet op de host. Een symbolische koppeling wordt alleen binnen haar volume gevolgd. Replica's van containers die bestand voor bestand zijn geback-upt, worden nog niet ondersteund; herstel ze in plaats daarvan.</p>

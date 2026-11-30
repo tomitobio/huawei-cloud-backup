@@ -21,14 +21,14 @@ const (
 	LaunchdPlist = "/Library/LaunchDaemons/" + LaunchdLabel + ".plist"
 	// LaunchdLogPath receives what the agent writes to stdout and stderr
 	// outside its own log (a crash trace): the agent's log is LogPath.
-	LaunchdLogPath = "/Library/Logs/BackupZit/launchd.log"
+	LaunchdLogPath = "/Library/Logs/Huawei Cloud Backup/launchd.log"
 	// InstallPrefix holds the binaries (InstallPrefix/bin).
-	InstallPrefix = "/Library/BackupZit"
+	InstallPrefix = "/Library/Huawei Cloud Backup"
 
 	pkgID           = LaunchdLabel
 	trayLabel       = "com.backupzit.tray"
 	trayLaunchAgent = "/Library/LaunchAgents/" + trayLabel + ".plist"
-	trayApp         = "/Applications/BackupZit.app"
+	trayApp         = "/Applications/Huawei Cloud Backup.app"
 	// cliLink is a convenience link the package may add, so that
 	// "backupzit-agent" works in a Terminal (/usr/local/bin is in PATH).
 	cliLink = "/usr/local/bin/backupzit-agent"

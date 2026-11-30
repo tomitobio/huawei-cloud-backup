@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>REST API</h1>
-<p class="lead">Zintegruj BackupZit z platformami RMM, monitoringiem (PRTG, Zabbix, Nagios, Uptime Kuma …) i własnymi skryptami.</p>
+<p class="lead">Zintegruj Huawei Cloud Backup z platformami RMM, monitoringiem (PRTG, Zabbix, Nagios, Uptime Kuma …) i własnymi skryptami.</p>
 
 <h2>Tokeny</h2>
 <p>Utwórz token w <a href="/account#tokens">Moje konto → Tokeny API</a>. Nadaj mu najniższą wystarczającą rolę — <b>Obserwator</b> do monitoringu, <b>Operator przywracania</b>, aby także uruchamiać kopie i testy przywracania. Token jest pokazywany tylko raz; wysyłaj go w każdym żądaniu:</p>
@@ -40,7 +40,7 @@ curl -sk -X POST -H "Authorization: Bearer $BZ_TOKEN" https://backup.example.loc
 <h3>PowerShell</h3>
 <pre>$h = @{ Authorization = "Bearer $env:BZ_TOKEN" }
 $s = Invoke-RestMethod -Uri https://backup.example.local:8443/api/v1/status -Headers $h -SkipCertificateCheck
-if (-not $s.ok) { Write-Warning "BackupZit needs attention: $($s.failed_24h) failed backups" }</pre>
+if (-not $s.ok) { Write-Warning "Huawei Cloud Backup needs attention: $($s.failed_24h) failed backups" }</pre>
 <p>Używaj <code>-k</code> / <code>-SkipCertificateCheck</code> tylko z certyfikatem samopodpisanym konsoli w zaufanej sieci albo zainstaluj certyfikat konsoli na hoście monitoringu.</p>
 <h3>Sprawdzanie w monitoringu</h3>
 <p>Odpytuj <code>/api/v1/status</code> co kilka minut i alarmuj, gdy <code>ok</code> ma wartość false. Do sprawdzania poszczególnych zadań użyj <code>/api/v1/jobs</code> i alarmuj, gdy <code>last_status</code> to <code>failed</code> albo <code>last_finished</code> jest starszy niż oczekiwano.</p>

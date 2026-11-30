@@ -1,4 +1,4 @@
-// Package update describes signed BackupZit releases. A release is a
+// Package update describes signed Huawei Cloud Backup releases. A release is a
 // manifest (JSON) listing the packages with their SHA-256, signed with the
 // project's Ed25519 release key. The console downloads and checks it; the
 // root helper that installs a package checks it again with the keys built
@@ -103,14 +103,14 @@ func Verify(manifest []byte, sig string, keys []string) (*Manifest, error) {
 		}
 	}
 	if !ok {
-		return nil, errors.New("the release is not signed with a BackupZit release key")
+		return nil, errors.New("the release is not signed with a Huawei Cloud Backup release key")
 	}
 	var m Manifest
 	if err := json.Unmarshal(manifest, &m); err != nil {
 		return nil, fmt.Errorf("release manifest: %w", err)
 	}
 	if m.Product != "backupzit" || m.Version == "" {
-		return nil, errors.New("not a BackupZit release manifest")
+		return nil, errors.New("not a Huawei Cloud Backup release manifest")
 	}
 	for _, f := range m.Files {
 		if f.Name == "" || strings.ContainsAny(f.Name, `/\`) || f.Name == "." || f.Name == ".." || len(f.SHA256) != 64 {

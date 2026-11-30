@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Hyper-V virtuele machines</h1>
-<p class="lead">BackupZit maakt back-ups van virtuele Hyper-V-machines via de agent op de Hyper-V-host; in de VM's wordt niets geïnstalleerd. Windows- en Linux-gasten worden vastgelegd terwijl ze blijven draaien. U kunt ze herstellen als nieuwe VM of in plaats van het origineel.</p>
+<p class="lead">Huawei Cloud Backup maakt back-ups van virtuele Hyper-V-machines via de agent op de Hyper-V-host; in de VM's wordt niets geïnstalleerd. Windows- en Linux-gasten worden vastgelegd terwijl ze blijven draaien. U kunt ze herstellen als nieuwe VM of in plaats van het origineel.</p>
 
 <h2>Instellen</h2>
 <ol>
@@ -9,7 +9,7 @@
   <li>Selecteer in <a href="/jobs">Back-uptaken</a> die agent en kies <b>Virtuele machines (Proxmox VE, Hyper-V, VMware)</b>. Kies daarna:
     <ul>
       <li><b>Alle VM's (en containers) op de host</b>, wat ook later gemaakte VM's omvat;</li>
-      <li><b>Alle VM's op de host behalve de aangevinkte</b>, bijv. zonder de VM van de BackupZit-console; later gemaakte VM's worden ook meegenomen;</li>
+      <li><b>Alle VM's op de host behalve de aangevinkte</b>, bijv. zonder de VM van de Huawei Cloud Backup-console; later gemaakte VM's worden ook meegenomen;</li>
       <li>afzonderlijke VM's, door ze aan te vinken.</li>
     </ul>
   </li>
@@ -37,7 +37,7 @@
 <p id="vtpm"><b>vTPM en BitLocker.</b> Bij VM's van generatie 2 met een virtuele TPM bewaart de back-up ook de vTPM (het gaststatusbestand en de sleutelbeveiliging). Hersteld als nieuwe VM op dezelfde host, of op een host met het guardian-certificaat van de oorspronkelijke host, krijgt de VM zijn vTPM terug en vraagt BitLocker niet om de herstelsleutel. Op andere hosts krijgt de VM een nieuwe, lege vTPM en meldt het herstel dat; importeer daar eerst het <i>UntrustedGuardian</i>-certificaat van de oorspronkelijke host om dat te voorkomen. Herstellen over de bestaande VM behoudt zijn vTPM. Afgeschermde VM's (Host Guardian Service) worden niet ondersteund. Bewaar de BitLocker-herstelsleutels toch.</p>
 <p id="vtpm-integrity">De integriteitscontrole van de repository controleert ook de opgeslagen gaststatus. Controleer na het bijwerken bestaande repositories en kopieën; een update kan een al verwijderde gaststatus niet herstellen. Gebruik een intacte kopie of maak een nieuwe back-up als deze ontbreekt.</p>
 <p>Voorbeeld uit het testlab: een Linux-VM met een schijf van 3 GB. De eerste back-up las 3 GB. De volgende, na 64 MB nieuwe gegevens, las 96 MB.</p>
-<p>Op Windows 10/11 maakt Hyper-V een automatisch controlepunt wanneer een VM start, tenzij die optie in de VM-instellingen is uitgeschakeld. BackupZit kan met zulke controlepunten omgaan, maar voor servers wilt u automatische controlepunten uitschakelen (VM-instellingen → Controlepunten).</p>
+<p>Op Windows 10/11 maakt Hyper-V een automatisch controlepunt wanneer een VM start, tenzij die optie in de VM-instellingen is uitgeschakeld. Huawei Cloud Backup kan met zulke controlepunten omgaan, maar voor servers wilt u automatische controlepunten uitschakelen (VM-instellingen → Controlepunten).</p>
 
 <h2 id="exclude-disks">Schijven weglaten</h2>
 <p id="exclude-disks-1">Dataschijven die op een andere manier worden geback-upt kunnen worden weggelaten: vermeld ze in de taak onder <b>Schijven uitsluiten</b>, één per regel, als bestandsnaampatroon (<code>*-data.vhdx</code>) of volledig pad (<code>D:\VMs\SQL01\data.vhdx</code>); hoofdletters maken niet uit. De pagina van de uitvoering toont de uitgesloten schijven van elke VM. Een als nieuwe VM teruggezette VM krijgt alleen de geback-upte schijven; bij terugzetten op dezelfde plek blijven de uitgesloten schijven ongewijzigd gekoppeld. Een VM waarvan alle schijven zijn uitgesloten, wordt niet geback-upt. Agents ouder dan 0.49 kunnen geen schijven uitsluiten, dus de console start zo’n taak niet op hen.</p>
@@ -46,18 +46,18 @@
 <p>Open de run van de VM-back-up (vanaf de taakpagina of <a href="/runs">Activiteit</a>) en gebruik <b>Een Hyper-V-VM herstellen</b>.</p>
 
 <h3>Als nieuwe VM naast het origineel</h3>
-<p>Maakt een tweede VM met nieuwe MAC-adressen, zodat die op hetzelfde netwerk als het origineel kan draaien. Standaard krijgt hij de naam van het origineel plus "restored" en de datum. Automatische controlepunten worden erop uitgeschakeld (Windows schakelt ze in voor nieuwe VM's), zodat het starten geen controlepuntbestanden achterlaat. Als de kopie naast het origineel draait en de BackupZit-agent bevat, zie <a href="/docs/agents#duplicate">Twee machines met één agent</a>.</p>
+<p>Maakt een tweede VM met nieuwe MAC-adressen, zodat die op hetzelfde netwerk als het origineel kan draaien. Standaard krijgt hij de naam van het origineel plus "restored" en de datum. Automatische controlepunten worden erop uitgeschakeld (Windows schakelt ze in voor nieuwe VM's), zodat het starten geen controlepuntbestanden achterlaat. Als de kopie naast het origineel draait en de Huawei Cloud Backup-agent bevat, zie <a href="/docs/agents#duplicate">Twee machines met één agent</a>.</p>
 <p>Netwerkinstellingen in de gast die aan een MAC-adres gebonden zijn, gelden niet voor de nieuwe adapters. Een voorbeeld is <code>match: macaddress</code> van netplan, dat Linux-cloud-images gebruiken.</p>
 
 <h3>In plaats van de originele VM</h3>
-<p>Vink <i>uitschakelen en de schijven vervangen</i> aan. BackupZit dan:</p>
+<p>Vink <i>uitschakelen en de schijven vervangen</i> aan. Huawei Cloud Backup dan:</p>
 <ul>
   <li>schakelt de bestaande VM uit;</li>
   <li>voegt de controlepunten samen;</li>
   <li>verwisselt de schijven voor de herstelde.</li>
 </ul>
 <p>De VM behoudt zijn ID, netwerkadapters en MAC-adressen, zodat taken, monitoring en het netwerk van de gast blijven werken.</p>
-<p id="restore-staging">Voordat de oorspronkelijke VM wordt gestopt of controlepunten worden samengevoegd, reconstrueert BackupZit alle schijven in een unieke submap <code>backupzit-restore-*</code> van de gekozen schijfmap (standaard de oorspronkelijke map). Voorbereidingsfouten laten de VM ongewijzigd. Oude schijven behouden hun paden; verwijder ze pas na controle van de herstelde VM. Een fout na het begin van de omschakeling kan handmatig herstel vereisen: de gereconstrueerde schijven blijven bewaard, de fout vermeldt hun map en instellingen en controlepunten worden niet automatisch teruggezet.</p>
+<p id="restore-staging">Voordat de oorspronkelijke VM wordt gestopt of controlepunten worden samengevoegd, reconstrueert Huawei Cloud Backup alle schijven in een unieke submap <code>backupzit-restore-*</code> van de gekozen schijfmap (standaard de oorspronkelijke map). Voorbereidingsfouten laten de VM ongewijzigd. Oude schijven behouden hun paden; verwijder ze pas na controle van de herstelde VM. Een fout na het begin van de omschakeling kan handmatig herstel vereisen: de gereconstrueerde schijven blijven bewaard, de fout vermeldt hun map en instellingen en controlepunten worden niet automatisch teruggezet.</p>
 <p>Bestaat de originele VM niet meer, dan wordt hij opnieuw gemaakt, met een nieuwe Hyper-V-ID.</p>
 
 <h3>Opties</h3>
@@ -77,7 +77,7 @@
 <h3>1. Installeer de agent op elk knooppunt</h3>
 <p>Installeer de Windows-agent op <b>elk knooppunt</b> van het cluster (niet in de VM's). Een VM wordt altijd geback-upt door de agent van het knooppunt waar hij op dat moment draait: de controlepunten en het bijhouden van wijzigingen van Hyper-V werken alleen daar. Zolang een VM op een knooppunt zonder agent draait, wordt hij niet geback-upt; zodra hij naar een knooppunt met agent gaat, weer wel.</p>
 <h3>2. De console herkent het cluster zelf</h3>
-<p>Voor het cluster hoeft niets te worden ingesteld, niet in BackupZit en niet in Windows. Elke agent (versie 0.47.0 of nieuwer) meldt het failovercluster van zijn knooppunt en welke VM's geclusterd zijn. Ongeveer een minuut na het installeren of bijwerken van de agents:</p>
+<p>Voor het cluster hoeft niets te worden ingesteld, niet in Huawei Cloud Backup en niet in Windows. Elke agent (versie 0.47.0 of nieuwer) meldt het failovercluster van zijn knooppunt en welke VM's geclusterd zijn. Ongeveer een minuut na het installeren of bijwerken van de agents:</p>
 <ul>
   <li>markeert de pagina <a href="/agents">Agents</a> elk knooppunt met <i>cluster NAAM</i>;</li>
   <li>verschijnt het cluster in het taakformulier (volgende stap), met het aantal knooppunten.</li>
@@ -113,7 +113,7 @@
 backupzit-agent hyperv backup  --repo ... [--vmid N,N]
 backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
-  <li><code>--vmid</code> is het nummer dat <code>hyperv list</code> toont. BackupZit leidt het af van de GUID van de VM.</li>
+  <li><code>--vmid</code> is het nummer dat <code>hyperv list</code> toont. Huawei Cloud Backup leidt het af van de GUID van de VM.</li>
   <li>Zonder <code>--new</code> wordt de VM ter plaatse hersteld.</li>
   <li><code>--overwrite</code> bevestigt dat de schijven van een bestaande VM vervangen moeten worden.</li>
 </ul>

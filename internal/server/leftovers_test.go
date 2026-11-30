@@ -21,7 +21,7 @@ import (
 )
 
 // S-3 (0.56): agents report what their backups left on a hypervisor; the
-// VMware inventory shows BackupZit snapshots of its own. The dashboard
+// VMware inventory shows Huawei Cloud Backup snapshots of its own. The dashboard
 // lists both with Remove now, which queues a clean-up run that carries the
 // host's credentials and the snapshots found in the inventory.
 func TestLeftovers(t *testing.T) {
@@ -126,7 +126,7 @@ func TestLeftovers(t *testing.T) {
 		t.Fatalf("clean-up run of the inventory snapshot %+v", run)
 	}
 	finish(run.ID)
-	// Only BackupZit snapshots.
+	// Only Huawei Cloud Backup snapshots.
 	q.Set("name", "before-upgrade")
 	if _, loc, _ := admin.do("POST", "/leftovers/clean?"+q.Encode(), url.Values{}); strings.HasPrefix(loc, "/runs/") {
 		t.Fatal("a snapshot of the user was queued for removal")

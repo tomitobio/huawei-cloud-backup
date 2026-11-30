@@ -22,7 +22,7 @@ type BackupOptions struct {
 	System    bool     // with no Databases: also master, model and msdb
 	Kind      string   // "full" or "log"
 	// CopyOnly takes full backups that do not reset other tools'
-	// differential base; off when BackupZit also backs up the logs.
+	// differential base; off when Huawei Cloud Backup also backs up the logs.
 	CopyOnly bool
 	Tags     []string
 	Version  string

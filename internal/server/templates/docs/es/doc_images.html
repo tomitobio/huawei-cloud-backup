@@ -32,7 +32,7 @@
   <li>Cuando termine la ejecución, retire la memoria y reinicie.</li>
 </ol>
 <h2>Restaurar en hardware distinto</h2>
-<p>Windows solo arranca con un controlador para la controladora de disco desde la que arranca, y el programa de instalación de Windows desactiva los controladores que no necesitó. Por eso, la imagen de un PC con controladora Intel se detiene con <i>INACCESSIBLE_BOOT_DEVICE</i> en una placa AMD, una unidad NVMe, en Hyper-V o en una VM de Proxmox. Marque <b>Restaurar en hardware distinto</b> en el formulario de restauración y BackupZit prepara el Windows restaurado tras escribir la imagen:</p>
+<p>Windows solo arranca con un controlador para la controladora de disco desde la que arranca, y el programa de instalación de Windows desactiva los controladores que no necesitó. Por eso, la imagen de un PC con controladora Intel se detiene con <i>INACCESSIBLE_BOOT_DEVICE</i> en una placa AMD, una unidad NVMe, en Hyper-V o en una VM de Proxmox. Marque <b>Restaurar en hardware distinto</b> en el formulario de restauración y Huawei Cloud Backup prepara el Windows restaurado tras escribir la imagen:</p>
 <ol>
   <li>Los controladores de las controladoras de disco habituales incluidos en Windows vuelven a iniciarse al arrancar: AHCI/SATA, NVMe, Intel RST, LSI/Broadcom/Dell PERC SAS y RAID, HPE Smart Array, Hyper-V y VMware.</li>
   <li>Se añaden controladores adicionales con DISM: los de la ISO de recuperación (incluye los controladores VirtIO para Proxmox/KVM) y las carpetas que indique en <b>Controladores adicionales</b>, p. ej., los controladores de almacenamiento y red de la nueva placa base, extraídos en una memoria USB (<code>E:\Drivers</code>; se buscan en las subcarpetas).</li>

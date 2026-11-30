@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Protection contre les rançongiciels</h1>
-<p class="lead">Les attaquants tentent de supprimer ou de chiffrer les sauvegardes avant de chiffrer les données de production. BackupZit propose un stockage où les sauvegardes ne peuvent pas être détruites, même avec des identifiants volés.</p>
+<p class="lead">Les attaquants tentent de supprimer ou de chiffrer les sauvegardes avant de chiffrer les données de production. Huawei Cloud Backup propose un stockage où les sauvegardes ne peuvent pas être détruites, même avec des identifiants volés.</p>
 
 <h2>Les couches de protection</h2>
 <table>
@@ -20,7 +20,7 @@
   <li>le nombre de fichiers a soudainement chuté d'un tiers ou plus,</li>
   <li>un saut soudain de la quantité de nouvelles données (aussi pour les images disque, les systèmes Linux et les VM).</li>
 </ul>
-<p>BackupZit envoie alors un e-mail d'alerte (si les notifications d'échec sont activées), affiche la sauvegarde sur le tableau de bord parmi les <i>sauvegardes suspectes à examiner</i> et <b>suspend la rétention de la tâche</b> : aucune sauvegarde plus ancienne n'est supprimée, de sorte que les dernières sauvegardes saines restent restaurables même si des sauvegardes endommagées continuent d'arriver. Après avoir vérifié la machine, cliquez sur <i>Examiné — reprendre la rétention</i> sur la page de la tâche.</p>
+<p>Huawei Cloud Backup envoie alors un e-mail d'alerte (si les notifications d'échec sont activées), affiche la sauvegarde sur le tableau de bord parmi les <i>sauvegardes suspectes à examiner</i> et <b>suspend la rétention de la tâche</b> : aucune sauvegarde plus ancienne n'est supprimée, de sorte que les dernières sauvegardes saines restent restaurables même si des sauvegardes endommagées continuent d'arriver. Après avoir vérifié la machine, cliquez sur <i>Examiné — reprendre la rétention</i> sur la page de la tâche.</p>
 
 <h2>S3 immuable avec Object Lock</h2>
 <ol>

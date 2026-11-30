@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Maszyny wirtualne VMware ESXi</h1>
-<p class="lead">BackupZit tworzy kopie maszyn wirtualnych hostów VMware ESXi bez instalowania czegokolwiek na ESXi ani wewnątrz maszyn. Agent BackupZit na dowolnej maszynie w sieci działa jako <b>proxy</b> hosta. Tworzy migawki, odczytuje tylko zmienione bloki dysków wirtualnych i zapisuje je w Twoim magazynie.</p>
+<p class="lead">Huawei Cloud Backup tworzy kopie maszyn wirtualnych hostów VMware ESXi bez instalowania czegokolwiek na ESXi ani wewnątrz maszyn. Agent Huawei Cloud Backup na dowolnej maszynie w sieci działa jako <b>proxy</b> hosta. Tworzy migawki, odczytuje tylko zmienione bloki dysków wirtualnych i zapisuje je w Twoim magazynie.</p>
 
 <h2>Wymagania</h2>
 <ul>
@@ -8,14 +8,14 @@
   <li><b>Użytkownik z prawami administratora na hoście</b>, zwykle <code>root</code>.</li>
   <li><b>SSH włączone na hostach z darmową licencją:</b> Host → Actions → Services → Enable Secure Shell. Darmowa licencja ESXi udostępnia API tylko do odczytu, więc migawki i przywracanie odbywają się przez SSH. Hosty licencjonowane są zmieniane przez API vSphere i nie potrzebują SSH.</li>
   <li><b>Agent proxy:</b> dowolny agent Windows lub Linux, który łączy się z hostem na porcie 443 (i 22, gdy używane jest SSH). Dane kopii przechodzą przez niego, więc umieść go w szybkiej sieci blisko hosta i magazynu.</li>
-  <li><b>Wolne miejsce w datastore maszyny</b> podczas kopiowania działającej maszyny. BackupZit kopiuje tam na chwilę dysk (zobacz niżej). Kopia jest thin, więc potrzebuje tyle miejsca, ile dysk faktycznie zajmuje. Z funkcją <a href="#hot-add">hot-add</a> nie jest tworzona żadna kopia.</li>
+  <li><b>Wolne miejsce w datastore maszyny</b> podczas kopiowania działającej maszyny. Huawei Cloud Backup kopiuje tam na chwilę dysk (zobacz niżej). Kopia jest thin, więc potrzebuje tyle miejsca, ile dysk faktycznie zajmuje. Z funkcją <a href="#hot-add">hot-add</a> nie jest tworzona żadna kopia.</li>
 </ul>
 
 <h2>Dodawanie hosta</h2>
 <ol>
   <li>Otwórz <a href="/agents#vmware">Agenci → Hosty VMware ESXi</a> → <i>Dodaj host ESXi lub vCenter Server</i>.</li>
   <li>Wpisz adres, użytkownika, hasło i agenta proxy.</li>
-  <li>Konsola łączy się raz, aby je sprawdzić. Odczytuje listę maszyn i licencję oraz <b>przypina certyfikat HTTPS i klucz hosta SSH</b>. Jeśli host zostanie później zastąpiony inną maszyną o tym samym adresie, BackupZit odmówi połączenia zamiast wysłać jej hasło. Jeśli certyfikat zmieni się z znanego powodu — host został ponownie zainstalowany, otrzymał nowy certyfikat lub został dodany do vCenter (który zastępuje certyfikaty swoich hostów) — na stronie Agenci host pokazuje nowy odcisk z przyciskiem <b>Zaakceptuj nowy certyfikat</b>. Przed akceptacją porównaj odcisk z hostem.</li>
+  <li>Konsola łączy się raz, aby je sprawdzić. Odczytuje listę maszyn i licencję oraz <b>przypina certyfikat HTTPS i klucz hosta SSH</b>. Jeśli host zostanie później zastąpiony inną maszyną o tym samym adresie, Huawei Cloud Backup odmówi połączenia zamiast wysłać jej hasło. Jeśli certyfikat zmieni się z znanego powodu — host został ponownie zainstalowany, otrzymał nowy certyfikat lub został dodany do vCenter (który zastępuje certyfikaty swoich hostów) — na stronie Agenci host pokazuje nowy odcisk z przyciskiem <b>Zaakceptuj nowy certyfikat</b>. Przed akceptacją porównaj odcisk z hostem.</li>
 </ol>
 <p>Hasło jest przechowywane w postaci zaszyfrowanej, jak wszystkie inne sekrety. Konsola sama łączy się z hostem (HTTPS 443, a przy darmowej licencji także SSH 22) przy jego dodawaniu, po kliknięciu <i>Odśwież</i> i co 10 minut, aby odświeżyć listę maszyn, chyba że z hostem łączy się <a href="#via-proxy">przez agenta proxy</a>. <i>Usuń</i> usuwa host razem z jego zadaniami kopii; kopie pozostają w magazynie. Tabela pokazuje tryb każdego hosta:</p>
 <ul>
@@ -28,25 +28,25 @@
 <p>Przy <b>Automatycznie</b> konsola wybiera sama, więc host, który później dostanie licencję, przechodzi na API bez dodatkowej konfiguracji. <b>Sposób zmian na hoście</b> w wierszu hosta (i przy dodawaniu) może wymusić <b>Zawsze SSH</b> lub <b>Zawsze API vSphere</b>; zmiana jest od razu sprawdzana. Wcześniejsze kopie i ich punkty przywracania nie zależą od sposobu.</p>
 
 <h2 id="vcenter">vCenter Server</h2>
-<p>Dodaj vCenter Server tak jak host: jego adres, <code>administrator@vsphere.local</code> (lub użytkownika z rolą Administrator) i agenta proxy. BackupZit widzi wtedy przez to jedno połączenie maszyny wirtualne wszystkich hostów ESXi i klastrów centrum danych; nic nie jest zmieniane przez SSH i nie jest potrzebne hasło żadnego hosta.</p>
+<p>Dodaj vCenter Server tak jak host: jego adres, <code>administrator@vsphere.local</code> (lub użytkownika z rolą Administrator) i agenta proxy. Huawei Cloud Backup widzi wtedy przez to jedno połączenie maszyny wirtualne wszystkich hostów ESXi i klastrów centrum danych; nic nie jest zmieniane przez SSH i nie jest potrzebne hasło żadnego hosta.</p>
 <ul>
   <li>Maszyna przeniesiona przez vMotion na inny host nadal jest kopiowana: maszyny są rozpoznawane po UUID instancji, nie po hoście.</li>
   <li>Przy odtwarzaniu można wybrać <b>host ESXi</b>, na którym działa maszyna (domyślnie: host oryginalnej maszyny), oraz datastore.</li>
   <li>Natychmiastowe odtwarzanie uruchamia maszynę na wybranym hoście; <b>Zakończ</b> przenosi ją do datastore przez <b>Storage vMotion w trakcie pracy</b>, bez przestoju.</li>
   <li>vCenter z kilkoma centrami danych nie może jeszcze zostać dodany; hosty pozostałych centrów danych dodaj bezpośrednio.</li>
 </ul>
-<p>Nie dodawaj tego samego hosta ESXi bezpośrednio i jednocześnie przez vCenter: każde połączenie ma własne repozytorium, więc jego maszyny byłyby kopiowane dwa razy. Jeśli host, którego kopie BackupZit wykonuje bezpośrednio, zostanie później dodany do vCenter, zaakceptuj jego nowy certyfikat na stronie Agenci; jego zadania nadal działają — vCenter nadaje maszynom utworzonym na samodzielnym hoście nowy identyfikator, a BackupZit przy następnym odświeżeniu przenosi na niego zadania.</p>
+<p>Nie dodawaj tego samego hosta ESXi bezpośrednio i jednocześnie przez vCenter: każde połączenie ma własne repozytorium, więc jego maszyny byłyby kopiowane dwa razy. Jeśli host, którego kopie Huawei Cloud Backup wykonuje bezpośrednio, zostanie później dodany do vCenter, zaakceptuj jego nowy certyfikat na stronie Agenci; jego zadania nadal działają — vCenter nadaje maszynom utworzonym na samodzielnym hoście nowy identyfikator, a Huawei Cloud Backup przy następnym odświeżeniu przenosi na niego zadania.</p>
 
 <h2>Zadania kopii</h2>
 <p>W <a href="/jobs">Zadania kopii</a> wybierz host ESXi (wymieniony w <i>Hosty VMware ESXi</i> na liście agentów) i <b>Maszyny wirtualne</b>. Kopiuj wszystkie maszyny hosta (maszyny utworzone później są dołączane automatycznie) albo zaznacz wybrane. Zadanie działa na agencie proxy hosta. Jeśli zmienisz proxy, istniejące zadania podążą za nim.</p>
-<p id="vmware-except">Aby pominąć pojedyncze maszyny, np. maszynę konsoli BackupZit, wybierz <b>Wszystkie maszyny wirtualne (i kontenery) na hoście oprócz zaznaczonych</b> i zaznacz je.</p>
+<p id="vmware-except">Aby pominąć pojedyncze maszyny, np. maszynę konsoli Huawei Cloud Backup, wybierz <b>Wszystkie maszyny wirtualne (i kontenery) na hoście oprócz zaznaczonych</b> i zaznacz je.</p>
 
 <h3>Jak kopiowana jest maszyna</h3>
 <ol>
   <li><b>Śledzenie zmienionych bloków (CBT)</b> jest włączane dla maszyny, jeśli jest wyłączone.
     <ul>
       <li>Na hostach licencjonowanych dzieje się to automatycznie.</li>
-      <li>Na hostach darmowych CBT można włączyć tylko przy wyłączonej maszynie. BackupZit robi to przy pierwszej kopii, która zastanie maszynę wyłączoną. Do tego czasu każda kopia odczytuje całe dyski, a uruchomienie pokazuje ostrzeżenie.</li>
+      <li>Na hostach darmowych CBT można włączyć tylko przy wyłączonej maszynie. Huawei Cloud Backup robi to przy pierwszej kopii, która zastanie maszynę wyłączoną. Do tego czasu każda kopia odczytuje całe dyski, a uruchomienie pokazuje ostrzeżenie.</li>
     </ul>
   </li>
   <li>Tworzona jest migawka <code>backupzit_…</code>. Gdy w gościu działają <b>VMware Tools</b>, migawka jest <b>wyciszana</b> (quiesced): najpierw opróżniane są aplikacje i systemy plików, co czyni kopię spójną aplikacyjnie. Bez VMware Tools jest spójna awaryjnie. Zainstaluj <code>open-vm-tools</code> w maszynach Linux i VMware Tools w maszynach Windows. Dla gościa, u którego wyciszanie się nie udaje lub działa nieprawidłowo, zaznacz w zadaniu <i>Migawki spójne awaryjnie (bez wyciszania przez VMware Tools)</i>: jego kopie są wtedy spójne awaryjnie, jak po zaniku zasilania (agent 0.58). Na niektórych hostach (ESXi 6.7) dysk wyciszonej migawki jest małą deltą, którą zapisało samo wyciszanie; agent odczytuje ją razem z migawką (agent 0.58; starsi agenci odrzucali ją jako dysk delta migawki).</li>
@@ -78,7 +78,7 @@
   <li><b>Jedno uruchomienie:</b> zadanie pokazuje części jednego uruchomienia jako całość: w toku, dopóki trwa któraś część, nieudane, jeśli któraś część się nie powiodła. Alerty RPO i pulpit liczą kopię zapasową dopiero wtedy, gdy wszystkie części się powiodły; zadanie łańcuchowe lub kopia „po każdej kopii zapasowej” startuje raz, po ostatniej części.</li>
   <li><b>Bez nakładania:</b> kopie zapasowe i przywracania połączenia na różnych agentach proxy nie działają równocześnie (równocześnie działają tylko części jednego uruchomienia), więc maszyny przeniesionej między hostami nigdy nie obsługują dwaj agenci proxy naraz.</li>
   <li><b>Retencja dla każdego agenta proxy:</b> każda część przechowuje ustawioną liczbę kopii zapasowych swoich maszyn, a zadania kopiowania także kopiują je i przechowują według części. Kopie zapasowe sprzed podziału zadania i kopie usuniętego agenta proxy pozostają bez zmian: nadal są punktami przywracania swoich maszyn. Maszyna przeniesiona na inny host (vMotion) trafia do agenta proxy tego hosta od następnego odświeżenia listy maszyn.</li>
-  <li>BackupZit znajduje host agenta proxy po BIOS UUID, który zgłasza jego agent; strona Agenci pokazuje go obok każdego agenta. <i>Nie znaleziono hosta ESXi</i>: agent nie jest maszyną wirtualną tego vCenter albo lista maszyn jest starsza niż agent (kliknij <i>Odśwież</i>).</li>
+  <li>Huawei Cloud Backup znajduje host agenta proxy po BIOS UUID, który zgłasza jego agent; strona Agenci pokazuje go obok każdego agenta. <i>Nie znaleziono hosta ESXi</i>: agent nie jest maszyną wirtualną tego vCenter albo lista maszyn jest starsza niż agent (kliknij <i>Odśwież</i>).</li>
 </ul>
 <p><b>Anulowanie</b> kopii zapasowej VMware (Aktywność → Anuluj) zatrzymuje też trwające kopiowanie dysku w datastore i usuwa niepełną kopię; migawka jest usuwana jak po każdej kopii zapasowej. Na migawkę, która w chwili anulowania jest jeszcze tworzona, agent czeka (do pięciu minut) i również ją usuwa.</p>
 <p id="leftovers"><b>Pozostawione migawki.</b> Agent proxy zapisuje każdą migawkę i tymczasową kopię dysku, zanim ją utworzy, i usuwa wpis dopiero wtedy, gdy widzi, że obiektu już nie ma: po usunięciu ponownie pobiera listę migawek maszyny, próbuje do trzech razy w ciągu mniej więcej dziesięciu minut, loguje się ponownie, gdy sesja vSphere się zakończyła (także przed każdą maszyną, więc jedna utracona sesja nie powoduje błędu kolejnych maszyn), i konsoliduje dyski, gdy vSphere zgłasza, że tego wymagają; maszyna bez migawek, której dyski po wcześniejszym usuwaniu wciąż wymagają konsolidacji, jest konsolidowana przed swoją następną kopią. Jeśli agent zatrzyma się w połowie (awaria, zanik zasilania) albo usuwanie wciąż się nie udaje, wpis zostaje:</p>
@@ -92,7 +92,7 @@
 <p>Użyj <a href="/restore">kreatora przywracania</a> (<i>Cała maszyna wirtualna</i>) lub strony kopii w Aktywność. Wybierz:</p>
 <ul>
   <li><b>Jako nowa maszyna obok oryginału:</b> kopia z nową nazwą, UUID i adresami MAC. Domyślna nazwa to nazwa oryginału plus <code>-restored-</code> i data. Ustawienia sieci gościa powiązane ze starymi adresami MAC, np. netplan <code>match: macaddress</code> w obrazach chmurowych, nie dotyczą kopii.</li>
-  <li><b>W miejsce oryginalnej maszyny:</b> z opcją <i>wyłącz ją i zastąp jej dyski</i> BackupZit:
+  <li><b>W miejsce oryginalnej maszyny:</b> z opcją <i>wyłącz ją i zastąp jej dyski</i> Huawei Cloud Backup:
     <ul>
       <li>wyłącza maszynę i usuwa jej migawki;</li>
       <li>zmienia nazwy bieżących dysków na <code>….replaced-DATE.vmdk</code> (usuń je, gdy przywrócona maszyna działa);</li>

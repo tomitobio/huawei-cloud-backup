@@ -208,8 +208,8 @@ func newService(cfgPath string) (service.Service, *program, error) {
 	}
 	svc, err := service.New(p, &service.Config{
 		Name:        serviceName,
-		DisplayName: "BackupZit Agent",
-		Description: "Backs up this machine as instructed by the BackupZit management server.",
+		DisplayName: "Huawei Cloud Backup Agent",
+		Description: "Backs up this machine as instructed by the Huawei Cloud Backup management server.",
 		Arguments:   args,
 		Option: service.KeyValue{
 			"OnFailure":              "restart",

@@ -20,11 +20,11 @@ import (
 
 // Leftovers (S-3, 0.56): what backups created on a hypervisor (snapshots,
 // checkpoints, temporary disk copies, backup locks) and could not remove.
-// Agents report their ledger (leftover); the VMware inventory shows BackupZit
+// Agents report their ledger (leftover); the VMware inventory shows Huawei Cloud Backup
 // snapshots on its own, also those of older agents. The dashboard lists them
 // with Remove now, and each is notified once.
 
-// inventoryLeftoverAge is how old a BackupZit snapshot in the VMware
+// inventoryLeftoverAge is how old a Huawei Cloud Backup snapshot in the VMware
 // inventory must be, while no VM operation of the connection runs, before
 // the dashboard lists it: a backup removes its snapshot within minutes of
 // reading the disks.
@@ -288,7 +288,7 @@ func (s *Server) handleLeftoverClean(w http.ResponseWriter, r *http.Request, _ s
 	if name := r.FormValue("name"); name != "" {
 		vm := r.FormValue("vm")
 		if hostID == nil || !strings.HasPrefix(name, "backupzit_") || strings.ContainsAny(name+vm, "|\n") || vm == "" {
-			redirectMsg(w, r, "/", l.T("Only BackupZit snapshots can be removed here."))
+			redirectMsg(w, r, "/", l.T("Only Huawei Cloud Backup snapshots can be removed here."))
 			return
 		}
 		snaps = []string{vm + "|" + name}
@@ -357,7 +357,7 @@ func (n *Notifier) leftoverAlerts(ctx context.Context, l *language, e EmailSetti
 		if title == "" {
 			title = x.Item.VM
 		}
-		subject := "[BackupZit] " + l.T("Leftover on VM %s", title)
+		subject := "[Huawei Cloud Backup] " + l.T("Leftover on VM %s", title)
 		text := leftoverText(l, x, now)
 		body := text + "\n\n" + l.T("While it stays, the VM's disks grow (snapshot, checkpoint) or the VM cannot start (lock). Remove now on the dashboard asks the agent to remove it.") + "\n"
 		if u := n.publicURL(); u != "" {
@@ -374,7 +374,7 @@ func (n *Notifier) leftoverAlerts(ctx context.Context, l *language, e EmailSetti
 			if !c.OnFailure && !c.OnWarning {
 				continue
 			}
-			if err := n.sendChatText(ctx, l, c, strings.TrimPrefix(subject, "[BackupZit] "), text, "/", map[string]any{
+			if err := n.sendChatText(ctx, l, c, strings.TrimPrefix(subject, "[Huawei Cloud Backup] "), text, "/", map[string]any{
 				"event": "leftover", "vm": title, "kind": x.Item.Kind, "name": x.Item.Name, "agent": x.Agent, "host": x.Host, "since": x.Item.Created}); err != nil {
 				n.log.Warn("send leftover chat notification", "key", x.Key, "channel", c.Name, "err", err)
 			}

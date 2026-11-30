@@ -1,16 +1,16 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Microsoft 365: Exchange Online, OneDrive i SharePoint</h1>
-<p class="lead">BackupZit pravi bekap sandučića (Exchange Online), kalendara, kontakata, OneDrive-a i SharePoint sajtova Microsoft 365 tenanta preko Microsoft Grapha. Samo čita: u tenantu se ništa ne menja niti briše. Podatke preuzima bilo koji agent sa pristupom internetu — na primer agent na mašini konzole — i čuva ih kao svaki bekap: deduplicirane, šifrovane, sa retencijom, poslovima kopiranja i testovima vraćanja.</p>
+<p class="lead">Huawei Cloud Backup pravi bekap sandučića (Exchange Online), kalendara, kontakata, OneDrive-a i SharePoint sajtova Microsoft 365 tenanta preko Microsoft Grapha. Samo čita: u tenantu se ništa ne menja niti briše. Podatke preuzima bilo koji agent sa pristupom internetu — na primer agent na mašini konzole — i čuva ih kao svaki bekap: deduplicirane, šifrovane, sa retencijom, poslovima kopiranja i testovima vraćanja.</p>
 
 <h2 id="app">1. Registracija aplikacije u Microsoft Entra ID</h2>
 <p>Jednom po tenantu, kao Global Administrator, u <a href="https://entra.microsoft.com" rel="noopener">Microsoft Entra admin centru</a>:</p>
 <ol>
-  <li><b>App registrations → New registration</b>: ime npr. <i>BackupZit</i>, <i>Accounts in this organizational directory only</i>, bez redirect URI-ja. Zapišite <b>Application (client) ID</b> i <b>Directory (tenant) ID</b> sa pregleda aplikacije.</li>
+  <li><b>App registrations → New registration</b>: ime npr. <i>Huawei Cloud Backup</i>, <i>Accounts in this organizational directory only</i>, bez redirect URI-ja. Zapišite <b>Application (client) ID</b> i <b>Directory (tenant) ID</b> sa pregleda aplikacije.</li>
   <li><b>Certificates &amp; secrets → New client secret</b>: izaberite trajanje (npr. 24 meseca) i odmah kopirajte <b>Value</b> tajne — prikazuje se samo jednom. <i>Secret ID</i> nije tajna.</li>
   <li><b>API permissions → Add a permission → Microsoft Graph → Application permissions</b> (ne <i>delegated</i>): <code>User.Read.All</code>, <code>Mail.Read</code> i <code>Files.Read.All</code>; za kalendare i kontakte još <code>Calendars.Read</code> i <code>Contacts.Read</code>, za SharePoint <code>Sites.Read.All</code>.</li>
   <li>Kliknite <b>Grant admin consent for …</b>. Do tada status pokazuje <i>Not granted</i> i bekapi se odbijaju.</li>
 </ol>
-<p>Ovo su samo dozvole za čitanje. Kasnije vraćanje u sandučiće traži dozvole za pisanje, koje BackupZit ne traži.</p>
+<p>Ovo su samo dozvole za čitanje. Kasnije vraćanje u sandučiće traži dozvole za pisanje, koje Huawei Cloud Backup ne traži.</p>
 <p class="muted">Da biste aplikaciju ograničili na neke sandučiće, Exchange administrator može da doda <a href="https://learn.microsoft.com/graph/auth-limit-mailbox-access" rel="noopener">application access policy</a> ili RBAC for Applications scope; nalozi van njega se tada prijavljuju kao nečitljivi.</p>
 
 <h2 id="job">2. Pravljenje posla</h2>
@@ -34,7 +34,7 @@
   <li><b>SharePoint</b>: svaka biblioteka dokumenata svakog sajta (Documents, Site Assets i biblioteke koje ste napravili), sa svim folderima i fajlovima.</li>
 </ul>
 <p>Nije uključeno: prilozi događaja u kalendaru, fotografije kontakata, pojedinačno izmenjena ponavljanja serije, SharePoint liste i stranice (samo biblioteke dokumenata), Teams chat-ovi i poruke kanala (Teams fajlovi su na SharePoint-u i čuvaju se sa njim), i deljena sandučad bez korisničkog naloga.</p>
-<p>Bekap sadrži po jedan folder za svaki nalog — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — i <code>SharePoint/&lt;sajt&gt;/&lt;biblioteka&gt;/…</code>. Prvi bekap preuzima sve; svaki kasniji bekap ponovo izlistava foldere, ali preuzima samo poruke i fajlove koji su novi ili izmenjeni od prethodnog bekapa (pročitane, označene, premeštene ili izmenjene poruke računaju se kao izmenjene) — nepromenjeni podaci se uzimaju iz prethodnog bekapa. Microsoft ograničava koliko brzo aplikacija sme da čita; BackupZit čeka kada Microsoft to zatraži i nastavlja, pa prvi bekap velikih sandučića može da traje satima.</p>
+<p>Bekap sadrži po jedan folder za svaki nalog — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — i <code>SharePoint/&lt;sajt&gt;/&lt;biblioteka&gt;/…</code>. Prvi bekap preuzima sve; svaki kasniji bekap ponovo izlistava foldere, ali preuzima samo poruke i fajlove koji su novi ili izmenjeni od prethodnog bekapa (pročitane, označene, premeštene ili izmenjene poruke računaju se kao izmenjene) — nepromenjeni podaci se uzimaju iz prethodnog bekapa. Microsoft ograničava koliko brzo aplikacija sme da čita; Huawei Cloud Backup čeka kada Microsoft to zatraži i nastavlja, pa prvi bekap velikih sandučića može da traje satima.</p>
 <p>Bekapi jednog tenanta čuvaju se u sopstvenom repozitorijumu na skladištu (folder <code>m365-&lt;tenant ID&gt;</code>), pa agent koji preuzima može da se zameni bez počinjanja iznova.</p>
 
 <h2 id="restore">Vraćanje</h2>

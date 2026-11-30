@@ -32,7 +32,7 @@
   <li>Po zakończeniu uruchomienia wyjmij pendrive i uruchom ponownie.</li>
 </ol>
 <h2>Przywracanie na inny sprzęt</h2>
-<p>Windows uruchamia się tylko ze sterownikiem kontrolera dysku, z którego startuje, a instalator Windows wyłącza sterowniki, których nie potrzebował. Obraz komputera z kontrolerem Intel zatrzymuje się więc z <i>INACCESSIBLE_BOOT_DEVICE</i> na płycie AMD, dysku NVMe, w Hyper-V lub w maszynie Proxmox. Zaznacz <b>Przywróć na inny sprzęt</b> w formularzu przywracania, a BackupZit przygotuje przywrócony Windows po zapisaniu obrazu:</p>
+<p>Windows uruchamia się tylko ze sterownikiem kontrolera dysku, z którego startuje, a instalator Windows wyłącza sterowniki, których nie potrzebował. Obraz komputera z kontrolerem Intel zatrzymuje się więc z <i>INACCESSIBLE_BOOT_DEVICE</i> na płycie AMD, dysku NVMe, w Hyper-V lub w maszynie Proxmox. Zaznacz <b>Przywróć na inny sprzęt</b> w formularzu przywracania, a Huawei Cloud Backup przygotuje przywrócony Windows po zapisaniu obrazu:</p>
 <ol>
   <li>Sterowniki popularnych kontrolerów dysków będące częścią Windows znów startują przy rozruchu: AHCI/SATA, NVMe, Intel RST, LSI/Broadcom/Dell PERC SAS i RAID, HPE Smart Array, Hyper-V i VMware.</li>
   <li>Dodatkowe sterowniki są dodawane przez DISM: sterowniki z ISO odzyskiwania (zawiera sterowniki VirtIO dla Proxmox/KVM) oraz foldery wskazane w <b>Dodatkowe sterowniki</b> — np. sterowniki pamięci masowej i sieci nowej płyty głównej, rozpakowane na pendrive (<code>E:\Drivers</code>; przeszukiwane są podfoldery).</li>

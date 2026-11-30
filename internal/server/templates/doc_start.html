@@ -1,8 +1,8 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Getting started</h1>
-<p class="lead">BackupZit protects Windows, Linux and macOS machines, Proxmox VE, Hyper-V and VMware ESXi virtual machines, databases (SQL Server, PostgreSQL, MySQL/MariaDB), NAS shares and Microsoft 365 — files, whole disks, whole systems and mailboxes — from one web console that runs on your own network.</p>
+<p class="lead">Huawei Cloud Backup protects Windows, Linux and macOS machines, Proxmox VE, Hyper-V and VMware ESXi virtual machines, databases (SQL Server, PostgreSQL, MySQL/MariaDB), NAS shares and Microsoft 365 — files, whole disks, whole systems and mailboxes — from one web console that runs on your own network.</p>
 
-<h2>What BackupZit protects</h2>
+<h2>What Huawei Cloud Backup protects</h2>
 <table>
   <tr><th>What</th><th>How</th><th>Restore</th></tr>
   <tr><td>Files and folders (Windows, Linux, macOS)</td><td>Agent on the machine; open files on Windows through VSS, on a Mac through an APFS local snapshot. <a href="/docs/jobs">Backup jobs</a>, <a href="/docs/macos">macOS agents</a></td><td>Whole backup or single folders, to any agent, original location or another folder. <a href="/docs/restore">Restoring</a></td></tr>
@@ -16,11 +16,11 @@
   <tr><td>Microsoft 365</td><td>Any agent with internet access reads Exchange Online mail, calendars and contacts, OneDrive and SharePoint through Microsoft Graph with read-only permissions; nothing is installed in the tenant. <a href="/docs/m365">Microsoft 365</a></td><td>Browse and download messages (.eml) and files, or restore them into a folder on an agent.</td></tr>
 </table>
 
-<h2>How BackupZit works</h2>
+<h2>How Huawei Cloud Backup works</h2>
 <ul>
   <li><b>Management console</b> (this web application) — runs on a Linux server in your network. It stores configuration, schedules jobs, collects results and shows reports. It never needs to be reachable from the internet.</li>
   <li><b>Agents</b> — a small service on every protected machine (Windows MSI, Linux deb/rpm, macOS pkg) and on Proxmox and Hyper-V hosts; VMware ESXi hosts are reached through an agent working as proxy. Agents contact the console over HTTPS, receive jobs, and send the backup data <i>directly</i> to the storage. On Windows the agent shows its state next to the clock, on a Mac in the menu bar.</li>
-  <li><b>Storage targets</b> — where backups are kept: SFTP, S3-compatible object storage (AWS, Wasabi, Backblaze B2, MinIO, Google Cloud…), Azure Blob Storage, an SMB share/NAS, rotating USB disks, a local or mounted disk, or a BackupZit hardened repository.</li>
+  <li><b>Storage targets</b> — where backups are kept: SFTP, S3-compatible object storage (AWS, Wasabi, Backblaze B2, MinIO, Google Cloud…), Azure Blob Storage, an SMB share/NAS, rotating USB disks, a local or mounted disk, or a Huawei Cloud Backup hardened repository.</li>
 </ul>
 <div class="callout tip"><p>Backup data never passes through the console. The console only coordinates, so it can run on a small virtual machine.</p></div>
 
@@ -50,7 +50,7 @@
   <tr><td><a href="/recovery">Recovery media</a></td><td>Recovery ISOs (Windows for disk images, Linux for Linux systems) and recovery codes for bare-metal restores.</td></tr>
   <tr><td><a href="/approvals">Approvals</a></td><td>Shown when four-eyes approval is on: changes that wait for a second user. See <a href="/docs/users">Users, roles &amp; LDAP</a>.</td></tr>
   <tr><td><a href="/users">Users</a></td><td>Accounts, roles, API tokens of all users, audit log.</td></tr>
-  <tr><td><a href="/settings/email">Settings</a></td><td>Email notifications; Slack, Teams and webhooks; sign-in sessions, two-factor policy, brute-force protection, four-eyes approval and stored secrets; restore tests; the HTTPS certificate for browsers; on the appliance its network (address, server name, SSH — see <a href="/docs/install#setup-menu">Install</a>); updates of BackupZit and the operating system; backup of the console itself; LDAP / Active Directory; single sign-on with SAML or OpenID Connect; diagnostics: the console log and a zip for support requests.</td></tr>
+  <tr><td><a href="/settings/email">Settings</a></td><td>Email notifications; Slack, Teams and webhooks; sign-in sessions, two-factor policy, brute-force protection, four-eyes approval and stored secrets; restore tests; the HTTPS certificate for browsers; on the appliance its network (address, server name, SSH — see <a href="/docs/install#setup-menu">Install</a>); updates of Huawei Cloud Backup and the operating system; backup of the console itself; LDAP / Active Directory; single sign-on with SAML or OpenID Connect; diagnostics: the console log and a zip for support requests.</td></tr>
   <tr><td><a href="/account">My account</a> (your name, top right)</td><td>Your profile and role, password, two-factor authentication, API tokens.</td></tr>
   <tr><td><a href="/docs">Documentation</a></td><td>This guide.</td></tr>
 </table>
@@ -68,7 +68,7 @@
 <p>Microsoft 365 backups are kept per tenant (<code>m365-&lt;tenant&gt;</code>) and VMware ESXi backups per host, so the agent that reads them can be replaced without starting over.</p>
 <h3>Retention</h3>
 <p>Each job keeps a number of recent, daily, weekly and monthly backups. Older snapshots are removed after each run and the space they used is freed.</p>
-<h3>What BackupZit checks for you</h3>
+<h3>What Huawei Cloud Backup checks for you</h3>
 <ul>
   <li><b>Restore tests</b> — every job's newest backup is partly restored and verified weekly (<a href="/docs/restore">Restoring</a>).</li>
   <li><b>Ransomware detection</b> — unusual backups (mass changes, encrypted data, mass deletion, sudden data volume jumps) are flagged and retention is paused (<a href="/docs/ransomware">Ransomware protection</a>).</li>
@@ -78,6 +78,6 @@
 </ul>
 
 <h2>License and support</h2>
-<p>BackupZit is free software under the <b>GNU Affero General Public License v3</b>: you may install and use it without paying, on any number of machines. Commercial support is available from MaxZit. BackupZit includes open-source components under their own licenses (MIT, BSD, Apache 2.0, ISC, MPL 2.0, zlib); their texts are installed with every package as <code>THIRD_PARTY_LICENSES.txt</code> (<code>/usr/share/doc/backupzit-*/</code> on Linux, the agent's program folder on Windows).</p>
+<p>Huawei Cloud Backup is free software under the <b>GNU Affero General Public License v3</b>: you may install and use it without paying, on any number of machines. Commercial support is available from Huawei Cloud Backup. Huawei Cloud Backup includes open-source components under their own licenses (MIT, BSD, Apache 2.0, ISC, MPL 2.0, zlib); their texts are installed with every package as <code>THIRD_PARTY_LICENSES.txt</code> (<code>/usr/share/doc/backupzit-*/</code> on Linux, the agent's program folder on Windows).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

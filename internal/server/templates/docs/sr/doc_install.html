@@ -31,7 +31,7 @@
   <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/SHA256SUMS">SHA256SUMS</a></td><td>kontrolni zbirovi slika i ISO-a</td></tr>
 </table>
 <p>Paketi (<code>backupzit-server_X_amd64.deb</code>, <code>backupzit-server-X.x86_64.rpm</code>, agenti) su navedeni na stranici izdanja. Svaka slika ima oko 1,5 GB. Preuzimanje proverite sa <code>sha256sum -c SHA256SUMS --ignore-missing</code> (Linux) ili <code>Get-FileHash fajl -Algorithm SHA256</code> (Windows).</p>
-<p>Da biste proverili da sami kontrolni zbirovi potiču od BackupZit-a, prvo proverite potpis <code>SHA256SUMS.sig</code> ključem izdanja (OpenSSL 3); <code>release-files.sha256</code> i <code>release-files.sha256.sig</code> čine isto za <code>install.sh</code>, <code>build-winpe.ps1</code> i ISO za oporavak.</p>
+<p>Da biste proverili da sami kontrolni zbirovi potiču od Huawei Cloud Backup-a, prvo proverite potpis <code>SHA256SUMS.sig</code> ključem izdanja (OpenSSL 3); <code>release-files.sha256</code> i <code>release-files.sha256.sig</code> čine isto za <code>install.sh</code>, <code>build-winpe.ps1</code> i ISO za oporavak.</p>
 <pre>printf -- '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA+ad/LUTVtGXwVv4qyca7QgmSErAbXTFmje1iWyFlmGo=\n-----END PUBLIC KEY-----\n' &gt; backupzit-release.pem
 base64 -d SHA256SUMS.sig &gt; SHA256SUMS.sig.bin
 openssl pkeyutl -verify -pubin -inkey backupzit-release.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
@@ -60,7 +60,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <li><b>admin</b> u web konzoli (<code>https://&lt;adresa&gt;:8443</code>) za svakodnevni rad. Njegova početna lozinka se prikazuje na ekranu servera posle prvog pokretanja; promenite je u <b>Moj nalog</b>.</li>
   <li><b>bzadmin</b> na samom serveru (njegov ekran u konzoli hipervizora, ili SSH), početna lozinka prikazana na ekranu servera (od 0.56 nasumična za svaki appliance; ranije <code>backupzit</code>). Morate da je promenite pri prvoj prijavi; korisnik može da koristi <code>sudo</code>. Root ne može da se prijavi.</li>
 </ul>
-<p>Ažuriranjima BackupZit-a i operativnog sistema upravlja se iz konzole (vidi dole). VMware Tools i QEMU guest agent su uključeni, pa hipervizori prikazuju adresu uređaja.</p>
+<p>Ažuriranjima Huawei Cloud Backup-a i operativnog sistema upravlja se iz konzole (vidi dole). VMware Tools i QEMU guest agent su uključeni, pa hipervizori prikazuju adresu uređaja.</p>
 <h3 id="setup-menu">Meni za podešavanje na ekranu servera</h3>
 <p>Kada se bzadmin prijavi na samom ekranu servera (ne preko SSH-a), otvara se meni (na engleskom):</p>
 <table>
@@ -81,7 +81,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
 <h2>3. Instalacioni skript</h2>
 <p>Na postojećem serveru sa <b>Debian 12+, Ubuntu 22.04+, AlmaLinux ili Rocky Linux 9+</b> (x86-64), kao root:</p>
 <pre>curl -fsSL https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh | sudo sh</pre>
-<p>Skript instalira PostgreSQL, preuzima najnovije izdanje, <b>proverava njegov potpis</b> BackupZit ključem za izdanja i kontrolni zbir paketa, instalira konzolu, pravi bazu sa nasumičnom lozinkom, piše <code>/etc/backupzit/server.env</code>, uključuje automatska bezbednosna ažuriranja, otvara port 8443 u firewalld-u ili ufw-u ako su aktivni, pokreće konzolu i ispisuje njenu adresu i početnu lozinku korisnika admin. Opcije (posle <code>sh -s --</code>):</p>
+<p>Skript instalira PostgreSQL, preuzima najnovije izdanje, <b>proverava njegov potpis</b> Huawei Cloud Backup ključem za izdanja i kontrolni zbir paketa, instalira konzolu, pravi bazu sa nasumičnom lozinkom, piše <code>/etc/backupzit/server.env</code>, uključuje automatska bezbednosna ažuriranja, otvara port 8443 u firewalld-u ili ufw-u ako su aktivni, pokreće konzolu i ispisuje njenu adresu i početnu lozinku korisnika admin. Opcije (posle <code>sh -s --</code>):</p>
 <table>
   <tr><th>Opcija</th><th>Dejstvo</th></tr>
   <tr><td><code>--version 0.32.0</code></td><td>instalira ovo izdanje umesto najnovijeg</td></tr>
@@ -89,7 +89,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <tr><td><code>--hosts backup.example.local,10.0.0.10</code></td><td>imena i adrese za sertifikat konzole (podrazumevano: adresa i ime servera)</td></tr>
   <tr><td><code>--no-auto-updates</code></td><td>ostavlja automatska bezbednosna ažuriranja kakva jesu</td></tr>
 </table>
-<p>Primer: <code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>. Ponovno pokretanje skripta na instaliranoj konzoli ažurira BackupZit i zadržava podešavanja i podatke. Da biste skript pročitali pre pokretanja, prvo ga preuzmite: <code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>.</p>
+<p>Primer: <code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>. Ponovno pokretanje skripta na instaliranoj konzoli ažurira Huawei Cloud Backup i zadržava podešavanja i podatke. Da biste skript pročitali pre pokretanja, prvo ga preuzmite: <code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>.</p>
 
 <h2>4. Paketi ručno</h2>
 <h3>Debian / Ubuntu</h3>
@@ -132,7 +132,7 @@ backupzit-server --set-admin-password 'NOVA-LOZINKA'</pre>
   <li><b>Otpremi sertifikat</b> iz CA vaše firme ili javnog CA, može i wildcard sertifikat kao <code>*.example.com</code>. Nalepite sertifikat (sa posredničkim sertifikatima) i privatni ključ u PEM formatu, ili izaberite fajlove. Konzola proverava da ključ pripada sertifikatu, da je sertifikat trenutno važeći i da pokriva DNS ime. Bez internog DNS-a unesite IP adresu konzole i koristite sertifikat izdat za tu IP adresu (subject alternative name <code>IP:192.168.1.20</code>); konzoli tada dajte fiksnu adresu. Email stiže 21 dan pre isteka.</li>
   <li><b>Let's Encrypt</b>: besplatni sertifikati, automatski se obnavljaju 30 dana pre isteka. Let's Encrypt mora da proveri da upravljate imenom, na jedan od dva načina:
     <ul>
-      <li><b>DNS provera preko Cloudflare-a</b>, preporučena za konzole koje nisu dostupne sa interneta. BackupZit pravi privremeni TXT zapis pomoću Cloudflare API tokena. U Cloudflare-u idite na My Profile → API Tokens → Create Token, koristite šablon <i>Edit zone DNS</i> i ograničite ga na svoju zonu.</li>
+      <li><b>DNS provera preko Cloudflare-a</b>, preporučena za konzole koje nisu dostupne sa interneta. Huawei Cloud Backup pravi privremeni TXT zapis pomoću Cloudflare API tokena. U Cloudflare-u idite na My Profile → API Tokens → Create Token, koristite šablon <i>Edit zone DNS</i> i ograničite ga na svoju zonu.</li>
       <li><b>HTTP provera</b>: port 80 konzole mora da bude dostupan sa interneta pod DNS imenom. To se retko želi za server za bekap.</li>
     </ul>
     Podešavanje prvo isprobajte sa <i>Koristi Let's Encrypt test sistem</i>. Njegovim sertifikatima pregledači ne veruju, ali nema ograničenja broja zahteva.</li>
@@ -160,12 +160,12 @@ backupzit-server --set-admin-password 'NOVA-LOZINKA'</pre>
 </table>
 <p>Konzola se i sama povezuje na skladište da biste mogli da pregledate fajlove u slikama diskova i bekapima VM-ova (i da ih preuzmete), pa joj treba isti pristup skladištu kao agentima.</p>
 
-<h2>Ažuriranje BackupZit-a</h2>
-<p>Podrazumevano konzola uzima ažuriranja iz zvaničnih BackupZit izdanja na GitHub-u (<code>https://github.com/Max-Zit/backupzit/releases</code>). U <a href="/settings/updates">Podešavanja → Ažuriranja</a> možete umesto toga uneti drugi <b>izvor ažuriranja</b> — svoj HTTPS mirror ili folder na serveru. Bez obzira na izvor, svako izdanje mora da ima ispravan BackupZit potpis. Konzola svakog dana proverava ima li novih izdanja i šalje email administratorima kada se pojavi novo. Za instalaciju kliknite <b>Instaliraj</b>:</p>
+<h2>Ažuriranje Huawei Cloud Backup-a</h2>
+<p>Podrazumevano konzola uzima ažuriranja iz zvaničnih Huawei Cloud Backup izdanja na GitHub-u (<code>https://github.com/Max-Zit/backupzit/releases</code>). U <a href="/settings/updates">Podešavanja → Ažuriranja</a> možete umesto toga uneti drugi <b>izvor ažuriranja</b> — svoj HTTPS mirror ili folder na serveru. Bez obzira na izvor, svako izdanje mora da ima ispravan Huawei Cloud Backup potpis. Konzola svakog dana proverava ima li novih izdanja i šalje email administratorima kada se pojavi novo. Za instalaciju kliknite <b>Instaliraj</b>:</p>
 <p><b>Kandidati za izdanje:</b> svaka verzija se prvo objavljuje kao <i>pre-release</i> i testira; tek onda postaje zvanično izdanje, sa istim fajlovima. Izvor ažuriranja <code>https://github.com/Max-Zit/backupzit/releases/download/testing</code> uvek sadrži najnovijeg kandidata — koristite ga samo na test konzoli, jer kandidata još može da zameni ispravljeni. Konzole sa podrazumevanim izvorom dobijaju samo odobrena izdanja.</p>
 <ol>
   <li>Konzola proverava potpis izdanja i kontrolni zbir paketa, i odbija da pokrene ažuriranje dok se izvršava bekap ili vraćanje; instalirajte ga kada se završe.</li>
-  <li>Sistemski servis (<code>backupzit-update</code>, radi kao root) ponovo proverava potpis ključevima za izdanja ugrađenim u BackupZit. Ni kompromitovana konzola ne može da instalira neki drugi paket.</li>
+  <li>Sistemski servis (<code>backupzit-update</code>, radi kao root) ponovo proverava potpis ključevima za izdanja ugrađenim u Huawei Cloud Backup. Ni kompromitovana konzola ne može da instalira neki drugi paket.</li>
   <li>Pravi bekap baze (<code>pg_dump</code>), čuva trenutni program, instalira paket i restartuje konzolu.</li>
   <li>Ako nova verzija ne odgovori za dva minuta, prethodni program i baza kakva je bila automatski se vraćaju. Rezultat, sa logom neuspelog pokretanja, prikazuje se na stranici Ažuriranja, upisuje u audit log i šalje emailom.</li>
   <li>Posle uspešnog ažuriranja ažuriraju se i agenti: svaki instalira novu verziju kada je slobodan. To možete isključiti na istoj stranici ako agente želite da ažurirate sami.</li>

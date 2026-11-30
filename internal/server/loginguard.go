@@ -369,8 +369,8 @@ func (s *Server) notifyBlock(ip string, until time.Time, strikes int, reason str
 		return
 	}
 	s.mailAdmins(ctx, func(l *language) (string, string) {
-		return "[BackupZit] " + l.T("Sign-in blocked for %s", ip),
-			l.T("BackupZit blocked the address %s after repeated failed sign-ins to the console.", ip) + "\n\n" +
+		return "[Huawei Cloud Backup] " + l.T("Sign-in blocked for %s", ip),
+			l.T("Huawei Cloud Backup blocked the address %s after repeated failed sign-ins to the console.", ip) + "\n\n" +
 				l.T("Reason:") + " " + reason + "\n" +
 				l.T("Blocked until:") + " " + until.Local().Format("2006-01-02 15:04:05") + "\n" +
 				l.T("Block number: %d (repeated blocks last longer)", strikes) + "\n\n" +

@@ -312,7 +312,7 @@ func (s *Server) StartAuditChain(ctx context.Context, dataDir string) {
 			if !res.OK {
 				s.log.Error("audit log integrity check failed", "problem", res.Problem)
 				s.mailAdmins(ctx, func(l *language) (string, string) {
-					return "[BackupZit] " + l.T("The audit log was changed"),
+					return "[Huawei Cloud Backup] " + l.T("The audit log was changed"),
 						l.T("The integrity check of the audit log failed: %s.", res.Problem) + "\n\n" +
 							l.T("Somebody with access to the database changed or deleted audit entries. Check the server and its database access.") + "\n"
 				})
@@ -366,7 +366,7 @@ func (s *Server) handleSettingsAuditSyslog(w http.ResponseWriter, r *http.Reques
 	}
 	s.audit(r, "settings.audit_syslog", "syslog %s %s", c.Protocol, c.Address)
 	if c.Address != "" && s.syslog != nil {
-		if err := s.syslog.send(syslogLine(hostname(), AuditEntry{At: time.Now().UTC(), Action: "audit.test", Detail: "test message from the BackupZit console"})); err != nil {
+		if err := s.syslog.send(syslogLine(hostname(), AuditEntry{At: time.Now().UTC(), Action: "audit.test", Detail: "test message from the Huawei Cloud Backup console"})); err != nil {
 			redirectErr(w, r, back, fmt.Errorf("saved, but the syslog server did not take the test message: %w", err))
 			return
 		}

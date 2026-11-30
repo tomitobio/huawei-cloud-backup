@@ -9,7 +9,7 @@ import (
 	"strings"
 )
 
-// SSHPortFile holds the SSH port BackupZit set (absent: port 22).
+// SSHPortFile holds the SSH port Huawei Cloud Backup set (absent: port 22).
 const SSHPortFile = "/etc/ssh/sshd_config.d/60-backupzit-port.conf"
 
 // SSHConfig switches the appliance's SSH server on or off and sets its port.
@@ -18,7 +18,7 @@ type SSHConfig struct {
 	Port    int  `json:"port"`
 }
 
-// reservedPorts are used by BackupZit itself.
+// reservedPorts are used by Huawei Cloud Backup itself.
 var reservedPorts = map[int]string{80: "the console (HTTP)", 443: "the console (HTTPS)", 8443: "the console and the agents", 5432: "PostgreSQL", 111: "instant recovery (NFS)", 2049: "instant recovery (NFS)"}
 
 // Validate checks c.
@@ -76,7 +76,7 @@ func (s *System) ApplySSH(ctx context.Context, c SSHConfig) error {
 	if c.Port == 22 {
 		_ = os.Remove(s.path(SSHPortFile))
 	} else {
-		if err := os.WriteFile(s.path(SSHPortFile), []byte(fmt.Sprintf("# Set by BackupZit (appliance menu or Settings → Network).\nPort %d\n", c.Port)), 0o644); err != nil { // #nosec G306 -- system configuration file, readable by all like the distribution's
+		if err := os.WriteFile(s.path(SSHPortFile), []byte(fmt.Sprintf("# Set by Huawei Cloud Backup (appliance menu or Settings → Network).\nPort %d\n", c.Port)), 0o644); err != nil { // #nosec G306 -- system configuration file, readable by all like the distribution's
 			return err
 		}
 	}
@@ -88,7 +88,7 @@ func (s *System) ApplySSH(ctx context.Context, c SSHConfig) error {
 		return fmt.Errorf("the SSH server refused the setting, nothing was changed: %s", strings.TrimSpace(out+" "+err.Error()))
 	}
 	// Debian 13 can start SSH through ssh.socket, which listens on the port
-	// itself; BackupZit runs the service directly so the port applies.
+	// itself; Huawei Cloud Backup runs the service directly so the port applies.
 	_, _ = s.Run(ctx, "systemctl", "disable", "--now", "ssh.socket")
 	if !c.Enabled {
 		_, err := s.Run(ctx, "systemctl", "disable", "--now", unit+".service")

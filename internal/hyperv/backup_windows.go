@@ -18,7 +18,7 @@ import (
 
 // BackupOptions select the VMs to back up.
 type BackupOptions struct {
-	// VMIDs lists VMs by their BackupZit number (VMIDFor); nil means all.
+	// VMIDs lists VMs by their Huawei Cloud Backup number (VMIDFor); nil means all.
 	VMIDs   []int
 	Exclude []int
 	// Cluster: this host is a node of a failover cluster and the job is the

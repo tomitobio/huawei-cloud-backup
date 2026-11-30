@@ -49,7 +49,7 @@
 <p>Per la protezione dal ransomware abilitate sul contenitore l'<b>immutabilità a livello di versione</b> con un criterio di conservazione basato sul tempo; i backup eliminati o sovrascritti restano così recuperabili per quel periodo. Il campo endpoint in <i>Avanzate</i> serve solo per Azure Government/China, Azure Stack Hub o l'emulatore Azurite.</p>
 
 <h2>Dischi USB a rotazione</h2>
-<p>Dischi scollegati e portati fuori sede sono la protezione più semplice contro ransomware, incendi e furti per i piccoli uffici. BackupZit trova il disco tramite la sua <b>etichetta di volume</b>, qualunque sia la lettera di unità assegnata da Windows:</p>
+<p>Dischi scollegati e portati fuori sede sono la protezione più semplice contro ransomware, incendi e furti per i piccoli uffici. Huawei Cloud Backup trova il disco tramite la sua <b>etichetta di volume</b>, qualunque sia la lettera di unità assegnata da Windows:</p>
 <ol>
   <li>Formattate due o più dischi in NTFS (Linux: ext4) e chiamateli <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … (Windows: clic destro sull'unità → Proprietà → nome).</li>
   <li>Aggiungete una destinazione di archiviazione di tipo <i>Dischi USB / rimovibili a rotazione</i> con l'etichetta <code>BZBACKUP*</code>.</li>
@@ -81,7 +81,7 @@ backupzit-repo keys                           # chiavi e relativi limiti</pre>
 <h2>Cifratura e chiave di ripristino</h2>
 <p>Con <i>Cifra i backup</i> (impostazione predefinita), tutto ciò che è nel repository — contenuto e nomi dei file, struttura delle cartelle, elenchi degli snapshot — viene cifrato con <b>AES-256-GCM</b> prima di lasciare l'agente. Il fornitore dello storage vede solo dati casuali.</p>
 <p>Quando create una destinazione cifrata, la console mostra una <b>chiave di ripristino</b> e offre un <b>foglio di ripristino</b> da scaricare.</p>
-<div class="callout warn"><p><b>Stampate il foglio di ripristino o conservatelo in un gestore di password, separato dai backup.</b> Se la console va persa, la chiave di ripristino più la posizione e le credenziali dello storage sono tutto ciò che serve per ripristinare. Senza la chiave nessuno può leggere i backup cifrati — nemmeno il supporto BackupZit.</p></div>
+<div class="callout warn"><p><b>Stampate il foglio di ripristino o conservatelo in un gestore di password, separato dai backup.</b> Se la console va persa, la chiave di ripristino più la posizione e le credenziali dello storage sono tutto ciò che serve per ripristinare. Senza la chiave nessuno può leggere i backup cifrati — nemmeno il supporto Huawei Cloud Backup.</p></div>
 <p>Potete mostrare di nuovo la chiave in seguito con <i>Chiave di ripristino</i> nell'elenco degli storage; l'operazione viene registrata.</p>
 <p>Per leggere backup creati in precedenza con una chiave nota — ad esempio dopo una reinstallazione della console senza backup della console — inseriscila in <b>Chiave di ripristino esistente</b> aggiungendo la destinazione con la stessa posizione e le stesse credenziali, poi usa <a href="#find">Trova backup</a>.</p>
 

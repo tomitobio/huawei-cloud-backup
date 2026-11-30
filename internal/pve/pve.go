@@ -1,6 +1,6 @@
 // Package pve backs up and restores Proxmox VE virtual machines and
 // containers without an agent inside the guests. It runs on a Proxmox node
-// (as part of the BackupZit agent installed there) and uses the node's own
+// (as part of the Huawei Cloud Backup agent installed there) and uses the node's own
 // tools: guest snapshots (qm/pct snapshot, which also freeze file systems
 // through the QEMU guest agent), the storage layer (LVM-thin, ZFS, Ceph RBD,
 // qcow2 files) to read the snapshot, and pvesm to allocate disks on restore.
@@ -94,7 +94,7 @@ type Guest struct {
 	// Clustered marks a Hyper-V VM that is a role of a failover cluster: it
 	// moves between the nodes.
 	Clustered bool `json:"clustered,omitempty"`
-	// BackupSnapshots are the BackupZit snapshots the VM has now (VMware
+	// BackupSnapshots are the Huawei Cloud Backup snapshots the VM has now (VMware
 	// inventory, 0.56): one that stays after its backup is a leftover the
 	// console lists.
 	BackupSnapshots []SnapRef `json:"backup_snapshots,omitempty"`

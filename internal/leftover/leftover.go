@@ -33,7 +33,7 @@ const (
 	KindSnapshot   = "snapshot"   // VMware, Proxmox VE or APFS snapshot
 	KindCheckpoint = "checkpoint" // Hyper-V checkpoint
 	KindDiskCopy   = "disk-copy"  // VMware temporary copy of a disk on a datastore
-	KindLock       = "lock"       // Proxmox VE backup lock set by BackupZit
+	KindLock       = "lock"       // Proxmox VE backup lock set by Huawei Cloud Backup
 )
 
 // Item is one object a backup created.

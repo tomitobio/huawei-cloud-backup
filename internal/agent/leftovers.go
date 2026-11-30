@@ -98,7 +98,7 @@ func (a *Agent) leftoverReport(withInventory bool) json.RawMessage {
 }
 
 // leftoverCleanup runs a clean-up the console asked for (Remove now on the
-// dashboard): on a VMware proxy for the host of the run, with the BackupZit
+// dashboard): on a VMware proxy for the host of the run, with the Huawei Cloud Backup
 // snapshots the console found named in run.Cleanup; elsewhere this host's
 // ledger.
 func (a *Agent) leftoverCleanup(ctx context.Context, run api.Run) api.RunResult {

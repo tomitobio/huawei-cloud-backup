@@ -5,7 +5,7 @@
 <ul>
   <li>マシンの電源は入っていて、サービスは動作していますか？ Windows: <code>Get-Service backupzit-agent</code>、Linux: <code>systemctl status backupzit-agent</code>、macOS: <code>sudo launchctl print system/com.backupzit.agent</code>（<a href="/docs/macos#troubleshooting">macOS エージェント</a>を参照）。</li>
   <li>マシンからコンソールに到達できますか？ <code>Test-NetConnection backup-server -Port 8443</code> または <code>curl -k https://backup-server:8443/login</code>。</li>
-  <li>エージェントのログ: <code>C:\ProgramData\backupzit\agent.log</code>、Linux では <code>/var/log/backupzit/agent.log</code> または <code>journalctl -u backupzit-agent</code>、macOS では <code>/Library/Logs/BackupZit/agent.log</code>。「fingerprint mismatch」はコンソールの証明書が変わったことを意味します — エージェントを登録し直してください。</li>
+  <li>エージェントのログ: <code>C:\ProgramData\backupzit\agent.log</code>、Linux では <code>/var/log/backupzit/agent.log</code> または <code>journalctl -u backupzit-agent</code>、macOS では <code>/Library/Logs/Huawei Cloud Backup/agent.log</code>。「fingerprint mismatch」はコンソールの証明書が変わったことを意味します — エージェントを登録し直してください。</li>
 </ul>
 
 <h2>バックアップが失敗した</h2>
@@ -34,16 +34,16 @@
   <tr><td>Let's Encrypt: 「no Cloudflare zone … is accessible with this token」</td><td>トークンには、コンソールの名前を含むゾーンに対する Zone → DNS → Edit の権限が必要です。</td></tr>
   <tr><td>「HTTPS port 443: … permission denied」または「address already in use」</td><td>別のプログラムがポートを使っているか、サービスが 1024 未満のポートを使えません（パッケージと同様に <code>CAP_NET_BIND_SERVICE</code> 付きで実行してください）。設定 → 証明書 で別のポートを選んでください。</td></tr>
   <tr><td>更新: 「updates from the console need the Linux package of the console」</td><td>コンソールが deb/rpm パッケージからインストールされていません（例: 評価モード）。インストールしたのと同じ方法で更新してください。</td></tr>
-  <tr><td>更新: 「the release is not signed with a BackupZit release key」</td><td>更新元に公式リリースがないか、途中でファイルが改変されています。公式のアドレスから再度ダウンロードしてください。</td></tr>
+  <tr><td>更新: 「the release is not signed with a Huawei Cloud Backup release key」</td><td>更新元に公式リリースがないか、途中でファイルが改変されています。公式のアドレスから再度ダウンロードしてください。</td></tr>
   <tr><td>更新: 状態が <i>rolled-back</i></td><td>新しいバージョンが起動しなかったため、以前のバージョンとそのデータベースが復元されました。起動に失敗したときのログは更新ページにあります。サポートに送ってください。</td></tr>
   <tr><td>"The agent is no longer running this"</td><td>実行中にエージェントが再起動または停止された（コンピューターやサービスの再起動など）か、結果を送信できませんでした。0.52.0 以降のエージェントは処理中の実行を報告するため、コンソールはその実行を誰かが停止するまで実行中と表示するのではなく、約 2 分以内に失敗として記録します。古いエージェントでは、その実行のページで停止してください。何が起きたかはエージェント ページの <i>ログを取得</i> で確認できます。次のスケジュール実行は通常どおり開始されます。 エージェントが正常に停止した場合（サービスの停止、更新のための再起動）、実行は代わりに "The agent was stopped during the run" で終了します。</td></tr>
   <tr><td>"agent stopped responding while the run was in progress"</td><td>実行中にエージェントが 10 分を超えてコンソールに接続しませんでした（ネットワーク障害、またはエージェントのマシンが停止）。コンソール自体が停止していた時間は数えません。エージェントは 2 時間結果の送信を試み、届くと実行には実際の結果が表示され、そのバックアップを復元できます。</td></tr>
   <tr><td>オペレーティング システム: 「no supported package manager」</td><td>オペレーティング システムの更新は Debian、Ubuntu（apt）と AlmaLinux、Rocky Linux、RHEL（dnf）でサポートされています。</td></tr>
-  <tr><td>コンソールのバックアップ: 「the backup was made by a newer BackupZit」</td><td>復元する前に、新しいコンソールにバックアップを作成したバージョン以降をインストールしてください。</td></tr>
+  <tr><td>コンソールのバックアップ: 「the backup was made by a newer Huawei Cloud Backup」</td><td>復元する前に、新しいコンソールにバックアップを作成したバージョン以降をインストールしてください。</td></tr>
   <tr><td>コンソールのバックアップ: 「console backups need network storage」</td><td>SFTP、S3、SMB、Azure、または強化リポジトリのストレージ先を選んでください。エージェントのローカル パスにはコンソールから到達できません。</td></tr>
   <tr><td>「サインインの失敗が多すぎます」</td><td>誤ったパスワードが繰り返されたため、アドレスがブロックされました: 既定では 30 分、繰り返すとさらに長くなります。管理者は <a href="/settings/security">設定 → サインインとセキュリティ</a> でブロックを解除できます。サーバー上では <code>backupzit-server --unblock-ip all</code> ですべてのブロックを解除できます。アカウントが恒久的にロックされることはありません。</td></tr>
   <tr><td>2 要素サインイン用の電話を紛失した</td><td>回復コードのいずれかを使います。使えない場合は、管理者がユーザーページで 2 要素サインインをリセットします。サインインできる管理者がいなくなった場合は、サーバーで <code>backupzit-server --reset-two-factor USER</code> を実行します(Docker: <code>docker compose exec backupzit backupzit-server --reset-two-factor USER</code>)。そのユーザーの 2 要素サインインをオフにしてサインアウトさせ、監査ログに記録されます。その後パスワードでサインインし、設定し直してください。</td></tr>
-  <tr><td>「your directory account is not in any BackupZit group」</td><td><a href="/settings/ldap">設定 → LDAP / Active Directory</a> で対応付けたグループのいずれかにユーザーを追加するか、さらにグループを対応付けてください。そのページの <i>テスト</i> で、ユーザーに対して見つかったグループを確認できます。</td></tr>
+  <tr><td>「your directory account is not in any Huawei Cloud Backup group」</td><td><a href="/settings/ldap">設定 → LDAP / Active Directory</a> で対応付けたグループのいずれかにユーザーを追加するか、さらにグループを対応付けてください。そのページの <i>テスト</i> で、ユーザーに対して見つかったグループを確認できます。</td></tr>
   <tr><td>API が 401 / 403 を返す</td><td>401: トークンがない、失効している、期限切れ、または所有者が無効化されている。403: トークンのロールが要求に対して低すぎます。</td></tr>
   <tr><td>Azure: AuthenticationFailed / AuthorizationPermissionMismatch</td><td>アカウント キーが誤っているか、SAS トークンに読み取り、書き込み、削除、一覧表示の権限がないか、期限が切れています。</td></tr>
   <tr><td>復元した Windows Server 2012 R2 / Windows 8.1 の VM が Hyper-V 第 2 世代で起動しない（「hash was denied (DBX)」）</td><td>Microsoft がセキュア ブート用の古いブートローダーを失効させました。その VM のセキュア ブートをオフにするか、バックアップ前にシステムを更新してください。</td></tr>
@@ -56,28 +56,28 @@
   <tr><td>Proxmox: 「container volumes that are directories on dir storage are not supported yet」</td><td>コンテナーのボリュームが、ディレクトリ、NFS、btrfs ストレージ上のディレクトリです。ファイル単位でバックアップされるのは ZFS 上のディレクトリ（サブボリューム）だけです。ボリュームを ZFS、LVM-thin、Ceph RBD に移動してください（<i>Volume Action → Move Storage</i>）。</td></tr>
   <tr><td>Hyper-V: 実行に「crash-consistent」と表示される</td><td>ゲストがチェックポイントの準備をできませんでした。Windows ゲストでは、VM の設定で Hyper-V 統合サービス（<i>Backup (volume shadow copy)</i>）が有効か確認してください。Linux ゲストには <code>hyperv-daemons</code>（RHEL）または <code>linux-cloud-tools</code> / <code>hyperv-daemons</code>（Debian/Ubuntu）をインストールしてください。</td></tr>
   <tr><td>VMware: 「SSH off」または「SSH to …: connection refused」</td><td>ESXi ホストで SSH を有効にしてください: Host → Actions → Services → Enable Secure Shell（ホストと一緒に起動するよう設定）。復元、および無償ライセンスでのバックアップに必要です。</td></tr>
-  <tr><td>VMware: 「changed block tracking is off and can be enabled … only while the VM is off」</td><td>無償の ESXi ライセンス: VM を一度シャットダウンしてからジョブを実行してください。BackupZit が変更ブロック トラッキングを有効にし、以降のバックアップは変更されたブロックだけを読み取ります。</td></tr>
+  <tr><td>VMware: 「changed block tracking is off and can be enabled … only while the VM is off」</td><td>無償の ESXi ライセンス: VM を一度シャットダウンしてからジョブを実行してください。Huawei Cloud Backup が変更ブロック トラッキングを有効にし、以降のバックアップは変更されたブロックだけを読み取ります。</td></tr>
   <tr><td>VMware: 「copy the disk on the datastore (needs free space …)」</td><td>稼働中の VM はデータストア上で一時的にコピーされます。そこに（ディスクの使用量分の）空き容量を作るか、VM を停止した状態でバックアップしてください。</td></tr>
-  <tr><td>VMware: 「… is a snapshot delta disk」</td><td>VM に独自のスナップショットがあります。ESXi Host Client で削除または統合してください（Snapshots → Delete all）。BackupZit がそれらに触れることはありません。スナップショットがなく、ディスクの統合だけが必要な VM（スナップショットの削除が完了しなかった場合）は、バックアップの前にエージェントが統合します（エージェント 0.57、vSphere API）。無償ライセンスでは Host Client で Snapshots → Consolidate を実行してください。0.58 より前のエージェントは、VM にスナップショットがなくても、一部のホスト（ESXi 6.7、VMware Tools 実行中）で静止化されたスナップショットが書き込む小さな差分も拒否していました。エージェントを更新してください。</td></tr>
+  <tr><td>VMware: 「… is a snapshot delta disk」</td><td>VM に独自のスナップショットがあります。ESXi Host Client で削除または統合してください（Snapshots → Delete all）。Huawei Cloud Backup がそれらに触れることはありません。スナップショットがなく、ディスクの統合だけが必要な VM（スナップショットの削除が完了しなかった場合）は、バックアップの前にエージェントが統合します（エージェント 0.57、vSphere API）。無償ライセンスでは Host Client で Snapshots → Consolidate を実行してください。0.58 より前のエージェントは、VM にスナップショットがなくても、一部のホスト（ESXi 6.7、VMware Tools 実行中）で静止化されたスナップショットが書き込む小さな差分も拒否していました。エージェントを更新してください。</td></tr>
   <tr><td>VMware: 「The session is not authenticated」または「401 Unauthorized」</td><td>実行中に vSphere セッションが終了しました。原因は、0.55 より前のエージェントでの長いディスク読み取り、またはホストの管理サービスの再起動です。エージェント 0.57 は再度サインインし、次の VM とスナップショットの削除を続けます。古いエージェントは更新してください。残ったスナップショットは、ダッシュボードに<b>今すぐ削除</b>とともに表示されます。</td></tr>
   <tr id="leftovers"><td>ダッシュボード: 「バックアップ スナップショット … が … に … 残っています」、「バックアップ チェックポイント …」、「一時ディスク コピー …」または「バックアップ ロック」</td><td>バックアップが、ハイパーバイザー上に作成したものを削除できませんでした（エージェントが途中で停止したか、削除に失敗しました）。残っている間は VM のディスクが大きくなり続け、ロックの場合はゲストを起動できません。エージェントは自動的に再試行します（Proxmox VE と Hyper-V は 15 分ごと、VMware は接続の次回のバックアップ時）。すぐに試行させるには <b>今すぐ削除</b> をクリックします。アクティビティ ページのクリーンアップの実行に、削除されたものと残りが失敗した理由（データストアやストレージがビジー、別のプログラムがファイルをロックしているなど）が表示されます。失敗が続く場合は、ハイパーバイザー自身のツールで削除してください: vSphere Client（Snapshots → Delete の後 Consolidate）、Proxmox VE（<code>qm delsnapshot ID NAME --force</code>、<code>qm unlock ID</code>）、Hyper-V マネージャー（Checkpoints → Delete）。<a href="/docs/vmware#leftovers">VMware</a>、<a href="/docs/proxmox#leftovers">Proxmox VE</a>、<a href="/docs/hyperv#leftovers">Hyper-V</a> を参照してください。</td></tr>
-  <tr><td>Proxmox: 「guest … already has the backup lock」</td><td>ゲストの別のバックアップ（BackupZit または vzdump）が実行中か、中断された実行がロックを残しています。エージェントは自分で設定したロックを 15 分以内に削除します。それ以外のロックは、バックアップが実行されていないときに <code>qm unlock ID</code>（コンテナー: <code>pct unlock ID</code>）で削除します。</td></tr>
+  <tr><td>Proxmox: 「guest … already has the backup lock」</td><td>ゲストの別のバックアップ（Huawei Cloud Backup または vzdump）が実行中か、中断された実行がロックを残しています。エージェントは自分で設定したロックを 15 分以内に削除します。それ以外のロックは、バックアップが実行されていないときに <code>qm unlock ID</code>（コンテナー: <code>pct unlock ID</code>）で削除します。</td></tr>
   <tr><td>VMware: 「the ESXi certificate changed」</td><td>ホストが再インストールされたか、別のマシンがそのアドレスで応答しています。想定どおりであれば、フィンガープリントを確認し、エージェント ページでホストの横にある <b>新しい証明書を受け入れる</b> をクリックしてください。</td></tr>
   <tr><td>VMware: VM ディスクの横に <code>*.replaced-DATE.vmdk</code> ファイルがある</td><td>元の場所に復元した VM の古いディスクです。復元した VM が動作したら、データストア ブラウザーで削除してください。</td></tr>
   <tr><td>Hyper-V: 元の場所への復元後に古い VHDX ファイルが残る</td><td>復元では VM の古いディスクが切り離され、元の場所に残されます（実行には各ディスクが <i>old disk kept at …</i> と表示されます）。復元されたディスクは <code>backupzit-restore-…</code> サブフォルダーにあります。復元した VM が動作したら古いファイルを削除してください。</td></tr>
   <tr><td>Proxmox のインスタント リカバリー: VM が起動しない、またはハングする</td><td>ディスク サーバーを確認してください: ノードで <code>systemctl status backupzit-instant-ID</code> と <code>journalctl -u backupzit-instant-ID</code>。バックアップ ストレージに到達できる状態を保つ必要があります。リポジトリを読み取れないと、VM のディスク読み取りが止まります。</td></tr>
   <tr><td>Proxmox のインスタント リカバリー: 「efidisk0 stays on storage backupzit-instant」</td><td>VM の稼働中は QEMU が EFI 変数ストアを移動できません。VM をシャットダウンして <code>qm disk move ID efidisk0 STORAGE --delete 1</code> を実行してください。これはバックアップに依存しません。</td></tr>
-  <tr><td>Proxmox: 「runs on node X; install the BackupZit agent on X」</td><td>ゲストが移行されました。すべてのノードにエージェントをインストールし、各ノードのゲストはそのノードのエージェントでバックアップしてください。</td></tr>
+  <tr><td>Proxmox: 「runs on node X; install the Huawei Cloud Backup agent on X」</td><td>ゲストが移行されました。すべてのノードにエージェントをインストールし、各ノードのゲストはそのノードのエージェントでバックアップしてください。</td></tr>
   <tr><td>Proxmox のバックアップや復元が遅い、ストレージ サーバーで SFTP「connection lost」「message authentication code incorrect」</td><td>Proxmox ホストの Intel e1000e ネットワーク カードの既知の問題です（ログ: 「Detected Hardware Unit Hang」「Reset adapter unexpectedly」）。オフロードを無効にしてください: <code>ethtool -K eno1 tso off gso off gro off</code> を、<code>/etc/network/interfaces</code> のインターフェイスに <code>post-up</code> 行として追加します。</td></tr>
   <tr><td>ファイルの参照: 「stored on a local path of the agent」</td><td>コンソールが読み取れるのはネットワーク ストレージ上のバックアップだけです。エージェントで <code>backupzit-agent pve ls/extract</code> または <code>image-ls/image-extract</code> を使ってください。</td></tr>
-  <tr><td>Linux システムの復元: 「missing programs …」</td><td>復元を行うマシンに表示されたパッケージをインストールするか、それらを含む BackupZit の Linux リカバリ ISO から起動してください。</td></tr>
+  <tr><td>Linux システムの復元: 「missing programs …」</td><td>復元を行うマシンに表示されたパッケージをインストールするか、それらを含む Huawei Cloud Backup の Linux リカバリ ISO から起動してください。</td></tr>
   <tr><td>復元した Linux マシンがネットワークに接続できない</td><td>ネットワーク設定が古い MAC アドレスに結び付いていました（netplan <code>match: macaddress</code>）。<i>別のハードウェア</i> で復元するか、<code>/etc/netplan/</code> の <code>match</code> 行を削除してください。</td></tr>
   <tr><td>復元した Windows が INACCESSIBLE_BOOT_DEVICE で停止する</td><td><i>異なるハードウェアに復元</i> で再度復元するか、リカバリー ISO から起動して <code>backupzit-agent prepare-hardware --disk 0 [--drivers E:\Drivers]</code> を実行してください。</td></tr>
   <tr><td>復元したマシンのコピーが元のエージェントとして表示される</td><td>新しい VM として復元した Linux システムは、自動的に登録解除されます。それ以外のコピー（新しい VM として復元した VM、インスタント リカバリ、レプリカ、クローンしたディスク）では、コンソールはエージェントの実行を保留し、<i>2 台のマシン</i> と表示します。コピーを新しいマシンとして登録してください（<a href="/docs/agents#duplicate">1 つのエージェントを使う 2 台のマシン</a> を参照）。</td></tr>
-  <tr><td>エージェントの更新が完了しない</td><td><code>C:\ProgramData\backupzit\updates</code>、<code>/var/lib/backupzit-agent/updates</code>、または <code>/Library/Application Support/BackupZit/updates</code>（macOS）のインストーラーのログを確認してください。0.21 より前のエージェントは一度手動で更新する必要があります。</td></tr>
+  <tr><td>エージェントの更新が完了しない</td><td><code>C:\ProgramData\backupzit\updates</code>、<code>/var/lib/backupzit-agent/updates</code>、または <code>/Library/Application Support/Huawei Cloud Backup/updates</code>（macOS）のインストーラーのログを確認してください。0.21 より前のエージェントは一度手動で更新する必要があります。</td></tr>
   <tr><td>Mac: 「Full Disk Access is not granted」、ファイルが「without a snapshot」で読み取られる、更新後にフルディスクアクセスがなくなった</td><td><a href="/docs/macos#troubleshooting">macOS エージェント</a>を参照してください: フルディスクアクセスを許可できるのは Mac のユーザーだけで、署名されていないパッケージは更新のたびにそれを失います。</td></tr>
   <tr><td>「… is a Mac: back it up with a files job」</td><td>Mac はシステムとしてはバックアップできません。ファイル ジョブを使ってください（<a href="/docs/macos#limits">macOS エージェント</a>）。</td></tr>
-  <tr><td>トレイ アイコンが表示されない</td><td>時計の横の <b>^</b> 矢印をクリックして BackupZit のアイコンをタスク バーにドラッグするか、スタート メニューから <i>BackupZit Agent</i> を起動してください。</td></tr>
+  <tr><td>トレイ アイコンが表示されない</td><td>時計の横の <b>^</b> 矢印をクリックして Huawei Cloud Backup のアイコンをタスク バーにドラッグするか、スタート メニューから <i>Huawei Cloud Backup Agent</i> を起動してください。</td></tr>
 </table>
 
 <h2>バックアップが「警告」で終わる</h2>
@@ -97,15 +97,15 @@
   <tr><td>コンソール（サーバー）</td><td><code>journalctl -u backupzit-server</code> とファイル <code>/var/lib/backupzit/logs/server.log</code>（10 MB のファイルを最大 4 つ）。最後の行は <a href="/settings/diagnostics">設定 → 診断</a> に表示されます。</td></tr>
   <tr><td>Windows のエージェント</td><td><code>C:\ProgramData\backupzit\agent.log</code></td></tr>
   <tr><td>Linux のエージェント</td><td><code>/var/log/backupzit/agent.log</code> と <code>journalctl -u backupzit-agent</code></td></tr>
-  <tr><td>macOS のエージェント</td><td><code>/Library/Logs/BackupZit/agent.log</code>（<a href="/docs/macos#logs">macOS エージェント</a>を参照）</td></tr>
+  <tr><td>macOS のエージェント</td><td><code>/Library/Logs/Huawei Cloud Backup/agent.log</code>（<a href="/docs/macos#logs">macOS エージェント</a>を参照）</td></tr>
   <tr><td>任意のエージェント（コンソールから）</td><td><a href="/agents">エージェント</a> ページの <b>ログを取得</b>: エージェントがログの末尾と最新のインストーラー ログを送信します。実行ページで閲覧またはダウンロードできます（30 日間保存。エージェント 0.38.0 以降）。</td></tr>
   <tr><td>個々のバックアップや復元</td><td><a href="/runs">アクティビティ</a> にあるそのページ: メッセージ、エラー、統計、バックアップ前後のコマンドの出力</td></tr>
-  <tr><td>エージェントの更新</td><td><code>C:\ProgramData\backupzit\updates</code>（Windows）、<code>/var/lib/backupzit-agent/updates</code>（Linux）、または <code>/Library/Application Support/BackupZit/updates</code>（macOS）のインストーラー ログ。<b>ログを取得</b> にも含まれます</td></tr>
+  <tr><td>エージェントの更新</td><td><code>C:\ProgramData\backupzit\updates</code>（Windows）、<code>/var/lib/backupzit-agent/updates</code>（Linux）、または <code>/Library/Application Support/Huawei Cloud Backup/updates</code>（macOS）のインストーラー ログ。<b>ログを取得</b> にも含まれます</td></tr>
   <tr><td>コンソールの更新</td><td><code>journalctl -u backupzit-update</code>。以前のバージョンとデータベースのダンプは <code>/var/lib/backupzit-update</code> に保存されます</td></tr>
   <tr><td>強化リポジトリ</td><td><code>journalctl -u backupzit-repo</code></td></tr>
   <tr><td>誰が何を変更したか</td><td><a href="/audit">監査ログ</a>（syslog サーバーにも送信可能）</td></tr>
 </table>
-<p>サポートを依頼するときは、<a href="/settings/diagnostics">設定 → 診断</a> の <b>診断をダウンロード</b> で、コンソールのログ、バージョン、エージェント、ジョブ、過去 30 日間に失敗した実行、監査ログを含む zip を取得できます。パスワード、キー、ストレージの認証情報は含まれません。リカバリ システムはログを画面に表示します。 不具合を報告するには、メニュー下部の<b>不具合を報告</b>をクリックします。コンソールのバージョンが入力済みの GitHub の不具合報告フォームが開きます。サポート契約は不要です。役立つ場合は診断 zip を添付してください。 MaxZit のサポートプランがある場合、<b>サポートに問い合わせる</b>（上の金色のボタン）で、製品とバージョンが入力済みの新しいチケットがカスタマーポータル portal.maxzit.com で開きます。</p>
+<p>サポートを依頼するときは、<a href="/settings/diagnostics">設定 → 診断</a> の <b>診断をダウンロード</b> で、コンソールのログ、バージョン、エージェント、ジョブ、過去 30 日間に失敗した実行、監査ログを含む zip を取得できます。パスワード、キー、ストレージの認証情報は含まれません。リカバリ システムはログを画面に表示します。 不具合を報告するには、メニュー下部の<b>不具合を報告</b>をクリックします。コンソールのバージョンが入力済みの GitHub の不具合報告フォームが開きます。サポート契約は不要です。役立つ場合は診断 zip を添付してください。 Huawei Cloud Backup のサポートプランがある場合、<b>サポートに問い合わせる</b>（上の金色のボタン）で、製品とバージョンが入力済みの新しいチケットがカスタマーポータル portal.maxzit.com で開きます。</p>
 
 <h2>FAQ</h2>
 <h3>NFS は使えますか？</h3>

@@ -31,7 +31,7 @@
   <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/SHA256SUMS">SHA256SUMS</a></td><td>kontrolní součty obrazů a ISO</td></tr>
 </table>
 <p>Balíčky (<code>backupzit-server_X_amd64.deb</code>, <code>backupzit-server-X.x86_64.rpm</code>, agenti) jsou uvedeny na stránce vydání. Obrazy mají každý zhruba 1,5 GB. Stažený soubor ověřte příkazem <code>sha256sum -c SHA256SUMS --ignore-missing</code> (Linux) nebo <code>Get-FileHash file -Algorithm SHA256</code> (Windows).</p>
-<p>Chcete-li ověřit, že samotné kontrolní součty pocházejí od BackupZit, ověřte nejprve podpis <code>SHA256SUMS.sig</code> klíčem vydání (OpenSSL 3); <code>release-files.sha256</code> a <code>release-files.sha256.sig</code> slouží ke stejnému účelu pro <code>install.sh</code>, <code>build-winpe.ps1</code> a ISO pro obnovu.</p>
+<p>Chcete-li ověřit, že samotné kontrolní součty pocházejí od Huawei Cloud Backup, ověřte nejprve podpis <code>SHA256SUMS.sig</code> klíčem vydání (OpenSSL 3); <code>release-files.sha256</code> a <code>release-files.sha256.sig</code> slouží ke stejnému účelu pro <code>install.sh</code>, <code>build-winpe.ps1</code> a ISO pro obnovu.</p>
 <pre>printf -- '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA+ad/LUTVtGXwVv4qyca7QgmSErAbXTFmje1iWyFlmGo=\n-----END PUBLIC KEY-----\n' &gt; backupzit-release.pem
 base64 -d SHA256SUMS.sig &gt; SHA256SUMS.sig.bin
 openssl pkeyutl -verify -pubin -inkey backupzit-release.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
@@ -60,7 +60,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <li><b>admin</b> ve webové konzoli (<code>https://&lt;address&gt;:8443</code>) pro každodenní práci. Jeho počáteční heslo se po prvním spuštění zobrazí na obrazovce serveru; změňte ho v části <b>Můj účet</b>.</li>
   <li><b>bzadmin</b> přímo na serveru (jeho obrazovka v konzoli hypervizoru, nebo SSH), počáteční heslo zobrazené na obrazovce serveru (od 0.56 náhodné pro každé zařízení; dříve <code>backupzit</code>). Při prvním přihlášení ho musíte změnit; uživatel může používat <code>sudo</code>. Root se přihlásit nemůže.</li>
 </ul>
-<p>Aktualizace BackupZit a operačního systému se spravují z konzole (viz níže). VMware Tools a agent hosta QEMU jsou součástí, takže hypervizory zobrazují adresu appliance.</p>
+<p>Aktualizace Huawei Cloud Backup a operačního systému se spravují z konzole (viz níže). VMware Tools a agent hosta QEMU jsou součástí, takže hypervizory zobrazují adresu appliance.</p>
 <h3 id="setup-menu">Nabídka nastavení na obrazovce serveru</h3>
 <p>Když se bzadmin přihlásí na vlastní obrazovce serveru (ne přes SSH), otevře se nabídka:</p>
 <table>
@@ -81,7 +81,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
 <h2>3. Instalační skript</h2>
 <p>Na existujícím serveru s <b>Debianem 12+, Ubuntu 22.04+, AlmaLinuxem nebo Rocky Linuxem 9+</b> (x86-64), jako root:</p>
 <pre>curl -fsSL https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh | sudo sh</pre>
-<p>Skript nainstaluje PostgreSQL, stáhne nejnovější vydání, <b>ověří jeho podpis</b> klíčem vydání BackupZit a kontrolní součet balíčku, nainstaluje konzoli, vytvoří databázi s náhodným heslem, zapíše <code>/etc/backupzit/server.env</code>, zapne automatické bezpečnostní aktualizace, otevře port 8443 ve firewalld nebo ufw, pokud jsou aktivní, spustí konzoli a vypíše její adresu a počáteční heslo admina. Volby (za <code>sh -s --</code>):</p>
+<p>Skript nainstaluje PostgreSQL, stáhne nejnovější vydání, <b>ověří jeho podpis</b> klíčem vydání Huawei Cloud Backup a kontrolní součet balíčku, nainstaluje konzoli, vytvoří databázi s náhodným heslem, zapíše <code>/etc/backupzit/server.env</code>, zapne automatické bezpečnostní aktualizace, otevře port 8443 ve firewalld nebo ufw, pokud jsou aktivní, spustí konzoli a vypíše její adresu a počáteční heslo admina. Volby (za <code>sh -s --</code>):</p>
 <table>
   <tr><th>Volba</th><th>Účinek</th></tr>
   <tr><td><code>--version 0.32.0</code></td><td>nainstaluje toto vydání místo nejnovějšího</td></tr>
@@ -89,7 +89,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <tr><td><code>--hosts backup.example.local,10.0.0.10</code></td><td>názvy a adresy pro certifikát konzole (výchozí: adresa a název serveru)</td></tr>
   <tr><td><code>--no-auto-updates</code></td><td>ponechá automatické bezpečnostní aktualizace beze změny</td></tr>
 </table>
-<p>Příklad: <code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>. Opětovné spuštění skriptu na nainstalované konzoli aktualizuje BackupZit a zachová konfiguraci i data. Chcete-li si skript před spuštěním přečíst, nejdřív ho stáhněte: <code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>.</p>
+<p>Příklad: <code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>. Opětovné spuštění skriptu na nainstalované konzoli aktualizuje Huawei Cloud Backup a zachová konfiguraci i data. Chcete-li si skript před spuštěním přečíst, nejdřív ho stáhněte: <code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>.</p>
 
 <h2>4. Balíčky ručně</h2>
 <h3>Debian / Ubuntu</h3>
@@ -132,7 +132,7 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
   <li><b>Nahrát certifikát</b> z firemní CA nebo veřejné CA, i certifikát se zástupným znakem, například <code>*.example.com</code>. Vložte certifikát (s mezilehlými certifikáty) a soukromý klíč ve formátu PEM, nebo vyberte soubory. Konzole ověří, že klíč patří k certifikátu, že je certifikát nyní platný a pokrývá název DNS. Bez interního DNS zadejte místo toho IP adresu konzole a použijte certifikát vydaný pro tuto IP adresu (alternativní název <code>IP:192.168.1.20</code>); konzoli pak dejte pevnou adresu. 21 dní před vypršením dostanete e-mail.</li>
   <li><b>Let's Encrypt</b>: bezplatné certifikáty, automaticky obnovované 30 dní před vypršením. Let's Encrypt musí ověřit, že název ovládáte, jedním ze dvou způsobů:
     <ul>
-      <li><b>Ověření DNS přes Cloudflare</b>, doporučeno pro konzole nedostupné z internetu. BackupZit vytvoří dočasný záznam TXT pomocí tokenu API Cloudflare. V Cloudflare přejděte do My Profile → API Tokens → Create Token, použijte šablonu <i>Edit zone DNS</i> a omezte ji na svou zónu.</li>
+      <li><b>Ověření DNS přes Cloudflare</b>, doporučeno pro konzole nedostupné z internetu. Huawei Cloud Backup vytvoří dočasný záznam TXT pomocí tokenu API Cloudflare. V Cloudflare přejděte do My Profile → API Tokens → Create Token, použijte šablonu <i>Edit zone DNS</i> a omezte ji na svou zónu.</li>
       <li><b>Ověření HTTP</b>: port 80 konzole musí být pod názvem DNS dostupný z internetu. U zálohovacího serveru to bývá nežádoucí.</li>
     </ul>
     Nastavení si nejdřív vyzkoušejte s <i>Použít testovací systém Let's Encrypt</i>. Jeho certifikátům prohlížeče nedůvěřují, ale nemá omezení počtu požadavků.</li>
@@ -160,12 +160,12 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
 </table>
 <p>Konzole se k úložišti připojuje i sama, abyste mohli procházet soubory v obrazech disků a zálohách VM (a stahovat je), takže potřebuje stejný přístup k úložišti jako agenti.</p>
 
-<h2>Aktualizace BackupZit</h2>
-<p>Ve výchozím stavu konzole stahuje aktualizace z oficiálních vydání BackupZit na GitHubu (<code>https://github.com/Max-Zit/backupzit/releases</code>). V <a href="/settings/updates">Nastavení → Aktualizace</a> můžete místo toho zadat jiný <b>zdroj aktualizací</b> — vlastní zrcadlo HTTPS nebo složku na serveru. Ať je zdroj jakýkoli, každé vydání musí mít platný podpis BackupZit. Konzole denně kontroluje nová vydání a pošle správcům e-mail, když je některé k dispozici. Pro instalaci klikněte na <b>Instalovat</b>:</p>
+<h2>Aktualizace Huawei Cloud Backup</h2>
+<p>Ve výchozím stavu konzole stahuje aktualizace z oficiálních vydání Huawei Cloud Backup na GitHubu (<code>https://github.com/Max-Zit/backupzit/releases</code>). V <a href="/settings/updates">Nastavení → Aktualizace</a> můžete místo toho zadat jiný <b>zdroj aktualizací</b> — vlastní zrcadlo HTTPS nebo složku na serveru. Ať je zdroj jakýkoli, každé vydání musí mít platný podpis Huawei Cloud Backup. Konzole denně kontroluje nová vydání a pošle správcům e-mail, když je některé k dispozici. Pro instalaci klikněte na <b>Instalovat</b>:</p>
 <p><b>Kandidáti na vydání:</b> každá verze se nejprve zveřejní jako <i>předběžné vydání</i> a otestuje; teprve potom se stane oficiálním vydáním se stejnými soubory. Zdroj aktualizací <code>https://github.com/Max-Zit/backupzit/releases/download/testing</code> obsahuje vždy nejnovějšího kandidáta — používejte jej jen na testovací konzoli, protože kandidáta může ještě nahradit opravený. Konzole s výchozím zdrojem dostávají jen schválená vydání.</p>
 <ol>
   <li>Konzole ověří podpis vydání a kontrolní součet balíčku a odmítne aktualizaci spustit, dokud běží záloha nebo obnova; nainstalujte ji, až skončí.</li>
-  <li>Systémová služba (<code>backupzit-update</code>, běží jako root) ověří podpis znovu pomocí klíčů vydání zabudovaných v BackupZit. Ani kompromitovaná konzole tak nemůže nechat nainstalovat jiný balíček.</li>
+  <li>Systémová služba (<code>backupzit-update</code>, běží jako root) ověří podpis znovu pomocí klíčů vydání zabudovaných v Huawei Cloud Backup. Ani kompromitovaná konzole tak nemůže nechat nainstalovat jiný balíček.</li>
   <li>Zazálohuje databázi (<code>pg_dump</code>), ponechá si aktuální program, nainstaluje balíček a restartuje konzoli.</li>
   <li>Pokud nová verze do dvou minut neodpoví, předchozí program a databáze v původním stavu se automaticky obnoví. Výsledek s protokolem neúspěšného spuštění se zobrazí na stránce Aktualizace, zapíše se do protokolu auditu a odešle e-mailem.</li>
   <li>Po úspěšné aktualizaci se aktualizují i agenti: každý nainstaluje novou verzi, když je nečinný. Pokud je chcete aktualizovat sami, vypněte to na stejné stránce.</li>

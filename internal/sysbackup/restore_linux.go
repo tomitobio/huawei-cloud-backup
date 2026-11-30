@@ -28,7 +28,7 @@ type RestoreOptions struct {
 	// settings bound to the old MAC addresses are changed to match any
 	// wired interface, and the initramfs of dracut systems is rebuilt.
 	NewHardware bool
-	// DisableAgent keeps the BackupZit agent of the restored system from
+	// DisableAgent keeps the Huawei Cloud Backup agent of the restored system from
 	// starting with the identity of the original machine (for copies that
 	// run next to it); it can be enrolled as a new machine.
 	DisableAgent bool
@@ -603,7 +603,7 @@ func (j *restoreJob) bootloader() error {
 	if j.opts.DisableAgent {
 		cfg := filepath.Join(j.mnt, "etc/backupzit/agent.json")
 		if _, err := os.Stat(cfg); err == nil && os.Rename(cfg, cfg+".original") == nil {
-			j.res.Notes = append(j.res.Notes, "the BackupZit agent in the restored system was unenrolled (it would report as the original machine); enroll it as a new machine if needed")
+			j.res.Notes = append(j.res.Notes, "the Huawei Cloud Backup agent in the restored system was unenrolled (it would report as the original machine); enroll it as a new machine if needed")
 		}
 	}
 	j.selinuxRelabel()

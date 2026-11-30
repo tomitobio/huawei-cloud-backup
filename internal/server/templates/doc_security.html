@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Security &amp; best practices</h1>
-<p class="lead">How BackupZit protects your data and the console, and what you should do on your side.</p>
+<p class="lead">How Huawei Cloud Backup protects your data and the console, and what you should do on your side.</p>
 
 <h2>Built-in protection</h2>
 <ul>
@@ -15,7 +15,7 @@
   <li><b>Accounts</b> — roles with least privilege, optional two-factor authentication (TOTP), LDAP sign-in over LDAPS or StartTLS, and single sign-on (OpenID Connect, SAML); API tokens with their own, lower role and expiry.</li>
   <li><b>Four-eyes approval</b> (optional) — deleting or disabling jobs, deleting agents, ESXi hosts, storage targets and users, shortening retention, resuming retention after a suspicious backup, repairs that remove backups, deleting, disabling or reducing a job for several agents, turning the approval off, and everything that could give one administrator a second approver (new approvers, more rights, password and two-factor resets, LDAP and SSO changes) need a second user's approval. See <a href="/docs/users">Users, roles &amp; LDAP</a>.</li>
   <li><b>Audit trail</b> — sign-ins, failed sign-ins, user and role changes, jobs, storage targets, restores, displayed recovery keys, settings changes and API actions are recorded in the <a href="/audit">audit log</a>; entries are chained so that changes and deletions in the database are detected, and can be copied to a syslog server or SIEM (<a href="/docs/users#audit-integrity">Protection against changes</a>); deletions on a hardened repository are logged on that server.</li>
-  <li><b>Console updates</b> — releases are signed with the BackupZit release key (Ed25519). The console and the root service that installs them both verify the signature, the database is backed up first and a failed update is rolled back.</li>
+  <li><b>Console updates</b> — releases are signed with the Huawei Cloud Backup release key (Ed25519). The console and the root service that installs them both verify the signature, the database is backed up first and a failed update is rolled back.</li>
   <li><b>Agent updates</b> — agents download new versions only from their console over the pinned connection and install them only if the SHA-256 checksum matches.</li>
   <li><b>Local status channel</b> — the tray app talks to the agent service over a local named pipe (Windows) or a root-only socket (Linux). Signed-in users of the machine can read the status and start the machine's own backup jobs; nothing else (jobs, schedules, storage and restores are managed only in the console).</li>
   <li><b>Hypervisor backups</b> — the agent on a Proxmox or Hyper-V host uses the host's own tools; no hypervisor passwords are stored for them. For VMware ESXi the console stores the host's password encrypted, pins its HTTPS certificate and SSH host key, and hands the connection only to the host's proxy agent for its runs.</li>

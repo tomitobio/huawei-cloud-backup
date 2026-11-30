@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Proxmox VE 虚拟机</h1>
-<p class="lead">BackupZit 备份 Proxmox VE 虚拟机（QEMU）和容器（LXC），无需在来宾内部安装任何东西。代理运行在 Proxmox 主机上，为每个来宾创建快照，读取其磁盘，并以重复数据删除方式存储到任意存储目标。虚拟机磁盘以磁盘映像存储；ZFS 上的容器逐个文件备份（参见<a href="#lxc-zfs">ZFS 上的容器（LXC）</a>）。</p>
+<p class="lead">Huawei Cloud Backup 备份 Proxmox VE 虚拟机（QEMU）和容器（LXC），无需在来宾内部安装任何东西。代理运行在 Proxmox 主机上，为每个来宾创建快照，读取其磁盘，并以重复数据删除方式存储到任意存储目标。虚拟机磁盘以磁盘映像存储；ZFS 上的容器逐个文件备份（参见<a href="#lxc-zfs">ZFS 上的容器（LXC）</a>）。</p>
 
 <h2>设置</h2>
 <ol>
@@ -11,7 +11,7 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>一分钟内，该节点会出现在代理页面上，并带有 <b>Proxmox VE · N guests</b> 标记。</li>
   <li>在 <a href="/jobs">备份作业</a> 中选择该代理并选择 <b>虚拟机（Proxmox VE、Hyper-V、VMware）</b>。然后选择<b>主机上的所有虚拟机（及容器）</b>（以后创建的来宾会自动包含）或勾选单个来宾。</li>
 </ol>
-<p id="pve-except">如需排除个别虚拟机，例如 BackupZit 控制台所在的虚拟机，请选择<b>主机上除勾选项外的所有虚拟机（及容器）</b>并勾选它们。</p>
+<p id="pve-except">如需排除个别虚拟机，例如 Huawei Cloud Backup 控制台所在的虚拟机，请选择<b>主机上除勾选项外的所有虚拟机（及容器）</b>并勾选它们。</p>
 <p>代理使用节点自身的工具（<code>qm</code>、<code>pct</code>、<code>pvesm</code>、LVM、ZFS、Ceph）；控制台中不存储任何 API 令牌或密码。</p>
 
 <h2>来宾如何备份</h2>
@@ -39,12 +39,12 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>代理的备份或还原正在处理的来宾，以及 Proxmox VE 正在为其执行任务（vzdump 备份、迁移）的来宾，不会被触及。</li>
   <li>中断的创建所留下的快照锁（<code>lock: snapshot</code>）会与快照一起删除；在此之前会先取消映射（unmap）该快照的 Ceph RBD 设备。</li>
   <li>代理没有记录的、超过一天的 <code>backupzit_…</code> 快照（例如来自旧版本）也会被删除。您自己的快照绝不会被触及。</li>
-  <li>只有当记录表明备份锁是 BackupZit 设置的时，才会删除该锁。不是 BackupZit 设置的锁会连同删除它的命令（<code>qm unlock</code>、<code>pct unlock</code>）一起报告，因为 vzdump 使用同一个锁。</li>
+  <li>只有当记录表明备份锁是 Huawei Cloud Backup 设置的时，才会删除该锁。不是 Huawei Cloud Backup 设置的锁会连同删除它的命令（<code>qm unlock</code>、<code>pct unlock</code>）一起报告，因为 vzdump 使用同一个锁。</li>
   <li>无法删除的内容会列在仪表板的<i>需要关注</i>下并提供<b>立即移除</b>，且只通知一次。</li>
 </ul>
 
 <h3 id="lxc-zfs">ZFS 上的容器（LXC）</h3>
-<p>在 ZFS 存储上，Proxmox 将容器（LXC）的卷保存为数据集（<code>subvol-&lt;ID&gt;-disk-N</code>）：这是文件系统，而不是像虚拟机（QEMU）的 zvol 那样的虚拟磁盘。因此 BackupZit 逐个文件备份这些容器：</p>
+<p>在 ZFS 存储上，Proxmox 将容器（LXC）的卷保存为数据集（<code>subvol-&lt;ID&gt;-disk-N</code>）：这是文件系统，而不是像虚拟机（QEMU）的 zvol 那样的虚拟磁盘。因此 Huawei Cloud Backup 逐个文件备份这些容器：</p>
 <ul>
   <li>临时快照相同；容器继续运行时，代理从每个子卷的 ZFS 快照（<code>.zfs/snapshot</code>，即使已隐藏）读取文件。</li>
   <li>保留所有者（包括非特权容器的偏移 ID）、权限、时间、扩展属性和 ACL、硬链接和符号链接以及设备文件。套接字会被略过，与 vzdump 相同；容器中的服务会重新创建它们。</li>
@@ -57,7 +57,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>打开虚拟机备份的运行（从作业页面或 <a href="/runs">活动</a>），使用 <b>还原虚拟机或容器</b>：</p>
 <ul>
   <li><b>来宾</b> —— 该备份中的某个来宾。</li>
-  <li><b>在 Proxmox 节点上还原</b> —— 任何装有 BackupZit 代理的节点，包括其他群集的节点。</li>
+  <li><b>在 Proxmox 节点上还原</b> —— 任何装有 Huawei Cloud Backup 代理的节点，包括其他群集的节点。</li>
   <li><b>作为新虚拟机，使用下一个可用 ID</b>（默认）或 <b>使用 ID …</b> —— 原来宾继续运行。由于两者同时存在，副本的网卡会获得新的 MAC 地址。</li>
   <li><b>使用原 ID</b> —— 在来宾被删除后。如果它仍然存在，勾选 <b>停止并删除它</b> 以用备份替换。从 0.59 起，在写入备份的磁盘期间，现有来宾会继续运行，只有在所有磁盘都还原之后才会停止并连同其磁盘一起删除：如果还原在此之前失败（存储已满、数据缺失），来宾保持原样，新磁盘会被删除。因此一段时间内需要同时容纳两者的空间；勾选 <b>在写入磁盘之前将其删除</b> 时，会像 0.59 之前一样先删除来宾（0.59 之前的代理总是这样做）。写入之前，还原会检查存储是否有空间容纳新磁盘，并且之后仍保留 5%（至少 1 GiB）的可用空间，以免精简池被写满；否则会给出提示并停止，来宾不会被更改。</li>
   <li><b>名称</b> 和 <b>磁盘的存储</b> —— 例如还原到与原来不同的存储。</li>
@@ -75,7 +75,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>只要虚拟机还在从某个备份运行，保留策略就绝不会删除该备份。虚拟机的速度取决于备份存储：本地磁盘或快速网络共享上的存储库效果最好；远程通过 SFTP 或 S3 读取会使其变慢，直到完成为止。即时恢复适用于虚拟机（不适用于容器），并会创建一台新虚拟机 —— 要原位还原，请使用普通还原。虚拟机运行时无法移动 EFI 磁盘；此时它会留在 <code>backupzit-instant</code> 上（见运行消息），可在关闭虚拟机后移动：<code>qm disk move ID efidisk0 STORAGE --delete 1</code>。</p>
 
 <h2>复制</h2>
-<p>对于必须在几分钟内恢复的来宾，虚拟机作业可以保留<b>副本</b>：在作业表单的 <b>高级</b> 下勾选 <b>保留虚拟机副本</b>，并选择节点（任何装有 BackupZit 代理的节点，也可在其他群集中）和存储。每次备份后，该节点上的代理会更新作业中每个来宾的<b>已停止副本</b>：</p>
+<p>对于必须在几分钟内恢复的来宾，虚拟机作业可以保留<b>副本</b>：在作业表单的 <b>高级</b> 下勾选 <b>保留虚拟机副本</b>，并选择节点（任何装有 Huawei Cloud Backup 代理的节点，也可在其他群集中）和存储。每次备份后，该节点上的代理会更新作业中每个来宾的<b>已停止副本</b>：</p>
 <ul>
   <li>第一次，副本会像新来宾一样还原（下一个可用 ID，名称 <i>original-replica</i>，新 MAC 地址，从不随节点启动）。</li>
   <li>之后只写入自副本所含备份以来更改的块 —— 通常每次备份只需几秒钟。</li>
@@ -102,7 +102,7 @@ backupzit-agent pve instant-discard --vmid 101</pre>
 <p>在虚拟机备份运行的来宾表格中，点击 <b>浏览文件</b>。控制台直接从备份读取磁盘 —— 无需先还原 —— 并显示其分区和 LVM 逻辑卷；可以浏览 NTFS（Windows）、ext2/3/4 和 XFS（Linux），也包括 LVM 内部。勾选文件和文件夹，然后：</p>
 <ul>
   <li><b>下载</b> —— 单个文件原样下载，多个文件或文件夹打包为 ZIP 压缩包，直接下载到浏览器；</li>
-  <li><b>在代理上还原</b> —— 将它们复制到任意代理上的文件夹，例如复制回虚拟机（如果其中运行着 BackupZit 代理）或文件服务器。</li>
+  <li><b>在代理上还原</b> —— 将它们复制到任意代理上的文件夹，例如复制回虚拟机（如果其中运行着 Huawei Cloud Backup 代理）或文件服务器。</li>
 </ul>
 <p>在命令行中：<code>backupzit-agent pve ls --vmid 100 latest /etc</code> 和 <code>backupzit-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>；<code>--volume</code> 选择分区或逻辑卷（不带路径的 <code>pve ls</code> 会列出它们）。在控制台中浏览要求备份位于网络存储上（SFTP、S3、SMB、Azure、加固存储库）。</p>
 <p>对于 ZFS 上的容器（LXC），<b>浏览文件</b>会像文件备份一样直接打开其文件；文件夹 <code>rootfs</code>、<code>mp0</code>、<code>mp1</code>… 是容器的卷。还原到代理上的文件会保留所有者和权限。这些文件还原到文件夹，而不是原始位置：备份中的路径是容器内的路径，而不是主机上的路径。符号链接只在其所在卷内跟随。按文件备份的容器暂不支持副本；请改为还原它们。</p>

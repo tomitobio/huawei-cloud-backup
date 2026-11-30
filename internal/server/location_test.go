@@ -18,7 +18,7 @@ func TestStorageLocations(t *testing.T) {
 }
 
 func TestUSBLocation(t *testing.T) {
-	if u, err := usbLocation(" bzbackup* ", ""); err != nil || u != "usb://BZBACKUP*/BackupZit" {
+	if u, err := usbLocation(" bzbackup* ", ""); err != nil || u != "usb://BZBACKUP*/Huawei Cloud Backup" {
 		t.Errorf("%q %v", u, err)
 	}
 	if u, err := usbLocation("OFFSITE1", `Backups\Office`); err != nil || u != "usb://OFFSITE1/Backups/Office" {

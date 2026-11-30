@@ -11,7 +11,7 @@ separation of duties:
 | **Backup Agent** | `hcb-agent` | In-guest machine/disk backups, incremental processing, compression, integrity verification, transfer, restore |
 | **Storage Backend** | (library) | Modular object storage; Huawei Cloud OBS is the primary provider |
 
-The design inherits BackupZit's **control-plane / data-plane split**:
+The design inherits the upstream project's **control-plane / data-plane split**:
 
 - The server stores **metadata only** (PostgreSQL) and never proxies backup
   bytes.

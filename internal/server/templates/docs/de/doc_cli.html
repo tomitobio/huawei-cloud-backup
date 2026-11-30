@@ -12,7 +12,7 @@
   <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
   <tr><td><code>azure://account/container/path</code> (<code>?endpoint=URL</code> für souveräne Clouds, Azure Stack, Azurite)</td><td><code>BACKUPZIT_AZURE_KEY</code> oder <code>BACKUPZIT_AZURE_SAS</code></td></tr>
   <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>, <code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
-  <tr><td><code>usb://LABEL/path</code> (Platzhalter: <code>usb://BZBACKUP*/BackupZit</code>)</td><td>— (es wird die angeschlossene Festplatte mit dieser Volumebezeichnung verwendet)</td></tr>
+  <tr><td><code>usb://LABEL/path</code> (Platzhalter: <code>usb://BZBACKUP*/Huawei Cloud Backup</code>)</td><td>— (es wird die angeschlossene Festplatte mit dieser Volumebezeichnung verwendet)</td></tr>
 </table>
 <p>Verschlüsselte Repositories benötigen den Wiederherstellungsschlüssel in <code>BACKUPZIT_PASSWORD</code> (oder <code>--password</code>).</p>
 <p><b>Ansicht zu einem Zeitpunkt:</b> Auf S3 mit Object Lock und auf einem gehärteten Repository zeigt <code>--as-of 2026-10-01T14:30</code> (oder ein Datum) das Repository so, wie es zu diesem Zeitpunkt war — nur lesend, zur Wiederherstellung, nachdem Sicherungen gelöscht oder überschrieben wurden.</p>
@@ -65,7 +65,7 @@
 <h2>Hyper-V (Agent auf dem Hyper-V-Host, als Administrator)</h2>
 <table>
   <tr><th>Befehl</th><th>Was er tut</th></tr>
-  <tr><td><code>hyperv list</code></td><td>Listet die VMs des Hosts mit ihren BackupZit-Nummern und die Ordner für wiederhergestellte Festplatten auf.</td></tr>
+  <tr><td><code>hyperv list</code></td><td>Listet die VMs des Hosts mit ihren Huawei Cloud Backup-Nummern und die Ordner für wiederhergestellte Festplatten auf.</td></tr>
   <tr><td><code>hyperv backup [--vmid N,N]</code></td><td>Sichert VMs (Standard: alle) aus Wiederherstellungsprüfpunkten mit Resilient Change Tracking (Produktionsprüfpunkte nur auf Hosts ohne diese).</td></tr>
   <tr><td><code>hyperv restore --vmid N [--new] [--name X] [--folder DIR] [--overwrite] [--start] SNAPSHOT|latest</code></td><td>Stellt eine VM an Ort und Stelle (Standard) oder mit <code>--new</code> als neue VM wieder her. <code>--overwrite</code> ersetzt die Festplatten einer vorhandenen VM. Siehe <a href="/docs/hyperv">Hyper-V</a>.</td></tr>
 </table>
@@ -113,7 +113,7 @@
   <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>Verbindet den Agenten mit dem Registrierungscode von der Seite Agenten mit einer Konsole (<code>--force</code> ersetzt eine vorhandene Registrierung). Die ältere Form <code>--server URL --token T --fingerprint F</code> funktioniert weiterhin.</td></tr>
   <tr><td><code>set-server https://address:8443</code></td><td>Richtet einen registrierten Agenten auf eine neue Adresse der Konsole aus (gleiches Zertifikat); starten Sie danach den Agentendienst neu. Siehe <a href="/docs/agents#new-address">Agenten</a>.</td></tr>
   <tr><td><code>status</code></td><td>Zeigt, was der laufende Agent gerade tut, und seine Sicherungsaufträge (das Windows-Tray-Symbol zeigt dasselbe). Auf einem Mac zeigt er auch <code>full disk access: granted</code> oder <code>denied</code>, auch für einen normalen Benutzer.</td></tr>
-  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Verwaltet den Agentendienst (das erledigen die Installationsprogramme). Auf einem Mac ist der Dienst der LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> und das Programm <code>/Library/BackupZit/bin/backupzit-agent</code>, das nicht im <code>PATH</code> liegt; siehe <a href="/docs/macos">macOS-Agenten</a>.</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Verwaltet den Agentendienst (das erledigen die Installationsprogramme). Auf einem Mac ist der Dienst der LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> und das Programm <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>, das nicht im <code>PATH</code> liegt; siehe <a href="/docs/macos">macOS-Agenten</a>.</td></tr>
   <tr><td><code>recovery</code></td><td>Wiederherstellungsmodus, automatisch von den Wiederherstellungs-ISOs gestartet; auf einem beliebigen Linux-Live-System: <code>sudo backupzit-agent recovery --server URL --token CODE</code>.</td></tr>
   <tr><td><code>version</code></td><td>Gibt die Version aus.</td></tr>
   <tr><td><code>forget</code></td><td>Legt die Registrierung beiseite (umbenannt, nicht gelöscht); die Deinstallationsprogramme rufen es auf, sodass eine neue Installation wieder nach einem Registrierungscode fragt.</td></tr>
@@ -128,7 +128,7 @@ backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/p
 backupzit-agent check --repo s3://... --read-data
 
 backupzit-agent disks
-backupzit-agent image-ls --repo usb://BZBACKUP1/BackupZit/pc1_1a2b3c4d --partition 3 latest \Users
+backupzit-agent image-ls --repo usb://BZBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
 backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
 
 <h2>Gehärtetes Repository (<code>backupzit-repo</code>)</h2>

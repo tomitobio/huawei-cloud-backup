@@ -122,7 +122,7 @@ func (n *Notifier) rpoAlerts(ctx context.Context, l *language, e EmailSettings, 
 		if sent[key] && chatSent[key] {
 			continue
 		}
-		subject := "[BackupZit] " + l.T("RPO missed: %s", j.Name)
+		subject := "[Huawei Cloud Backup] " + l.T("RPO missed: %s", j.Name)
 		var b strings.Builder
 		b.WriteString(l.T("The job %s on %s missed its recovery point objective: %s.", j.Name, j.Hostname, rpoText(l, st)) + "\n\n")
 		b.WriteString(l.T("Check the job's last runs and the agent; the dashboard lists every job outside its RPO.") + "\n")
@@ -142,7 +142,7 @@ func (n *Notifier) rpoAlerts(ctx context.Context, l *language, e EmailSettings, 
 			if !c.OnFailure {
 				continue
 			}
-			if err := n.sendChatText(ctx, l, c, strings.TrimPrefix(subject, "[BackupZit] "), rpoText(l, st), fmt.Sprintf("/jobs/%d", j.ID), map[string]any{
+			if err := n.sendChatText(ctx, l, c, strings.TrimPrefix(subject, "[Huawei Cloud Backup] "), rpoText(l, st), fmt.Sprintf("/jobs/%d", j.ID), map[string]any{
 				"event": "rpo.missed", "job_id": j.ID, "job": j.Name, "agent": j.Hostname, "rpo_hours": st.Hours, "last_good_backup": st.LastGood}); err != nil {
 				n.log.Warn("send RPO chat notification", "job", j.ID, "channel", c.Name, "err", err)
 			}

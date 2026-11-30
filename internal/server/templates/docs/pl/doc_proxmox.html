@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Maszyny wirtualne Proxmox VE</h1>
-<p class="lead">BackupZit tworzy kopie maszyn wirtualnych (QEMU) i kontenerów (LXC) Proxmox VE bez instalowania czegokolwiek w gościach. Agent działa na hoście Proxmox, tworzy migawkę każdego gościa, odczytuje jego dyski i zapisuje je z deduplikacją w dowolnym magazynie. Dyski VM są zapisywane jako obrazy dysków; kontenery na ZFS są kopiowane plik po pliku (zob. <a href="#lxc-zfs">Kontenery (LXC) na ZFS</a>).</p>
+<p class="lead">Huawei Cloud Backup tworzy kopie maszyn wirtualnych (QEMU) i kontenerów (LXC) Proxmox VE bez instalowania czegokolwiek w gościach. Agent działa na hoście Proxmox, tworzy migawkę każdego gościa, odczytuje jego dyski i zapisuje je z deduplikacją w dowolnym magazynie. Dyski VM są zapisywane jako obrazy dysków; kontenery na ZFS są kopiowane plik po pliku (zob. <a href="#lxc-zfs">Kontenery (LXC) na ZFS</a>).</p>
 
 <h2>Konfiguracja</h2>
 <ol>
@@ -11,7 +11,7 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>W ciągu minuty węzeł pojawia się na stronie Agenci z oznaczeniem <b>Proxmox VE · N guests</b>.</li>
   <li>W <a href="/jobs">Zadania kopii</a> wybierz tego agenta i <b>Maszyny wirtualne (Proxmox VE, Hyper-V, VMware)</b>. Następnie wybierz <b>Wszystkie VM (i kontenery) na hoście</b> (goście utworzeni później są dołączani automatycznie) albo zaznacz wybranych.</li>
 </ol>
-<p id="pve-except">Aby pominąć pojedyncze maszyny goście, np. maszynę konsoli BackupZit, wybierz <b>Wszystkie maszyny wirtualne (i kontenery) na hoście oprócz zaznaczonych</b> i zaznacz je.</p>
+<p id="pve-except">Aby pominąć pojedyncze maszyny goście, np. maszynę konsoli Huawei Cloud Backup, wybierz <b>Wszystkie maszyny wirtualne (i kontenery) na hoście oprócz zaznaczonych</b> i zaznacz je.</p>
 <p>Agent używa własnych narzędzi węzła (<code>qm</code>, <code>pct</code>, <code>pvesm</code>, LVM, ZFS, Ceph); w konsoli nie jest przechowywany żaden token API ani hasło.</p>
 
 <h2>Jak kopiowany jest gość</h2>
@@ -39,12 +39,12 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>Goście, nad którymi pracuje kopia lub przywracanie agenta, oraz goście, dla których Proxmox VE wykonuje operację (kopię vzdump, migrację), pozostają nietknięci.</li>
   <li>Blokada migawki (<code>lock: snapshot</code>) pozostawiona przez przerwane tworzenie jest usuwana razem z migawką; urządzenia Ceph RBD migawki są wcześniej odmapowywane (unmap).</li>
   <li>Migawki <code>backupzit_…</code> starsze niż jeden dzień, o których agent nie ma wpisu (na przykład ze starszych wersji), także są usuwane. Twoje własne migawki nigdy nie są ruszane.</li>
-  <li>Blokada kopii zapasowej jest usuwana tylko wtedy, gdy wpis pokazuje, że założył ją BackupZit. Blokada, której nie założył, jest zgłaszana wraz z poleceniem, które ją usuwa (<code>qm unlock</code>, <code>pct unlock</code>), ponieważ vzdump używa tej samej blokady.</li>
+  <li>Blokada kopii zapasowej jest usuwana tylko wtedy, gdy wpis pokazuje, że założył ją Huawei Cloud Backup. Blokada, której nie założył, jest zgłaszana wraz z poleceniem, które ją usuwa (<code>qm unlock</code>, <code>pct unlock</code>), ponieważ vzdump używa tej samej blokady.</li>
   <li>To, czego nie da się usunąć, pojawia się na pulpicie w sekcji <i>Wymaga uwagi</i> z przyciskiem <b>Usuń teraz</b> i jest zgłaszane jeden raz.</li>
 </ul>
 
 <h3 id="lxc-zfs">Kontenery (LXC) na ZFS</h3>
-<p>Na magazynie ZFS Proxmox przechowuje woluminy kontenera (LXC) jako zbiory danych (<code>subvol-&lt;ID&gt;-disk-N</code>): systemy plików, a nie dyski wirtualne jak zvole maszyny wirtualnej (QEMU). Dlatego BackupZit kopiuje te kontenery plik po pliku:</p>
+<p>Na magazynie ZFS Proxmox przechowuje woluminy kontenera (LXC) jako zbiory danych (<code>subvol-&lt;ID&gt;-disk-N</code>): systemy plików, a nie dyski wirtualne jak zvole maszyny wirtualnej (QEMU). Dlatego Huawei Cloud Backup kopiuje te kontenery plik po pliku:</p>
 <ul>
   <li>Tymczasowa migawka jest taka sama; agent odczytuje pliki z migawki ZFS każdego podwoluminu (<code>.zfs/snapshot</code>, także gdy jest ukryta), a kontener nadal działa.</li>
   <li>Zachowywani są właściciele (także przesunięte identyfikatory kontenerów nieuprzywilejowanych), uprawnienia, czasy, atrybuty rozszerzone i listy ACL, dowiązania twarde i symboliczne oraz pliki urządzeń. Gniazda są pomijane, jak w vzdump; usługi w kontenerze tworzą je ponownie.</li>
@@ -57,7 +57,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Otwórz uruchomienie kopii maszyny (ze strony zadania lub z <a href="/runs">Aktywność</a>) i użyj <b>Przywróć VM lub kontener</b>:</p>
 <ul>
   <li><b>Gość</b> — jeden z gości w tej kopii.</li>
-  <li><b>Przywróć na węźle Proxmox</b> — dowolny węzeł z agentem BackupZit, także węzeł innego klastra.</li>
+  <li><b>Przywróć na węźle Proxmox</b> — dowolny węzeł z agentem Huawei Cloud Backup, także węzeł innego klastra.</li>
   <li><b>Jako nowy gość z następnym wolnym ID</b> (domyślnie) lub <b>z ID …</b> — oryginał działa dalej. Ponieważ istnieją oba, karty sieciowe kopii dostają nowe adresy MAC.</li>
   <li><b>Z oryginalnym ID</b> — po usunięciu gościa. Jeśli nadal istnieje, zaznacz <b>zatrzymaj go i usuń</b>, aby zastąpić go kopią. Od wersji 0.59 istniejący gość działa dalej podczas zapisywania dysków z kopii i jest zatrzymywany oraz usuwany wraz z dyskami dopiero po przywróceniu wszystkich: jeśli przywracanie wcześniej się nie powiedzie (pełny magazyn, brak danych), gość zostaje bez zmian, a nowe dyski są usuwane. Przez pewien czas potrzeba więc miejsca na oba; z opcją <b>Usuń go przed zapisaniem dysków</b> gość jest usuwany najpierw, jak przed 0.59 (agenci przed 0.59 robią tak zawsze). Przed zapisem przywracanie sprawdza, czy magazyn ma miejsce na nowe dyski i czy nadal zostanie wolne 5 % (co najmniej 1 GiB), aby pula thin się nie zapełniła; w przeciwnym razie zatrzymuje się z komunikatem, a gość pozostaje bez zmian.</li>
   <li><b>Nazwa</b> i <b>Magazyn dla dysków</b> — np. przywróć do innego magazynu niż oryginał.</li>
@@ -75,7 +75,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Dopóki maszyna działa z kopii, przechowywanie nigdy jej nie usuwa. Maszyna jest tak szybka, jak pozwala magazyn kopii: najlepiej sprawdza się repozytorium na dysku lokalnym lub szybkim udziale sieciowym; odczyty przez SFTP lub S3 z daleka spowalniają ją, dopóki nie zostanie zakończona. Natychmiastowe odzyskiwanie dotyczy maszyn wirtualnych (nie kontenerów) i tworzy nową maszynę — przywrócenie w miejscu wykonuje się zwykłym przywracaniem. Dysku EFI nie da się przenieść, gdy maszyna działa; zostaje wtedy w <code>backupzit-instant</code> (zobacz komunikat uruchomienia) i można go przenieść po wyłączeniu maszyny: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
 
 <h2>Replikacja</h2>
-<p>Dla gości, którzy muszą wrócić w ciągu minut, zadanie maszyn może utrzymywać <b>repliki</b>: w <b>Zaawansowane</b> formularza zadania zaznacz <b>Utrzymuj repliki maszyn wirtualnych</b> i wybierz węzeł (dowolny węzeł z agentem BackupZit, także w innym klastrze) oraz magazyn. Po każdej kopii agent na tym węźle aktualizuje <b>zatrzymaną kopię</b> każdego gościa zadania:</p>
+<p>Dla gości, którzy muszą wrócić w ciągu minut, zadanie maszyn może utrzymywać <b>repliki</b>: w <b>Zaawansowane</b> formularza zadania zaznacz <b>Utrzymuj repliki maszyn wirtualnych</b> i wybierz węzeł (dowolny węzeł z agentem Huawei Cloud Backup, także w innym klastrze) oraz magazyn. Po każdej kopii agent na tym węźle aktualizuje <b>zatrzymaną kopię</b> każdego gościa zadania:</p>
 <ul>
   <li>Za pierwszym razem replika jest przywracana jak nowy gość (następne wolne ID, nazwa <i>original-replica</i>, nowe adresy MAC, nigdy nie startuje razem z węzłem).</li>
   <li>Później zapisywane są tylko bloki zmienione od kopii, którą zawiera replika — zwykle kilka sekund na kopię.</li>
@@ -102,7 +102,7 @@ backupzit-agent pve instant-discard --vmid 101</pre>
 <p>W tabeli gości uruchomienia kopii maszyny kliknij <b>Przeglądaj pliki</b>. Konsola odczytuje dysk bezpośrednio z kopii — nic nie jest najpierw przywracane — i pokazuje jego partycje oraz woluminy logiczne LVM; można przeglądać NTFS (Windows), ext2/3/4 i XFS (Linux), także wewnątrz LVM. Zaznacz pliki i foldery, a następnie:</p>
 <ul>
   <li><b>Pobierz</b> — jeden plik bez zmian, wiele plików lub folderów jako archiwum ZIP, wprost do przeglądarki;</li>
-  <li><b>Przywróć na agencie</b> — skopiuj je do folderu na dowolnym agencie, np. z powrotem do maszyny (jeśli działa w niej agent BackupZit) albo na serwer plików.</li>
+  <li><b>Przywróć na agencie</b> — skopiuj je do folderu na dowolnym agencie, np. z powrotem do maszyny (jeśli działa w niej agent Huawei Cloud Backup) albo na serwer plików.</li>
 </ul>
 <p>W wierszu poleceń: <code>backupzit-agent pve ls --vmid 100 latest /etc</code> i <code>backupzit-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> wybiera partycję lub wolumin logiczny (<code>pve ls</code> bez ścieżki je wymienia). Przeglądanie w konsoli wymaga kopii w magazynie sieciowym (SFTP, S3, SMB, Azure, utwardzone repozytorium).</p>
 <p>W przypadku kontenerów (LXC) na ZFS <b>Przeglądaj pliki</b> otwiera bezpośrednio ich pliki, jak w kopii plików; foldery <code>rootfs</code>, <code>mp0</code>, <code>mp1</code>… to woluminy kontenera. Pliki przywrócone na agenta zachowują właścicieli i uprawnienia. Przywraca się je do folderu, a nie do oryginalnej lokalizacji: ścieżki w kopii są ścieżkami wewnątrz kontenera, a nie na hoście. Dowiązanie symboliczne jest śledzone tylko wewnątrz swojego woluminu. Repliki kontenerów kopiowanych plik po pliku nie są jeszcze obsługiwane; zamiast tego je przywróć.</p>

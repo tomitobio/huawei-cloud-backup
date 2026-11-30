@@ -1,7 +1,7 @@
 // Command backupzit-agent backs up and restores files and folders.
 //
 // Phase 1 is a command line tool; later it runs as a service controlled by
-// the BackupZit management console.
+// the Huawei Cloud Backup management console.
 package main
 
 import (
@@ -30,7 +30,7 @@ const usage = `backupzit-agent ` + "%s" + `
 Usage:
   backupzit-agent <command> [options]
 
-Managed mode (controlled by the BackupZit server):
+Managed mode (controlled by the Huawei Cloud Backup server):
   enroll         Register this machine with the management server
   set-server     Point an enrolled agent at a new address of the console
   service        install | uninstall | start | stop | status | run
@@ -86,7 +86,7 @@ Repository options (all commands):
                      s3://endpoint/bucket[/prefix][?tls=false] S3 compatible
                      smb://[domain;]user@host/share[/path]     SMB share
                      azure://account/container[/path]          Azure Blob Storage
-                     hardened://host[:8500]/path               BackupZit hardened repository
+                     hardened://host[:8500]/path               Huawei Cloud Backup hardened repository
                      usb://LABEL/path                          removable disk found by its label
   --password       Recovery key of an encrypted repository (env BACKUPZIT_PASSWORD);
                    init with a password creates an encrypted repository

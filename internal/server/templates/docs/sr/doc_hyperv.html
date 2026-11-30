@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Hyper-V virtuelne mašine</h1>
-<p class="lead">BackupZit pravi bekap Hyper-V virtuelnih mašina preko agenta na Hyper-V hostu; u virtuelnim mašinama se ništa ne instalira. Windows i Linux gosti se čuvaju dok rade. Možete ih vratiti kao novu VM ili umesto originala.</p>
+<p class="lead">Huawei Cloud Backup pravi bekap Hyper-V virtuelnih mašina preko agenta na Hyper-V hostu; u virtuelnim mašinama se ništa ne instalira. Windows i Linux gosti se čuvaju dok rade. Možete ih vratiti kao novu VM ili umesto originala.</p>
 
 <h2>Podešavanje</h2>
 <ol>
@@ -9,7 +9,7 @@
   <li>U <a href="/jobs">Poslovi bekapa</a> izaberite tog agenta i <b>Virtuelne mašine (Proxmox VE, Hyper-V, VMware)</b>. Zatim izaberite:
     <ul>
       <li><b>Svi VM-ovi (i kontejneri) na hostu</b>, što obuhvata i virtuelne mašine napravljene kasnije;</li>
-      <li><b>Sve VM na hostu osim označenih</b>, npr. bez VM-a BackupZit konzole; VM napravljene kasnije su takođe obuhvaćene;</li>
+      <li><b>Sve VM na hostu osim označenih</b>, npr. bez VM-a Huawei Cloud Backup konzole; VM napravljene kasnije su takođe obuhvaćene;</li>
       <li>pojedinačne virtuelne mašine, označavanjem.</li>
     </ul>
   </li>
@@ -37,7 +37,7 @@
 <p id="vtpm"><b>vTPM i BitLocker.</b> Kod VM-ova generacije 2 sa virtuelnim TPM-om backup čuva i vTPM (fajl stanja gosta i njegov key protector). Vraćen kao novi VM na isti host, ili na host koji ima guardian sertifikat originalnog hosta, VM dobija svoj vTPM nazad i BitLocker ne traži recovery ključ. Na drugim hostovima VM dobija novi, prazan vTPM i restore to javlja; da se to izbegne, tamo prvo uvezite <i>UntrustedGuardian</i> sertifikat originalnog hosta. Restore preko postojećeg VM-a zadržava njegov vTPM. Shielded VM-ovi (Host Guardian Service) nisu podržani. BitLocker recovery ključeve ipak čuvajte.</p>
 <p id="vtpm-integrity">Provera integriteta repozitorijuma proverava i sačuvano stanje gosta. Posle ažuriranja proverite postojeće repozitorijume i kopije; ažuriranje ne može da vrati stanje gosta koje je već obrisano. Ako nedostaje, upotrebite neoštećenu kopiju ili napravite novu rezervnu kopiju.</p>
 <p>Primer iz test laboratorije: Linux VM sa diskom od 3 GB. Prvi bekap je pročitao 3 GB. Sledeći, posle 64 MB novih podataka, pročitao je 96 MB.</p>
-<p>Na Windowsu 10/11 Hyper-V pravi automatski checkpoint kada se VM pokrene, osim ako ta opcija nije isključena u podešavanjima VM-a. BackupZit radi i sa takvim checkpoint-ima, ali na serverima ćete želeti da automatske checkpoint-e isključite (podešavanja VM-a → Checkpoints).</p>
+<p>Na Windowsu 10/11 Hyper-V pravi automatski checkpoint kada se VM pokrene, osim ako ta opcija nije isključena u podešavanjima VM-a. Huawei Cloud Backup radi i sa takvim checkpoint-ima, ali na serverima ćete želeti da automatske checkpoint-e isključite (podešavanja VM-a → Checkpoints).</p>
 
 <h2 id="exclude-disks">Izostavljanje diskova</h2>
 <p id="exclude-disks-1">Diskovi sa podacima koji se bekapuju na drugi način mogu da se izostave: navedite ih u poslu pod <b>Izuzmi diskove</b>, jedan po liniji, kao šablon imena fajla (<code>*-data.vhdx</code>) ili punu putanju (<code>D:\VMs\SQL01\data.vhdx</code>); velika i mala slova nisu bitna. Stranica run-a prikazuje izuzete diskove svake VM. VM vraćena kao nova VM dobija samo bekapovane diskove; vraćanje na isto mesto ostavlja izuzete diskove priključene i nepromenjene. VM čiji su svi diskovi izuzeti se ne bekapuje. Agenti stariji od 0.49 ne mogu da izuzmu diskove, pa konzola na njima ne pokreće takav posao.</p>
@@ -46,18 +46,18 @@
 <p>Otvorite pokretanje VM bekapa (sa stranice posla ili iz <a href="/runs">Aktivnosti</a>) i koristite <b>Vraćanje Hyper-V VM-a</b>.</p>
 
 <h3>Kao nova VM pored originala</h3>
-<p>Pravi drugu VM sa novim MAC adresama, pa može da radi na istoj mreži kao original. Podrazumevano dobija ime originala uz „restored“ i datum. Automatski checkpoint-i su na njoj isključeni (Windows ih uključuje za nove virtuelne mašine), pa njeno pokretanje ne ostavlja checkpoint fajlove. Ako kopija radi pored originala i u njoj je BackupZit agent, vidi <a href="/docs/agents#duplicate">Dve mašine koriste istog agenta</a>.</p>
+<p>Pravi drugu VM sa novim MAC adresama, pa može da radi na istoj mreži kao original. Podrazumevano dobija ime originala uz „restored“ i datum. Automatski checkpoint-i su na njoj isključeni (Windows ih uključuje za nove virtuelne mašine), pa njeno pokretanje ne ostavlja checkpoint fajlove. Ako kopija radi pored originala i u njoj je Huawei Cloud Backup agent, vidi <a href="/docs/agents#duplicate">Dve mašine koriste istog agenta</a>.</p>
 <p>Mrežna podešavanja gosta vezana za MAC adresu ne važe za nove adaptere. Primer je netplan <code>match: macaddress</code>, koji koriste Linux cloud slike.</p>
 
 <h3>Umesto originalne VM</h3>
-<p>Označite <i>isključi ga i zameni mu diskove</i>. BackupZit tada:</p>
+<p>Označite <i>isključi ga i zameni mu diskove</i>. Huawei Cloud Backup tada:</p>
 <ul>
   <li>gasi postojeću VM;</li>
   <li>spaja njene checkpoint-e;</li>
   <li>menja njene diskove vraćenim.</li>
 </ul>
 <p>VM zadržava ID, mrežne adaptere i MAC adrese, pa poslovi, nadzor i mreža gosta nastavljaju da rade.</p>
-<p id="restore-staging">Pre zaustavljanja originalnog VM-a ili spajanja njegovih checkpoint-a, BackupZit rekonstruiše sve diskove u jedinstvenom poddirektorijumu <code>backupzit-restore-*</code> izabranog direktorijuma diskova (podrazumevano originalnog). Greške pripreme ostavljaju VM neizmenjen. Stari diskovi zadržavaju putanje; obrišite ih tek posle provere vraćenog VM-a. Greška nakon početka zamene može zahtevati ručni oporavak: rekonstruisani diskovi ostaju sačuvani, greška navodi njihov direktorijum, a podešavanja i checkpoint-i se ne vraćaju automatski.</p>
+<p id="restore-staging">Pre zaustavljanja originalnog VM-a ili spajanja njegovih checkpoint-a, Huawei Cloud Backup rekonstruiše sve diskove u jedinstvenom poddirektorijumu <code>backupzit-restore-*</code> izabranog direktorijuma diskova (podrazumevano originalnog). Greške pripreme ostavljaju VM neizmenjen. Stari diskovi zadržavaju putanje; obrišite ih tek posle provere vraćenog VM-a. Greška nakon početka zamene može zahtevati ručni oporavak: rekonstruisani diskovi ostaju sačuvani, greška navodi njihov direktorijum, a podešavanja i checkpoint-i se ne vraćaju automatski.</p>
 <p>Ako originalna VM više ne postoji, ponovo se pravi, sa novim Hyper-V ID-jem.</p>
 
 <h3>Opcije</h3>
@@ -77,7 +77,7 @@
 <h3>1. Instalirajte agenta na svaki čvor</h3>
 <p>Instalirajte Windows agenta na <b>svaki čvor</b> klastera (ne u VM-ove). VM uvek backup-uje agent čvora na kom VM u tom trenutku radi: Hyper-V checkpoint-i i praćenje promena rade samo tamo. Dok VM radi na čvoru bez agenta, ne backup-uje se; ponovo se backup-uje čim pređe na čvor sa agentom.</p>
 <h3>2. Konzola sama prepoznaje klaster</h3>
-<p>Za klaster ne treba ništa podešavati ni u BackupZit-u ni u Windows-u. Svaki agent (verzija 0.47.0 ili novija) javlja failover klaster svog čvora i koji VM-ovi su u klasteru. Oko minut posle instalacije ili ažuriranja agenata:</p>
+<p>Za klaster ne treba ništa podešavati ni u Huawei Cloud Backup-u ni u Windows-u. Svaki agent (verzija 0.47.0 ili novija) javlja failover klaster svog čvora i koji VM-ovi su u klasteru. Oko minut posle instalacije ili ažuriranja agenata:</p>
 <ul>
   <li>stranica <a href="/agents">Agents</a> označava svaki čvor sa <i>cluster IME</i>;</li>
   <li>klaster se pojavljuje u formi za posao (sledeći korak), sa brojem svojih čvorova.</li>
@@ -113,7 +113,7 @@
 backupzit-agent hyperv backup  --repo ... [--vmid N,N]
 backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
-  <li><code>--vmid</code> je broj koji prikazuje <code>hyperv list</code>. BackupZit ga izvodi iz GUID-a VM-a.</li>
+  <li><code>--vmid</code> je broj koji prikazuje <code>hyperv list</code>. Huawei Cloud Backup ga izvodi iz GUID-a VM-a.</li>
   <li>Bez <code>--new</code>, VM se vraća na mesto originala.</li>
   <li><code>--overwrite</code> potvrđuje da diskovi postojeće VM treba da se zamene.</li>
 </ul>

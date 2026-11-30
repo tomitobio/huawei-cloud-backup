@@ -70,8 +70,8 @@ func totpVerify(secret, code string, now time.Time, lastUsed int64) (int64, bool
 }
 
 func totpURI(secret, account string) string {
-	v := url.Values{"secret": {secret}, "issuer": {"BackupZit"}, "algorithm": {"SHA1"}, "digits": {"6"}, "period": {"30"}}
-	return "otpauth://totp/" + url.PathEscape("BackupZit:"+account) + "?" + v.Encode()
+	v := url.Values{"secret": {secret}, "issuer": {"Huawei Cloud Backup"}, "algorithm": {"SHA1"}, "digits": {"6"}, "period": {"30"}}
+	return "otpauth://totp/" + url.PathEscape("Huawei Cloud Backup:"+account) + "?" + v.Encode()
 }
 
 // QR is a QR code as squares for an inline SVG (no images, CSP friendly).

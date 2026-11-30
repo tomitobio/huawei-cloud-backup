@@ -1,8 +1,8 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>はじめに</h1>
-<p class="lead">BackupZit は、自社ネットワーク内で動作する 1 つの Web コンソールから、Windows、Linux、macOS のマシン、Proxmox VE・Hyper-V・VMware ESXi の仮想マシン、データベース（SQL Server、PostgreSQL、MySQL/MariaDB）、NAS 共有、Microsoft 365 を、ファイル、ディスク全体、システム全体、メールボックスの単位で保護します。</p>
+<p class="lead">Huawei Cloud Backup は、自社ネットワーク内で動作する 1 つの Web コンソールから、Windows、Linux、macOS のマシン、Proxmox VE・Hyper-V・VMware ESXi の仮想マシン、データベース（SQL Server、PostgreSQL、MySQL/MariaDB）、NAS 共有、Microsoft 365 を、ファイル、ディスク全体、システム全体、メールボックスの単位で保護します。</p>
 
-<h2>BackupZit が保護するもの</h2>
+<h2>Huawei Cloud Backup が保護するもの</h2>
 <table>
   <tr><th>対象</th><th>方法</th><th>復元</th></tr>
   <tr><td>ファイルとフォルダー（Windows、Linux、macOS）</td><td>マシン上のエージェント。開いているファイルは、Windows では VSS 経由、Mac では APFS ローカル スナップショット経由。<a href="/docs/jobs">バックアップ ジョブ</a>、<a href="/docs/macos">macOS エージェント</a></td><td>バックアップ全体または個別フォルダーを、任意のエージェント、元の場所、または別のフォルダーへ。<a href="/docs/restore">復元</a></td></tr>
@@ -16,11 +16,11 @@
   <tr><td>Microsoft 365</td><td>インターネットに接続できる任意のエージェントが、Microsoft Graph 経由で読み取り専用の権限により Exchange Online のメール・予定表・連絡先、OneDrive、SharePoint を読み取ります。テナントには何もインストールしません。<a href="/docs/m365">Microsoft 365</a></td><td>メッセージ（.eml）とファイルの参照とダウンロード、またはエージェント上のフォルダーへの復元。</td></tr>
 </table>
 
-<h2>BackupZit のしくみ</h2>
+<h2>Huawei Cloud Backup のしくみ</h2>
 <ul>
   <li><b>管理コンソール</b>（この Web アプリケーション）— ネットワーク内の Linux サーバーで動作します。構成を保存し、ジョブをスケジュールし、結果を収集してレポートを表示します。インターネットから到達可能にする必要はありません。</li>
   <li><b>エージェント</b> — 保護対象の各マシン（Windows MSI、Linux deb/rpm、macOS pkg）と Proxmox・Hyper-V ホストで動く小さなサービスです。VMware ESXi ホストにはプロキシとして動作するエージェント経由で接続します。エージェントは HTTPS でコンソールに接続してジョブを受け取り、バックアップ データをストレージに<i>直接</i>送ります。Windows ではエージェントが時計の横に、Mac ではメニュー バーに状態を表示します。</li>
-  <li><b>ストレージ ターゲット</b> — バックアップの保存先: SFTP、S3 互換オブジェクト ストレージ（AWS、Wasabi、Backblaze B2、MinIO、Google Cloud…）、Azure Blob Storage、SMB 共有/NAS、ローテーションする USB ディスク、ローカルまたはマウントされたディスク、BackupZit 強化リポジトリ。</li>
+  <li><b>ストレージ ターゲット</b> — バックアップの保存先: SFTP、S3 互換オブジェクト ストレージ（AWS、Wasabi、Backblaze B2、MinIO、Google Cloud…）、Azure Blob Storage、SMB 共有/NAS、ローテーションする USB ディスク、ローカルまたはマウントされたディスク、Huawei Cloud Backup 強化リポジトリ。</li>
 </ul>
 <div class="callout tip"><p>バックアップ データがコンソールを経由することはありません。コンソールは調整役にすぎないため、小さな仮想マシンで十分です。</p></div>
 
@@ -50,7 +50,7 @@
   <tr><td><a href="/recovery">リカバリーメディア</a></td><td>復旧 ISO（ディスク イメージ用の Windows、Linux システム用の Linux）とベアメタル復元用の復旧コード。</td></tr>
   <tr><td><a href="/approvals">承認</a></td><td>4 アイズ承認が有効なときに表示: 2 人目のユーザーを待っている変更。<a href="/docs/users">ユーザー、ロール、LDAP</a> を参照してください。</td></tr>
   <tr><td><a href="/users">ユーザー</a></td><td>全ユーザーのアカウント、ロール、API トークン、監査ログ。</td></tr>
-  <tr><td><a href="/settings/email">設定</a></td><td>メール通知。Slack、Teams、Webhook。サインイン セッション、2 要素ポリシー、ブルートフォース対策、4 アイズ承認、保存済みシークレット。復元テスト。ブラウザー用の HTTPS 証明書。アプライアンスではそのネットワーク（アドレス、サーバー名、SSH — <a href="/docs/install#setup-menu">インストール</a>を参照）。BackupZit とオペレーティング システムの更新。コンソール自体のバックアップ。LDAP / Active Directory。SAML または OpenID Connect によるシングル サインオン。診断: コンソールのログとサポート依頼用の zip。</td></tr>
+  <tr><td><a href="/settings/email">設定</a></td><td>メール通知。Slack、Teams、Webhook。サインイン セッション、2 要素ポリシー、ブルートフォース対策、4 アイズ承認、保存済みシークレット。復元テスト。ブラウザー用の HTTPS 証明書。アプライアンスではそのネットワーク（アドレス、サーバー名、SSH — <a href="/docs/install#setup-menu">インストール</a>を参照）。Huawei Cloud Backup とオペレーティング システムの更新。コンソール自体のバックアップ。LDAP / Active Directory。SAML または OpenID Connect によるシングル サインオン。診断: コンソールのログとサポート依頼用の zip。</td></tr>
   <tr><td><a href="/account">マイ アカウント</a>（右上のあなたの名前）</td><td>プロファイルとロール、パスワード、2 要素認証、API トークン。</td></tr>
   <tr><td><a href="/docs">ドキュメント</a></td><td>このガイド。</td></tr>
 </table>
@@ -68,7 +68,7 @@
 <p>Microsoft 365 のバックアップはテナントごと（<code>m365-&lt;tenant&gt;</code>）、VMware ESXi のバックアップはホストごとに保存されるため、読み取るエージェントを交換しても最初からやり直す必要はありません。</p>
 <h3>保持</h3>
 <p>各ジョブは、直近・日次・週次・月次のバックアップを一定数保持します。古いスナップショットは実行ごとに削除され、使っていた領域が解放されます。</p>
-<h3>BackupZit が代わりに確認すること</h3>
+<h3>Huawei Cloud Backup が代わりに確認すること</h3>
 <ul>
   <li><b>復元テスト</b> — 各ジョブの最新バックアップを毎週部分的に復元して検証します（<a href="/docs/restore">復元</a>）。</li>
   <li><b>ランサムウェア検出</b> — 異常なバックアップ（大量の変更、暗号化されたデータ、大量削除、データ量の急増）にフラグを付け、保持処理を一時停止します（<a href="/docs/ransomware">ランサムウェア対策</a>）。</li>
@@ -78,6 +78,6 @@
 </ul>
 
 <h2>ライセンスとサポート</h2>
-<p>BackupZit は <b>GNU Affero General Public License v3</b> のフリー ソフトウェアです。料金を支払わずに、何台のマシンにでもインストールして使用できます。商用サポートは MaxZit から提供されます。BackupZit には、それぞれのライセンス（MIT、BSD、Apache 2.0、ISC、MPL 2.0、zlib）のオープン ソース コンポーネントが含まれます。そのテキストはすべてのパッケージとともに <code>THIRD_PARTY_LICENSES.txt</code> としてインストールされます（Linux では <code>/usr/share/doc/backupzit-*/</code>、Windows ではエージェントのプログラム フォルダー）。</p>
+<p>Huawei Cloud Backup は <b>GNU Affero General Public License v3</b> のフリー ソフトウェアです。料金を支払わずに、何台のマシンにでもインストールして使用できます。商用サポートは Huawei Cloud Backup から提供されます。Huawei Cloud Backup には、それぞれのライセンス（MIT、BSD、Apache 2.0、ISC、MPL 2.0、zlib）のオープン ソース コンポーネントが含まれます。そのテキストはすべてのパッケージとともに <code>THIRD_PARTY_LICENSES.txt</code> としてインストールされます（Linux では <code>/usr/share/doc/backupzit-*/</code>、Windows ではエージェントのプログラム フォルダー）。</p>
 {{template "docpager" .}}
 </article></div>{{end}}

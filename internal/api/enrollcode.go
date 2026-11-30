@@ -28,7 +28,7 @@ func EncodeEnrollCode(server, token, fingerprint string) string {
 func DecodeEnrollCode(code string) (server, token, fingerprint string, err error) {
 	code = strings.Join(strings.Fields(code), "") // tolerate line breaks from copying
 	if !strings.HasPrefix(code, enrollCodePrefix) {
-		return "", "", "", errors.New("not a BackupZit enrollment code (it starts with BZ1-)")
+		return "", "", "", errors.New("not a Huawei Cloud Backup enrollment code (it starts with BZ1-)")
 	}
 	b, err := base64.RawURLEncoding.DecodeString(strings.TrimPrefix(code, enrollCodePrefix))
 	if err != nil {

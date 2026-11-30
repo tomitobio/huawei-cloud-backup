@@ -45,10 +45,10 @@ func agentProductCode() (string, error) {
 			}
 			name, _, _ := sk.GetStringValue("DisplayName")
 			_ = sk.Close()
-			if strings.HasPrefix(name, "BackupZit Agent") && msiProductCode.MatchString(n) {
+			if strings.HasPrefix(name, "Huawei Cloud Backup Agent") && msiProductCode.MatchString(n) {
 				return n, nil
 			}
 		}
 	}
-	return "", errors.New("the BackupZit Agent installation was not found in the installed programs; uninstall it by hand")
+	return "", errors.New("the Huawei Cloud Backup Agent installation was not found in the installed programs; uninstall it by hand")
 }

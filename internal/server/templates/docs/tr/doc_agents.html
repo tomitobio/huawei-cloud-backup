@@ -28,8 +28,8 @@
 backupzit-agent enroll --code "BZ1-..."
 systemctl enable --now backupzit-agent</pre>
 <h3 id="macos">macOS</h3>
-<pre>sudo /Library/BackupZit/bin/backupzit-agent enroll --code "BZ1-..."</pre>
-<p>Bunu <code>.pkg</code>'yi kurduktan sonra çalıştırın. Bir MDM bunun yerine paketi kurmadan önce kodu <code>/Library/Application Support/BackupZit/enroll-code</code> dosyasına yazar. Ardından Tam Disk Erişimi'ni Mac'in kullanıcısı vermelidir; bkz. <a href="/docs/macos">macOS aracıları</a>.</p>
+<pre>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent enroll --code "BZ1-..."</pre>
+<p>Bunu <code>.pkg</code>'yi kurduktan sonra çalıştırın. Bir MDM bunun yerine paketi kurmadan önce kodu <code>/Library/Application Support/Huawei Cloud Backup/enroll-code</code> dosyasına yazar. Ardından Tam Disk Erişimi'ni Mac'in kullanıcısı vermelidir; bkz. <a href="/docs/macos">macOS aracıları</a>.</p>
 
 <h2>Aracıları konsoldan kurma</h2>
 <p>Yükleyicileri her makineye kopyalamak yerine aracıyı konsola kurdurun: <a href="/agents">Aracılar</a> sayfasında <b>Buradan bir makineye kur</b>'u açın, Linux veya Windows'u seçin ve makinenin adresini ve bir yönetici hesabını girin.</p>
@@ -65,7 +65,7 @@ systemctl enable --now backupzit-agent</pre>
   <tr><td>kırmızı</td><td>Bir yedekleme işi başarısız oldu.</td></tr>
   <tr><td>gri</td><td>Konsola ulaşılamıyor veya aracı hizmeti çalışmıyor.</td></tr>
 </table>
-<p>Durum penceresi için simgeye tıklayın (veya Başlat menüsünden <b>BackupZit Agent</b>'ı açın): koruma durumu, çalışan bir yedeğin ilerlemesi, son ve sonraki yedek ve bilgisayarın tüm yedekleme işleri <b>Şimdi yedekle</b> ile. Sağ tıklama menüyü açar: iş başına <i>Back up now</i>, <i>Open console in browser</i>, <i>Hide this icon</i> (bir sonraki oturum açmaya kadar; yedekler sürer). Pencere, Windows 10 ve 11'in parçası olan Microsoft Edge WebView2'ye ihtiyaç duyar; eski sistemlerde simge ve menü çalışır ve <i>Open</i> konsolu tarayıcıda gösterir.</p>
+<p>Durum penceresi için simgeye tıklayın (veya Başlat menüsünden <b>Huawei Cloud Backup Agent</b>'ı açın): koruma durumu, çalışan bir yedeğin ilerlemesi, son ve sonraki yedek ve bilgisayarın tüm yedekleme işleri <b>Şimdi yedekle</b> ile. Sağ tıklama menüyü açar: iş başına <i>Back up now</i>, <i>Open console in browser</i>, <i>Hide this icon</i> (bir sonraki oturum açmaya kadar; yedekler sürer). Pencere, Windows 10 ve 11'in parçası olan Microsoft Edge WebView2'ye ihtiyaç duyar; eski sistemlerde simge ve menü çalışır ve <i>Open</i> konsolu tarayıcıda gösterir.</p>
 <p>Bir Mac'te menü çubuğu uygulaması aynısını yapar ve macOS'un kullanıcıdan istediği izinleri de denetler (bkz. <a href="/docs/macos#assistant">macOS aracıları</a>).</p>
 <p>Kullanıcılar böylece bilgisayarlarının yedeğini başlatabilir; işler, zamanlamalar ve saklama yalnızca konsolda ayarlanır. Her sistemde <code>backupzit-agent status</code> (yönetici veya root olarak) aynı bilgileri yazdırır.</p>
 
@@ -76,10 +76,10 @@ systemctl enable --now backupzit-agent</pre>
 <p>Konsolda bir aracının çalıştırdığından daha yeni bir aracı yükleyicisi varsa, Aracılar sayfası sürümünün yanında <b>Şuna güncelle: x.y.z</b> ve listenin altında <b>Tüm aracıları güncelle</b> gösterir. Aracı bu durumda:</p>
 <ol>
   <li>boşta kalana kadar bekler (çalışan bir yedek asla kesilmez),</li>
-  <li>uygun yükleyiciyi sabitlenmiş bağlantısı üzerinden konsoldan indirir — Windows 10/11/2016+ için MSI, Windows 7/2008 R2/2012 R2 için <i>eski sistemler</i> MSI'si, Linux'ta deb veya rpm paketi, bir Mac'te <code>.pkg</code> — ve onu denetler: 0.56'dan itibaren yükleyicinin, BackupZit sürüm anahtarıyla imzalanmış aracı yükleyicileri listesinde bulunması gerekir; aracı bu listeyi içine gömülü anahtarla denetler, bu yüzden konsolda değiştirilmiş bir yükleyici reddedilir,</li>
+  <li>uygun yükleyiciyi sabitlenmiş bağlantısı üzerinden konsoldan indirir — Windows 10/11/2016+ için MSI, Windows 7/2008 R2/2012 R2 için <i>eski sistemler</i> MSI'si, Linux'ta deb veya rpm paketi, bir Mac'te <code>.pkg</code> — ve onu denetler: 0.56'dan itibaren yükleyicinin, Huawei Cloud Backup sürüm anahtarıyla imzalanmış aracı yükleyicileri listesinde bulunması gerekir; aracı bu listeyi içine gömülü anahtarla denetler, bu yüzden konsolda değiştirilmiş bir yükleyici reddedilir,</li>
   <li>kurar ve yeniden başlar; yeni sürüm birkaç dakika içinde listede görünür. Kayıt ve tüm ayarlar korunur.</li>
 </ol>
-<p>Konsol, <code>dist</code> dizinindeki en yeni yükleyicileri sunar; sunucu paketi kendi sürümünün aracı yükleyicilerini içerir. Konsol <a href="/settings/updates">Ayarlar → Güncellemeler</a> üzerinden güncellendikten sonra aracılar otomatik olarak güncellenir (orada kapatılabilir). Konsoldan güncellemeler 0.21 ve sonraki sürüm aracılar için çalışır; daha eski aracılar, yeni MSI / paket eskisinin üzerine kurularak bir kez güncellenir (kayıt korunur). 0.56 ve sonraki aracılar bir güncellemeyi yalnızca 0.56 veya sonraki bir konsoldan kabul eder (onun paketi imzalı listeyi içerir) ve asla kendi sürümlerinden eski bir sürüme güncellenmez. Yükleyici günlüğü <code>C:\ProgramData\backupzit\updates</code>, <code>/var/lib/backupzit-agent/updates</code> veya bir Mac'te <code>/Library/Application Support/BackupZit/updates</code> içindedir. Paketi Apple Developer ID ile imzalanmamış bir Mac'te aracı güncellemesi, Tam Disk Erişimi'ni elinden alır (bkz. <a href="/docs/macos#unsigned">macOS aracıları</a>).</p>
+<p>Konsol, <code>dist</code> dizinindeki en yeni yükleyicileri sunar; sunucu paketi kendi sürümünün aracı yükleyicilerini içerir. Konsol <a href="/settings/updates">Ayarlar → Güncellemeler</a> üzerinden güncellendikten sonra aracılar otomatik olarak güncellenir (orada kapatılabilir). Konsoldan güncellemeler 0.21 ve sonraki sürüm aracılar için çalışır; daha eski aracılar, yeni MSI / paket eskisinin üzerine kurularak bir kez güncellenir (kayıt korunur). 0.56 ve sonraki aracılar bir güncellemeyi yalnızca 0.56 veya sonraki bir konsoldan kabul eder (onun paketi imzalı listeyi içerir) ve asla kendi sürümlerinden eski bir sürüme güncellenmez. Yükleyici günlüğü <code>C:\ProgramData\backupzit\updates</code>, <code>/var/lib/backupzit-agent/updates</code> veya bir Mac'te <code>/Library/Application Support/Huawei Cloud Backup/updates</code> içindedir. Paketi Apple Developer ID ile imzalanmamış bir Mac'te aracı güncellemesi, Tam Disk Erişimi'ni elinden alır (bkz. <a href="/docs/macos#unsigned">macOS aracıları</a>).</p>
 
 <h2>Bir aracıyı kaldırma</h2>
 <p>Aracılar sayfasındaki <b>Kaldır</b>, iki seçenekli bir sayfa açar; <a href="/docs/users">dört göz onayı</a> açıksa önce ikinci bir kullanıcının onaylaması gerekir.</p><ul><li><b>Aracıyı bilgisayardan kaldır</b> (0.42.7 sürümünden itibaren çevrimiçi aracılar): aracı bildirir, kendini kaldırır ve ardından işleriyle birlikte konsoldan kaldırılır. Çevrimdışı bir aracı yalnızca konsoldan kaldırılır — bilgisayarda kaldırın (aşağıya bakın).</li><li><b>Yedekleri:</b> <i>tümünü sakla</i> (varsayılan — depolamada kalırlar ve hâlâ geri yüklenebilirler), <i>her işin yalnızca en yeni yedeğini sakla</i> (her yedek eksiksizdir, bu yüzden en yenisi her şeyi kendi tarihindeki haliyle geri yükler) veya <i>tümünü sil</i>. Silmek için bilgisayarın adını yazmak gerekir; konsol arka planda siler ve sonucu <a href="/audit">denetim günlüğüne</a> yazar. Değiştirilemez depolama kilitli verileri kilit süresi dolana kadar saklar; bilgisayarın kendi diskindeki yedekler ve kopyalama işlerinin kopyaları silinmez. Başka sistemleri yedekleyen bir aracı (Proxmox, VMware, Hyper-V, Microsoft 365, NAS) onların yedeklerini de götürür.</li></ul>
@@ -98,13 +98,13 @@ systemctl enable --now backupzit-agent</pre>
 <h2 id="new-address">Konsol yeni bir adres aldığında</h2>
 <p>Aracılar konsola, IP adresi veya adı değiştiğinde aynı kalan sertifikası sayesinde güvenir, ancak kaydedildikleri adrese bağlanırlar. Bir değişiklikten sonra her aracı makinesinde (yönetici / root olarak) çalıştırın:</p>
 <pre>backupzit-agent set-server https://192.168.1.20:8443</pre>
-<p>Komut, konsolun yeni adreste aynı sertifikayla yanıt verdiğini denetler, adresi kaydeder ve aracı, hizmeti yeniden başlatıldıktan sonra onu kullanır (<code>systemctl restart backupzit-agent</code> veya Windows'ta <i>BackupZit Agent</i> hizmetini yeniden başlatın). Konsol için baştan bir DNS adı kullanmak bu adımı gereksiz kılar.</p>
+<p>Komut, konsolun yeni adreste aynı sertifikayla yanıt verdiğini denetler, adresi kaydeder ve aracı, hizmeti yeniden başlatıldıktan sonra onu kullanır (<code>systemctl restart backupzit-agent</code> veya Windows'ta <i>Huawei Cloud Backup Agent</i> hizmetini yeniden başlatın). Konsol için baştan bir DNS adı kullanmak bu adımı gereksiz kılar.</p>
 
 <h2>Aracı yapılandırmasını nerede tutar</h2>
 <ul>
   <li>Windows: <code>C:\ProgramData\backupzit\agent.json</code> (yalnızca SYSTEM ve Administrators erişebilir).</li>
   <li>Linux: <code>/etc/backupzit/agent.json</code> (yalnızca root).</li>
-  <li>macOS: <code>/Library/Application Support/BackupZit/agent.json</code> (yalnızca root).</li>
+  <li>macOS: <code>/Library/Application Support/Huawei Cloud Backup/agent.json</code> (yalnızca root).</li>
 </ul>
 <p>Dosya aracının gizli bilgisini içerir. Onu okuyabilen herkes o aracı gibi davranabilir; bu nedenle bu izinleri koruyun.</p>
 
@@ -112,14 +112,14 @@ systemctl enable --now backupzit-agent</pre>
 <ul>
   <li>Windows: <code>C:\ProgramData\backupzit\agent.log</code></li>
   <li>Linux: <code>/var/log/backupzit/agent.log</code> ve <code>journalctl -u backupzit-agent</code></li>
-  <li>macOS: <code>/Library/Logs/BackupZit/agent.log</code></li>
+  <li>macOS: <code>/Library/Logs/Huawei Cloud Backup/agent.log</code></li>
   <li>Kurtarma sistemleri günlüğü ekranlarında gösterir.</li>
   <li>Günlük en fazla 4 adet 10 MB dosya tutar (<code>agent.log</code> ve <code>agent.log.1</code> ile <code>.3</code> arası); daha eski kayıtlar silinir.</li>
   <li>Ajanlar sayfasındaki <b>Günlüğü al</b>, günlüğün sonunu konsola getirir — bkz. <a href="/docs/troubleshooting#logs">Günlükler</a>.</li>
 </ul>
 
 <h2>Kaldırma</h2>
-<p>Windows: <i>Ayarlar → Uygulamalar → BackupZit Agent → Kaldır</i> (veya <code>msiexec /x</code>). Linux: <code>apt remove backupzit-agent</code> / <code>dnf remove backupzit-agent</code>. macOS: <code>sudo /Library/BackupZit/uninstall.sh</code> (bkz. <a href="/docs/macos#update">macOS aracıları</a>). Ardından aracıyı konsoldan kaldırın. Yedekler depolamada kalır.</p>
+<p>Windows: <i>Ayarlar → Uygulamalar → Huawei Cloud Backup Agent → Kaldır</i> (veya <code>msiexec /x</code>). Linux: <code>apt remove backupzit-agent</code> / <code>dnf remove backupzit-agent</code>. macOS: <code>sudo /Library/Huawei Cloud Backup/uninstall.sh</code> (bkz. <a href="/docs/macos#update">macOS aracıları</a>). Ardından aracıyı konsoldan kaldırın. Yedekler depolamada kalır.</p>
 <p>Windows'ta kaldırma işlemi kaydı bir kenara koyar (<code>C:\ProgramData\backupzit\agent.json.removed-<i>tarih</i></code>), bu yüzden aracıyı yeniden kurmak bir kayıt kodu ister. Yükleyici önceki bir sürümün kaydını bulursa bunu söyler: korumak için kodu boş bırakın veya bilgisayarı yeniden kaydetmek için yeni bir kod yapıştırın (örneğin başka bir konsolla).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

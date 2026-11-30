@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Hyper-V sanal makineleri</h1>
-<p class="lead">BackupZit, Hyper-V sanal makinelerini Hyper-V ana bilgisayarındaki aracı üzerinden yedekler; VM'lerin içine hiçbir şey kurulmaz. Windows ve Linux konukları çalışmaya devam ederken yakalanır. Bunları yeni bir VM olarak veya orijinalin yerine geri yükleyebilirsiniz.</p>
+<p class="lead">Huawei Cloud Backup, Hyper-V sanal makinelerini Hyper-V ana bilgisayarındaki aracı üzerinden yedekler; VM'lerin içine hiçbir şey kurulmaz. Windows ve Linux konukları çalışmaya devam ederken yakalanır. Bunları yeni bir VM olarak veya orijinalin yerine geri yükleyebilirsiniz.</p>
 
 <h2>Kurulum</h2>
 <ol>
@@ -9,7 +9,7 @@
   <li><a href="/jobs">Yedekleme işleri</a> içinde bu aracıyı seçin ve <b>Sanal makineler (Proxmox VE, Hyper-V, VMware)</b>'ı seçin. Sonra birini seçin:
     <ul>
       <li>sonradan oluşturulan VM'leri de kapsayan <b>Ana bilgisayardaki tüm VM'ler (ve kapsayıcılar)</b>;</li>
-      <li><b>İşaretlenenler dışında konaktaki tüm VM'ler</b>, ör. BackupZit konsolunun VM'i olmadan; sonradan oluşturulan VM'ler de dahildir;</li>
+      <li><b>İşaretlenenler dışında konaktaki tüm VM'ler</b>, ör. Huawei Cloud Backup konsolunun VM'i olmadan; sonradan oluşturulan VM'ler de dahildir;</li>
       <li>işaretleyerek tek tek VM'ler.</li>
     </ul>
   </li>
@@ -37,7 +37,7 @@
 <p id="vtpm"><b>vTPM ve BitLocker.</b> Sanal TPM'li 2. nesil VM'lerde yedek, vTPM'yi de (konuk durum dosyası ve anahtar koruyucusu) saklar. Aynı konağa veya özgün konağın koruyucu (guardian) sertifikasına sahip bir konağa yeni VM olarak geri yüklendiğinde VM vTPM'sine kavuşur ve BitLocker kurtarma anahtarı istemez. Diğer konaklarda VM yeni, boş bir vTPM alır ve geri yükleme bunu bildirir; bunu önlemek için önce özgün konağın <i>UntrustedGuardian</i> sertifikasını oraya aktarın. Mevcut VM'in üzerine geri yükleme onun vTPM'sini korur. Korumalı VM'ler (Host Guardian Service) desteklenmez. BitLocker kurtarma anahtarlarını yine de saklayın.</p>
 <p id="vtpm-integrity">Depo bütünlüğü denetimi, kaydedilen konuk durumunu da doğrular. Güncellemeden sonra mevcut depoları ve kopyaları denetleyin; bir güncelleme, daha önce silinmiş konuk durumunu geri getiremez. Eksikse sağlam bir kopya kullanın veya yeni bir yedek oluşturun.</p>
 <p>Test laboratuvarından örnek: 3 GB diskli bir Linux VM. İlk yedek 3 GB okudu. Sonraki, 64 MB yeni veriden sonra, 96 MB okudu.</p>
-<p>Windows 10/11'de Hyper-V, VM ayarlarında bu seçenek kapatılmadıkça bir VM başladığında otomatik denetim noktası alır. BackupZit bu denetim noktalarını işler, ancak sunucular için otomatik denetim noktalarını kapatmanız iyi olur (VM ayarları → Denetim noktaları).</p>
+<p>Windows 10/11'de Hyper-V, VM ayarlarında bu seçenek kapatılmadıkça bir VM başladığında otomatik denetim noktası alır. Huawei Cloud Backup bu denetim noktalarını işler, ancak sunucular için otomatik denetim noktalarını kapatmanız iyi olur (VM ayarları → Denetim noktaları).</p>
 
 <h2 id="exclude-disks">Diskleri dışarıda bırakma</h2>
 <p id="exclude-disks-1">Başka bir yolla yedeklenen veri diskleri dışarıda bırakılabilir: bunları işte <b>Diskleri hariç tut</b> altına, her satıra bir tane, dosya adı kalıbı (<code>*-data.vhdx</code>) veya tam yol (<code>D:\VMs\SQL01\data.vhdx</code>) olarak yazın; büyük/küçük harf önemli değildir. Çalıştırma sayfası her VM'in hariç tutulan disklerini gösterir. Yeni VM olarak geri yüklenen bir VM yalnızca yedeklenen diskleri alır; yerinde geri yükleme hariç tutulan diskleri değiştirmeden bağlı bırakır. Tüm diskleri hariç tutulan bir VM yedeklenmez. 0.49'dan eski aracılar disk hariç tutamaz; bu yüzden konsol böyle bir işi onlarda başlatmaz.</p>
@@ -46,18 +46,18 @@
 <p>VM yedeği çalıştırmasını açın (iş sayfasından veya <a href="/runs">Etkinlik</a>'ten) ve <b>Bir Hyper-V VM'sini geri yükle</b>'yi kullanın.</p>
 
 <h3>Orijinalin yanında yeni bir VM olarak</h3>
-<p>Orijinalle aynı ağda çalışabilmesi için yeni MAC adresleriyle ikinci bir VM oluşturur. Varsayılan olarak adı, orijinalin adı artı "restored" ve tarihtir. Üzerinde otomatik denetim noktaları kapatılır (Windows yeni VM'lerde bunları açar), böylece başlatılması geride denetim noktası dosyası bırakmaz. Kopya orijinalin yanında çalışıyor ve içinde BackupZit aracısı varsa bkz. <a href="/docs/agents#duplicate">Tek aracıyı kullanan iki makine</a>.</p>
+<p>Orijinalle aynı ağda çalışabilmesi için yeni MAC adresleriyle ikinci bir VM oluşturur. Varsayılan olarak adı, orijinalin adı artı "restored" ve tarihtir. Üzerinde otomatik denetim noktaları kapatılır (Windows yeni VM'lerde bunları açar), böylece başlatılması geride denetim noktası dosyası bırakmaz. Kopya orijinalin yanında çalışıyor ve içinde Huawei Cloud Backup aracısı varsa bkz. <a href="/docs/agents#duplicate">Tek aracıyı kullanan iki makine</a>.</p>
 <p>Konuğun bir MAC adresine bağlı ağ ayarları yeni bağdaştırıcılar için geçerli olmaz. Bir örnek, Linux bulut görüntülerinin kullandığı netplan <code>match: macaddress</code>'tir.</p>
 
 <h3>Orijinal VM'nin yerine</h3>
-<p><i>kapat ve disklerini değiştir</i>'i işaretleyin. BackupZit bu durumda:</p>
+<p><i>kapat ve disklerini değiştir</i>'i işaretleyin. Huawei Cloud Backup bu durumda:</p>
 <ul>
   <li>mevcut VM'yi kapatır;</li>
   <li>denetim noktalarını birleştirir;</li>
   <li>disklerini geri yüklenenlerle değiştirir.</li>
 </ul>
 <p>VM kimliğini, ağ bağdaştırıcılarını ve MAC adreslerini korur; böylece işler, izleme ve konuğun ağı çalışmaya devam eder.</p>
-<p id="restore-staging">Özgün VM durdurulmadan veya denetim noktaları birleştirilmeden önce BackupZit, tüm diskleri seçilen disk klasörünün (varsayılan olarak özgün klasörün) benzersiz bir <code>backupzit-restore-*</code> alt klasöründe yeniden oluşturur. Hazırlık hataları VM’yi değiştirmez. Eski disklerin yolları korunur; yalnızca geri yüklenen VM doğrulandıktan sonra silin. Geçiş başladıktan sonraki bir hata elle kurtarma gerektirebilir: yeniden oluşturulan diskler korunur, hata klasörlerini belirtir ve ayarlar veya denetim noktaları otomatik olarak geri alınmaz.</p>
+<p id="restore-staging">Özgün VM durdurulmadan veya denetim noktaları birleştirilmeden önce Huawei Cloud Backup, tüm diskleri seçilen disk klasörünün (varsayılan olarak özgün klasörün) benzersiz bir <code>backupzit-restore-*</code> alt klasöründe yeniden oluşturur. Hazırlık hataları VM’yi değiştirmez. Eski disklerin yolları korunur; yalnızca geri yüklenen VM doğrulandıktan sonra silin. Geçiş başladıktan sonraki bir hata elle kurtarma gerektirebilir: yeniden oluşturulan diskler korunur, hata klasörlerini belirtir ve ayarlar veya denetim noktaları otomatik olarak geri alınmaz.</p>
 <p>Orijinal VM artık yoksa, yeni bir Hyper-V kimliğiyle yeniden oluşturulur.</p>
 
 <h3>Seçenekler</h3>
@@ -77,7 +77,7 @@
 <h3>1. Ajanı her düğüme kurun</h3>
 <p>Windows ajanını kümenin <b>her düğümüne</b> kurun (VM'lerin içine değil). Bir VM'yi her zaman o anda üzerinde çalıştığı düğümün ajanı yedekler: Hyper-V'nin denetim noktaları ve değişiklik izleme yalnızca orada çalışır. Bir VM ajanı olmayan bir düğümde çalıştığı sürece yedeklenmez; ajanı olan bir düğüme geçer geçmez yeniden yedeklenir.</p>
 <h3>2. Konsol kümeyi kendisi tanır</h3>
-<p>Küme için ne BackupZit'te ne de Windows'ta bir şey ayarlamak gerekmez. Her ajan (0.47.0 veya daha yeni sürüm) düğümünün yük devretme kümesini ve hangi VM'lerin kümede olduğunu bildirir. Ajanlar kurulduktan veya güncellendikten yaklaşık bir dakika sonra:</p>
+<p>Küme için ne Huawei Cloud Backup'te ne de Windows'ta bir şey ayarlamak gerekmez. Her ajan (0.47.0 veya daha yeni sürüm) düğümünün yük devretme kümesini ve hangi VM'lerin kümede olduğunu bildirir. Ajanlar kurulduktan veya güncellendikten yaklaşık bir dakika sonra:</p>
 <ul>
   <li><a href="/agents">Agents</a> sayfası her düğümü <i>cluster ADI</i> ile işaretler;</li>
   <li>küme, düğüm sayısıyla birlikte iş formunda (sonraki adım) görünür.</li>
@@ -113,7 +113,7 @@
 backupzit-agent hyperv backup  --repo ... [--vmid N,N]
 backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
-  <li><code>--vmid</code>, <code>hyperv list</code>'in gösterdiği numaradır. BackupZit bunu VM'nin GUID'inden türetir.</li>
+  <li><code>--vmid</code>, <code>hyperv list</code>'in gösterdiği numaradır. Huawei Cloud Backup bunu VM'nin GUID'inden türetir.</li>
   <li><code>--new</code> olmadan VM yerinde geri yüklenir.</li>
   <li><code>--overwrite</code>, mevcut bir VM'nin disklerinin değiştirileceğini onaylar.</li>
 </ul>

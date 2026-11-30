@@ -75,7 +75,7 @@ func (a Agent) LocalGuests() []pve.Guest {
 // the node) or guest IDs.
 func checkVMSelection(a Agent, vms, exclude []string) error {
 	if a.PVE() == nil {
-		return fmt.Errorf("%s is not a Proxmox VE node or Hyper-V host (install the BackupZit agent on the hypervisor host)", a.Hostname)
+		return fmt.Errorf("%s is not a Proxmox VE node or Hyper-V host (install the Huawei Cloud Backup agent on the hypervisor host)", a.Hostname)
 	}
 	if len(vms) == 0 {
 		return errors.New("choose the virtual machines and containers to back up, or all of them")

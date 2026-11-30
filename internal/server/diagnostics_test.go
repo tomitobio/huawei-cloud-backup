@@ -49,7 +49,7 @@ func TestDiagnostics(t *testing.T) {
 			t.Errorf("zip lacks %s", name)
 		}
 	}
-	if !strings.Contains(files["info.txt"], "BackupZit console") || !strings.Contains(files["info.txt"], "Storage targets: 1\n") || !strings.Contains(files["server.log"], "server started") || !strings.Contains(files["audit.csv"], "login") {
+	if !strings.Contains(files["info.txt"], "Huawei Cloud Backup console") || !strings.Contains(files["info.txt"], "Storage targets: 1\n") || !strings.Contains(files["server.log"], "server started") || !strings.Contains(files["audit.csv"], "login") {
 		t.Errorf("zip contents: %q", files["info.txt"])
 	}
 }

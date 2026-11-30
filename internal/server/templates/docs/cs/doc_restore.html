@@ -96,7 +96,7 @@ backupzit-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --tar
 <p><code>latest</code> je nejnovější záloha kterékoli úlohy daného počítače; chcete-li obnovit konkrétní úlohu, použijte ID snímku z <code>snapshots</code>. Viz <a href="/docs/cli">Referenční příručka příkazového řádku</a>.</p>
 
 <h2>Automatické testy obnovy</h2>
-<p>BackupZit vaše zálohy pravidelně prověřuje, aniž byste museli cokoli dělat: jednou týdně (nastavitelné v <a href="/settings/tests">Nastavení → Testy obnovy</a>) agent každé úlohy obnoví <b>náhodný vzorek souborů</b> z nejnovější zálohy do dočasné složky, ověří každý bajt proti uloženým kontrolním součtům a zase jej smaže. U obrazů disků se čtou a ověřují náhodné bloky. Prověří se tak celý řetězec — přístup k úložišti, přihlašovací údaje, šifrovací klíč i integrita dat.</p>
+<p>Huawei Cloud Backup vaše zálohy pravidelně prověřuje, aniž byste museli cokoli dělat: jednou týdně (nastavitelné v <a href="/settings/tests">Nastavení → Testy obnovy</a>) agent každé úlohy obnoví <b>náhodný vzorek souborů</b> z nejnovější zálohy do dočasné složky, ověří každý bajt proti uloženým kontrolním součtům a zase jej smaže. U obrazů disků se čtou a ověřují náhodné bloky. Prověří se tak celý řetězec — přístup k úložišti, přihlašovací údaje, šifrovací klíč i integrita dat.</p>
 <ul>
   <li>Výsledky se zobrazují v Aktivitě a v historii úlohy jako běhy <i>Test obnovy</i> a pro každou úlohu v <a href="/reports">Sestavách</a> (sloupec <i>Test obnovy</i>).</li>
   <li>Neúspěšný test je selhání jako každé jiné a vyvolá e-mailové upozornění.</li>

@@ -1,4 +1,4 @@
-// Command backupzit-repo is the BackupZit hardened repository: an HTTPS
+// Command backupzit-repo is the Huawei Cloud Backup hardened repository: an HTTPS
 // service on a Linux server that stores backups write-once and immutable.
 package main
 
@@ -25,12 +25,12 @@ import (
 var version = "dev"
 
 func usage() {
-	fmt.Fprint(os.Stderr, `backupzit-repo - BackupZit hardened repository
+	fmt.Fprint(os.Stderr, `backupzit-repo - Huawei Cloud Backup hardened repository
 
 Usage:
   backupzit-repo serve                 run the service (systemd does this)
   backupzit-repo add-key <name> [--path PATH] [--quota SIZE] [--daily SIZE] [--rate N]
-                                       create an access key for a BackupZit console / agents,
+                                       create an access key for a Huawei Cloud Backup console / agents,
                                        optionally bound to one repository path and limited
   backupzit-repo set-key <name> [...]  change the path and limits of a key ('none' clears one)
   backupzit-repo keys                  list access keys with their limits
@@ -163,7 +163,7 @@ func cmdServe(args []string) error {
 		defer cancel()
 		_ = srv.Shutdown(sctx)
 	}()
-	log.Info("BackupZit hardened repository listening", "addr", *listen, "data", c.data,
+	log.Info("Huawei Cloud Backup hardened repository listening", "addr", *listen, "data", c.data,
 		"lock_days", *lockDays, "fingerprint", tlsutil.CertFingerprint(cert), "version", version, "metrics", metricsToken != "")
 	if err := srv.ListenAndServeTLS("", ""); !errors.Is(err, http.ErrServerClosed) {
 		return err

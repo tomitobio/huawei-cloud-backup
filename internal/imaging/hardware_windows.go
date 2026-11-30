@@ -270,11 +270,11 @@ func run(ctx context.Context, name string, args ...string) (string, error) {
 }
 
 // RecoveryDriverDirs returns driver folders shipped with the recovery
-// environment (X:\BackupZit\drivers in the recovery ISO).
+// environment (X:\Huawei Cloud Backup\drivers in the recovery ISO).
 func RecoveryDriverDirs() []string {
 	var dirs []string
 	if sd := os.Getenv("SystemDrive"); sd != "" {
-		d := filepath.Join(sd+`\`, "BackupZit", "drivers")
+		d := filepath.Join(sd+`\`, "Huawei Cloud Backup", "drivers")
 		if fi, err := os.Stat(d); err == nil && fi.IsDir() { // #nosec G703 -- driver folder named by the administrator
 			dirs = append(dirs, d)
 		}

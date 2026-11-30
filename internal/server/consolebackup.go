@@ -220,8 +220,8 @@ func (s *Server) BackupConsole(ctx context.Context) error {
 	if err != nil {
 		detail = "failed: " + err.Error()
 		s.mailAdmins(ctx, func(l *language) (string, string) {
-			return "[BackupZit] " + l.T("Backup of the console failed"),
-				l.T("The daily backup of the BackupZit console failed:") + "\n\n" + err.Error() + "\n\n" + l.T("Check Settings → Console backup.") + "\n"
+			return "[Huawei Cloud Backup] " + l.T("Backup of the console failed"),
+				l.T("The daily backup of the Huawei Cloud Backup console failed:") + "\n\n" + err.Error() + "\n\n" + l.T("Check Settings → Console backup.") + "\n"
 		})
 	}
 	_, _ = s.store.AppendAudit(ctx, "", "console.backup", detail, "")
@@ -427,7 +427,7 @@ func importConsoleDB(ctx context.Context, dbURL, root string, meta consoleMeta, 
 	}
 	for _, m := range meta.Migrations {
 		if !known[m] {
-			return fmt.Errorf("the backup was made by a newer BackupZit (%s, database step %s); install that version or newer first", meta.Version, m)
+			return fmt.Errorf("the backup was made by a newer Huawei Cloud Backup (%s, database step %s); install that version or newer first", meta.Version, m)
 		}
 	}
 	pool, err := pgxpool.New(ctx, dbURL)

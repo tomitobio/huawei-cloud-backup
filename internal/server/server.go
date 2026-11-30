@@ -1,4 +1,4 @@
-// Package server implements the BackupZit management console: the web UI
+// Package server implements the Huawei Cloud Backup management console: the web UI
 // for administrators and the HTTPS API that agents poll.
 package server
 

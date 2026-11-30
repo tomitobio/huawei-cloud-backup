@@ -12,7 +12,7 @@
   <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
   <tr><td><code>azure://account/container/path</code> (egemen bulutlar, Azure Stack, Azurite için <code>?endpoint=URL</code>)</td><td><code>BACKUPZIT_AZURE_KEY</code> veya <code>BACKUPZIT_AZURE_SAS</code></td></tr>
   <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>, <code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
-  <tr><td><code>usb://LABEL/path</code> (joker karakterler: <code>usb://BZBACKUP*/BackupZit</code>)</td><td>— (bu birim etiketine sahip takılı disk kullanılır)</td></tr>
+  <tr><td><code>usb://LABEL/path</code> (joker karakterler: <code>usb://BZBACKUP*/Huawei Cloud Backup</code>)</td><td>— (bu birim etiketine sahip takılı disk kullanılır)</td></tr>
 </table>
 <p>Şifreli depolar <code>BACKUPZIT_PASSWORD</code> (veya <code>--password</code>) içinde kurtarma anahtarını gerektirir.</p>
 <p><b>Belirli bir andaki görünüm:</b> Object Lock'lu S3'te ve güçlendirilmiş bir depoda <code>--as-of 2026-10-01T14:30</code> (veya bir tarih), depoyu o anda olduğu gibi gösterir — salt okunur, yedekler silindikten veya üzerine yazıldıktan sonra kurtarmak için.</p>
@@ -65,7 +65,7 @@
 <h2>Hyper-V (Hyper-V ana bilgisayarındaki aracı, yönetici olarak)</h2>
 <table>
   <tr><th>Komut</th><th>Ne yapar</th></tr>
-  <tr><td><code>hyperv list</code></td><td>Ana bilgisayarın VM'lerini BackupZit numaralarıyla ve geri yüklenen diskler için klasörleri listeler.</td></tr>
+  <tr><td><code>hyperv list</code></td><td>Ana bilgisayarın VM'lerini Huawei Cloud Backup numaralarıyla ve geri yüklenen diskler için klasörleri listeler.</td></tr>
   <tr><td><code>hyperv backup [--vmid N,N]</code></td><td>VM'leri (varsayılan: tümü) Resilient Change Tracking kullanan kurtarma denetim noktalarından yedekler (üretim denetim noktaları yalnızca bunları desteklemeyen ana bilgisayarlarda kullanılır).</td></tr>
   <tr><td><code>hyperv restore --vmid N [--new] [--name X] [--folder DIR] [--overwrite] [--start] SNAPSHOT|latest</code></td><td>Bir VM'yi yerinde (varsayılan) veya <code>--new</code> ile yeni VM olarak geri yükler. <code>--overwrite</code> mevcut bir VM'nin disklerini değiştirir. Bkz. <a href="/docs/hyperv">Hyper-V</a>.</td></tr>
 </table>
@@ -113,7 +113,7 @@
   <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>Aracıyı Aracılar sayfasındaki kayıt koduyla bir konsola bağlar (<code>--force</code> mevcut kaydı değiştirir). Eski biçim <code>--server URL --token T --fingerprint F</code> hâlâ çalışır.</td></tr>
   <tr><td><code>set-server https://address:8443</code></td><td>Kayıtlı bir aracıyı konsolun yeni adresine yönlendirir (aynı sertifika); ardından aracı hizmetini yeniden başlatın. Bkz. <a href="/docs/agents#new-address">Aracılar</a>.</td></tr>
   <tr><td><code>status</code></td><td>Çalışan aracının ne yaptığını ve yedekleme işlerini gösterir (Windows tepsi simgesi de aynısını gösterir). Bir Mac'te normal bir kullanıcı için de <code>full disk access: granted</code> veya <code>denied</code> bilgisini gösterir.</td></tr>
-  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Aracı hizmetini yönetir (yükleyiciler bunu yapar). Bir Mac'te hizmet <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> LaunchDaemon'ıdır ve program, <code>PATH</code>'te olmayan <code>/Library/BackupZit/bin/backupzit-agent</code>'tır; bkz. <a href="/docs/macos">macOS aracıları</a>.</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Aracı hizmetini yönetir (yükleyiciler bunu yapar). Bir Mac'te hizmet <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> LaunchDaemon'ıdır ve program, <code>PATH</code>'te olmayan <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>'tır; bkz. <a href="/docs/macos">macOS aracıları</a>.</td></tr>
   <tr><td><code>recovery</code></td><td>Kurtarma modu, kurtarma ISO'ları tarafından otomatik başlatılır; herhangi bir canlı Linux sisteminde: <code>sudo backupzit-agent recovery --server URL --token CODE</code>.</td></tr>
   <tr><td><code>version</code></td><td>Sürümü yazdırır.</td></tr>
   <tr><td><code>forget</code></td><td>Kaydı kenara koyar (yeniden adlandırır, silmez); kaldırıcılar çalıştırır, böylece yeni bir kurulum yeniden kayıt kodu ister.</td></tr>
@@ -128,7 +128,7 @@ backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/p
 backupzit-agent check --repo s3://... --read-data
 
 backupzit-agent disks
-backupzit-agent image-ls --repo usb://BZBACKUP1/BackupZit/pc1_1a2b3c4d --partition 3 latest \Users
+backupzit-agent image-ls --repo usb://BZBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
 backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
 
 <h2>Güçlendirilmiş depo (<code>backupzit-repo</code>)</h2>

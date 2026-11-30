@@ -1,4 +1,4 @@
-// Package vmlock serializes BackupZit operations on one virtual machine on
+// Package vmlock serializes Huawei Cloud Backup operations on one virtual machine on
 // this host: two runs of the same VM (two jobs, or a job and a command line
 // backup) would otherwise remove each other's live snapshot when they clean
 // up what an interrupted backup left behind (M-13).
@@ -18,7 +18,7 @@ var (
 )
 
 // Lock waits until no other operation of this process (and, where the
-// system allows, of another BackupZit process) uses the VM named by key,
+// system allows, of another Huawei Cloud Backup process) uses the VM named by key,
 // e.g. "pve-101" or "vmware-<host>-<uuid>". The returned function releases
 // it; ctx ends the wait.
 func Lock(ctx context.Context, key string) (func(), error) {
@@ -59,7 +59,7 @@ func Lock(ctx context.Context, key string) (func(), error) {
 }
 
 // TryLock takes the VM's lock only when nothing uses it now; ok is false
-// when an operation of this or another BackupZit process holds it. The
+// when an operation of this or another Huawei Cloud Backup process holds it. The
 // agent's clean-up of leftovers uses it: it never waits for, and never
 // touches, a VM a run is working on.
 func TryLock(key string) (unlock func(), ok bool) {

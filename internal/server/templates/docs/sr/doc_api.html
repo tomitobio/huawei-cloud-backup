@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>REST API</h1>
-<p class="lead">Povežite BackupZit sa RMM platformama, nadzorom (PRTG, Zabbix, Nagios, Uptime Kuma …) i sopstvenim skriptama.</p>
+<p class="lead">Povežite Huawei Cloud Backup sa RMM platformama, nadzorom (PRTG, Zabbix, Nagios, Uptime Kuma …) i sopstvenim skriptama.</p>
 
 <h2>Tokeni</h2>
 <p>Napravite token u <a href="/account#tokens">Moj nalog → API tokeni</a>. Dajte mu najnižu ulogu koja je dovoljna — <b>Posmatrač</b> za nadzor, <b>Operater vraćanja</b> da bi mogao i da pokreće bekape i testove vraćanja. Token se prikazuje jednom; šaljite ga u svakom zahtevu:</p>
@@ -40,7 +40,7 @@ curl -sk -X POST -H "Authorization: Bearer $BZ_TOKEN" https://backup.example.loc
 <h3>PowerShell</h3>
 <pre>$h = @{ Authorization = "Bearer $env:BZ_TOKEN" }
 $s = Invoke-RestMethod -Uri https://backup.example.local:8443/api/v1/status -Headers $h -SkipCertificateCheck
-if (-not $s.ok) { Write-Warning "BackupZit needs attention: $($s.failed_24h) failed backups" }</pre>
+if (-not $s.ok) { Write-Warning "Huawei Cloud Backup needs attention: $($s.failed_24h) failed backups" }</pre>
 <p>Koristite <code>-k</code> / <code>-SkipCertificateCheck</code> samo sa samopotpisanim sertifikatom konzole u pouzdanoj mreži, ili instalirajte sertifikat konzole na host za nadzor.</p>
 <h3>Provera za nadzor</h3>
 <p>Proveravajte <code>/api/v1/status</code> na svakih nekoliko minuta i uzbunite kada je <code>ok</code> false. Za proveru po poslu koristite <code>/api/v1/jobs</code> i uzbunite kada je <code>last_status</code> <code>failed</code> ili je <code>last_finished</code> stariji nego što se očekuje.</p>

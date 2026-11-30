@@ -370,7 +370,7 @@ func csvSafe(s string) string {
 // Text renders the report for email.
 func (rep *Report) Text(l *language, consoleURL string) string {
 	var b strings.Builder
-	b.WriteString(l.T("BackupZit report: %s (%s)", rep.periodText(), rep.ScopeIn(l)) + "\n\n")
+	b.WriteString(l.T("Huawei Cloud Backup report: %s (%s)", rep.periodText(), rep.ScopeIn(l)) + "\n\n")
 	b.WriteString(l.T("Backups: %d (successful %d, with warnings %d, failed %d)", rep.Backups, rep.Success, rep.Warning, rep.Failed) + "\n")
 	b.WriteString(l.T("Success rate: %.1f %%", rep.SuccessRate) + "\n")
 	b.WriteString(l.T("Data read: %s", humanBytes(rep.BytesRead)) + "\n")
@@ -417,7 +417,7 @@ func trunc(s string, n int) string {
 }
 
 func (rep *Report) Subject(l *language) string {
-	return "[BackupZit] " + l.T("Report %s (%s): %s", rep.periodText(), rep.ScopeIn(l), reportState(l, rep.Failed > 0, rep.Warning > 0))
+	return "[Huawei Cloud Backup] " + l.T("Report %s (%s): %s", rep.periodText(), rep.ScopeIn(l), reportState(l, rep.Failed > 0, rep.Warning > 0))
 }
 
 func (rep *Report) FileName() string {

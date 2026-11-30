@@ -32,7 +32,7 @@
   <li>Kada se pokretanje završi, izvadite stik i restartujte.</li>
 </ol>
 <h2>Vraćanje na drugi hardver</h2>
-<p>Windows se pokreće samo uz drajver za kontroler diska sa kog se podiže, a Windows Setup isključuje drajvere koji mu nisu bili potrebni. Zato se slika PC-ja sa Intel kontrolerom zaustavlja sa <i>INACCESSIBLE_BOOT_DEVICE</i> na AMD ploči, na NVMe disku, u Hyper-V-u ili u Proxmox VM-u. Označite <b>Vrati na drugi hardver</b> u obrascu za vraćanje i BackupZit priprema vraćeni Windows posle upisa slike:</p>
+<p>Windows se pokreće samo uz drajver za kontroler diska sa kog se podiže, a Windows Setup isključuje drajvere koji mu nisu bili potrebni. Zato se slika PC-ja sa Intel kontrolerom zaustavlja sa <i>INACCESSIBLE_BOOT_DEVICE</i> na AMD ploči, na NVMe disku, u Hyper-V-u ili u Proxmox VM-u. Označite <b>Vrati na drugi hardver</b> u obrascu za vraćanje i Huawei Cloud Backup priprema vraćeni Windows posle upisa slike:</p>
 <ol>
   <li>Drajveri za uobičajene kontrolere diskova koji su deo Windowsa ponovo se pokreću pri podizanju: AHCI/SATA, NVMe, Intel RST, LSI/Broadcom/Dell PERC SAS i RAID, HPE Smart Array, Hyper-V i VMware.</li>
   <li>Dodatni drajveri se dodaju DISM-om: drajveri na ISO-u za oporavak (sadrži VirtIO drajvere za Proxmox/KVM) i folderi koje unesete pod <b>Dodatni drajveri</b> — npr. drajveri za diskove i mrežu nove matične ploče, raspakovani na USB stik (<code>E:\Drivers</code>; pretražuju se i podfolderi).</li>

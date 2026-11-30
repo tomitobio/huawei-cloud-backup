@@ -19,9 +19,9 @@ func pauseIfStandalone() {
 	if n != 1 {
 		return
 	}
-	fmt.Fprintln(os.Stderr, "\nThis is the BackupZit command line agent, not an installer.")
+	fmt.Fprintln(os.Stderr, "\nThis is the Huawei Cloud Backup command line agent, not an installer.")
 	fmt.Fprintln(os.Stderr, "To protect this computer, download and run the MSI installer from the")
-	fmt.Fprintln(os.Stderr, "Agents page of your BackupZit console.")
+	fmt.Fprintln(os.Stderr, "Agents page of your Huawei Cloud Backup console.")
 	fmt.Fprint(os.Stderr, "\nPress Enter to close this window.")
 	_, _ = fmt.Scanln()
 }

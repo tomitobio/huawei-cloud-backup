@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>REST API</h1>
-<p class="lead">BackupZit を RMM プラットフォーム、監視ツール（PRTG、Zabbix、Nagios、Uptime Kuma など）、独自のスクリプトと連携できます。</p>
+<p class="lead">Huawei Cloud Backup を RMM プラットフォーム、監視ツール（PRTG、Zabbix、Nagios、Uptime Kuma など）、独自のスクリプトと連携できます。</p>
 
 <h2>トークン</h2>
 <p><a href="/account#tokens">マイ アカウント → API トークン</a> でトークンを作成します。必要最小限のロールを付与してください — 監視には <b>閲覧者</b>、バックアップや復元テストも開始するなら <b>復元オペレーター</b>。トークンは一度だけ表示されます。すべてのリクエストで送信してください:</p>
@@ -40,7 +40,7 @@ curl -sk -X POST -H "Authorization: Bearer $BZ_TOKEN" https://backup.example.loc
 <h3>PowerShell</h3>
 <pre>$h = @{ Authorization = "Bearer $env:BZ_TOKEN" }
 $s = Invoke-RestMethod -Uri https://backup.example.local:8443/api/v1/status -Headers $h -SkipCertificateCheck
-if (-not $s.ok) { Write-Warning "BackupZit needs attention: $($s.failed_24h) failed backups" }</pre>
+if (-not $s.ok) { Write-Warning "Huawei Cloud Backup needs attention: $($s.failed_24h) failed backups" }</pre>
 <p><code>-k</code> / <code>-SkipCertificateCheck</code> は、信頼できるネットワークでコンソールの自己署名証明書を使う場合にのみ使用するか、監視ホストにコンソールの証明書をインストールしてください。</p>
 <h3>監視チェック</h3>
 <p>数分ごとに <code>/api/v1/status</code> をポーリングし、<code>ok</code> が false のときにアラートを出します。ジョブ単位のチェックには <code>/api/v1/jobs</code> を使い、<code>last_status</code> が <code>failed</code> のとき、または <code>last_finished</code> が想定より古いときにアラートを出します。</p>

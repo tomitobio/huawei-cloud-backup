@@ -1,5 +1,5 @@
 // Package hyperv backs up and restores Hyper-V virtual machines from the
-// BackupZit agent on the Hyper-V host, without agents in the guests: a
+// Huawei Cloud Backup agent on the Hyper-V host, without agents in the guests: a
 // production checkpoint (VSS inside Windows guests, file system freeze in
 // Linux guests with the Hyper-V daemons) makes the disks consistent, the
 // disks are read through the Virtual Disk API, and restores create the VM
@@ -42,7 +42,7 @@ func Available() bool {
 	return true
 }
 
-// VMIDFor derives the stable number BackupZit uses to select a Hyper-V VM
+// VMIDFor derives the stable number Huawei Cloud Backup uses to select a Hyper-V VM
 // (Hyper-V itself identifies VMs by GUID).
 func VMIDFor(guid string) int {
 	h := fnv.New32a()

@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Virtuele machines in VMware ESXi</h1>
-<p class="lead">BackupZit maakt back-ups van de virtuele machines van VMware ESXi-hosts zonder iets op ESXi of in de VM's te installeren. Een BackupZit-agent op een willekeurige machine in het netwerk werkt als <b>proxy</b> van de host. Hij maakt snapshots, leest alleen de gewijzigde blokken van de virtuele schijven en schrijft ze naar uw opslag.</p>
+<p class="lead">Huawei Cloud Backup maakt back-ups van de virtuele machines van VMware ESXi-hosts zonder iets op ESXi of in de VM's te installeren. Een Huawei Cloud Backup-agent op een willekeurige machine in het netwerk werkt als <b>proxy</b> van de host. Hij maakt snapshots, leest alleen de gewijzigde blokken van de virtuele schijven en schrijft ze naar uw opslag.</p>
 
 <h2>Vereisten</h2>
 <ul>
@@ -8,14 +8,14 @@
   <li><b>Een gebruiker met beheerdersrechten op de host</b>, meestal <code>root</code>.</li>
   <li><b>SSH ingeschakeld op hosts met de gratis licentie:</b> Host → Actions → Services → Enable Secure Shell. De gratis ESXi-licentie maakt de API alleen-lezen, dus snapshots en herstelbewerkingen lopen via SSH. Gelicentieerde hosts worden via de vSphere-API gewijzigd en hebben geen SSH nodig.</li>
   <li><b>Een proxy-agent:</b> een willekeurige Windows- of Linux-agent die de host bereikt op poort 443 (en 22 als SSH wordt gebruikt). De back-upgegevens lopen erdoorheen, zet hem dus op een snel netwerk dicht bij de host en de opslag.</li>
-  <li><b>Vrije ruimte op de datastore van de VM</b> terwijl een draaiende VM wordt geback-upt. BackupZit kopieert de schijf daar even (zie hieronder). De kopie is thin, dus hij heeft zoveel ruimte nodig als de schijf werkelijk gebruikt. Met <a href="#hot-add">hot-add</a> wordt geen kopie gemaakt.</li>
+  <li><b>Vrije ruimte op de datastore van de VM</b> terwijl een draaiende VM wordt geback-upt. Huawei Cloud Backup kopieert de schijf daar even (zie hieronder). De kopie is thin, dus hij heeft zoveel ruimte nodig als de schijf werkelijk gebruikt. Met <a href="#hot-add">hot-add</a> wordt geen kopie gemaakt.</li>
 </ul>
 
 <h2>Een host toevoegen</h2>
 <ol>
   <li>Open <a href="/agents#vmware">Agents → VMware ESXi-hosts</a> → <i>Een ESXi-host of vCenter Server toevoegen</i>.</li>
   <li>Voer het adres, de gebruiker, het wachtwoord en de proxy-agent in.</li>
-  <li>De console maakt één keer verbinding om ze te controleren. Hij leest de VM-lijst en de licentie, en <b>pint het HTTPS-certificaat en de SSH-hostsleutel van de host</b>. Als de host later wordt vervangen door een andere machine met hetzelfde adres, weigert BackupZit verbinding te maken in plaats van die het wachtwoord te sturen. Wijzigt het certificaat om een bekende reden — de host is opnieuw geïnstalleerd, heeft een nieuw certificaat gekregen of is aan vCenter toegevoegd (dat de certificaten van zijn hosts vervangt) —, dan toont de host op de pagina Agents de nieuwe vingerafdruk met een knop <b>Nieuw certificaat accepteren</b>. Vergelijk de vingerafdruk met de host voordat u hem accepteert.</li>
+  <li>De console maakt één keer verbinding om ze te controleren. Hij leest de VM-lijst en de licentie, en <b>pint het HTTPS-certificaat en de SSH-hostsleutel van de host</b>. Als de host later wordt vervangen door een andere machine met hetzelfde adres, weigert Huawei Cloud Backup verbinding te maken in plaats van die het wachtwoord te sturen. Wijzigt het certificaat om een bekende reden — de host is opnieuw geïnstalleerd, heeft een nieuw certificaat gekregen of is aan vCenter toegevoegd (dat de certificaten van zijn hosts vervangt) —, dan toont de host op de pagina Agents de nieuwe vingerafdruk met een knop <b>Nieuw certificaat accepteren</b>. Vergelijk de vingerafdruk met de host voordat u hem accepteert.</li>
 </ol>
 <p>Het wachtwoord wordt versleuteld opgeslagen, zoals alle andere geheimen. De console maakt zelf verbinding met de host (HTTPS 443, en SSH 22 bij de gratis licentie) bij het toevoegen, bij <i>Vernieuwen</i> en elke 10 minuten om de VM-lijst te vernieuwen, tenzij de host <a href="#via-proxy">via de proxyagent</a> wordt bereikt. <i>Verwijderen</i> verwijdert de host samen met zijn back-uptaken; de back-ups blijven op de opslag. De tabel toont de modus van elke host:</p>
 <ul>
@@ -28,25 +28,25 @@
 <p>Met <b>Automatisch</b> kiest de console zelf, dus een host die later een licentie krijgt, schakelt zonder verdere instellingen over op de API. <b>Hoe de host wordt gewijzigd</b> in de rij van de host (en bij het toevoegen) kan <b>Altijd SSH</b> of <b>Altijd de vSphere-API</b> afdwingen; de wijziging wordt meteen gecontroleerd. Eerdere back-ups en hun herstelpunten hangen niet af van de methode.</p>
 
 <h2 id="vcenter">vCenter Server</h2>
-<p>Voeg een vCenter Server toe zoals een host: het adres, <code>administrator@vsphere.local</code> (of een gebruiker met de rol Administrator) en een proxy-agent. BackupZit ziet dan de VM's van alle ESXi-hosts en clusters van het datacenter via deze ene verbinding; er wordt niets via SSH gewijzigd en geen hostwachtwoord is nodig.</p>
+<p>Voeg een vCenter Server toe zoals een host: het adres, <code>administrator@vsphere.local</code> (of een gebruiker met de rol Administrator) en een proxy-agent. Huawei Cloud Backup ziet dan de VM's van alle ESXi-hosts en clusters van het datacenter via deze ene verbinding; er wordt niets via SSH gewijzigd en geen hostwachtwoord is nodig.</p>
 <ul>
   <li>Een VM die met vMotion naar een andere host is verplaatst, wordt verder geback-upt: VM's worden herkend aan hun instance-UUID, niet aan hun host.</li>
   <li>Bij herstel kunt u de <b>ESXi-host</b> kiezen waarop de VM draait (standaard: de host van de oorspronkelijke VM) en de datastore.</li>
   <li>Direct herstel start de VM op de gekozen host; <b>Voltooien</b> verplaatst hem met <b>Storage vMotion terwijl hij blijft draaien</b> naar een datastore, zonder onderbreking.</li>
   <li>Een vCenter met meerdere datacenters kan nog niet worden toegevoegd; voeg de hosts van de andere datacenters rechtstreeks toe.</li>
 </ul>
-<p>Voeg dezelfde ESXi-host niet zowel rechtstreeks als via vCenter toe: elke verbinding heeft een eigen repository, dus zijn VM's zouden twee keer worden geback-upt. Wordt een host waarvan BackupZit rechtstreeks back-ups maakt later aan vCenter toegevoegd, accepteer dan zijn nieuwe certificaat op de pagina Agents; zijn taken blijven werken — vCenter geeft VM's die op de zelfstandige host zijn gemaakt een nieuwe ID, en BackupZit zet de taken bij de volgende vernieuwing daarop over.</p>
+<p>Voeg dezelfde ESXi-host niet zowel rechtstreeks als via vCenter toe: elke verbinding heeft een eigen repository, dus zijn VM's zouden twee keer worden geback-upt. Wordt een host waarvan Huawei Cloud Backup rechtstreeks back-ups maakt later aan vCenter toegevoegd, accepteer dan zijn nieuwe certificaat op de pagina Agents; zijn taken blijven werken — vCenter geeft VM's die op de zelfstandige host zijn gemaakt een nieuwe ID, en Huawei Cloud Backup zet de taken bij de volgende vernieuwing daarop over.</p>
 
 <h2>Back-uptaken</h2>
 <p>Kies in <a href="/jobs">Back-uptaken</a> de ESXi-host (vermeld onder <i>VMware ESXi-hosts</i> in de agentlijst) en <b>Virtuele machines</b>. Maak een back-up van alle VM's van de host (later gemaakte VM's worden automatisch opgenomen) of vink er enkele aan. De taak draait op de proxy-agent van de host. Als u de proxy wijzigt, volgen de bestaande taken.</p>
-<p id="vmware-except">Om losse VM's weg te laten, bijv. de VM van de BackupZit-console, kiest u <b>Alle VM's (en containers) op de host behalve de aangevinkte</b> en vinkt u ze aan.</p>
+<p id="vmware-except">Om losse VM's weg te laten, bijv. de VM van de Huawei Cloud Backup-console, kiest u <b>Alle VM's (en containers) op de host behalve de aangevinkte</b> en vinkt u ze aan.</p>
 
 <h3>Hoe een VM wordt geback-upt</h3>
 <ol>
   <li><b>Changed block tracking (CBT)</b> wordt voor de VM ingeschakeld als het uit staat.
     <ul>
       <li>Op gelicentieerde hosts gebeurt dat automatisch.</li>
-      <li>Op gratis hosts kan CBT alleen worden ingeschakeld terwijl de VM uit staat. BackupZit doet het bij de eerste back-up die de VM uitgeschakeld aantreft. Tot dan leest elke back-up de volledige schijven en toont de run een waarschuwing.</li>
+      <li>Op gratis hosts kan CBT alleen worden ingeschakeld terwijl de VM uit staat. Huawei Cloud Backup doet het bij de eerste back-up die de VM uitgeschakeld aantreft. Tot dan leest elke back-up de volledige schijven en toont de run een waarschuwing.</li>
     </ul>
   </li>
   <li>Er wordt een snapshot <code>backupzit_…</code> gemaakt. Als <b>VMware Tools</b> in de gast draaien, wordt de snapshot <b>gequiesced</b>: toepassingen en bestandssystemen worden eerst geleegd, wat de back-up applicatieconsistent maakt. Zonder VMware Tools is hij crash-consistent. Installeer <code>open-vm-tools</code> in Linux-VM's en VMware Tools in Windows-VM's. Vink voor een gast waarbij quiescing mislukt of niet goed werkt <i>Crash-consistente snapshots (zonder quiescing door VMware Tools)</i> aan in de taak: zijn back-ups zijn dan crash-consistent, zoals na een stroomuitval (agent 0.58). Op sommige hosts (ESXi 6.7) is de schijf van een gequiescede snapshot een kleine delta die het quiescen zelf heeft geschreven; de agent leest die met de snapshot (agent 0.58; oudere agents weigerden hem als snapshot-deltaschijf).</li>
@@ -78,7 +78,7 @@
   <li><b>Eén start:</b> de taak toont de delen van een start als geheel: bezig zolang een deel loopt, mislukt als een deel mislukte. RPO-meldingen en het dashboard tellen een back-up pas als alle delen geslaagd zijn; een gekoppelde taak of een kopie "na elke back-up" start één keer, na het laatste deel.</li>
   <li><b>Geen overlap:</b> back-ups en herstelacties van de verbinding op verschillende proxyagents lopen niet tegelijk (alleen de delen van één start), dus een VM die tussen hosts is verplaatst, wordt nooit door twee proxyagents tegelijk behandeld.</li>
   <li><b>Bewaring per proxyagent:</b> elk deel bewaart het ingestelde aantal back-ups van zijn VM's, en kopieertaken kopiëren en bewaren ze ook per deel. Back-ups van voordat de taak werd verdeeld en die van een verwijderde proxyagent blijven zoals ze zijn: ze blijven herstelpunten van hun VM's. Een VM die naar een andere host is verplaatst (vMotion) gaat vanaf de volgende vernieuwing van de VM-lijst naar de proxyagent van die host.</li>
-  <li>BackupZit vindt de host van een proxyagent via de BIOS-UUID die zijn agent meldt; de pagina Agents toont hem naast elke agent. <i>ESXi-host niet gevonden</i>: de agent is geen VM van dit vCenter, of de VM-lijst is ouder dan de agent (klik op <i>Vernieuwen</i>).</li>
+  <li>Huawei Cloud Backup vindt de host van een proxyagent via de BIOS-UUID die zijn agent meldt; de pagina Agents toont hem naast elke agent. <i>ESXi-host niet gevonden</i>: de agent is geen VM van dit vCenter, of de VM-lijst is ouder dan de agent (klik op <i>Vernieuwen</i>).</li>
 </ul>
 <p><b>Annuleren</b> van een VMware-back-up (Activiteit → Annuleren) stopt ook een lopende schijfkopie op de datastore en verwijdert de onvolledige kopie; de snapshot wordt verwijderd zoals na elke back-up. Een snapshot die nog wordt gemaakt op het moment dat de back-up wordt geannuleerd, wordt afgewacht (tot vijf minuten) en eveneens verwijderd.</p>
 <p id="leftovers"><b>Achtergebleven snapshots.</b> De proxyagent legt elke snapshot en tijdelijke schijfkopie vast voordat hij die maakt, en wist de vastlegging pas als hij ziet dat het object weg is: na het verwijderen vraagt hij de snapshots van de VM opnieuw op, probeert het tot drie keer in ongeveer tien minuten, meldt zich opnieuw aan wanneer de vSphere-sessie is beëindigd (ook vóór elke VM, zodat één verloren sessie de VM's daarna niet laat mislukken) en consolideert de schijven wanneer vSphere meldt dat dat nodig is; een VM zonder snapshots waarvan de schijven na een eerdere verwijdering nog consolidatie nodig hebben, wordt vóór de volgende back-up geconsolideerd. Stopt de agent halverwege (crash, stroomuitval) of blijft het verwijderen mislukken, dan blijft de vastlegging staan:</p>
@@ -92,7 +92,7 @@
 <p>Gebruik de <a href="/restore">herstelwizard</a> (<i>Volledige virtuele machine</i>) of de pagina van de back-up in Activiteit. Kies:</p>
 <ul>
   <li><b>Als nieuwe VM naast het origineel:</b> een kopie met een nieuwe naam, UUID en MAC-adressen. De standaardnaam is die van het origineel plus <code>-restored-</code> en de datum. Netwerkinstellingen in de gast die aan de oude MAC-adressen gebonden zijn, zoals netplan <code>match: macaddress</code> in cloud-images, gelden niet voor de kopie.</li>
-  <li><b>In plaats van de originele VM:</b> met <i>uitschakelen en de schijven vervangen</i> zal BackupZit:
+  <li><b>In plaats van de originele VM:</b> met <i>uitschakelen en de schijven vervangen</i> zal Huawei Cloud Backup:
     <ul>
       <li>de VM uitschakelen en de snapshots verwijderen;</li>
       <li>de huidige schijven hernoemen naar <code>….replaced-DATE.vmdk</code> (verwijder ze zodra de herstelde VM werkt);</li>

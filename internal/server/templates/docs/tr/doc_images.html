@@ -32,7 +32,7 @@
   <li>Çalıştırma bitince belleği çıkarıp yeniden başlatın.</li>
 </ol>
 <h2>Farklı donanıma geri yükleme</h2>
-<p>Windows yalnızca önyüklendiği disk denetleyicisinin sürücüsüyle başlar ve Windows Kurulumu ihtiyaç duymadığı sürücüleri devre dışı bırakır. Bu yüzden Intel denetleyicili bir PC'nin görüntüsü AMD kartta, NVMe sürücüde, Hyper-V'de veya bir Proxmox VM'de <i>INACCESSIBLE_BOOT_DEVICE</i> ile durur. Geri yükleme formunda <b>Farklı donanıma geri yükle</b>'yi işaretleyin; BackupZit görüntüyü yazdıktan sonra geri yüklenen Windows'u hazırlar:</p>
+<p>Windows yalnızca önyüklendiği disk denetleyicisinin sürücüsüyle başlar ve Windows Kurulumu ihtiyaç duymadığı sürücüleri devre dışı bırakır. Bu yüzden Intel denetleyicili bir PC'nin görüntüsü AMD kartta, NVMe sürücüde, Hyper-V'de veya bir Proxmox VM'de <i>INACCESSIBLE_BOOT_DEVICE</i> ile durur. Geri yükleme formunda <b>Farklı donanıma geri yükle</b>'yi işaretleyin; Huawei Cloud Backup görüntüyü yazdıktan sonra geri yüklenen Windows'u hazırlar:</p>
 <ol>
   <li>Windows'un parçası olan yaygın disk denetleyicisi sürücüleri önyüklemede yeniden başlar: AHCI/SATA, NVMe, Intel RST, LSI/Broadcom/Dell PERC SAS ve RAID, HPE Smart Array, Hyper-V ve VMware.</li>
   <li>Ek sürücüler DISM ile eklenir: kurtarma ISO'sundaki sürücüler (Proxmox/KVM için VirtIO sürücülerini içerir) ve <b>Ek sürücüler</b> altında girdiğiniz klasörler — ör. yeni ana kartın depolama ve ağ sürücüleri, bir USB belleğe çıkarılmış olarak (<code>E:\Drivers</code>; alt klasörler de aranır).</li>

@@ -96,7 +96,7 @@ backupzit-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --tar
 <p><code>latest</code> je najnoviji bekap bilo kog posla tog računara; da biste vratili određeni posao, koristite ID snimka iz <code>snapshots</code>. Vidi <a href="/docs/cli">Komandna linija</a>.</p>
 
 <h2>Automatski testovi vraćanja</h2>
-<p>BackupZit redovno dokazuje vaše bekape bez ikakvog vašeg rada: jednom nedeljno (podešava se u <a href="/settings/tests">Podešavanja → Testovi vraćanja</a>) agent svakog posla vraća <b>nasumični uzorak fajlova</b> iz najnovijeg bekapa u privremeni folder, proverava svaki bajt u odnosu na sačuvane kontrolne zbirove i ponovo ga briše. Za slike diskova čitaju se i proveravaju nasumični blokovi. Tako se proverava ceo lanac — pristup skladištu, pristupni podaci, ključ za šifrovanje i ispravnost podataka.</p>
+<p>Huawei Cloud Backup redovno dokazuje vaše bekape bez ikakvog vašeg rada: jednom nedeljno (podešava se u <a href="/settings/tests">Podešavanja → Testovi vraćanja</a>) agent svakog posla vraća <b>nasumični uzorak fajlova</b> iz najnovijeg bekapa u privremeni folder, proverava svaki bajt u odnosu na sačuvane kontrolne zbirove i ponovo ga briše. Za slike diskova čitaju se i proveravaju nasumični blokovi. Tako se proverava ceo lanac — pristup skladištu, pristupni podaci, ključ za šifrovanje i ispravnost podataka.</p>
 <ul>
   <li>Rezultati se prikazuju u Aktivnosti i istoriji posla kao pokretanja <i>Test vraćanja</i>, i po poslu u <a href="/reports">Izveštajima</a> (kolona <i>Test vraćanja</i>).</li>
   <li>Neuspeo test je neuspeh kao i svaki drugi i šalje email upozorenje.</li>

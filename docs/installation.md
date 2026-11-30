@@ -2,7 +2,7 @@
 
 > This project is at the foundation stage. The storage layer (OBS) is usable
 > from the agent CLI today; console packaging, systemd units and appliance
-> images are inherited from BackupZit and are being rebranded (planned).
+> images are inherited from the upstream project and are being rebranded (planned).
 
 ## Prerequisites
 
@@ -42,7 +42,7 @@ export REPO="obs://obs.la-south-2.myhuaweicloud.com/demos-tobio/obs_bckp"
 ```
 
 Production deployment on ECS, packages (deb/rpm), systemd units and the
-appliance image are inherited from BackupZit and will be adapted/rebranded in a
+appliance image are inherited from the upstream project and will be adapted/rebranded in a
 later phase.
 
 ## Deploy and validate on Huawei Cloud ECS

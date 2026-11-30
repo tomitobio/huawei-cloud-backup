@@ -31,7 +31,7 @@
   <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/SHA256SUMS">SHA256SUMS</a></td><td>controlesommen van de images en de ISO</td></tr>
 </table>
 <p>De pakketten (<code>backupzit-server_X_amd64.deb</code>, <code>backupzit-server-X.x86_64.rpm</code>, agents) staan op de versiepagina. De images zijn elk ongeveer 1,5 GB. Controleer een download met <code>sha256sum -c SHA256SUMS --ignore-missing</code> (Linux) of <code>Get-FileHash file -Algorithm SHA256</code> (Windows).</p>
-<p>Om te controleren dat de controlesommen zelf van BackupZit komen, verifieert u eerst de handtekening <code>SHA256SUMS.sig</code> met de releasesleutel (OpenSSL 3); <code>release-files.sha256</code> en <code>release-files.sha256.sig</code> doen hetzelfde voor <code>install.sh</code>, <code>build-winpe.ps1</code> en de herstel-ISO.</p>
+<p>Om te controleren dat de controlesommen zelf van Huawei Cloud Backup komen, verifieert u eerst de handtekening <code>SHA256SUMS.sig</code> met de releasesleutel (OpenSSL 3); <code>release-files.sha256</code> en <code>release-files.sha256.sig</code> doen hetzelfde voor <code>install.sh</code>, <code>build-winpe.ps1</code> en de herstel-ISO.</p>
 <pre>printf -- '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA+ad/LUTVtGXwVv4qyca7QgmSErAbXTFmje1iWyFlmGo=\n-----END PUBLIC KEY-----\n' &gt; backupzit-release.pem
 base64 -d SHA256SUMS.sig &gt; SHA256SUMS.sig.bin
 openssl pkeyutl -verify -pubin -inkey backupzit-release.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
@@ -60,7 +60,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <li><b>admin</b> in de webconsole (<code>https://&lt;address&gt;:8443</code>) voor het dagelijkse werk. Het initiële wachtwoord wordt na de eerste start op het scherm van de server getoond; wijzig het onder <b>Mijn account</b>.</li>
   <li><b>bzadmin</b> op de server zelf (het scherm in de hypervisorconsole, of SSH), initieel wachtwoord op het scherm van de server (sinds 0.56 willekeurig per appliance; daarvoor <code>backupzit</code>). U moet het bij de eerste aanmelding wijzigen; de gebruiker kan <code>sudo</code> gebruiken. Root kan zich niet aanmelden.</li>
 </ul>
-<p>Updates van BackupZit en van het besturingssysteem worden vanuit de console beheerd (zie hieronder). VMware Tools en de QEMU-gastagent zijn inbegrepen, zodat hypervisors het adres van de appliance tonen.</p>
+<p>Updates van Huawei Cloud Backup en van het besturingssysteem worden vanuit de console beheerd (zie hieronder). VMware Tools en de QEMU-gastagent zijn inbegrepen, zodat hypervisors het adres van de appliance tonen.</p>
 <h3 id="setup-menu">Setupmenu op het scherm van de server</h3>
 <p>Wanneer bzadmin zich op het eigen scherm van de server aanmeldt (niet via SSH), opent een menu:</p>
 <table>
@@ -81,7 +81,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
 <h2>3. Installatiescript</h2>
 <p>Op een bestaande server met <b>Debian 12+, Ubuntu 22.04+, AlmaLinux of Rocky Linux 9+</b> (x86-64), als root:</p>
 <pre>curl -fsSL https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh | sudo sh</pre>
-<p>Het script installeert PostgreSQL, downloadt de nieuwste versie, <b>controleert de handtekening</b> met de BackupZit-releasesleutel en de controlesom van het pakket, installeert de console, maakt de database met een willekeurig wachtwoord, schrijft <code>/etc/backupzit/server.env</code>, schakelt automatische beveiligingsupdates in, opent poort 8443 in firewalld of ufw als die actief zijn, start de console en toont het adres en het initiële admin-wachtwoord. Opties (na <code>sh -s --</code>):</p>
+<p>Het script installeert PostgreSQL, downloadt de nieuwste versie, <b>controleert de handtekening</b> met de Huawei Cloud Backup-releasesleutel en de controlesom van het pakket, installeert de console, maakt de database met een willekeurig wachtwoord, schrijft <code>/etc/backupzit/server.env</code>, schakelt automatische beveiligingsupdates in, opent poort 8443 in firewalld of ufw als die actief zijn, start de console en toont het adres en het initiële admin-wachtwoord. Opties (na <code>sh -s --</code>):</p>
 <table>
   <tr><th>Optie</th><th>Effect</th></tr>
   <tr><td><code>--version 0.32.0</code></td><td>deze versie installeren in plaats van de nieuwste</td></tr>
@@ -89,7 +89,7 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <tr><td><code>--hosts backup.example.local,10.0.0.10</code></td><td>namen en adressen voor het certificaat van de console (standaard: adres en naam van de server)</td></tr>
   <tr><td><code>--no-auto-updates</code></td><td>automatische beveiligingsupdates laten zoals ze zijn</td></tr>
 </table>
-<p>Voorbeeld: <code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>. Het script opnieuw uitvoeren op een geïnstalleerde console werkt BackupZit bij en behoudt configuratie en gegevens. Om het script te lezen voordat u het uitvoert, downloadt u het eerst: <code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>.</p>
+<p>Voorbeeld: <code>curl -fsSL …/install.sh | sudo sh -s -- --hosts backup.example.local</code>. Het script opnieuw uitvoeren op een geïnstalleerde console werkt Huawei Cloud Backup bij en behoudt configuratie en gegevens. Om het script te lezen voordat u het uitvoert, downloadt u het eerst: <code>curl -fsSLO …/install.sh; less install.sh; sudo sh install.sh</code>.</p>
 
 <h2>4. Pakketten met de hand</h2>
 <h3>Debian / Ubuntu</h3>
@@ -132,7 +132,7 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
   <li><b>Een certificaat uploaden</b> van uw bedrijfs-CA of een publieke CA, ook een wildcardcertificaat zoals <code>*.example.com</code>. Plak het certificaat (met de tussencertificaten) en de privésleutel als PEM, of kies de bestanden. De console controleert dat de sleutel bij het certificaat hoort, dat het nu geldig is en dat het de DNS-naam dekt. Zonder interne DNS voert u in plaats daarvan het IP-adres van de console in en gebruikt u een certificaat dat voor dat IP-adres is uitgegeven (alternatieve naam <code>IP:192.168.1.20</code>); geef de console dan een vast adres. U krijgt 21 dagen voor het verlopen een e-mail.</li>
   <li><b>Let's Encrypt</b>: gratis certificaten, automatisch vernieuwd 30 dagen voordat ze verlopen. Let's Encrypt moet controleren dat u de naam beheert, op een van twee manieren:
     <ul>
-      <li><b>DNS-controle via Cloudflare</b>, aanbevolen voor consoles die niet vanaf internet bereikbaar zijn. BackupZit maakt met een Cloudflare-API-token een tijdelijk TXT-record. Ga in Cloudflare naar My Profile → API Tokens → Create Token, gebruik de sjabloon <i>Edit zone DNS</i> en beperk het tot uw zone.</li>
+      <li><b>DNS-controle via Cloudflare</b>, aanbevolen voor consoles die niet vanaf internet bereikbaar zijn. Huawei Cloud Backup maakt met een Cloudflare-API-token een tijdelijk TXT-record. Ga in Cloudflare naar My Profile → API Tokens → Create Token, gebruik de sjabloon <i>Edit zone DNS</i> en beperk het tot uw zone.</li>
       <li><b>HTTP-controle</b>: poort 80 van de console moet onder de DNS-naam vanaf internet bereikbaar zijn. Dat wilt u zelden voor een back-upserver.</li>
     </ul>
     Probeer de instelling eerst met <i>Het testsysteem van Let's Encrypt gebruiken</i>. Browsers vertrouwen de certificaten daarvan niet, maar het heeft geen snelheidslimieten.</li>
@@ -160,12 +160,12 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
 </table>
 <p>De console maakt ook zelf verbinding met de opslag, zodat u bestanden in schijfimages en VM-back-ups kunt doorbladeren (en downloaden); ze heeft dus dezelfde opslagtoegang nodig als de agents.</p>
 
-<h2>BackupZit bijwerken</h2>
-<p>Standaard haalt de console updates uit de officiële BackupZit-versies op GitHub (<code>https://github.com/Max-Zit/backupzit/releases</code>). Onder <a href="/settings/updates">Instellingen → Updates</a> kunt u in plaats daarvan een andere <b>updatebron</b> invoeren — uw eigen HTTPS-mirror of een map op de server. Welke bron ook, elke versie moet een geldige BackupZit-handtekening dragen. De console controleert dagelijks op nieuwe versies en mailt de beheerders als er een beschikbaar is. Klik op <b>Installeren</b> om hem te installeren:</p>
+<h2>Huawei Cloud Backup bijwerken</h2>
+<p>Standaard haalt de console updates uit de officiële Huawei Cloud Backup-versies op GitHub (<code>https://github.com/Max-Zit/backupzit/releases</code>). Onder <a href="/settings/updates">Instellingen → Updates</a> kunt u in plaats daarvan een andere <b>updatebron</b> invoeren — uw eigen HTTPS-mirror of een map op de server. Welke bron ook, elke versie moet een geldige Huawei Cloud Backup-handtekening dragen. De console controleert dagelijks op nieuwe versies en mailt de beheerders als er een beschikbaar is. Klik op <b>Installeren</b> om hem te installeren:</p>
 <p><b>Releasekandidaten:</b> elke versie wordt eerst als <i>pre-release</i> gepubliceerd en getest; pas daarna wordt ze de officiële release, met dezelfde bestanden. De updatebron <code>https://github.com/Max-Zit/backupzit/releases/download/testing</code> bevat altijd de nieuwste kandidaat — gebruik die alleen op een testconsole, want een kandidaat kan nog door een verbeterde worden vervangen. Consoles met de standaardbron krijgen alleen goedgekeurde releases.</p>
 <ol>
   <li>De console controleert de handtekening van de versie en de controlesom van het pakket, en weigert de update te starten zolang er een back-up of herstel loopt; installeer hem wanneer die klaar zijn.</li>
-  <li>Een systeemservice (<code>backupzit-update</code>, draait als root) controleert de handtekening opnieuw met de releasesleutels die in BackupZit zijn ingebouwd. Zelfs een gecompromitteerde console kan zo geen ander pakket laten installeren.</li>
+  <li>Een systeemservice (<code>backupzit-update</code>, draait als root) controleert de handtekening opnieuw met de releasesleutels die in Huawei Cloud Backup zijn ingebouwd. Zelfs een gecompromitteerde console kan zo geen ander pakket laten installeren.</li>
   <li>Hij maakt een back-up van de database (<code>pg_dump</code>), bewaart het huidige programma, installeert het pakket en herstart de console.</li>
   <li>Antwoordt de nieuwe versie niet binnen twee minuten, dan worden het vorige programma en de database zoals die was automatisch hersteld. Het resultaat, met het logboek van de mislukte start, wordt op de pagina Updates getoond, vastgelegd in het auditlogboek en gemaild.</li>
   <li>Na een geslaagde update worden ook de agents bijgewerkt: elke agent installeert de nieuwe versie zodra hij inactief is. Schakel dat op dezelfde pagina uit als u ze liever zelf bijwerkt.</li>

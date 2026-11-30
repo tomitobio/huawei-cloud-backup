@@ -28,8 +28,8 @@
 backupzit-agent enroll --code "BZ1-..."
 systemctl enable --now backupzit-agent</pre>
 <h3 id="macos">macOS</h3>
-<pre>sudo /Library/BackupZit/bin/backupzit-agent enroll --code "BZ1-..."</pre>
-<p>Führen Sie ihn nach der Installation des <code>.pkg</code> aus. Ein MDM schreibt den Code stattdessen vor der Installation des Pakets nach <code>/Library/Application Support/BackupZit/enroll-code</code>. Den Festplattenvollzugriff muss danach der Benutzer des Macs erteilen; siehe <a href="/docs/macos">macOS-Agenten</a>.</p>
+<pre>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent enroll --code "BZ1-..."</pre>
+<p>Führen Sie ihn nach der Installation des <code>.pkg</code> aus. Ein MDM schreibt den Code stattdessen vor der Installation des Pakets nach <code>/Library/Application Support/Huawei Cloud Backup/enroll-code</code>. Den Festplattenvollzugriff muss danach der Benutzer des Macs erteilen; siehe <a href="/docs/macos">macOS-Agenten</a>.</p>
 
 <h2>Agenten aus der Konsole installieren</h2>
 <p>Statt Installationsprogramme auf jeden Rechner zu kopieren, lassen Sie die Konsole den Agenten installieren: Öffnen Sie unter <a href="/agents">Agenten</a> <b>Von hier aus auf einem Rechner installieren</b>, wählen Sie Linux oder Windows und geben Sie die Adresse des Rechners und ein Administratorkonto ein.</p>
@@ -65,7 +65,7 @@ systemctl enable --now backupzit-agent</pre>
   <tr><td>rot</td><td>Ein Sicherungsauftrag ist fehlgeschlagen.</td></tr>
   <tr><td>grau</td><td>Die Konsole ist nicht erreichbar oder der Agentendienst läuft nicht.</td></tr>
 </table>
-<p>Klicken Sie auf das Symbol (oder öffnen Sie <b>BackupZit Agent</b> im Startmenü) für das Statusfenster: Schutzstatus, Fortschritt einer laufenden Sicherung, letzte und nächste Sicherung und alle Sicherungsaufträge des Computers mit <b>Jetzt sichern</b>. Rechtsklick öffnet das Menü: <i>Back up now</i> pro Auftrag, <i>Open console in browser</i>, <i>Hide this icon</i> (bis zur nächsten Anmeldung; Sicherungen laufen weiter). Das Fenster benötigt Microsoft Edge WebView2, das Teil von Windows 10 und 11 ist; auf älteren Systemen funktionieren Symbol und Menü, und <i>Open</i> zeigt die Konsole im Browser.</p>
+<p>Klicken Sie auf das Symbol (oder öffnen Sie <b>Huawei Cloud Backup Agent</b> im Startmenü) für das Statusfenster: Schutzstatus, Fortschritt einer laufenden Sicherung, letzte und nächste Sicherung und alle Sicherungsaufträge des Computers mit <b>Jetzt sichern</b>. Rechtsklick öffnet das Menü: <i>Back up now</i> pro Auftrag, <i>Open console in browser</i>, <i>Hide this icon</i> (bis zur nächsten Anmeldung; Sicherungen laufen weiter). Das Fenster benötigt Microsoft Edge WebView2, das Teil von Windows 10 und 11 ist; auf älteren Systemen funktionieren Symbol und Menü, und <i>Open</i> zeigt die Konsole im Browser.</p>
 <p>Auf einem Mac tut die Menüleisten-App dasselbe und prüft außerdem die Berechtigungen, die macOS vom Benutzer verlangt (siehe <a href="/docs/macos#assistant">macOS-Agenten</a>).</p>
 <p>Benutzer können so eine Sicherung ihres Computers starten; Aufträge, Zeitpläne und Aufbewahrung werden nur in der Konsole festgelegt. Auf jedem System gibt <code>backupzit-agent status</code> (als Administrator oder root) dieselben Informationen aus.</p>
 
@@ -76,10 +76,10 @@ systemctl enable --now backupzit-agent</pre>
 <p>Hat die Konsole ein neueres Agenten-Installationsprogramm als ein Agent ausführt, zeigt die Seite Agenten <b>Aktualisieren auf x.y.z</b> neben seiner Version und <b>Alle Agenten aktualisieren</b> unter der Liste. Der Agent dann:</p>
 <ol>
   <li>wartet, bis er untätig ist (eine laufende Sicherung wird nie unterbrochen),</li>
-  <li>lädt das passende Installationsprogramm über seine gepinnte Verbindung von der Konsole — das MSI für Windows 10/11/2016+, das MSI <i>ältere Systeme</i> für Windows 7/2008 R2/2012 R2, das deb- oder rpm-Paket unter Linux, das <code>.pkg</code> auf einem Mac — und prüft es: Seit 0.56 muss das Installationsprogramm in der mit dem BackupZit-Release-Schlüssel signierten Liste der Agenten-Installationsprogramme stehen, die der Agent mit dem in ihn eingebauten Schlüssel prüft; ein auf der Konsole verändertes Installationsprogramm wird daher abgelehnt,</li>
+  <li>lädt das passende Installationsprogramm über seine gepinnte Verbindung von der Konsole — das MSI für Windows 10/11/2016+, das MSI <i>ältere Systeme</i> für Windows 7/2008 R2/2012 R2, das deb- oder rpm-Paket unter Linux, das <code>.pkg</code> auf einem Mac — und prüft es: Seit 0.56 muss das Installationsprogramm in der mit dem Huawei Cloud Backup-Release-Schlüssel signierten Liste der Agenten-Installationsprogramme stehen, die der Agent mit dem in ihn eingebauten Schlüssel prüft; ein auf der Konsole verändertes Installationsprogramm wird daher abgelehnt,</li>
   <li>installiert es und startet neu; die neue Version erscheint innerhalb weniger Minuten in der Liste. Registrierung und alle Einstellungen bleiben erhalten.</li>
 </ol>
-<p>Die Konsole bietet die neuesten Installationsprogramme in ihrem Verzeichnis <code>dist</code> an; das Serverpaket liefert die Agenten-Installationsprogramme seiner eigenen Version mit. Nachdem die Konsole über <a href="/settings/updates">Einstellungen → Updates</a> aktualisiert wurde, werden die Agenten automatisch aktualisiert (dort abschaltbar). Updates aus der Konsole funktionieren für Agenten ab Version 0.21; ältere Agenten werden einmal aktualisiert, indem das neuere MSI / Paket über das alte installiert wird (die Registrierung bleibt erhalten). Agenten ab 0.56 nehmen ein Update nur von einer Konsole ab 0.56 an (ihr Paket enthält die signierte Liste) und nie auf eine ältere Version als ihre eigene. Das Protokoll des Installationsprogramms liegt in <code>C:\ProgramData\backupzit\updates</code>, <code>/var/lib/backupzit-agent/updates</code> oder, auf einem Mac, <code>/Library/Application Support/BackupZit/updates</code>. Ein Agenten-Update eines Macs, dessen Paket nicht mit einer Apple Developer ID signiert ist, nimmt ihm den Festplattenvollzugriff (siehe <a href="/docs/macos#unsigned">macOS-Agenten</a>).</p>
+<p>Die Konsole bietet die neuesten Installationsprogramme in ihrem Verzeichnis <code>dist</code> an; das Serverpaket liefert die Agenten-Installationsprogramme seiner eigenen Version mit. Nachdem die Konsole über <a href="/settings/updates">Einstellungen → Updates</a> aktualisiert wurde, werden die Agenten automatisch aktualisiert (dort abschaltbar). Updates aus der Konsole funktionieren für Agenten ab Version 0.21; ältere Agenten werden einmal aktualisiert, indem das neuere MSI / Paket über das alte installiert wird (die Registrierung bleibt erhalten). Agenten ab 0.56 nehmen ein Update nur von einer Konsole ab 0.56 an (ihr Paket enthält die signierte Liste) und nie auf eine ältere Version als ihre eigene. Das Protokoll des Installationsprogramms liegt in <code>C:\ProgramData\backupzit\updates</code>, <code>/var/lib/backupzit-agent/updates</code> oder, auf einem Mac, <code>/Library/Application Support/Huawei Cloud Backup/updates</code>. Ein Agenten-Update eines Macs, dessen Paket nicht mit einer Apple Developer ID signiert ist, nimmt ihm den Festplattenvollzugriff (siehe <a href="/docs/macos#unsigned">macOS-Agenten</a>).</p>
 
 <h2>Einen Agenten entfernen</h2>
 <p><b>Entfernen</b> auf der Seite Agenten öffnet eine Seite mit zwei Entscheidungen; mit <a href="/docs/users">Vier-Augen-Freigabe</a> muss zuerst ein zweiter Benutzer zustimmen.</p><ul><li><b>Agent vom Computer deinstallieren</b> (Online-Agenten ab Version 0.42.7): Der Agent meldet sich, deinstalliert sich selbst und wird dann mit seinen Jobs aus der Konsole entfernt. Ein Offline-Agent wird nur aus der Konsole entfernt — deinstallieren Sie ihn auf dem Computer (siehe unten).</li><li><b>Seine Sicherungen:</b> <i>alle behalten</i> (Standard — sie bleiben auf dem Speicher und lassen sich weiterhin wiederherstellen), <i>nur die neueste Sicherung jedes Jobs behalten</i> (jede Sicherung ist vollständig, die neueste stellt also alles mit ihrem Stand wieder her) oder <i>alle löschen</i>. Zum Löschen muss der Computername eingegeben werden; die Konsole löscht im Hintergrund und schreibt das Ergebnis in das <a href="/audit">Audit-Protokoll</a>. Unveränderlicher Speicher behält gesperrte Daten bis zum Ablauf der Sperre; Sicherungen auf einem Datenträger des Computers selbst und Kopien von Kopier-Jobs werden nicht gelöscht. Ein Agent, der andere Systeme sichert (Proxmox, VMware, Hyper-V, Microsoft 365, NAS), nimmt deren Sicherungen mit.</li></ul>
@@ -98,13 +98,13 @@ systemctl enable --now backupzit-agent</pre>
 <h2 id="new-address">Wenn die Konsole eine neue Adresse bekommt</h2>
 <p>Agenten vertrauen der Konsole anhand ihres Zertifikats, das gleich bleibt, wenn sich IP-Adresse oder Name ändern, aber sie verbinden sich mit der Adresse, mit der sie registriert wurden. Führen Sie nach einer Änderung auf jedem Agentenrechner aus (als Administrator / root):</p>
 <pre>backupzit-agent set-server https://192.168.1.20:8443</pre>
-<p>Der Befehl prüft, dass die Konsole unter der neuen Adresse mit demselben Zertifikat antwortet, speichert sie, und der Agent verwendet sie nach einem Neustart seines Dienstes (<code>systemctl restart backupzit-agent</code> oder unter Windows den Dienst <i>BackupZit Agent</i> neu starten). Ein DNS-Name für die Konsole von Anfang an erspart diesen Schritt.</p>
+<p>Der Befehl prüft, dass die Konsole unter der neuen Adresse mit demselben Zertifikat antwortet, speichert sie, und der Agent verwendet sie nach einem Neustart seines Dienstes (<code>systemctl restart backupzit-agent</code> oder unter Windows den Dienst <i>Huawei Cloud Backup Agent</i> neu starten). Ein DNS-Name für die Konsole von Anfang an erspart diesen Schritt.</p>
 
 <h2>Wo der Agent seine Konfiguration speichert</h2>
 <ul>
   <li>Windows: <code>C:\ProgramData\backupzit\agent.json</code> (nur für SYSTEM und Administratoren zugänglich).</li>
   <li>Linux: <code>/etc/backupzit/agent.json</code> (nur root).</li>
-  <li>macOS: <code>/Library/Application Support/BackupZit/agent.json</code> (nur root).</li>
+  <li>macOS: <code>/Library/Application Support/Huawei Cloud Backup/agent.json</code> (nur root).</li>
 </ul>
 <p>Die Datei enthält das Geheimnis des Agenten. Wer sie lesen kann, kann als dieser Agent auftreten, behalten Sie also diese Berechtigungen bei.</p>
 
@@ -112,14 +112,14 @@ systemctl enable --now backupzit-agent</pre>
 <ul>
   <li>Windows: <code>C:\ProgramData\backupzit\agent.log</code></li>
   <li>Linux: <code>/var/log/backupzit/agent.log</code> und <code>journalctl -u backupzit-agent</code></li>
-  <li>macOS: <code>/Library/Logs/BackupZit/agent.log</code></li>
+  <li>macOS: <code>/Library/Logs/Huawei Cloud Backup/agent.log</code></li>
   <li>Wiederherstellungssysteme zeigen das Protokoll auf ihrem Bildschirm.</li>
   <li>Das Protokoll umfasst bis zu 4 Dateien zu 10 MB (<code>agent.log</code> und <code>agent.log.1</code> bis <code>.3</code>); ältere Einträge werden gelöscht.</li>
   <li><b>Protokoll holen</b> auf der Seite Agenten holt das Ende des Protokolls in die Konsole — siehe <a href="/docs/troubleshooting#logs">Protokolle</a>.</li>
 </ul>
 
 <h2>Deinstallieren</h2>
-<p>Windows: <i>Einstellungen → Apps → BackupZit Agent → Deinstallieren</i> (oder <code>msiexec /x</code>). Linux: <code>apt remove backupzit-agent</code> / <code>dnf remove backupzit-agent</code>. macOS: <code>sudo /Library/BackupZit/uninstall.sh</code> (siehe <a href="/docs/macos#update">macOS-Agenten</a>). Entfernen Sie dann den Agenten in der Konsole. Sicherungen bleiben auf dem Speicher.</p>
+<p>Windows: <i>Einstellungen → Apps → Huawei Cloud Backup Agent → Deinstallieren</i> (oder <code>msiexec /x</code>). Linux: <code>apt remove backupzit-agent</code> / <code>dnf remove backupzit-agent</code>. macOS: <code>sudo /Library/Huawei Cloud Backup/uninstall.sh</code> (siehe <a href="/docs/macos#update">macOS-Agenten</a>). Entfernen Sie dann den Agenten in der Konsole. Sicherungen bleiben auf dem Speicher.</p>
 <p>Unter Windows legt die Deinstallation die Registrierung beiseite (<code>C:\ProgramData\backupzit\agent.json.removed-<i>Datum</i></code>), sodass eine erneute Installation des Agenten nach einem Registrierungscode fragt. Findet das Installationsprogramm eine Registrierung einer früheren Version, sagt es das: Lassen Sie den Code leer, um sie zu behalten, oder fügen Sie einen neuen Code ein, um den Computer erneut zu registrieren (zum Beispiel bei einer anderen Konsole).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

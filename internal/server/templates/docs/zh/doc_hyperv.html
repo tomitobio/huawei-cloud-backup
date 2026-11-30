@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Hyper-V 虚拟机</h1>
-<p class="lead">BackupZit 通过 Hyper-V 主机上的代理备份 Hyper-V 虚拟机；虚拟机内部无需安装任何东西。Windows 和 Linux 来宾在保持运行的情况下被捕获。您可以将其还原为新虚拟机，或替换原虚拟机。</p>
+<p class="lead">Huawei Cloud Backup 通过 Hyper-V 主机上的代理备份 Hyper-V 虚拟机；虚拟机内部无需安装任何东西。Windows 和 Linux 来宾在保持运行的情况下被捕获。您可以将其还原为新虚拟机，或替换原虚拟机。</p>
 
 <h2>设置</h2>
 <ol>
@@ -9,7 +9,7 @@
   <li>在 <a href="/jobs">备份作业</a> 中选择该代理并选择 <b>虚拟机（Proxmox VE、Hyper-V、VMware）</b>。然后选择：
     <ul>
       <li><b>主机上的所有虚拟机（及容器）</b>，也包括以后创建的虚拟机；</li>
-      <li><b>主机上除勾选项外的所有虚拟机</b>，例如不包括 BackupZit 控制台所在的虚拟机；之后创建的虚拟机也会包含；</li>
+      <li><b>主机上除勾选项外的所有虚拟机</b>，例如不包括 Huawei Cloud Backup 控制台所在的虚拟机；之后创建的虚拟机也会包含；</li>
       <li>勾选单个虚拟机。</li>
     </ul>
   </li>
@@ -37,7 +37,7 @@
 <p id="vtpm"><b>vTPM 与 BitLocker。</b> 对于带虚拟 TPM 的第 2 代虚拟机，备份还会保存 vTPM（来宾状态文件及其密钥保护器）。在同一主机、或拥有原主机守护者证书的主机上作为新虚拟机恢复时，虚拟机会取回其 vTPM，BitLocker 不会要求恢复密钥。在其他主机上，虚拟机会获得新的空 vTPM，恢复结果会说明这一点；为避免这种情况，请先在该主机导入原主机的 <i>UntrustedGuardian</i> 证书。覆盖现有虚拟机的恢复会保留其 vTPM。不支持受防护的虚拟机（Host Guardian Service）。请仍然妥善保管 BitLocker 恢复密钥。</p>
 <p id="vtpm-integrity">仓库完整性检查也会验证已保存的来宾状态。更新后，请检查现有仓库和副本；更新无法恢复已经删除的来宾状态。如果缺失，请使用完好的副本或创建新的备份。</p>
 <p>测试实验室中的示例：一台带 3 GB 磁盘的 Linux 虚拟机。第一次备份读取了 3 GB。下一次在新增 64 MB 数据后读取了 96 MB。</p>
-<p>在 Windows 10/11 上，除非在虚拟机设置中关闭该选项，否则 Hyper-V 会在虚拟机启动时创建自动检查点。BackupZit 能处理此类检查点，但对于服务器，建议关闭自动检查点（虚拟机设置 → 检查点）。</p>
+<p>在 Windows 10/11 上，除非在虚拟机设置中关闭该选项，否则 Hyper-V 会在虚拟机启动时创建自动检查点。Huawei Cloud Backup 能处理此类检查点，但对于服务器，建议关闭自动检查点（虚拟机设置 → 检查点）。</p>
 
 <h2 id="exclude-disks">排除磁盘</h2>
 <p id="exclude-disks-1">以其他方式备份的数据磁盘可以排除：在作业的<b>排除磁盘</b>中每行填写一个，可以是文件名模式（<code>*-data.vhdx</code>）或完整路径（<code>D:\VMs\SQL01\data.vhdx</code>），不区分大小写。运行页面会列出每台虚拟机被排除的磁盘。还原为新虚拟机时只包含已备份的磁盘；原位还原时，被排除的磁盘保持挂载且不变。所有磁盘都被排除的虚拟机不会备份。早于 0.49 的代理无法排除磁盘，因此控制台不会在其上启动此类作业。</p>
@@ -46,18 +46,18 @@
 <p>打开虚拟机备份的运行（从作业页面或 <a href="/runs">活动</a>），使用 <b>还原 Hyper-V 虚拟机</b>。</p>
 
 <h3>作为原虚拟机旁边的新虚拟机</h3>
-<p>创建一台使用新 MAC 地址的第二台虚拟机，使其可以与原虚拟机在同一网络中运行。默认情况下，其名称为原名称加上“restored”和日期。会在其上关闭自动检查点（Windows 会为新虚拟机开启它们），因此启动它不会留下检查点文件。如果副本与原机并行运行且内部装有 BackupZit 代理，请参见 <a href="/docs/agents#duplicate">两台机器使用同一个代理</a>。</p>
+<p>创建一台使用新 MAC 地址的第二台虚拟机，使其可以与原虚拟机在同一网络中运行。默认情况下，其名称为原名称加上“restored”和日期。会在其上关闭自动检查点（Windows 会为新虚拟机开启它们），因此启动它不会留下检查点文件。如果副本与原机并行运行且内部装有 Huawei Cloud Backup 代理，请参见 <a href="/docs/agents#duplicate">两台机器使用同一个代理</a>。</p>
 <p>与 MAC 地址绑定的来宾网络设置不适用于新的适配器。例如 Linux 云镜像使用的 netplan <code>match: macaddress</code>。</p>
 
 <h3>替换原虚拟机</h3>
-<p>勾选 <i>关闭它并替换其磁盘</i>。BackupZit 会：</p>
+<p>勾选 <i>关闭它并替换其磁盘</i>。Huawei Cloud Backup 会：</p>
 <ul>
   <li>关闭现有虚拟机；</li>
   <li>合并其检查点；</li>
   <li>用还原的磁盘替换其磁盘。</li>
 </ul>
 <p>虚拟机保留其 ID、网络适配器和 MAC 地址，因此作业、监控和来宾网络都能继续工作。</p>
-<p id="restore-staging">在停止原虚拟机或合并其检查点之前，BackupZit 会在所选磁盘文件夹（默认为原磁盘文件夹）的唯一 <code>backupzit-restore-*</code> 子文件夹中重建所有磁盘。准备失败不会改变虚拟机。旧磁盘文件保留原路径；请在验证恢复后的虚拟机后再删除。切换开始后发生错误可能需要手动恢复：重建的磁盘会被保留，错误信息中会显示其文件夹，虚拟机设置和检查点不会自动回滚。</p>
+<p id="restore-staging">在停止原虚拟机或合并其检查点之前，Huawei Cloud Backup 会在所选磁盘文件夹（默认为原磁盘文件夹）的唯一 <code>backupzit-restore-*</code> 子文件夹中重建所有磁盘。准备失败不会改变虚拟机。旧磁盘文件保留原路径；请在验证恢复后的虚拟机后再删除。切换开始后发生错误可能需要手动恢复：重建的磁盘会被保留，错误信息中会显示其文件夹，虚拟机设置和检查点不会自动回滚。</p>
 <p>如果原虚拟机已不存在，则会使用新的 Hyper-V ID 重新创建。</p>
 
 <h3>选项</h3>
@@ -77,7 +77,7 @@
 <h3>1. 在每个节点上安装代理</h3>
 <p>在群集的<b>每个节点</b>上安装 Windows 代理（不是在虚拟机内）。虚拟机始终由其当时运行所在节点的代理备份：Hyper-V 的检查点和更改跟踪只在那里工作。虚拟机在没有代理的节点上运行期间不会被备份；一旦迁移到有代理的节点，就会重新备份。</p>
 <h3>2. 控制台自动识别群集</h3>
-<p>无需在 BackupZit 或 Windows 中为群集做任何设置。每个代理（0.47.0 或更高版本）都会报告其节点所属的故障转移群集以及哪些虚拟机属于群集。安装或更新代理大约一分钟后：</p>
+<p>无需在 Huawei Cloud Backup 或 Windows 中为群集做任何设置。每个代理（0.47.0 或更高版本）都会报告其节点所属的故障转移群集以及哪些虚拟机属于群集。安装或更新代理大约一分钟后：</p>
 <ul>
   <li><a href="/agents">Agents</a> 页面会为每个节点标注 <i>cluster 名称</i>；</li>
   <li>群集会出现在作业表单中（下一步），并显示其节点数。</li>
@@ -113,7 +113,7 @@
 backupzit-agent hyperv backup  --repo ... [--vmid N,N]
 backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
-  <li><code>--vmid</code> 是 <code>hyperv list</code> 显示的编号。BackupZit 根据虚拟机的 GUID 推导出它。</li>
+  <li><code>--vmid</code> 是 <code>hyperv list</code> 显示的编号。Huawei Cloud Backup 根据虚拟机的 GUID 推导出它。</li>
   <li>不带 <code>--new</code> 时，虚拟机原位还原。</li>
   <li><code>--overwrite</code> 确认应替换现有虚拟机的磁盘。</li>
 </ul>

@@ -203,7 +203,7 @@ func (s *aptSystem) setAuto(ctx context.Context, on bool) error {
 		v = "1"
 	}
 	// The package's default configuration installs only security updates.
-	conf := fmt.Sprintf("// Managed by BackupZit (Settings → Updates)\nAPT::Periodic::Update-Package-Lists \"%s\";\nAPT::Periodic::Unattended-Upgrade \"%s\";\n", v, v)
+	conf := fmt.Sprintf("// Managed by Huawei Cloud Backup (Settings → Updates)\nAPT::Periodic::Update-Package-Lists \"%s\";\nAPT::Periodic::Unattended-Upgrade \"%s\";\n", v, v)
 	return os.WriteFile(a.root(autoUpgradesFile), []byte(conf), 0o644) // #nosec G306 -- system configuration for automatic updates, readable by all like the distribution's
 }
 

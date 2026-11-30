@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Virtuální počítače Hyper-V</h1>
-<p class="lead">BackupZit zálohuje virtuální počítače Hyper-V přes agenta na hostiteli Hyper-V; do VM se nic neinstaluje. Hosté s Windows i Linuxem se zachytí za běhu. Obnovit je můžete jako nový VM nebo místo originálu.</p>
+<p class="lead">Huawei Cloud Backup zálohuje virtuální počítače Hyper-V přes agenta na hostiteli Hyper-V; do VM se nic neinstaluje. Hosté s Windows i Linuxem se zachytí za běhu. Obnovit je můžete jako nový VM nebo místo originálu.</p>
 
 <h2>Nastavení</h2>
 <ol>
@@ -9,7 +9,7 @@
   <li>V <a href="/jobs">Úlohy zálohování</a> vyberte tohoto agenta a zvolte <b>Virtuální počítače (Proxmox VE, Hyper-V, VMware)</b>. Pak zvolte:
     <ul>
       <li><b>Všechny VM (a kontejnery) na hostiteli</b>, což zahrnuje i později vytvořené VM;</li>
-      <li><b>Všechny VM na hostiteli kromě zaškrtnutých</b>, např. bez VM konzole BackupZit; později vytvořené VM jsou také zahrnuty;</li>
+      <li><b>Všechny VM na hostiteli kromě zaškrtnutých</b>, např. bez VM konzole Huawei Cloud Backup; později vytvořené VM jsou také zahrnuty;</li>
       <li>jednotlivé VM jejich zaškrtnutím.</li>
     </ul>
   </li>
@@ -37,7 +37,7 @@
 <p id="vtpm"><b>vTPM a BitLocker.</b> U VM 2. generace s virtuálním TPM záloha uchová i vTPM (soubor stavu hosta a ochranu klíče). Při obnově jako nový VM na stejném hostiteli nebo na hostiteli s certifikátem guardianu původního hostitele dostane VM svůj vTPM zpět a BitLocker nežádá klíč pro obnovení. Na jiných hostitelích dostane VM nový prázdný vTPM a obnova to uvede; tomu předejdete importem certifikátu <i>UntrustedGuardian</i> původního hostitele. Obnova přes existující VM jeho vTPM zachová. Stíněné VM (Host Guardian Service) nejsou podporovány. Klíče pro obnovení BitLockeru si přesto uschovejte.</p>
 <p id="vtpm-integrity">Kontrola integrity úložiště ověřuje také uložený stav hosta. Po aktualizaci zkontrolujte existující úložiště a jejich kopie; aktualizace nemůže obnovit již odstraněný stav hosta. Pokud chybí, použijte nepoškozenou kopii nebo vytvořte novou zálohu.</p>
 <p>Příklad z testovací laboratoře: linuxový VM s diskem 3 GB. První záloha přečetla 3 GB. Další, po 64 MB nových dat, přečetla 96 MB.</p>
-<p>Ve Windows 10/11 vytváří Hyper-V při startu VM automatický kontrolní bod, pokud tato volba není v nastavení VM vypnutá. BackupZit si s takovými kontrolními body poradí, ale u serverů je vhodné automatické kontrolní body vypnout (nastavení VM → Kontrolní body).</p>
+<p>Ve Windows 10/11 vytváří Hyper-V při startu VM automatický kontrolní bod, pokud tato volba není v nastavení VM vypnutá. Huawei Cloud Backup si s takovými kontrolními body poradí, ale u serverů je vhodné automatické kontrolní body vypnout (nastavení VM → Kontrolní body).</p>
 
 <h2 id="exclude-disks">Vynechání disků</h2>
 <p id="exclude-disks-1">Datové disky zálohované jinak lze vynechat: uveďte je v úloze pod <b>Vyloučit disky</b>, jeden na řádek, jako vzor názvu souboru (<code>*-data.vhdx</code>) nebo úplnou cestu (<code>D:\VMs\SQL01\data.vhdx</code>); na velikosti písmen nezáleží. Stránka běhu ukazuje vyloučené disky každé VM. VM obnovená jako nová VM dostane jen zálohované disky; obnovení na místě ponechá vyloučené disky připojené beze změny. VM, jejíž disky jsou všechny vyloučené, se nezálohuje. Agenti starší než 0.49 disky vylučovat neumějí, proto na nich konzole takovou úlohu nespustí.</p>
@@ -46,18 +46,18 @@
 <p>Otevřete běh zálohy VM (ze stránky úlohy nebo z <a href="/runs">Aktivita</a>) a použijte <b>Obnovit VM Hyper-V</b>.</p>
 
 <h3>Jako nový VM vedle originálu</h3>
-<p>Vytvoří druhý VM s novými MAC adresami, aby mohl běžet ve stejné síti jako originál. Ve výchozím stavu dostane název originálu s dodatkem „restored“ a datem. Automatické kontrolní body se u něj vypnou (Windows je u nových VM zapínají), takže jeho spuštění nezanechá soubory kontrolních bodů. Pokud kopie běží vedle originálu a obsahuje agenta BackupZit, viz <a href="/docs/agents#duplicate">Dva počítače s jedním agentem</a>.</p>
+<p>Vytvoří druhý VM s novými MAC adresami, aby mohl běžet ve stejné síti jako originál. Ve výchozím stavu dostane název originálu s dodatkem „restored“ a datem. Automatické kontrolní body se u něj vypnou (Windows je u nových VM zapínají), takže jeho spuštění nezanechá soubory kontrolních bodů. Pokud kopie běží vedle originálu a obsahuje agenta Huawei Cloud Backup, viz <a href="/docs/agents#duplicate">Dva počítače s jedním agentem</a>.</p>
 <p>Síťová nastavení hosta vázaná na MAC adresu se na nové adaptéry nevztahují. Příkladem je <code>match: macaddress</code> v netplan, který používají linuxové cloudové obrazy.</p>
 
 <h3>Místo původního VM</h3>
-<p>Zaškrtněte <i>vypnout ho a nahradit jeho disky</i>. BackupZit pak:</p>
+<p>Zaškrtněte <i>vypnout ho a nahradit jeho disky</i>. Huawei Cloud Backup pak:</p>
 <ul>
   <li>vypne existující VM;</li>
   <li>sloučí jeho kontrolní body;</li>
   <li>vymění jeho disky za obnovené.</li>
 </ul>
 <p>VM si ponechá své ID, síťové adaptéry a MAC adresy, takže úlohy, monitoring i síť hosta dál fungují.</p>
-<p id="restore-staging">Před zastavením původní VM nebo sloučením jejích kontrolních bodů BackupZit obnoví všechny disky v jedinečné podsložce <code>backupzit-restore-*</code> vybrané složky disků (ve výchozím stavu původní složky). Chyba přípravy ponechá VM beze změn. Staré soubory disků zůstávají na původních cestách; odstraňte je až po ověření obnovené VM. Chyba po zahájení přepnutí může vyžadovat ruční obnovu: nové disky zůstanou zachovány, chyba uvede jejich složku a nastavení ani kontrolní body se automaticky nevracejí.</p>
+<p id="restore-staging">Před zastavením původní VM nebo sloučením jejích kontrolních bodů Huawei Cloud Backup obnoví všechny disky v jedinečné podsložce <code>backupzit-restore-*</code> vybrané složky disků (ve výchozím stavu původní složky). Chyba přípravy ponechá VM beze změn. Staré soubory disků zůstávají na původních cestách; odstraňte je až po ověření obnovené VM. Chyba po zahájení přepnutí může vyžadovat ruční obnovu: nové disky zůstanou zachovány, chyba uvede jejich složku a nastavení ani kontrolní body se automaticky nevracejí.</p>
 <p>Pokud původní VM už neexistuje, vytvoří se znovu, s novým ID Hyper-V.</p>
 
 <h3>Možnosti</h3>
@@ -77,7 +77,7 @@
 <h3>1. Nainstalujte agenta na každý uzel</h3>
 <p>Nainstalujte agenta pro Windows na <b>každý uzel</b> clusteru (ne do virtuálních počítačů). Počítač vždy zálohuje agent uzlu, na kterém právě běží: kontrolní body a sledování změn Hyper-V fungují jen tam. Dokud počítač běží na uzlu bez agenta, nezálohuje se; jakmile přejde na uzel s agentem, zálohuje se znovu.</p>
 <h3>2. Konzole rozpozná cluster sama</h3>
-<p>Pro cluster není třeba nic nastavovat, ani v BackupZit, ani ve Windows. Každý agent (verze 0.47.0 nebo novější) hlásí cluster svého uzlu a které počítače jsou v clusteru. Zhruba minutu po instalaci nebo aktualizaci agentů:</p>
+<p>Pro cluster není třeba nic nastavovat, ani v Huawei Cloud Backup, ani ve Windows. Každý agent (verze 0.47.0 nebo novější) hlásí cluster svého uzlu a které počítače jsou v clusteru. Zhruba minutu po instalaci nebo aktualizaci agentů:</p>
 <ul>
   <li>stránka <a href="/agents">Agents</a> označí každý uzel jako <i>cluster NÁZEV</i>;</li>
   <li>cluster se objeví ve formuláři úlohy (další krok) s počtem svých uzlů.</li>
@@ -113,7 +113,7 @@
 backupzit-agent hyperv backup  --repo ... [--vmid N,N]
 backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
-  <li><code>--vmid</code> je číslo, které ukazuje <code>hyperv list</code>. BackupZit ho odvozuje z GUID VM.</li>
+  <li><code>--vmid</code> je číslo, které ukazuje <code>hyperv list</code>. Huawei Cloud Backup ho odvozuje z GUID VM.</li>
   <li>Bez <code>--new</code> se VM obnoví na místo.</li>
   <li><code>--overwrite</code> potvrzuje, že se mají nahradit disky existujícího VM.</li>
 </ul>

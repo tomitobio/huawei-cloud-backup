@@ -171,7 +171,7 @@ func (rep *Report) PDF(l *language, consoleURL string) ([]byte, error) {
 	}
 	w := &pdfWriter{pdf: pdf}
 	pdf.SetTitle(l.T("Backup report")+" "+rep.periodText(), true)
-	pdf.SetCreator("BackupZit", true)
+	pdf.SetCreator("Huawei Cloud Backup", true)
 	color := func(c [3]int) { pdf.SetTextColor(c[0], c[1], c[2]) }
 	fill := func(c [3]int) { pdf.SetFillColor(c[0], c[1], c[2]) }
 	draw := func(c [3]int) { pdf.SetDrawColor(c[0], c[1], c[2]) }
@@ -180,7 +180,7 @@ func (rep *Report) PDF(l *language, consoleURL string) ([]byte, error) {
 		pdf.SetXY(15, -12)
 		w.font("", 8)
 		color(pdfMuted)
-		left := "BackupZit"
+		left := "Huawei Cloud Backup"
 		if consoleURL != "" {
 			left += " · " + consoleURL
 		}
@@ -195,7 +195,7 @@ func (rep *Report) PDF(l *language, consoleURL string) ([]byte, error) {
 	pdf.SetXY(15, 7)
 	pdf.SetTextColor(255, 255, 255)
 	w.font("B", 16)
-	w.cell(90, 10, "BackupZit", "L", false, 0)
+	w.cell(90, 10, "Huawei Cloud Backup", "L", false, 0)
 	w.font("", 12)
 	w.cell(90, 10, l.T("Backup report"), "R", false, 0)
 	pdf.SetXY(15, 30)

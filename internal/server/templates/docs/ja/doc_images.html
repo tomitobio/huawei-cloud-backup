@@ -32,7 +32,7 @@
   <li>実行が終わったら USB メモリーを外して再起動します。</li>
 </ol>
 <h2>異なるハードウェアへの復元</h2>
-<p>Windows は起動元のディスク コントローラーのドライバーがなければ起動せず、Windows セットアップは不要だったドライバーを無効にします。そのため、Intel コントローラーの PC のイメージは、AMD のマザーボード、NVMe ドライブ、Hyper-V、Proxmox VM では <i>INACCESSIBLE_BOOT_DEVICE</i> で停止します。復元フォームで <b>異なるハードウェアに復元</b> をオンにすると、BackupZit はイメージの書き込み後に復元した Windows を準備します:</p>
+<p>Windows は起動元のディスク コントローラーのドライバーがなければ起動せず、Windows セットアップは不要だったドライバーを無効にします。そのため、Intel コントローラーの PC のイメージは、AMD のマザーボード、NVMe ドライブ、Hyper-V、Proxmox VM では <i>INACCESSIBLE_BOOT_DEVICE</i> で停止します。復元フォームで <b>異なるハードウェアに復元</b> をオンにすると、Huawei Cloud Backup はイメージの書き込み後に復元した Windows を準備します:</p>
 <ol>
   <li>Windows に含まれる一般的なディスク コントローラーのドライバーが、起動時に再び読み込まれるようになります: AHCI/SATA、NVMe、Intel RST、LSI/Broadcom/Dell PERC SAS と RAID、HPE Smart Array、Hyper-V、VMware。</li>
   <li>追加のドライバーを DISM で組み込みます: リカバリー ISO 上のドライバー（Proxmox/KVM 用の VirtIO ドライバーを含む）と、<b>追加のドライバー</b> に入力したフォルダー — 例: 新しいマザーボードのストレージとネットワークのドライバーを USB メモリーに展開したもの（<code>E:\Drivers</code>、サブフォルダーも検索されます）。</li>

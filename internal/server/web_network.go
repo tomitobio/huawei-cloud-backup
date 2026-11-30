@@ -37,7 +37,7 @@ func (s *Server) networkPageData(ctx context.Context) networkPage {
 	var p networkPage
 	switch {
 	case !netSystem.IsAppliance():
-		p.Reason = "Network settings are managed here only on the BackupZit appliance. On this server, change them with the tools of its operating system."
+		p.Reason = "Network settings are managed here only on the Huawei Cloud Backup appliance. On this server, change them with the tools of its operating system."
 		return p
 	case s.upd == nil || !s.upd.helper:
 		p.Reason = "The root helper of the console package is missing, so the console cannot change network settings."
@@ -70,7 +70,7 @@ func (s *Server) networkPageData(ctx context.Context) networkPage {
 // requestHelper hands a request to the root helper.
 func (s *Server) requestHelper(req update.Request) error {
 	if s.upd == nil || !s.upd.helper || !netSystem.IsAppliance() {
-		return errors.New("network settings can only be changed on the BackupZit appliance")
+		return errors.New("network settings can only be changed on the Huawei Cloud Backup appliance")
 	}
 	if _, err := os.Stat(filepath.Join(s.upd.dir, "request.json")); err == nil {
 		return errors.New("another task of the server is in progress; try again in a minute")

@@ -13,7 +13,7 @@ import (
 	"github.com/tomitobio/huawei-cloud-backup/internal/vmlock"
 )
 
-// H-6 (0.55): a replica that was started (through BackupZit or in the
+// H-6 (0.55): a replica that was started (through Huawei Cloud Backup or in the
 // Proxmox VE interface) is compared block by block at the next update.
 func TestReplicaDiverged(t *testing.T) {
 	oldDir, oldCmd := ConfigDir, command
@@ -30,7 +30,7 @@ func TestReplicaDiverged(t *testing.T) {
 		return nil, errors.New("not here")
 	}
 	at := time.Unix(1_800_000_000, 0)
-	conf := "description: BackupZit replica of guest 100 (web), updated from the backup of 2027-01-15 08:00. " + replicaState("abc123", at) + "\nmemory: 2048\n"
+	conf := "description: Huawei Cloud Backup replica of guest 100 (web), updated from the backup of 2027-01-15 08:00. " + replicaState("abc123", at) + "\nmemory: 2048\n"
 
 	startTasks = "[]"
 	if why := replicaDiverged(context.Background(), conf, "abc123", "qemu", 9100); why != "" {
@@ -39,7 +39,7 @@ func TestReplicaDiverged(t *testing.T) {
 	if why := replicaDiverged(context.Background(), conf, "def456", "qemu", 9100); why == "" {
 		t.Error("a replica holding another backup does not count as diverged")
 	}
-	if why := replicaDiverged(context.Background(), "description: BackupZit replica of guest 100 (web)\n", "abc123", "qemu", 9100); why == "" {
+	if why := replicaDiverged(context.Background(), "description: Huawei Cloud Backup replica of guest 100 (web)\n", "abc123", "qemu", 9100); why == "" {
 		t.Error("a replica without the state (older version) does not count as diverged")
 	}
 	startTasks = `[{"starttime":1800000600,"type":"qmstart","id":"9100"}]`
@@ -61,11 +61,11 @@ func TestReplicaDiverged(t *testing.T) {
 		t.Fatal(err)
 	}
 	b, _ := os.ReadFile(p)
-	if strings.Contains(string(b), "BackupZit state") || !strings.Contains(string(b), replicaMarker(100)) {
+	if strings.Contains(string(b), "Huawei Cloud Backup state") || !strings.Contains(string(b), replicaMarker(100)) {
 		t.Fatalf("config after the start:\n%s", b)
 	}
 	if why := replicaDiverged(context.Background(), string(b), "abc123", "qemu", 9100); why == "" {
-		t.Error("a replica started through BackupZit does not count as diverged")
+		t.Error("a replica started through Huawei Cloud Backup does not count as diverged")
 	}
 }
 
@@ -125,7 +125,7 @@ func TestReplicaUpdateClearsStateBeforeWriting(t *testing.T) {
 		case name == "qm" && len(args) > 0 && args[0] == "resize":
 			// The first write: the state must be gone by now.
 			wrote = true
-			if b, _ := os.ReadFile(p); strings.Contains(string(b), "BackupZit state") {
+			if b, _ := os.ReadFile(p); strings.Contains(string(b), "Huawei Cloud Backup state") {
 				t.Errorf("the disk is written while the replica still claims to hold the old backup:\n%s", b)
 			}
 			return nil, errors.New("resize: storage full")
@@ -139,7 +139,7 @@ func TestReplicaUpdateClearsStateBeforeWriting(t *testing.T) {
 		t.Fatal("the update did not reach the disk")
 	}
 	b, _ := os.ReadFile(p)
-	if strings.Contains(string(b), "BackupZit state") || !strings.Contains(string(b), replicaMarker(100)) {
+	if strings.Contains(string(b), "Huawei Cloud Backup state") || !strings.Contains(string(b), replicaMarker(100)) {
 		t.Fatalf("config after the failed update:\n%s", b)
 	}
 	if why := replicaDiverged(context.Background(), string(b), prev.ID.String(), "qemu", 9100); why == "" {

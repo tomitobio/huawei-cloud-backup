@@ -1,16 +1,16 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Microsoft 365: Exchange Online, OneDrive e SharePoint</h1>
-<p class="lead">O BackupZit faz backup das caixas de correio (Exchange Online), calendários, contatos, OneDrive e sites do SharePoint de um locatário Microsoft 365 pelo Microsoft Graph. Ele só lê: nada no locatário é alterado ou excluído. Qualquer agente com acesso à internet baixa os dados — por exemplo o agente na máquina do console — e os armazena como todo backup: deduplicados, criptografados, com retenção, tarefas de cópia e testes de restauração.</p>
+<p class="lead">O Huawei Cloud Backup faz backup das caixas de correio (Exchange Online), calendários, contatos, OneDrive e sites do SharePoint de um locatário Microsoft 365 pelo Microsoft Graph. Ele só lê: nada no locatário é alterado ou excluído. Qualquer agente com acesso à internet baixa os dados — por exemplo o agente na máquina do console — e os armazena como todo backup: deduplicados, criptografados, com retenção, tarefas de cópia e testes de restauração.</p>
 
 <h2 id="app">1. Registrar um aplicativo no Microsoft Entra ID</h2>
 <p>Uma vez por locatário, como Administrador Global, no <a href="https://entra.microsoft.com" rel="noopener">centro de administração do Microsoft Entra</a>:</p>
 <ol>
-  <li><b>App registrations → New registration</b>: nome por ex. <i>BackupZit</i>, <i>Accounts in this organizational directory only</i>, sem URI de redirecionamento. Anote o <b>Application (client) ID</b> e o <b>Directory (tenant) ID</b> na visão geral.</li>
+  <li><b>App registrations → New registration</b>: nome por ex. <i>Huawei Cloud Backup</i>, <i>Accounts in this organizational directory only</i>, sem URI de redirecionamento. Anote o <b>Application (client) ID</b> e o <b>Directory (tenant) ID</b> na visão geral.</li>
   <li><b>Certificates &amp; secrets → New client secret</b>: escolha uma validade (por ex. 24 meses) e copie na hora o <b>Value</b> do segredo — ele é mostrado uma única vez. O <i>Secret ID</i> não é o segredo.</li>
   <li><b>API permissions → Add a permission → Microsoft Graph → Application permissions</b> (não <i>delegated</i>): <code>User.Read.All</code>, <code>Mail.Read</code> e <code>Files.Read.All</code>; para calendários e contatos também <code>Calendars.Read</code> e <code>Contacts.Read</code>, para o SharePoint <code>Sites.Read.All</code>.</li>
   <li>Clique em <b>Grant admin consent for …</b>. Até lá o status mostra <i>Not granted</i> e os backups são recusados.</li>
 </ol>
-<p>São apenas permissões de leitura. Restaurar em caixas de correio no futuro exige permissões de escrita, que o BackupZit não pede.</p>
+<p>São apenas permissões de leitura. Restaurar em caixas de correio no futuro exige permissões de escrita, que o Huawei Cloud Backup não pede.</p>
 <p class="muted">Para limitar o aplicativo a algumas caixas de correio, um administrador do Exchange pode adicionar uma <a href="https://learn.microsoft.com/graph/auth-limit-mailbox-access" rel="noopener">application access policy</a> ou um escopo de RBAC for Applications; contas fora dele são então informadas como não legíveis.</p>
 
 <h2 id="job">2. Criar a tarefa</h2>
@@ -34,7 +34,7 @@
   <li><b>SharePoint</b>: toda biblioteca de documentos de cada site (Documentos, Ativos do Site e bibliotecas criadas por você), com todas as pastas e arquivos.</li>
 </ul>
 <p>Não incluídos: anexos de eventos de calendário, fotos de contatos, ocorrências alteradas individualmente de uma série, listas e páginas do SharePoint (só bibliotecas de documentos), chats do Teams e mensagens de canal (arquivos do Teams ficam no SharePoint e são copiados com ele) e caixas de correio compartilhadas sem conta de usuário.</p>
-<p>Um backup contém uma pasta por conta — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — e <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. O primeiro backup baixa tudo; cada backup seguinte lista as pastas de novo, mas só baixa mensagens e arquivos novos ou alterados desde o backup anterior (mensagens lidas, sinalizadas, movidas ou editadas contam como alteradas) — dados inalterados são reaproveitados do backup anterior. A Microsoft limita a velocidade de leitura de um aplicativo; o BackupZit espera quando a Microsoft pede e continua, por isso um primeiro backup de caixas grandes pode levar horas.</p>
+<p>Um backup contém uma pasta por conta — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — e <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. O primeiro backup baixa tudo; cada backup seguinte lista as pastas de novo, mas só baixa mensagens e arquivos novos ou alterados desde o backup anterior (mensagens lidas, sinalizadas, movidas ou editadas contam como alteradas) — dados inalterados são reaproveitados do backup anterior. A Microsoft limita a velocidade de leitura de um aplicativo; o Huawei Cloud Backup espera quando a Microsoft pede e continua, por isso um primeiro backup de caixas grandes pode levar horas.</p>
 <p>Os backups de um locatário ficam em um repositório próprio no destino de armazenamento (pasta <code>m365-&lt;tenant ID&gt;</code>), então o agente que baixa pode ser trocado sem recomeçar do zero.</p>
 
 <h2 id="restore">Restauração</h2>

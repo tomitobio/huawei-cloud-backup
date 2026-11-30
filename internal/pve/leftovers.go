@@ -15,7 +15,7 @@ import (
 	"github.com/tomitobio/huawei-cloud-backup/internal/vmlock"
 )
 
-// discoverAge is how old a BackupZit snapshot the ledger does not know must
+// discoverAge is how old a Huawei Cloud Backup snapshot the ledger does not know must
 // be before the janitor removes it (one of an older agent version, or of a
 // lost ledger). Backups of this node hold the guest's lock while their
 // snapshot exists; the age only covers a backup on another node still
@@ -71,7 +71,7 @@ func configLock(conf string) string {
 	return ""
 }
 
-// removeGuestSnapshot removes a BackupZit snapshot and checks the guest's
+// removeGuestSnapshot removes a Huawei Cloud Backup snapshot and checks the guest's
 // configuration that it is gone, with --force when the plain removal fails
 // (forced). The ledger item goes once it is gone; otherwise it records the
 // failure (S-1).
@@ -172,7 +172,7 @@ func localGuests() []Guest {
 	return out
 }
 
-// snapshotTime reads the creation time from a BackupZit snapshot name
+// snapshotTime reads the creation time from a Huawei Cloud Backup snapshot name
 // (backupzit_<unix seconds>).
 func snapshotTime(name string) (time.Time, bool) {
 	n, err := strconv.ParseInt(strings.TrimPrefix(name, snapPrefix), 10, 64)
@@ -183,7 +183,7 @@ func snapshotTime(name string) (time.Time, bool) {
 }
 
 // CleanLeftovers removes what earlier backups on this node left: the
-// snapshots and backup locks in the agent's ledger, and BackupZit snapshots
+// snapshots and backup locks in the agent's ledger, and Huawei Cloud Backup snapshots
 // older than discoverAge it does not know (S-2). Guests a run of this agent
 // works on and guests with a running Proxmox VE task are skipped. It returns
 // what was removed; the errors of the others are recorded in the ledger.
@@ -281,7 +281,7 @@ func cleanItem(ctx context.Context, g Guest, it leftover.Item) (done bool, err e
 		_, err := removeGuestSnapshot(ctx, g, it.Name, nil)
 		return err == nil, err
 	case leftover.KindLock:
-		// Only a lock the ledger says BackupZit set; vzdump's would show as
+		// Only a lock the ledger says Huawei Cloud Backup set; vzdump's would show as
 		// a running task above.
 		if configLock(conf) == "backup" {
 			if _, err := command(ctx, guestTool(g.Type), "unlock", strconv.Itoa(g.VMID)); err != nil {

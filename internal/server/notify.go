@@ -122,7 +122,7 @@ func sendMailWith(ctx context.Context, e EmailSettings, subject, body string, at
 	return sendMailFull(ctx, e, subject, body, atts, nil)
 }
 
-// mailHeader is an extra header of a message (X-BackupZit-...).
+// mailHeader is an extra header of a message (X-Huawei Cloud Backup-...).
 type mailHeader struct{ Name, Value string }
 
 // maxHeaderValue bounds an extra header value (in runes, before encoding).
@@ -191,7 +191,7 @@ func sendMailFull(ctx context.Context, e EmailSettings, subject, body string, at
 	}
 	var id [12]byte
 	rand.Read(id[:])
-	hdr := fmt.Sprintf("From: BackupZit <%s>\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMessage-ID: <%s@backupzit>\r\nMIME-Version: 1.0\r\n",
+	hdr := fmt.Sprintf("From: Huawei Cloud Backup <%s>\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMessage-ID: <%s@backupzit>\r\nMIME-Version: 1.0\r\n",
 		e.From, strings.Join(e.To, ", "), mime.QEncoding.Encode("utf-8", subject), time.Now().Format(time.RFC1123Z), hex.EncodeToString(id[:]))
 	for _, h := range extra {
 		hdr += headerLine(h)
@@ -237,7 +237,7 @@ type Notifier struct {
 	mu        sync.Mutex // one pass at a time
 	send      func(ctx context.Context, e EmailSettings, subject, body string) error
 	sendWith  func(ctx context.Context, e EmailSettings, subject, body string, atts []attachment) error
-	// sendRun sends a run alert with its X-BackupZit headers.
+	// sendRun sends a run alert with its X-Huawei Cloud Backup headers.
 	sendRun func(ctx context.Context, e EmailSettings, subject, body string, hdr []mailHeader) error
 }
 
@@ -367,10 +367,10 @@ func (n *Notifier) runMessage(l *language, r Run) (string, string) {
 	}
 	kind := l.T(kindName(r.Kind))
 	status := strings.ToUpper(l.T(r.Status))
-	subject := "[BackupZit] " + l.T("%s %s%s on %s", status, kind, job, r.Hostname)
+	subject := "[Huawei Cloud Backup] " + l.T("%s %s%s on %s", status, kind, job, r.Hostname)
 	var b strings.Builder
 	if r.Anomaly != "" {
-		subject = "[BackupZit] " + l.T("SUSPICIOUS %s%s on %s — possible ransomware or mass deletion", kind, job, r.Hostname)
+		subject = "[Huawei Cloud Backup] " + l.T("SUSPICIOUS %s%s on %s — possible ransomware or mass deletion", kind, job, r.Hostname)
 		b.WriteString(l.T("WARNING: this backup looks unusual: %s.", r.Anomaly) + "\n\n")
 		b.WriteString(l.T("Check the machine for ransomware or accidental mass deletion. Retention of this job is paused, so older backups are kept until you review it in the console.") + "\n\n")
 	}
@@ -430,7 +430,7 @@ func (n *Notifier) dailyReport(ctx context.Context, l *language, e EmailSettings
 		}
 	}
 	state := reportState(l, count[api.StatusFailed] > 0 || len(offline) > 0, count[api.StatusWarning] > 0)
-	subject := "[BackupZit] " + l.T("Daily report %s: %s", now.Format("2006-01-02"), state)
+	subject := "[Huawei Cloud Backup] " + l.T("Daily report %s: %s", now.Format("2006-01-02"), state)
 	var b strings.Builder
 	b.WriteString(l.T("Last 24 hours: %d successful, %d with warnings, %d failed, %d queued or running.",
 		count[api.StatusSuccess], count[api.StatusWarning], count[api.StatusFailed], count[api.StatusQueued]+count[api.StatusRunning]) + "\n")
@@ -476,17 +476,17 @@ func notifyLanguage(e EmailSettings) *language {
 // filters: the subject is translated, these are not. A suspicious run is
 // marked separately, so a filter on "success" cannot hide it.
 func runHeaders(r Run) []mailHeader {
-	h := []mailHeader{{"X-BackupZit-Status", r.Status}, {"X-BackupZit-Kind", r.Kind}, {"X-BackupZit-Run", strconv.FormatInt(r.ID, 10)}}
+	h := []mailHeader{{"X-Huawei Cloud Backup-Status", r.Status}, {"X-Huawei Cloud Backup-Kind", r.Kind}, {"X-Huawei Cloud Backup-Run", strconv.FormatInt(r.ID, 10)}}
 	if r.JobName != nil {
-		h = append(h, mailHeader{"X-BackupZit-Job", *r.JobName})
+		h = append(h, mailHeader{"X-Huawei Cloud Backup-Job", *r.JobName})
 	}
 	host := r.ReportedHost
 	if host == "" {
 		host = r.Hostname
 	}
-	h = append(h, mailHeader{"X-BackupZit-Host", host}, mailHeader{"X-BackupZit-Agent", r.Hostname})
+	h = append(h, mailHeader{"X-Huawei Cloud Backup-Host", host}, mailHeader{"X-Huawei Cloud Backup-Agent", r.Hostname})
 	if r.Anomaly != "" {
-		h = append(h, mailHeader{"X-BackupZit-Suspicious", "yes"})
+		h = append(h, mailHeader{"X-Huawei Cloud Backup-Suspicious", "yes"})
 	}
 	return h
 }

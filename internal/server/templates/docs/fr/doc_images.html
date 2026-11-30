@@ -32,7 +32,7 @@
   <li>Une fois l'exécution terminée, retirez la clé et redémarrez.</li>
 </ol>
 <h2>Restaurer sur un matériel différent</h2>
-<p>Windows ne démarre qu'avec un pilote pour le contrôleur de disque depuis lequel il s'amorce, et l'installation de Windows désactive les pilotes dont elle n'avait pas besoin. L'image d'un PC à contrôleur Intel s'arrête donc avec <i>INACCESSIBLE_BOOT_DEVICE</i> sur une carte AMD, un disque NVMe, dans Hyper-V ou dans une VM Proxmox. Cochez <b>Restaurer sur un matériel différent</b> dans le formulaire de restauration et BackupZit prépare le Windows restauré après l'écriture de l'image :</p>
+<p>Windows ne démarre qu'avec un pilote pour le contrôleur de disque depuis lequel il s'amorce, et l'installation de Windows désactive les pilotes dont elle n'avait pas besoin. L'image d'un PC à contrôleur Intel s'arrête donc avec <i>INACCESSIBLE_BOOT_DEVICE</i> sur une carte AMD, un disque NVMe, dans Hyper-V ou dans une VM Proxmox. Cochez <b>Restaurer sur un matériel différent</b> dans le formulaire de restauration et Huawei Cloud Backup prépare le Windows restauré après l'écriture de l'image :</p>
 <ol>
   <li>Les pilotes des contrôleurs de disque courants fournis avec Windows redémarrent à l'amorçage : AHCI/SATA, NVMe, Intel RST, LSI/Broadcom/Dell PERC SAS et RAID, HPE Smart Array, Hyper-V et VMware.</li>
   <li>Des pilotes supplémentaires sont ajoutés avec DISM : les pilotes présents sur l'ISO de récupération (elle contient les pilotes VirtIO pour Proxmox/KVM) et les dossiers que vous indiquez sous <b>Pilotes supplémentaires</b> — par ex. les pilotes de stockage et de réseau de la nouvelle carte mère, extraits sur une clé USB (<code>E:\Drivers</code> ; les sous-dossiers sont parcourus).</li>

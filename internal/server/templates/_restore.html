@@ -118,7 +118,7 @@ page data; .Data holds the keys built by restoreFormData. */}}
   <label class="check"><input type="checkbox" name="start"> {{T "Start the VM after the restore"}}</label>
   <div><button>{{T "Restore VM"}}</button></div>
 </form>
-{{else}}<p class="muted">{{T "No agent on a Hyper-V host is enrolled. Install the BackupZit agent on the Hyper-V host to restore."}}</p>{{end}}
+{{else}}<p class="muted">{{T "No agent on a Hyper-V host is enrolled. Install the Huawei Cloud Backup agent on the Hyper-V host to restore."}}</p>{{end}}
 {{else}}
 {{if .Data.VMAgents}}
 <form method="post" action="/runs/{{.Data.Run.ID}}/restore" class="stack" data-pve-restore>
@@ -148,7 +148,7 @@ page data; .Data holds the keys built by restoreFormData. */}}
   <label class="check"><input type="checkbox" name="start"> {{T "Start the guest after the restore"}}</label>
   <div><button>{{T "Restore guest"}}</button></div>
 </form>
-{{else}}<p class="muted">{{T "No agent on a Proxmox VE host is enrolled. Install the BackupZit agent on the Proxmox node to restore."}}</p>{{end}}
+{{else}}<p class="muted">{{T "No agent on a Proxmox VE host is enrolled. Install the Huawei Cloud Backup agent on the Proxmox node to restore."}}</p>{{end}}
 {{end}}
 {{end}}
 

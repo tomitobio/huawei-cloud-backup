@@ -33,7 +33,7 @@ func TestDbnameArg(t *testing.T) {
 
 // P5 (0.55 review): the archive_command syncs the copy before the rename,
 // accepts a segment that is already there only when it is identical, and
-// BackupZit's older commands are recognized and upgraded.
+// Huawei Cloud Backup's older commands are recognized and upgraded.
 func TestArchiveCommand(t *testing.T) {
 	if strings.Contains(ArchiveCommand, "|") || strings.Contains(ArchiveCommand, "'") {
 		t.Fatal("ArchiveState splits settings at | and ALTER SYSTEM quotes with '")

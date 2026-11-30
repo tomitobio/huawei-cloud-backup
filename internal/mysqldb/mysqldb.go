@@ -193,7 +193,7 @@ func BackupToRepo(ctx context.Context, r *repo.Repository, o BackupOptions) (*re
 			return nil, nil, nil
 		}
 		if !s.LogBin {
-			return nil, []string{"the binary log is off: add log_bin and server_id to the server configuration and restart it (see BackupZit documentation)"}, nil
+			return nil, []string{"the binary log is off: add log_bin and server_id to the server configuration and restart it (see Huawei Cloud Backup documentation)"}, nil
 		}
 		start := time.Now()
 		if _, err := s.Query(ctx, "FLUSH BINARY LOGS"); err != nil {

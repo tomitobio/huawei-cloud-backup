@@ -1,4 +1,4 @@
-// Command backupzit-tray shows the BackupZit agent in the notification area
+// Command backupzit-tray shows the Huawei Cloud Backup agent in the notification area
 // (next to the clock): its state as icon colour, a menu with "Back up now"
 // and a status window. It talks to the agent service over a local pipe and
 // runs once per logged-on user.
@@ -59,8 +59,8 @@ func main() {
 		return // never in session 0 (e.g. started by an installer running as SYSTEM)
 	}
 	// One instance per session; a second start opens the window of the first.
-	showEvent, _ := windows.CreateEvent(nil, 0, 0, windows.StringToUTF16Ptr(`Local\BackupZitTrayShow`))
-	m, err := windows.CreateMutex(nil, false, windows.StringToUTF16Ptr(`Local\BackupZitTray`))
+	showEvent, _ := windows.CreateEvent(nil, 0, 0, windows.StringToUTF16Ptr(`Local\Huawei Cloud BackupTrayShow`))
+	m, err := windows.CreateMutex(nil, false, windows.StringToUTF16Ptr(`Local\Huawei Cloud BackupTray`))
 	if err == windows.ERROR_ALREADY_EXISTS {
 		_ = windows.SetEvent(showEvent)
 		return
@@ -82,14 +82,14 @@ func isServiceSession() bool {
 
 func (t *tray) ready(showEvent windows.Handle, show bool) {
 	systray.SetIcon(icoOffline)
-	systray.SetTitle("BackupZit")
-	systray.SetTooltip("BackupZit")
-	t.status = systray.AddMenuItem("BackupZit", "")
+	systray.SetTitle("Huawei Cloud Backup")
+	systray.SetTooltip("Huawei Cloud Backup")
+	t.status = systray.AddMenuItem("Huawei Cloud Backup", "")
 	t.status.Disable()
 	t.detail = systray.AddMenuItem("", "")
 	t.detail.Disable()
 	systray.AddSeparator()
-	t.open = systray.AddMenuItem("Open BackupZit Agent", "Show the status of this computer's backups")
+	t.open = systray.AddMenuItem("Open Huawei Cloud Backup Agent", "Show the status of this computer's backups")
 	t.backup = systray.AddMenuItem("Back up now", "Start a backup job now")
 	for i := 0; i < maxJobItems; i++ {
 		it := t.backup.AddSubMenuItem("", "")
@@ -107,7 +107,7 @@ func (t *tray) ready(showEvent windows.Handle, show bool) {
 			}
 		}(i, it)
 	}
-	t.console = systray.AddMenuItem("Open console in browser", "Open the BackupZit management console")
+	t.console = systray.AddMenuItem("Open console in browser", "Open the Huawei Cloud Backup management console")
 	systray.AddSeparator()
 	t.hide = systray.AddMenuItem("Hide this icon", "The icon returns at the next sign-in; backups continue in the background")
 
@@ -232,7 +232,7 @@ func (t *tray) runJob(id int64) string {
 	defer cancel()
 	if _, err := localipc.Call(ctx, localipc.Request{Cmd: localipc.CmdRun, JobID: id}); err != nil {
 		msg := err.Error()
-		systray.SetTooltip("BackupZit — " + strings.TrimSpace(msg))
+		systray.SetTooltip("Huawei Cloud Backup — " + strings.TrimSpace(msg))
 		return msg
 	}
 	go func() {

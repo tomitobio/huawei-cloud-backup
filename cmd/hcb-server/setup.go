@@ -81,7 +81,7 @@ func (m *setupMenu) header(ctx context.Context) {
 	fmt.Print("\033[H\033[2J")
 	host, _ := os.Hostname()
 	// Plain ASCII: the Linux console font has no dashes or box lines.
-	fmt.Printf("\n  BackupZit appliance %s - %s\n  %s\n\n", version, host, strings.Repeat("-", 60))
+	fmt.Printf("\n  Huawei Cloud Backup appliance %s - %s\n  %s\n\n", version, host, strings.Repeat("-", 60))
 	st, _ := m.sys.Current(ctx)
 	if st != nil {
 		mode := "DHCP"

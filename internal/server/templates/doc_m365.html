@@ -1,16 +1,16 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Microsoft 365: Exchange Online, OneDrive and SharePoint</h1>
-<p class="lead">BackupZit backs up the mailboxes (Exchange Online), calendars, contacts, OneDrive and SharePoint sites of a Microsoft 365 tenant through Microsoft Graph. It only reads: nothing in the tenant is changed or deleted. Any agent with internet access downloads the data — for example the agent on the console machine — and stores it like every backup: deduplicated, encrypted, with retention, copy jobs and restore tests.</p>
+<p class="lead">Huawei Cloud Backup backs up the mailboxes (Exchange Online), calendars, contacts, OneDrive and SharePoint sites of a Microsoft 365 tenant through Microsoft Graph. It only reads: nothing in the tenant is changed or deleted. Any agent with internet access downloads the data — for example the agent on the console machine — and stores it like every backup: deduplicated, encrypted, with retention, copy jobs and restore tests.</p>
 
 <h2 id="app">1. Register an app in Microsoft Entra ID</h2>
 <p>Once per tenant, as a Global Administrator, in the <a href="https://entra.microsoft.com" rel="noopener">Microsoft Entra admin center</a>:</p>
 <ol>
-  <li><b>App registrations → New registration</b>: name e.g. <i>BackupZit</i>, <i>Accounts in this organizational directory only</i>, no redirect URI. Note the <b>Application (client) ID</b> and the <b>Directory (tenant) ID</b> on its overview.</li>
+  <li><b>App registrations → New registration</b>: name e.g. <i>Huawei Cloud Backup</i>, <i>Accounts in this organizational directory only</i>, no redirect URI. Note the <b>Application (client) ID</b> and the <b>Directory (tenant) ID</b> on its overview.</li>
   <li><b>Certificates &amp; secrets → New client secret</b>: choose a lifetime (e.g. 24 months) and copy the secret's <b>Value</b> right away — it is shown only once. The <i>Secret ID</i> is not the secret.</li>
   <li><b>API permissions → Add a permission → Microsoft Graph → Application permissions</b> (not <i>delegated</i>): <code>User.Read.All</code>, <code>Mail.Read</code> and <code>Files.Read.All</code>; for calendars and contacts also <code>Calendars.Read</code> and <code>Contacts.Read</code>, for SharePoint <code>Sites.Read.All</code>.</li>
   <li>Click <b>Grant admin consent for …</b>. Until then the status shows <i>Not granted</i> and backups are refused.</li>
 </ol>
-<p>These are read permissions only. Restoring into mailboxes later needs write permissions, which BackupZit does not ask for.</p>
+<p>These are read permissions only. Restoring into mailboxes later needs write permissions, which Huawei Cloud Backup does not ask for.</p>
 <p class="muted">To limit the app to some mailboxes, an Exchange administrator can add an <a href="https://learn.microsoft.com/graph/auth-limit-mailbox-access" rel="noopener">application access policy</a> or RBAC for Applications scope; accounts outside it are then reported as not readable.</p>
 
 <h2 id="job">2. Create the job</h2>
@@ -34,7 +34,7 @@
   <li><b>SharePoint</b>: every document library of each site (Documents, Site Assets and libraries you created), with all folders and files.</li>
 </ul>
 <p>Not included: attachments of calendar events, contact photos, single changed occurrences of a series, SharePoint lists and pages (only document libraries), Teams chats and channel messages (Teams files are in SharePoint and are backed up with it), and shared mailboxes without a user account.</p>
-<p>A backup holds one folder per account — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — and <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. The first backup downloads everything; every later backup lists the folders again but downloads only messages and files that are new or changed since the previous backup (read, flagged, moved or edited messages count as changed) — unchanged data is taken from the previous backup. Microsoft limits how fast an app may read; BackupZit waits when Microsoft asks it to and continues, so a first backup of large mailboxes can take hours.</p>
+<p>A backup holds one folder per account — <code>ana@contoso.com/Mail/Inbox/…</code>, <code>…/OneDrive/…</code>, <code>…/Calendar/Calendar/…</code>, <code>…/Contacts/…</code> — and <code>SharePoint/&lt;site&gt;/&lt;library&gt;/…</code>. The first backup downloads everything; every later backup lists the folders again but downloads only messages and files that are new or changed since the previous backup (read, flagged, moved or edited messages count as changed) — unchanged data is taken from the previous backup. Microsoft limits how fast an app may read; Huawei Cloud Backup waits when Microsoft asks it to and continues, so a first backup of large mailboxes can take hours.</p>
 <p>The backups of a tenant are stored in their own repository on the storage target (folder <code>m365-&lt;tenant ID&gt;</code>), so the downloading agent can be replaced without starting over.</p>
 
 <h2 id="restore">Restoring</h2>

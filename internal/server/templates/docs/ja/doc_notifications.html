@@ -19,11 +19,11 @@
   <li><b>失敗</b>（推奨）— 失敗した実行ごとに理由を記したメールを 1 通: バックアップ、コピー、復元、失敗した<b>復元テスト</b>。このオプションを有効にすると、バックアップがランサムウェアや大量削除のように見える場合に <b>SUSPICIOUS</b> アラートも届きます。</li>
   <li><b>警告</b> — 一部のファイルを読み取れなかった実行。</li>
   <li><b>成功</b> — 成功したすべての実行（通常は多すぎるため、日次レポートがおすすめ）。</li>
-  <li><b>日次レポート</b> — 選択した時刻に、過去 24 時間の実行、問題、オフラインのエージェントを送信。件名の末尾は <i>OK</i>、<i>WARNINGS</i>、<i>ATTENTION</i> のいずれかになる（例: <code>[BackupZit] Daily report 2026-11-17: OK</code>）ため、メールのルールで振り分けられます。</li>
+  <li><b>日次レポート</b> — 選択した時刻に、過去 24 時間の実行、問題、オフラインのエージェントを送信。件名の末尾は <i>OK</i>、<i>WARNINGS</i>、<i>ATTENTION</i> のいずれかになる（例: <code>[Huawei Cloud Backup] Daily report 2026-11-17: OK</code>）ため、メールのルールで振り分けられます。</li>
 </ul>
 <p><b>失敗</b> をオンにすると、目標復旧時点（RPO）を満たせなかったジョブも通知されます。通知は 1 回で、その間に再び満たした後にだけもう一度通知されます。ユーザーが停止した実行（状態 <i>取り消し済み</i>）は失敗メールを送りません。時間制限で停止した実行は送ります。</p>
 <h3 id="mail-filters">ジョブごとのメールとメールフィルター</h3>
-<p>日次サマリーだけでなく、すべてのジョブの完了した実行ごとに 1 通(件名にジョブとコンピューター)を受け取るには、<b>成功</b>もオンにします。ジョブごとのサマリーには、そのジョブの<a href="/docs/monitoring">定期レポート</a>を作成します。件名はメールの言語で書かれるため、メールルール用に実行メールには言語によって変わらないヘッダーも付きます: <code>X-BackupZit-Status</code>(<code>success</code>、<code>warning</code>、<code>failed</code>)、<code>X-BackupZit-Job</code>、<code>X-BackupZit-Agent</code>(コンソールに表示される名前)、<code>X-BackupZit-Host</code>(コンピューターが報告するホスト名)、<code>X-BackupZit-Kind</code>、<code>X-BackupZit-Run</code>。ランサムウェアのように見えるバックアップには <code>X-BackupZit-Suspicious: yes</code> も付きます。成功した実行を振り分けるルールで見落とさないようにしてください。</p>
+<p>日次サマリーだけでなく、すべてのジョブの完了した実行ごとに 1 通(件名にジョブとコンピューター)を受け取るには、<b>成功</b>もオンにします。ジョブごとのサマリーには、そのジョブの<a href="/docs/monitoring">定期レポート</a>を作成します。件名はメールの言語で書かれるため、メールルール用に実行メールには言語によって変わらないヘッダーも付きます: <code>X-Huawei Cloud Backup-Status</code>(<code>success</code>、<code>warning</code>、<code>failed</code>)、<code>X-Huawei Cloud Backup-Job</code>、<code>X-Huawei Cloud Backup-Agent</code>(コンソールに表示される名前)、<code>X-Huawei Cloud Backup-Host</code>(コンピューターが報告するホスト名)、<code>X-Huawei Cloud Backup-Kind</code>、<code>X-Huawei Cloud Backup-Run</code>。ランサムウェアのように見えるバックアップには <code>X-Huawei Cloud Backup-Suspicious: yes</code> も付きます。成功した実行を振り分けるルールで見落とさないようにしてください。</p>
 <p>これらのオプションとは別に、次の場合にも通知の受信者にメールが届きます:</p>
 <ul>
   <li>変更が 2 人目のユーザーの承認を待っている（4 つの目による承認）;</li>
@@ -31,10 +31,10 @@
   <li>監査ログが変更された;</li>
   <li>コンソール自体のバックアップが失敗した;</li>
   <li>ブラウザー用 HTTPS 証明書の更新が失敗した、またはアップロードした証明書の有効期限が 21 日以内に切れる;</li>
-  <li>BackupZit の新しいバージョンが利用可能になった（設定 → 更新 でオフにできます）、またはコンソールの更新が失敗した;</li>
+  <li>Huawei Cloud Backup の新しいバージョンが利用可能になった（設定 → 更新 でオフにできます）、またはコンソールの更新が失敗した;</li>
   <li>サインインの失敗が多すぎてアドレスがブロックされた（ブルート フォース対策でオフにできます）。</li>
 </ul>
-<p>週次または月次のサマリーには<a href="/docs/monitoring">スケジュール レポート</a>を使います。同じメール設定で送信され、独自の受信者を持ちます。件名は <code>[BackupZit]</code> で始まるため、メールのルールで振り分けられます。SMTP パスワードは暗号化して保存されます。メール、チャット メッセージ、レポートのリンクは、ブラウザーでコンソールを開いたアドレス（または <code>--public-url</code> で設定したアドレス）を指します。</p>
+<p>週次または月次のサマリーには<a href="/docs/monitoring">スケジュール レポート</a>を使います。同じメール設定で送信され、独自の受信者を持ちます。件名は <code>[Huawei Cloud Backup]</code> で始まるため、メールのルールで振り分けられます。SMTP パスワードは暗号化して保存されます。メール、チャット メッセージ、レポートのリンクは、ブラウザーでコンソールを開いたアドレス（または <code>--public-url</code> で設定したアドレス）を指します。</p>
 <p>信頼された証明書の HTTPS Web ポートがオンのとき(設定 → 証明書)、メール、チャットメッセージ、レポートのリンクはそのアドレスを使います。ポート 8443 がエージェント専用の場合も同じです。</p>
 
 <h2>Slack、Microsoft Teams、Webhook</h2>
@@ -42,7 +42,7 @@
 <ul>
   <li><b>Slack</b>: チャネル用の <i>incoming webhook</i> を作成し（Slack アプリの設定 → Incoming Webhooks）、その URL（<code>https://hooks.slack.com/services/…</code>）を貼り付けます。</li>
   <li><b>Microsoft Teams</b>: チャネルにワークフロー <i>Post to a channel when a webhook request is received</i> を追加し、その URL を貼り付けます。メッセージは、コンソールで実行を開くボタン付きのカードとして届きます。</li>
-  <li><b>Webhook</b>: JSON の POST を受け付ける任意の URL — チケット システム、監視、自動化ツールなど。署名シークレットを設定すると、各リクエストに本文の HMAC-SHA256 である <code>X-BackupZit-Signature: sha256=&lt;hex&gt;</code> が付き、受信側はコンソールから来たことを確認できます。</li>
+  <li><b>Webhook</b>: JSON の POST を受け付ける任意の URL — チケット システム、監視、自動化ツールなど。署名シークレットを設定すると、各リクエストに本文の HMAC-SHA256 である <code>X-Huawei Cloud Backup-Signature: sha256=&lt;hex&gt;</code> が付き、受信側はコンソールから来たことを確認できます。</li>
 </ul>
 <p>Webhook の JSON:</p>
 <pre>{"event": "run.finished", "run_id": 412, "kind": "vm-backup", "kind_title": "VM backup",

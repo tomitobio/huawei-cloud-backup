@@ -16,7 +16,7 @@ import (
 )
 
 // S-2 (0.56): the janitor removes the snapshots and backup locks in the
-// ledger and old BackupZit snapshots it does not know, and leaves guests
+// ledger and old Huawei Cloud Backup snapshots it does not know, and leaves guests
 // alone that a run (VM lock) or a Proxmox VE task uses.
 func TestCleanLeftovers(t *testing.T) {
 	oldDir, oldCmd, oldLocks := ConfigDir, command, vmlock.Dir
@@ -112,13 +112,13 @@ func TestCleanLeftovers(t *testing.T) {
 		t.Errorf("101 still has the crashed snapshot or its lock:\n%s", c)
 	}
 	if c := read(102); strings.Contains(c, "backupzit_") || !strings.Contains(c, "[before-upgrade]") {
-		t.Errorf("102: the old BackupZit snapshot stays or the user's went:\n%s", c)
+		t.Errorf("102: the old Huawei Cloud Backup snapshot stays or the user's went:\n%s", c)
 	}
 	if c := read(103); !strings.Contains(c, "backupzit_"+young) {
 		t.Error("103: a young unknown snapshot was removed")
 	}
 	if c := read(104); strings.Contains(c, "lock:") {
-		t.Error("104: the backup lock BackupZit set stays")
+		t.Error("104: the backup lock Huawei Cloud Backup set stays")
 	}
 	if c := read(105); !strings.Contains(c, "lock: backup") {
 		t.Error("105: the lock was removed while a Proxmox VE task runs")

@@ -32,7 +32,7 @@
   <li>Po dokončení běhu vyjměte flash disk a restartujte.</li>
 </ol>
 <h2>Obnova na jiný hardware</h2>
-<p>Windows se spustí jen s ovladačem řadiče disku, ze kterého zavádějí, a instalace Windows vypne ovladače, které nepotřebovala. Obraz PC s řadičem Intel se proto zastaví s <i>INACCESSIBLE_BOOT_DEVICE</i> na desce AMD, disku NVMe, v Hyper-V nebo ve VM Proxmoxu. Zaškrtněte ve formuláři obnovy <b>Obnovit na jiný hardware</b> a BackupZit po zapsání obrazu obnovené Windows připraví:</p>
+<p>Windows se spustí jen s ovladačem řadiče disku, ze kterého zavádějí, a instalace Windows vypne ovladače, které nepotřebovala. Obraz PC s řadičem Intel se proto zastaví s <i>INACCESSIBLE_BOOT_DEVICE</i> na desce AMD, disku NVMe, v Hyper-V nebo ve VM Proxmoxu. Zaškrtněte ve formuláři obnovy <b>Obnovit na jiný hardware</b> a Huawei Cloud Backup po zapsání obrazu obnovené Windows připraví:</p>
 <ol>
   <li>Ovladače běžných řadičů disků, které jsou součástí Windows, se znovu spouštějí při startu: AHCI/SATA, NVMe, Intel RST, LSI/Broadcom/Dell PERC SAS a RAID, HPE Smart Array, Hyper-V a VMware.</li>
   <li>Další ovladače se přidají nástrojem DISM: ovladače na obnovovacím ISO (obsahuje ovladače VirtIO pro Proxmox/KVM) a složky, které zadáte v <b>Další ovladače</b> — např. ovladače úložiště a sítě nové základní desky rozbalené na USB flash disk (<code>E:\Drivers</code>; prohledávají se i podsložky).</li>

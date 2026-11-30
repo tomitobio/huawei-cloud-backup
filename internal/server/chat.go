@@ -116,7 +116,7 @@ func (n *Notifier) sendChat(ctx context.Context, l *language, c ChatChannel, r R
 		link = fmt.Sprintf("%s/runs/%d", u, r.ID)
 	}
 	title, _ := n.runMessage(l, r)
-	title = strings.TrimPrefix(title, "[BackupZit] ")
+	title = strings.TrimPrefix(title, "[Huawei Cloud Backup] ")
 	var body []byte
 	switch c.Kind {
 	case "slack":
@@ -132,7 +132,7 @@ func (n *Notifier) sendChat(ctx context.Context, l *language, c ChatChannel, r R
 			text += "\n*" + slackEscape(l.T("Unusual backup:")) + "* " + slackEscape(l.T("%s — retention of the job is paused.", r.Anomaly))
 		}
 		if link != "" {
-			text += fmt.Sprintf("\n<%s|%s>", link, slackEscape(l.T("Open in BackupZit")))
+			text += fmt.Sprintf("\n<%s|%s>", link, slackEscape(l.T("Open in Huawei Cloud Backup")))
 		}
 		body, _ = json.Marshal(map[string]any{"text": text})
 	case "teams":
@@ -146,7 +146,7 @@ func (n *Notifier) sendChat(ctx context.Context, l *language, c ChatChannel, r R
 		}
 		card := map[string]any{"type": "AdaptiveCard", "$schema": "http://adaptivecards.io/schemas/adaptive-card.json", "version": "1.4", "body": items}
 		if link != "" {
-			card["actions"] = []any{map[string]any{"type": "Action.OpenUrl", "title": l.T("Open in BackupZit"), "url": link}}
+			card["actions"] = []any{map[string]any{"type": "Action.OpenUrl", "title": l.T("Open in Huawei Cloud Backup"), "url": link}}
 		}
 		body, _ = json.Marshal(map[string]any{"type": "message", "attachments": []any{map[string]any{"contentType": "application/vnd.microsoft.card.adaptive", "content": card}}})
 	default:
@@ -178,7 +178,7 @@ func (n *Notifier) sendChatText(ctx context.Context, l *language, c ChatChannel,
 	case "slack":
 		msg := ":warning: *" + slackEscape(title) + "*\n" + slackEscape(text)
 		if link != "" {
-			msg += fmt.Sprintf("\n<%s|%s>", link, slackEscape(l.T("Open in BackupZit")))
+			msg += fmt.Sprintf("\n<%s|%s>", link, slackEscape(l.T("Open in Huawei Cloud Backup")))
 		}
 		body, _ = json.Marshal(map[string]any{"text": msg})
 	case "teams":
@@ -186,7 +186,7 @@ func (n *Notifier) sendChatText(ctx context.Context, l *language, c ChatChannel,
 			"body": []any{map[string]any{"type": "TextBlock", "text": title, "weight": "Bolder", "wrap": true, "color": "Attention"},
 				map[string]any{"type": "TextBlock", "text": text, "wrap": true}}}
 		if link != "" {
-			card["actions"] = []any{map[string]any{"type": "Action.OpenUrl", "title": l.T("Open in BackupZit"), "url": link}}
+			card["actions"] = []any{map[string]any{"type": "Action.OpenUrl", "title": l.T("Open in Huawei Cloud Backup"), "url": link}}
 		}
 		body, _ = json.Marshal(map[string]any{"type": "message", "attachments": []any{map[string]any{"contentType": "application/vnd.microsoft.card.adaptive", "content": card}}})
 	default:
@@ -208,11 +208,11 @@ func postChat(ctx context.Context, c ChatChannel, body []byte) error {
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	req.Header.Set("User-Agent", "BackupZit")
+	req.Header.Set("User-Agent", "Huawei Cloud Backup")
 	if c.Secret != "" {
 		m := hmac.New(sha256.New, []byte(c.Secret))
 		m.Write(body)
-		req.Header.Set("X-BackupZit-Signature", "sha256="+hex.EncodeToString(m.Sum(nil)))
+		req.Header.Set("X-Huawei Cloud Backup-Signature", "sha256="+hex.EncodeToString(m.Sum(nil)))
 	}
 	resp, err := chatClient.Do(req)
 	if err != nil {
@@ -280,7 +280,7 @@ func (s *Server) handleSettingsChat(w http.ResponseWriter, r *http.Request, _ st
 			now := time.Now()
 			name := "Test"
 			test := Run{ID: 0, Kind: api.KindBackup, Status: api.StatusSuccess, Hostname: "backupzit", JobName: &name, StartedAt: &now, FinishedAt: &now,
-				Message: l.T("This is a test message from BackupZit: the channel is configured correctly.")}
+				Message: l.T("This is a test message from Huawei Cloud Backup: the channel is configured correctly.")}
 			ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 			defer cancel()
 			if err := n.sendChat(ctx, l, c, test); err != nil {

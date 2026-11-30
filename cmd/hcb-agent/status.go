@@ -15,7 +15,7 @@ func cmdStatus(ctx context.Context) error {
 		return fmt.Errorf("agent service not reachable (is it running and enrolled? run as administrator/root): %w", err)
 	}
 	st := resp.Status
-	fmt.Printf("BackupZit agent %s on %s\n", st.Version, st.Hostname)
+	fmt.Printf("Huawei Cloud Backup agent %s on %s\n", st.Version, st.Hostname)
 	conn := "not connected"
 	if st.Connected {
 		conn = "connected"

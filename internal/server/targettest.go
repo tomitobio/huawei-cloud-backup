@@ -76,7 +76,7 @@ func testTargetLock(ctx context.Context, t Target) (string, lockNote, error) {
 	b := make([]byte, 8)
 	rand.Read(b)
 	name := "backupzit-test-" + hex.EncodeToString(b)
-	data := []byte("BackupZit connection test " + time.Now().UTC().Format(time.RFC3339))
+	data := []byte("Huawei Cloud Backup connection test " + time.Now().UTC().Format(time.RFC3339))
 	if err := be.Save(ctx, name, data); err != nil {
 		return "", note, fmt.Errorf("write a test file: %w", err)
 	}

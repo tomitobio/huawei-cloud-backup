@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Máquinas virtuais do Proxmox VE</h1>
-<p class="lead">O BackupZit faz backup de máquinas virtuais (QEMU) e contêineres (LXC) do Proxmox VE sem instalar nada dentro dos convidados. O agente roda no host Proxmox, tira um snapshot de cada convidado, lê seus discos e os armazena deduplicados em qualquer destino de armazenamento. Os discos das VMs são guardados como imagens de disco; contêineres em ZFS têm backup arquivo por arquivo (veja <a href="#lxc-zfs">Contêineres (LXC) em ZFS</a>).</p>
+<p class="lead">O Huawei Cloud Backup faz backup de máquinas virtuais (QEMU) e contêineres (LXC) do Proxmox VE sem instalar nada dentro dos convidados. O agente roda no host Proxmox, tira um snapshot de cada convidado, lê seus discos e os armazena deduplicados em qualquer destino de armazenamento. Os discos das VMs são guardados como imagens de disco; contêineres em ZFS têm backup arquivo por arquivo (veja <a href="#lxc-zfs">Contêineres (LXC) em ZFS</a>).</p>
 
 <h2>Configuração</h2>
 <ol>
@@ -11,7 +11,7 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>Em até um minuto o nó aparece na página Agentes com o selo <b>Proxmox VE · N guests</b>.</li>
   <li>Em <a href="/jobs">Tarefas de backup</a> selecione esse agente e escolha <b>Máquinas virtuais (Proxmox VE, Hyper-V, VMware)</b>. Depois escolha <b>Todas as VMs (e contêineres) do host</b> (convidados criados depois são incluídos automaticamente) ou marque alguns.</li>
 </ol>
-<p id="pve-except">Para deixar de fora convidados individuais, p. ex. a VM da consola BackupZit, escolha <b>Todas as VMs (e contentores) do host exceto as marcadas</b> e marque-os.</p>
+<p id="pve-except">Para deixar de fora convidados individuais, p. ex. a VM da consola Huawei Cloud Backup, escolha <b>Todas as VMs (e contentores) do host exceto as marcadas</b> e marque-os.</p>
 <p>O agente usa as ferramentas do próprio nó (<code>qm</code>, <code>pct</code>, <code>pvesm</code>, LVM, ZFS, Ceph); nenhum token de API ou senha é armazenado no console.</p>
 
 <h2>Como um convidado é copiado</h2>
@@ -39,12 +39,12 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>Convidados em que um backup ou uma restauração do agente está trabalhando, e convidados para os quais o Proxmox VE executa uma tarefa (um backup vzdump, uma migração), não são tocados.</li>
   <li>Um bloqueio de snapshot (<code>lock: snapshot</code>) deixado por uma criação interrompida é removido junto com o snapshot; antes, os dispositivos Ceph RBD do snapshot são desmapeados (unmap).</li>
   <li>Snapshots <code>backupzit_…</code> com mais de um dia dos quais o agente não tem registro (por exemplo, de versões mais antigas) também são removidos. Seus próprios snapshots nunca são tocados.</li>
-  <li>Um bloqueio de backup só é removido quando o registro mostra que o BackupZit o definiu. Um bloqueio que ele não definiu é informado com o comando que o remove (<code>qm unlock</code>, <code>pct unlock</code>), porque o vzdump usa o mesmo bloqueio.</li>
+  <li>Um bloqueio de backup só é removido quando o registro mostra que o Huawei Cloud Backup o definiu. Um bloqueio que ele não definiu é informado com o comando que o remove (<code>qm unlock</code>, <code>pct unlock</code>), porque o vzdump usa o mesmo bloqueio.</li>
   <li>O que não pode ser removido aparece no painel em <i>Requer atenção</i> com <b>Remover agora</b> e é notificado uma vez.</li>
 </ul>
 
 <h3 id="lxc-zfs">Contêineres (LXC) em ZFS</h3>
-<p>Em um armazenamento ZFS, o Proxmox guarda os volumes de um contêiner (LXC) como datasets (<code>subvol-&lt;ID&gt;-disk-N</code>): sistemas de arquivos, não discos virtuais como os zvols de uma VM (QEMU). Por isso o BackupZit faz o backup desses contêineres arquivo por arquivo:</p>
+<p>Em um armazenamento ZFS, o Proxmox guarda os volumes de um contêiner (LXC) como datasets (<code>subvol-&lt;ID&gt;-disk-N</code>): sistemas de arquivos, não discos virtuais como os zvols de uma VM (QEMU). Por isso o Huawei Cloud Backup faz o backup desses contêineres arquivo por arquivo:</p>
 <ul>
   <li>O snapshot temporário é o mesmo; o agente lê os arquivos do snapshot ZFS de cada subvolume (<code>.zfs/snapshot</code>, mesmo oculto) enquanto o contêiner continua rodando.</li>
   <li>Proprietários (inclusive os IDs deslocados de contêineres sem privilégios), permissões, datas, atributos estendidos e ACLs, links físicos e simbólicos e arquivos de dispositivo são mantidos. Sockets ficam de fora, como no vzdump; os serviços do contêiner os recriam.</li>
@@ -57,7 +57,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Abra uma execução de backup de VM (pela página da tarefa ou <a href="/runs">Atividade</a>) e use <b>Restaurar uma VM ou contêiner</b>:</p>
 <ul>
   <li><b>Convidado</b> — um dos convidados desse backup.</li>
-  <li><b>Restaurar no nó do Proxmox</b> — qualquer nó com o agente BackupZit, inclusive um nó de outro cluster.</li>
+  <li><b>Restaurar no nó do Proxmox</b> — qualquer nó com o agente Huawei Cloud Backup, inclusive um nó de outro cluster.</li>
   <li><b>Como novo convidado com o próximo ID livre</b> (padrão) ou <b>com o ID …</b> — o original continua rodando. Como os dois existem, as placas de rede da cópia recebem novos endereços MAC.</li>
   <li><b>Com o ID original</b> — depois que o convidado foi excluído. Se ele ainda existir, marque <b>pará-lo e excluí-lo</b> para substituí-lo pelo backup. Desde a 0.59 o convidado existente continua em execução enquanto os discos do backup são gravados, e só é parado e excluído com seus discos quando todos estiverem restaurados: se a restauração falhar antes (armazenamento cheio, dados ausentes), o convidado fica como estava e os discos novos são removidos. Por isso é preciso, por um tempo, espaço para os dois; com <b>Excluí-lo antes de gravar os discos</b> o convidado é excluído primeiro, como antes da 0.59 (agentes anteriores à 0.59 sempre fazem assim). Antes de gravar, a restauração verifica se o armazenamento tem espaço para os discos novos e ainda deixa 5 % (pelo menos 1 GiB) livres, para que um pool thin não encha; caso contrário, ela para com uma mensagem e o convidado não é alterado.</li>
   <li><b>Nome</b> e <b>Armazenamento para os discos</b> — por ex. restaurar em um armazenamento diferente do original.</li>
@@ -75,7 +75,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Enquanto uma VM roda a partir de um backup, a retenção nunca remove esse backup. A VM é tão rápida quanto o armazenamento de backup permite: um repositório em disco local ou em um compartilhamento de rede rápido funciona melhor; leituras via SFTP ou S3 de longe a deixam lenta até ser concluída. A recuperação instantânea é para VMs (não contêineres) e cria uma nova VM — para restaurar no local use uma restauração normal. O disco EFI não pode ser movido com a VM rodando; ele fica então em <code>backupzit-instant</code> (veja a mensagem da execução) e pode ser movido após desligar a VM: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
 
 <h2>Replicação</h2>
-<p>Para convidados que precisam voltar em minutos, uma tarefa de VM pode manter <b>réplicas</b>: em <b>Avançado</b> no formulário da tarefa marque <b>Manter réplicas das VMs</b> e escolha o nó (qualquer nó com o agente BackupZit, inclusive em outro cluster) e o armazenamento. Após cada backup, o agente nesse nó atualiza uma <b>cópia parada</b> de cada convidado da tarefa:</p>
+<p>Para convidados que precisam voltar em minutos, uma tarefa de VM pode manter <b>réplicas</b>: em <b>Avançado</b> no formulário da tarefa marque <b>Manter réplicas das VMs</b> e escolha o nó (qualquer nó com o agente Huawei Cloud Backup, inclusive em outro cluster) e o armazenamento. Após cada backup, o agente nesse nó atualiza uma <b>cópia parada</b> de cada convidado da tarefa:</p>
 <ul>
   <li>Na primeira vez, a réplica é restaurada como um novo convidado (próximo ID livre, nome <i>original-replica</i>, novos endereços MAC, nunca iniciada com o nó).</li>
   <li>Depois só são gravados os blocos que mudaram desde o backup que a réplica contém — normalmente alguns segundos por backup.</li>
@@ -102,7 +102,7 @@ backupzit-agent pve instant-discard --vmid 101</pre>
 <p>Na tabela de convidados de uma execução de backup de VM, clique em <b>Navegar pelos arquivos</b>. O console lê o disco diretamente do backup — nada é restaurado antes — e mostra suas partições e volumes lógicos LVM; NTFS (Windows), ext2/3/4 e XFS (Linux) podem ser navegados, também dentro de LVM. Marque arquivos e pastas e:</p>
 <ul>
   <li><b>Baixar</b> — um arquivo como está, vários arquivos ou pastas como arquivo ZIP, direto para o navegador;</li>
-  <li><b>Restaurar no agente</b> — copiá-los para uma pasta em qualquer agente, por ex. de volta à VM (se ela roda o agente BackupZit) ou para um servidor de arquivos.</li>
+  <li><b>Restaurar no agente</b> — copiá-los para uma pasta em qualquer agente, por ex. de volta à VM (se ela roda o agente Huawei Cloud Backup) ou para um servidor de arquivos.</li>
 </ul>
 <p>Na linha de comando: <code>backupzit-agent pve ls --vmid 100 latest /etc</code> e <code>backupzit-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> seleciona uma partição ou volume lógico (<code>pve ls</code> sem caminho os lista). Navegar no console exige o backup em armazenamento de rede (SFTP, S3, SMB, Azure, repositório protegido).</p>
 <p>Para contêineres (LXC) em ZFS, <b>Navegar pelos arquivos</b> abre diretamente seus arquivos, como os de um backup de arquivos; as pastas <code>rootfs</code>, <code>mp0</code>, <code>mp1</code>… são os volumes do contêiner. Arquivos restaurados em um agente mantêm proprietários e permissões. Eles são restaurados em uma pasta, não no local original: os caminhos do backup são os de dentro do contêiner, não do host. Um link simbólico só é seguido dentro do seu volume. Réplicas de contêineres copiados arquivo por arquivo ainda não são suportadas; restaure-os em vez disso.</p>

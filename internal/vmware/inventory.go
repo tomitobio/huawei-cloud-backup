@@ -36,7 +36,7 @@ type VM struct {
 	Template bool   `json:"template,omitempty"`
 	// Snapshots is true when the VM has snapshots of its own.
 	Snapshots bool `json:"snapshots,omitempty"`
-	// BackupSnapshots are its BackupZit snapshots (leftovers when no backup
+	// BackupSnapshots are its Huawei Cloud Backup snapshots (leftovers when no backup
 	// runs); not stored with backups.
 	BackupSnapshots []pve.SnapRef `json:"-"`
 	// Host is the ESXi host the VM is registered on (vCenter).

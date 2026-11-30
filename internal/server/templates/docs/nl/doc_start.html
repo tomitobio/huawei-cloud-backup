@@ -1,8 +1,8 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Aan de slag</h1>
-<p class="lead">BackupZit beschermt Windows-, Linux- en macOS-machines, virtuele machines op Proxmox VE, Hyper-V en VMware ESXi, databases (SQL Server, PostgreSQL, MySQL/MariaDB), NAS-shares en Microsoft 365 — bestanden, hele schijven, hele systemen en postvakken — vanuit één webconsole die in uw eigen netwerk draait.</p>
+<p class="lead">Huawei Cloud Backup beschermt Windows-, Linux- en macOS-machines, virtuele machines op Proxmox VE, Hyper-V en VMware ESXi, databases (SQL Server, PostgreSQL, MySQL/MariaDB), NAS-shares en Microsoft 365 — bestanden, hele schijven, hele systemen en postvakken — vanuit één webconsole die in uw eigen netwerk draait.</p>
 
-<h2>Wat BackupZit beschermt</h2>
+<h2>Wat Huawei Cloud Backup beschermt</h2>
 <table>
   <tr><th>Wat</th><th>Hoe</th><th>Herstel</th></tr>
   <tr><td>Bestanden en mappen (Windows, Linux, macOS)</td><td>Agent op de machine; geopende bestanden op Windows via VSS, op een Mac via een lokale APFS-momentopname. <a href="/docs/jobs">Back-uptaken</a>, <a href="/docs/macos">macOS-agents</a></td><td>Hele back-up of losse mappen, naar elke agent, de oorspronkelijke locatie of een andere map. <a href="/docs/restore">Herstellen</a></td></tr>
@@ -16,11 +16,11 @@
   <tr><td>Microsoft 365</td><td>Elke agent met internettoegang leest Exchange Online-mail, agenda's en contactpersonen, OneDrive en SharePoint via Microsoft Graph met alleen-lezenrechten; in de tenant wordt niets geïnstalleerd. <a href="/docs/m365">Microsoft 365</a></td><td>Berichten (.eml) en bestanden bekijken en downloaden, of herstellen in een map op een agent.</td></tr>
 </table>
 
-<h2>Hoe BackupZit werkt</h2>
+<h2>Hoe Huawei Cloud Backup werkt</h2>
 <ul>
   <li><b>Beheerconsole</b> (deze webtoepassing) — draait op een Linux-server in uw netwerk. Ze bewaart de configuratie, plant taken, verzamelt resultaten en toont rapporten. Ze hoeft nooit vanaf internet bereikbaar te zijn.</li>
   <li><b>Agents</b> — een kleine service op elke beschermde machine (Windows-MSI, Linux deb/rpm, macOS pkg) en op Proxmox- en Hyper-V-hosts; VMware ESXi-hosts worden bereikt via een agent die als proxy werkt. Agents nemen via HTTPS contact op met de console, ontvangen taken en sturen de back-upgegevens <i>rechtstreeks</i> naar de opslag. Op Windows toont de agent zijn status naast de klok, op een Mac in de menubalk.</li>
-  <li><b>Opslagdoelen</b> — waar back-ups worden bewaard: SFTP, S3-compatibele objectopslag (AWS, Wasabi, Backblaze B2, MinIO, Google Cloud…), Azure Blob Storage, een SMB-share/NAS, roterende USB-schijven, een lokale of gekoppelde schijf, of een geharde BackupZit-repository.</li>
+  <li><b>Opslagdoelen</b> — waar back-ups worden bewaard: SFTP, S3-compatibele objectopslag (AWS, Wasabi, Backblaze B2, MinIO, Google Cloud…), Azure Blob Storage, een SMB-share/NAS, roterende USB-schijven, een lokale of gekoppelde schijf, of een geharde Huawei Cloud Backup-repository.</li>
 </ul>
 <div class="callout tip"><p>Back-upgegevens gaan nooit via de console. De console coördineert alleen, dus een kleine virtuele machine volstaat.</p></div>
 
@@ -50,7 +50,7 @@
   <tr><td><a href="/recovery">Herstelmedia</a></td><td>Herstel-ISO's (Windows voor schijfimages, Linux voor Linux-systemen) en herstelcodes voor bare-metal-herstel.</td></tr>
   <tr><td><a href="/approvals">Goedkeuringen</a></td><td>Getoond als vier-ogengoedkeuring aan staat: wijzigingen die op een tweede gebruiker wachten. Zie <a href="/docs/users">Gebruikers, rollen en LDAP</a>.</td></tr>
   <tr><td><a href="/users">Gebruikers</a></td><td>Accounts, rollen, API-tokens van alle gebruikers, auditlogboek.</td></tr>
-  <tr><td><a href="/settings/email">Instellingen</a></td><td>E-mailmeldingen; Slack, Teams en webhooks; aanmeldsessies, tweefactorbeleid, bescherming tegen brute force, vier-ogengoedkeuring en opgeslagen geheimen; hersteltests; het HTTPS-certificaat voor browsers; op de appliance het netwerk (adres, servernaam, SSH — zie <a href="/docs/install#setup-menu">Installatie</a>); updates van BackupZit en het besturingssysteem; back-up van de console zelf; LDAP / Active Directory; eenmalige aanmelding met SAML of OpenID Connect; diagnose: het consolelogboek en een zip voor supportverzoeken.</td></tr>
+  <tr><td><a href="/settings/email">Instellingen</a></td><td>E-mailmeldingen; Slack, Teams en webhooks; aanmeldsessies, tweefactorbeleid, bescherming tegen brute force, vier-ogengoedkeuring en opgeslagen geheimen; hersteltests; het HTTPS-certificaat voor browsers; op de appliance het netwerk (adres, servernaam, SSH — zie <a href="/docs/install#setup-menu">Installatie</a>); updates van Huawei Cloud Backup en het besturingssysteem; back-up van de console zelf; LDAP / Active Directory; eenmalige aanmelding met SAML of OpenID Connect; diagnose: het consolelogboek en een zip voor supportverzoeken.</td></tr>
   <tr><td><a href="/account">Mijn account</a> (uw naam, rechtsboven)</td><td>Uw profiel en rol, wachtwoord, tweefactorauthenticatie, API-tokens.</td></tr>
   <tr><td><a href="/docs">Documentatie</a></td><td>Deze handleiding.</td></tr>
 </table>
@@ -68,7 +68,7 @@
 <p>Microsoft 365-back-ups worden per tenant bewaard (<code>m365-&lt;tenant&gt;</code>) en VMware ESXi-back-ups per host, zodat de agent die ze leest kan worden vervangen zonder opnieuw te beginnen.</p>
 <h3>Bewaring</h3>
 <p>Elke taak bewaart een aantal recente, dagelijkse, wekelijkse en maandelijkse back-ups. Oudere snapshots worden na elke uitvoering verwijderd en de ruimte die ze gebruikten komt vrij.</p>
-<h3>Wat BackupZit voor u controleert</h3>
+<h3>Wat Huawei Cloud Backup voor u controleert</h3>
 <ul>
   <li><b>Hersteltests</b> — de nieuwste back-up van elke taak wordt wekelijks gedeeltelijk hersteld en gecontroleerd (<a href="/docs/restore">Herstellen</a>).</li>
   <li><b>Ransomwaredetectie</b> — ongebruikelijke back-ups (massale wijzigingen, versleutelde gegevens, massale verwijdering, plotselinge sprongen in het gegevensvolume) worden gemarkeerd en de bewaring wordt gepauzeerd (<a href="/docs/ransomware">Ransomwarebescherming</a>).</li>
@@ -78,6 +78,6 @@
 </ul>
 
 <h2>Licentie en ondersteuning</h2>
-<p>BackupZit is vrije software onder de <b>GNU Affero General Public License v3</b>: u mag het zonder betaling installeren en gebruiken, op een willekeurig aantal machines. Commerciële ondersteuning is verkrijgbaar bij MaxZit. BackupZit bevat opensourcecomponenten onder hun eigen licenties (MIT, BSD, Apache 2.0, ISC, MPL 2.0, zlib); hun teksten worden met elk pakket geïnstalleerd als <code>THIRD_PARTY_LICENSES.txt</code> (<code>/usr/share/doc/backupzit-*/</code> op Linux, de programmamap van de agent op Windows).</p>
+<p>Huawei Cloud Backup is vrije software onder de <b>GNU Affero General Public License v3</b>: u mag het zonder betaling installeren en gebruiken, op een willekeurig aantal machines. Commerciële ondersteuning is verkrijgbaar bij Huawei Cloud Backup. Huawei Cloud Backup bevat opensourcecomponenten onder hun eigen licenties (MIT, BSD, Apache 2.0, ISC, MPL 2.0, zlib); hun teksten worden met elk pakket geïnstalleerd als <code>THIRD_PARTY_LICENSES.txt</code> (<code>/usr/share/doc/backupzit-*/</code> op Linux, de programmamap van de agent op Windows).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

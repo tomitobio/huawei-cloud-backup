@@ -18,19 +18,19 @@ func shellSyntax(t *testing.T, script string) {
 }
 
 func TestMacPaths(t *testing.T) {
-	if got := DefaultConfigPath(); got != "/Library/Application Support/BackupZit/agent.json" {
+	if got := DefaultConfigPath(); got != "/Library/Application Support/Huawei Cloud Backup/agent.json" {
 		t.Errorf("configuration %s", got)
 	}
-	if got := LogPath(DefaultConfigPath()); got != "/Library/Logs/BackupZit/agent.log" {
+	if got := LogPath(DefaultConfigPath()); got != "/Library/Logs/Huawei Cloud Backup/agent.log" {
 		t.Errorf("log %s", got)
 	}
 	if got := LogPath("/tmp/x/agent.json"); got != "/tmp/x/agent.log" {
 		t.Errorf("log of another configuration %s", got)
 	}
-	if got := RetainCachePath(); got != "/Library/Application Support/BackupZit/retain-cache.json" {
+	if got := RetainCachePath(); got != "/Library/Application Support/Huawei Cloud Backup/retain-cache.json" {
 		t.Errorf("retain cache %s", got)
 	}
-	if got := LeftoverPath(); got != "/Library/Application Support/BackupZit/leftovers.json" {
+	if got := LeftoverPath(); got != "/Library/Application Support/Huawei Cloud Backup/leftovers.json" {
 		t.Errorf("leftovers %s", got)
 	}
 }
@@ -64,7 +64,7 @@ func TestProtectDirClearsACL(t *testing.T) {
 }
 
 func TestPkgInstallScript(t *testing.T) {
-	p := "/Library/Application Support/BackupZit/updates/backupzit-agent-0.59.0-darwin-arm64'$(id).pkg"
+	p := "/Library/Application Support/Huawei Cloud Backup/updates/backupzit-agent-0.59.0-darwin-arm64'$(id).pkg"
 	s := pkgInstallScript(p)
 	shellSyntax(t, s)
 	q := shellQuote(p)
@@ -119,7 +119,7 @@ func TestInstallerCommandReportsRefusedJob(t *testing.T) {
 // The one-shot job runs once, as root, removes itself, and does not start
 // when it is loaded: it is started after the run is reported.
 func TestOneShotJob(t *testing.T) {
-	plist := "/Library/Application Support/BackupZit/updates/com.backupzit.agent.update.1.plist"
+	plist := "/Library/Application Support/Huawei Cloud Backup/updates/com.backupzit.agent.update.1.plist"
 	j := oneShotJob("com.backupzit.agent.update.1", plist, "echo hi")
 	if j.RunAtLoad || j.KeepAlive || !j.LaunchOnlyOnce || j.UserName != "root" {
 		t.Errorf("job %+v", j)
@@ -158,9 +158,9 @@ func TestUninstallScriptDarwin(t *testing.T) {
 		"rm -f '/Library/LaunchDaemons/com.backupzit.agent.plist'",
 		`/bin/launchctl bootout "gui/$uid/com.backupzit.tray"`,
 		"rm -f '/Library/LaunchAgents/com.backupzit.tray.plist'",
-		"rm -rf '/Library/BackupZit' '/Applications/BackupZit.app'",
+		"rm -rf '/Library/Huawei Cloud Backup' '/Applications/Huawei Cloud Backup.app'",
 		"/usr/sbin/pkgutil --forget 'com.backupzit.agent'",
-		"exec >>'/Library/Logs/BackupZit/uninstall.log' 2>&1",
+		"exec >>'/Library/Logs/Huawei Cloud Backup/uninstall.log' 2>&1",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("script lacks %q:\n%s", want, s)

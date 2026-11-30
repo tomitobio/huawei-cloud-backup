@@ -1,6 +1,6 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Virtuelle Maschinen in Proxmox VE</h1>
-<p class="lead">BackupZit sichert virtuelle Maschinen (QEMU) und Container (LXC) von Proxmox VE, ohne etwas in den Gästen zu installieren. Der Agent läuft auf dem Proxmox-Host, erstellt einen Snapshot jedes Gasts, liest dessen Festplatten und speichert sie dedupliziert auf einem beliebigen Speicherziel. VM-Festplatten werden als Festplattenabbilder gespeichert; Container auf ZFS werden Datei für Datei gesichert (siehe <a href="#lxc-zfs">Container (LXC) auf ZFS</a>).</p>
+<p class="lead">Huawei Cloud Backup sichert virtuelle Maschinen (QEMU) und Container (LXC) von Proxmox VE, ohne etwas in den Gästen zu installieren. Der Agent läuft auf dem Proxmox-Host, erstellt einen Snapshot jedes Gasts, liest dessen Festplatten und speichert sie dedupliziert auf einem beliebigen Speicherziel. VM-Festplatten werden als Festplattenabbilder gespeichert; Container auf ZFS werden Datei für Datei gesichert (siehe <a href="#lxc-zfs">Container (LXC) auf ZFS</a>).</p>
 
 <h2>Einrichtung</h2>
 <ol>
@@ -11,7 +11,7 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>Innerhalb einer Minute erscheint der Knoten auf der Seite Agenten mit dem Kennzeichen <b>Proxmox VE · N guests</b>.</li>
   <li>Wählen Sie unter <a href="/jobs">Sicherungsaufträge</a> diesen Agenten und <b>Virtuelle Maschinen (Proxmox VE, Hyper-V, VMware)</b>. Wählen Sie dann <b>Alle VMs (und Container) auf dem Host</b> (später erstellte Gäste werden automatisch einbezogen) oder markieren Sie einzelne.</li>
 </ol>
-<p id="pve-except">Um einzelne Gäste auszulassen, z. B. die VM der BackupZit-Konsole, wählen Sie <b>Alle VMs (und Container) auf dem Host außer den angehakten</b> und haken Sie sie an.</p>
+<p id="pve-except">Um einzelne Gäste auszulassen, z. B. die VM der Huawei Cloud Backup-Konsole, wählen Sie <b>Alle VMs (und Container) auf dem Host außer den angehakten</b> und haken Sie sie an.</p>
 <p>Der Agent verwendet die eigenen Werkzeuge des Knotens (<code>qm</code>, <code>pct</code>, <code>pvesm</code>, LVM, ZFS, Ceph); in der Konsole wird weder API-Token noch Passwort gespeichert.</p>
 
 <h2>Wie ein Gast gesichert wird</h2>
@@ -39,12 +39,12 @@ systemctl enable --now backupzit-agent</pre></li>
   <li>Gäste, an denen eine Sicherung oder Wiederherstellung des Agenten gerade arbeitet, und Gäste, für die Proxmox VE eine Aufgabe ausführt (eine vzdump-Sicherung, eine Migration), bleiben unberührt.</li>
   <li>Eine Snapshot-Sperre (<code>lock: snapshot</code>), die eine unterbrochene Erstellung hinterlassen hat, wird zusammen mit dem Snapshot entfernt; Ceph-RBD-Geräte des Snapshots werden vorher getrennt (unmap).</li>
   <li><code>backupzit_…</code>-Snapshots, die älter als einen Tag sind und zu denen der Agent keinen Vermerk hat (etwa von älteren Versionen), werden ebenfalls entfernt. Ihre eigenen Snapshots werden nie angetastet.</li>
-  <li>Eine Sicherungssperre wird nur entfernt, wenn der Vermerk zeigt, dass BackupZit sie gesetzt hat. Eine Sperre, die es nicht gesetzt hat, wird mit dem Befehl gemeldet, der sie entfernt (<code>qm unlock</code>, <code>pct unlock</code>), denn vzdump verwendet dieselbe Sperre.</li>
+  <li>Eine Sicherungssperre wird nur entfernt, wenn der Vermerk zeigt, dass Huawei Cloud Backup sie gesetzt hat. Eine Sperre, die es nicht gesetzt hat, wird mit dem Befehl gemeldet, der sie entfernt (<code>qm unlock</code>, <code>pct unlock</code>), denn vzdump verwendet dieselbe Sperre.</li>
   <li>Was sich nicht entfernen lässt, steht im Dashboard unter <i>Benötigt Aufmerksamkeit</i> mit <b>Jetzt entfernen</b> und wird einmal gemeldet.</li>
 </ul>
 
 <h3 id="lxc-zfs">Container (LXC) auf ZFS</h3>
-<p>Auf einem ZFS-Speicher legt Proxmox die Volumes eines Containers (LXC) als Datasets ab (<code>subvol-&lt;ID&gt;-disk-N</code>): Dateisysteme, keine virtuellen Festplatten wie die zvols einer VM (QEMU). BackupZit sichert diese Container deshalb Datei für Datei:</p>
+<p>Auf einem ZFS-Speicher legt Proxmox die Volumes eines Containers (LXC) als Datasets ab (<code>subvol-&lt;ID&gt;-disk-N</code>): Dateisysteme, keine virtuellen Festplatten wie die zvols einer VM (QEMU). Huawei Cloud Backup sichert diese Container deshalb Datei für Datei:</p>
 <ul>
   <li>Der temporäre Snapshot ist derselbe; der Agent liest die Dateien aus dem ZFS-Snapshot jedes Subvolumes (<code>.zfs/snapshot</code>, auch wenn es verborgen ist), während der Container weiterläuft.</li>
   <li>Besitzer (auch die verschobenen IDs unprivilegierter Container), Berechtigungen, Zeiten, erweiterte Attribute und ACLs, harte und symbolische Links sowie Gerätedateien bleiben erhalten. Sockets werden wie bei vzdump ausgelassen; die Dienste im Container legen sie neu an.</li>
@@ -57,7 +57,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Öffnen Sie einen Lauf einer VM-Sicherung (über die Auftragsseite oder <a href="/runs">Aktivität</a>) und verwenden Sie <b>Eine VM oder einen Container wiederherstellen</b>:</p>
 <ul>
   <li><b>Gast</b> — einer der Gäste in dieser Sicherung.</li>
-  <li><b>Auf Proxmox-Knoten wiederherstellen</b> — jeder Knoten mit dem BackupZit-Agenten, auch ein Knoten eines anderen Clusters.</li>
+  <li><b>Auf Proxmox-Knoten wiederherstellen</b> — jeder Knoten mit dem Huawei Cloud Backup-Agenten, auch ein Knoten eines anderen Clusters.</li>
   <li><b>Als neuer Gast mit der nächsten freien ID</b> (Standard) oder <b>mit ID …</b> — das Original läuft weiter. Da beide existieren, erhalten die Netzwerkkarten der Kopie neue MAC-Adressen.</li>
   <li><b>Mit seiner ursprünglichen ID</b> — nachdem der Gast gelöscht wurde. Existiert er noch, aktivieren Sie <b>stoppen und löschen</b>, um ihn durch die Sicherung zu ersetzen. Seit 0.59 läuft der vorhandene Gast weiter, während die Datenträger der Sicherung geschrieben werden, und wird erst gestoppt und mit seinen Datenträgern gelöscht, wenn alle wiederhergestellt sind: Schlägt die Wiederherstellung vorher fehl (Speicher voll, Daten fehlen), bleibt der Gast, wie er war, und die neuen Datenträger werden entfernt. Dafür ist eine Zeit lang Platz für beide nötig; mit <b>Vor dem Schreiben der Datenträger löschen</b> wird der Gast zuerst gelöscht, wie vor 0.59 (Agenten vor 0.59 tun das immer). Vor dem Schreiben prüft die Wiederherstellung, ob der Speicher Platz für die neuen Datenträger hat und danach noch 5 % (mindestens 1 GiB) frei bleiben, damit ein Thin-Pool nicht vollläuft; sonst bricht sie mit einer Meldung ab und der Gast bleibt unverändert.</li>
   <li><b>Name</b> und <b>Speicher für die Datenträger</b> — z. B. auf einen anderen Speicher als das Original wiederherstellen.</li>
@@ -75,7 +75,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <p>Solange eine VM aus einer Sicherung läuft, entfernt die Aufbewahrung diese Sicherung nie. Die VM ist so schnell, wie es der Sicherungsspeicher erlaubt: Ein Repository auf einer lokalen Festplatte oder einer schnellen Netzwerkfreigabe funktioniert am besten; Lesezugriffe über SFTP oder S3 aus der Ferne machen sie langsam, bis sie abgeschlossen ist. Die sofortige Wiederherstellung gilt für VMs (nicht für Container) und erstellt eine neue VM — an Ort und Stelle stellen Sie mit einer normalen Wiederherstellung wieder her. Die EFI-Festplatte kann nicht verschoben werden, während die VM läuft; sie bleibt dann auf <code>backupzit-instant</code> (siehe Laufmeldung) und kann nach dem Herunterfahren der VM verschoben werden: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
 
 <h2>Replikation</h2>
-<p>Für Gäste, die innerhalb von Minuten wieder da sein müssen, kann ein VM-Auftrag <b>Replikate</b> vorhalten: Aktivieren Sie unter <b>Erweitert</b> im Auftragsformular <b>Replikate der VMs vorhalten</b> und wählen Sie den Knoten (jeder Knoten mit dem BackupZit-Agenten, auch in einem anderen Cluster) und den Speicher. Nach jeder Sicherung bringt der Agent auf diesem Knoten eine <b>gestoppte Kopie</b> jedes Gasts des Auftrags auf den neuesten Stand:</p>
+<p>Für Gäste, die innerhalb von Minuten wieder da sein müssen, kann ein VM-Auftrag <b>Replikate</b> vorhalten: Aktivieren Sie unter <b>Erweitert</b> im Auftragsformular <b>Replikate der VMs vorhalten</b> und wählen Sie den Knoten (jeder Knoten mit dem Huawei Cloud Backup-Agenten, auch in einem anderen Cluster) und den Speicher. Nach jeder Sicherung bringt der Agent auf diesem Knoten eine <b>gestoppte Kopie</b> jedes Gasts des Auftrags auf den neuesten Stand:</p>
 <ul>
   <li>Beim ersten Mal wird das Replikat wie ein neuer Gast wiederhergestellt (nächste freie ID, Name <i>original-replica</i>, neue MAC-Adressen, startet nie mit dem Knoten).</li>
   <li>Danach werden nur die Blöcke geschrieben, die sich seit der Sicherung des Replikats geändert haben — typischerweise einige Sekunden pro Sicherung.</li>
@@ -102,7 +102,7 @@ backupzit-agent pve instant-discard --vmid 101</pre>
 <p>Klicken Sie in der Gasttabelle eines VM-Sicherungslaufs auf <b>Dateien durchsuchen</b>. Die Konsole liest die Festplatte direkt aus der Sicherung — nichts wird vorher wiederhergestellt — und zeigt ihre Partitionen und logischen LVM-Volumes; NTFS (Windows), ext2/3/4 und XFS (Linux) können durchsucht werden, auch innerhalb von LVM. Markieren Sie Dateien und Ordner und:</p>
 <ul>
   <li><b>Herunterladen</b> — eine Datei unverändert, mehrere Dateien oder Ordner als ZIP-Archiv, direkt in Ihren Browser;</li>
-  <li><b>Auf Agent wiederherstellen</b> — in einen Ordner auf einem beliebigen Agenten kopieren, z. B. zurück in die VM (wenn dort der BackupZit-Agent läuft) oder auf einen Dateiserver.</li>
+  <li><b>Auf Agent wiederherstellen</b> — in einen Ordner auf einem beliebigen Agenten kopieren, z. B. zurück in die VM (wenn dort der Huawei Cloud Backup-Agent läuft) oder auf einen Dateiserver.</li>
 </ul>
 <p>In der Befehlszeile: <code>backupzit-agent pve ls --vmid 100 latest /etc</code> und <code>backupzit-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> wählt eine Partition oder ein logisches Volume (<code>pve ls</code> ohne Pfad listet sie auf). Das Durchsuchen in der Konsole erfordert die Sicherung auf Netzwerkspeicher (SFTP, S3, SMB, Azure, gehärtetes Repository).</p>
 <p>Bei Containern (LXC) auf ZFS öffnet <b>Dateien durchsuchen</b> direkt ihre Dateien, wie bei einer Dateisicherung; die Ordner <code>rootfs</code>, <code>mp0</code>, <code>mp1</code>… sind die Volumes des Containers. Auf einem Agenten wiederhergestellte Dateien behalten Besitzer und Berechtigungen. Sie werden in einen Ordner wiederhergestellt, nicht am ursprünglichen Ort: Die Pfade in der Sicherung sind die im Container, nicht auf dem Host. Eine symbolische Verknüpfung wird nur innerhalb ihres Volumes verfolgt. Replikate von Containern, die Datei für Datei gesichert wurden, werden noch nicht unterstützt; stellen Sie sie stattdessen wieder her.</p>

@@ -29,12 +29,12 @@ func TestRunHeaders(t *testing.T) {
 	}
 	dec := mimeDecoder{}
 	for name, want := range map[string]string{
-		"X-BackupZit-Status":     "success",
-		"X-BackupZit-Kind":       "backup",
-		"X-BackupZit-Run":        "42",
-		"X-BackupZit-Job":        job,
-		"X-BackupZit-Host":       "srv01\r\nBcc: evil@example.com\r\nX-Evil: 1",
-		"X-BackupZit-Suspicious": "yes",
+		"X-Huawei Cloud Backup-Status":     "success",
+		"X-Huawei Cloud Backup-Kind":       "backup",
+		"X-Huawei Cloud Backup-Run":        "42",
+		"X-Huawei Cloud Backup-Job":        job,
+		"X-Huawei Cloud Backup-Host":       "srv01\r\nBcc: evil@example.com\r\nX-Evil: 1",
+		"X-Huawei Cloud Backup-Suspicious": "yes",
 	} {
 		if got := dec.decode(msg.Header.Get(name)); got != want {
 			t.Errorf("%s = %q, want %q", name, got, want)
@@ -43,19 +43,19 @@ func TestRunHeaders(t *testing.T) {
 
 	// Long values are cut, never split into extra lines of their own.
 	long := strings.Repeat("ž", 500)
-	line := headerLine(mailHeader{"X-BackupZit-Job", long})
+	line := headerLine(mailHeader{"X-Huawei Cloud Backup-Job", long})
 	m2, err := mail.ReadMessage(strings.NewReader(line + "\r\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := dec.decode(m2.Header.Get("X-BackupZit-Job")); got != strings.Repeat("ž", maxHeaderValue) {
+	if got := dec.decode(m2.Header.Get("X-Huawei Cloud Backup-Job")); got != strings.Repeat("ž", maxHeaderValue) {
 		t.Errorf("long value: %d runes", len([]rune(got)))
 	}
 
 	// Without a job or an anomaly those headers are left out.
 	r.JobName, r.Anomaly = nil, ""
 	for _, h := range runHeaders(r) {
-		if h.Name == "X-BackupZit-Job" || h.Name == "X-BackupZit-Suspicious" {
+		if h.Name == "X-Huawei Cloud Backup-Job" || h.Name == "X-Huawei Cloud Backup-Suspicious" {
 			t.Errorf("unexpected %s", h.Name)
 		}
 	}

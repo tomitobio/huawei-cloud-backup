@@ -12,7 +12,7 @@
   <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
   <tr><td><code>azure://account/container/path</code> (<code>?endpoint=URL</code> dla chmur suwerennych, Azure Stack, Azurite)</td><td><code>BACKUPZIT_AZURE_KEY</code> lub <code>BACKUPZIT_AZURE_SAS</code></td></tr>
   <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>, <code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
-  <tr><td><code>usb://LABEL/path</code> (symbole wieloznaczne: <code>usb://BZBACKUP*/BackupZit</code>)</td><td>— (używany jest podłączony dysk o tej etykiecie woluminu)</td></tr>
+  <tr><td><code>usb://LABEL/path</code> (symbole wieloznaczne: <code>usb://BZBACKUP*/Huawei Cloud Backup</code>)</td><td>— (używany jest podłączony dysk o tej etykiecie woluminu)</td></tr>
 </table>
 <p>Zaszyfrowane repozytoria wymagają klucza odzyskiwania w <code>BACKUPZIT_PASSWORD</code> (lub <code>--password</code>).</p>
 <p><b>Widok z danej chwili:</b> na S3 z Object Lock i w utwardzonym repozytorium <code>--as-of 2026-10-01T14:30</code> (lub data) pokazuje repozytorium takie, jakie było w tym momencie — tylko do odczytu, aby odzyskać dane po usunięciu lub nadpisaniu kopii.</p>
@@ -65,7 +65,7 @@
 <h2>Hyper-V (agent na hoście Hyper-V, jako administrator)</h2>
 <table>
   <tr><th>Polecenie</th><th>Co robi</th></tr>
-  <tr><td><code>hyperv list</code></td><td>Wyświetla maszyny wirtualne hosta z ich numerami BackupZit oraz foldery na przywrócone dyski.</td></tr>
+  <tr><td><code>hyperv list</code></td><td>Wyświetla maszyny wirtualne hosta z ich numerami Huawei Cloud Backup oraz foldery na przywrócone dyski.</td></tr>
   <tr><td><code>hyperv backup [--vmid N,N]</code></td><td>Tworzy kopie maszyn wirtualnych (domyślnie: wszystkich) z punktów kontrolnych odzyskiwania z Resilient Change Tracking (produkcyjne punkty kontrolne tylko na hostach, które ich nie mają).</td></tr>
   <tr><td><code>hyperv restore --vmid N [--new] [--name X] [--folder DIR] [--overwrite] [--start] SNAPSHOT|latest</code></td><td>Przywraca maszynę wirtualną na miejscu (domyślnie) lub jako nową z <code>--new</code>. <code>--overwrite</code> zastępuje dyski istniejącej maszyny. Zobacz <a href="/docs/hyperv">Hyper-V</a>.</td></tr>
 </table>
@@ -113,7 +113,7 @@
   <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>Łączy agenta z konsolą przy użyciu kodu rejestracji ze strony Agenci (<code>--force</code> zastępuje istniejącą rejestrację). Starsza forma <code>--server URL --token T --fingerprint F</code> nadal działa.</td></tr>
   <tr><td><code>set-server https://address:8443</code></td><td>Kieruje zarejestrowanego agenta na nowy adres konsoli (ten sam certyfikat); następnie uruchom ponownie usługę agenta. Zobacz <a href="/docs/agents#new-address">Agenci</a>.</td></tr>
   <tr><td><code>status</code></td><td>Pokazuje, co robi działający agent, oraz jego zadania kopii (ikona w zasobniku Windows pokazuje to samo). Na Macu pokazuje też <code>full disk access: granted</code> lub <code>denied</code>, także dla zwykłego użytkownika.</td></tr>
-  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Zarządza usługą agenta (robią to instalatory). Na Macu usługą jest LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code>, a programem <code>/Library/BackupZit/bin/backupzit-agent</code>, którego nie ma w <code>PATH</code>; zobacz <a href="/docs/macos">Agenci macOS</a>.</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Zarządza usługą agenta (robią to instalatory). Na Macu usługą jest LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code>, a programem <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>, którego nie ma w <code>PATH</code>; zobacz <a href="/docs/macos">Agenci macOS</a>.</td></tr>
   <tr><td><code>recovery</code></td><td>Tryb odzyskiwania, uruchamiany automatycznie przez ISO odzyskiwania; na dowolnym systemie Linux live: <code>sudo backupzit-agent recovery --server URL --token CODE</code>.</td></tr>
   <tr><td><code>version</code></td><td>Wyświetla wersję.</td></tr>
   <tr><td><code>forget</code></td><td>Odkłada rejestrację (zmienia nazwę, nie usuwa); uruchamiają go deinstalatory, więc nowa instalacja znów pyta o kod rejestracji.</td></tr>
@@ -128,7 +128,7 @@ backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/p
 backupzit-agent check --repo s3://... --read-data
 
 backupzit-agent disks
-backupzit-agent image-ls --repo usb://BZBACKUP1/BackupZit/pc1_1a2b3c4d --partition 3 latest \Users
+backupzit-agent image-ls --repo usb://BZBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
 backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
 
 <h2>Utwardzone repozytorium (<code>backupzit-repo</code>)</h2>

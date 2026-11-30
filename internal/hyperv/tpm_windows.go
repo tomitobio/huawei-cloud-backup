@@ -62,7 +62,7 @@ func tpmRestoreScript(ctx context.Context, r *repo.Repository, cfg vmInfo, dir s
 	newTPM := `Set-VMKeyProtector -VM $vm -NewLocalKeyProtector; Enable-VMTPM -VM $vm; `
 	cleanup = func() {}
 	if cfg.GuestState == "" || cfg.KeyProtector == "" {
-		return newTPM + `'TPM:new:the backup has no vTPM state (made before BackupZit 0.48)'; `, "", cleanup, nil
+		return newTPM + `'TPM:new:the backup has no vTPM state (made before Huawei Cloud Backup 0.48)'; `, "", cleanup, nil
 	}
 	id, err := repo.ParseID(cfg.GuestState)
 	if err != nil {
