@@ -28,15 +28,15 @@
 <p>Bir Linux aracısının boş diskine, ör. ikinci bir diske (<code>/dev/sdb</code>) veya yeni makinenin kendisine (çıplak donanım) geri yükleyin:</p>
 <ol>
   <li><a href="/recovery">Kurtarma</a> sayfasından <b>Linux kurtarma ISO'su</b>'nu indirin ve bir kurtarma kodu oluşturun. ISO'yu bir USB belleğe yazın (Rufus, balenaEtcher) veya bir VM'ye bağlayın. BIOS ve UEFI makinelerde önyüklenir.</li>
-  <li>Makineyi ondan başlatın. Kurtarma sistemi aracıyı başlatır; aracı, başka bir USB bellekteki veya diskteki <code>backupzit/recovery.json</code> ile konsola bağlanır ya da sunucu adresini ve kurtarma kodunu sorar.</li>
+  <li>Makineyi ondan başlatın. Kurtarma sistemi aracıyı başlatır; aracı, başka bir USB bellekteki veya diskteki <code>hcb/recovery.json</code> ile konsola bağlanır ya da sunucu adresini ve kurtarma kodunu sorar.</li>
   <li>Makine bir <span class="badge">kurtarma</span> aracısı olarak görünür. Sistem yedeği çalıştırmasında <b>Bir diske</b>, bu aracıyı ve diskini (genellikle <code>/dev/sda</code>, <code>/dev/nvme0n1</code> veya <code>/dev/vda</code>) seçin.</li>
 </ol>
-<p>Herhangi bir Linux canlı sistemi de olur: aracıyı orada <code>sudo backupzit-agent recovery --server https://console:8443 --token CODE</code> ile başlatın; eksik araçlar (gdisk, LVM, mkfs) belirtilir. Makine orijinali değilse <b>Farklı donanım</b>'ı işaretleyin.</p>
+<p>Herhangi bir Linux canlı sistemi de olur: aracıyı orada <code>sudo hcb-agent recovery --server https://console:8443 --token CODE</code> ile başlatın; eksik araçlar (gdisk, LVM, mkfs) belirtilir. Makine orijinali değilse <b>Farklı donanım</b>'ı işaretleyin.</p>
 <p>Hedef, orijinal diskten büyük veya küçük olabilir: son bölüm hedefi dolduracak şekilde büyür ya da verileri sığdığı sürece küçülür. Dosya sistemi UUID'leri ve bölüm kimlikleri aynı kalır, bu yüzden <code>/etc/fstab</code> ve önyükleyici değişiklik gerektirmez. UEFI sistemlerde önyükleyici ayrıca çıkarılabilir ortam yoluna <code>\EFI\BOOT\BOOTX64.EFI</code> kurulur; her UEFI ürün yazılımı bunu önyükleme girdisi olmadan başlatır. RHEL benzeri sistemler (dracut) farklı donanıma taşındığında tüm sürücüleri içeren yeni bir initramfs alır.</p>
 
 <h2>Komut satırı</h2>
-<pre>backupzit-agent system-backup  --repo ... [--exclude PATTERN]
-backupzit-agent system-show    --repo ... latest
-backupzit-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
+<pre>hcb-agent system-backup  --repo ... [--exclude PATTERN]
+hcb-agent system-show    --repo ... latest
+hcb-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
 {{template "docpager" .}}
 </article></div>{{end}}

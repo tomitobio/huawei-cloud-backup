@@ -287,7 +287,7 @@ func (s *Server) handleLeftoverClean(w http.ResponseWriter, r *http.Request, _ s
 	var snaps []string
 	if name := r.FormValue("name"); name != "" {
 		vm := r.FormValue("vm")
-		if hostID == nil || !strings.HasPrefix(name, "backupzit_") || strings.ContainsAny(name+vm, "|\n") || vm == "" {
+		if hostID == nil || !strings.HasPrefix(name, "hcb_") || strings.ContainsAny(name+vm, "|\n") || vm == "" {
 			redirectMsg(w, r, "/", l.T("Only Huawei Cloud Backup snapshots can be removed here."))
 			return
 		}

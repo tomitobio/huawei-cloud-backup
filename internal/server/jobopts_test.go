@@ -38,9 +38,9 @@ func TestJobEditAndCommands(t *testing.T) {
 	statusFile := filepath.Join(t.TempDir(), "status.txt")
 
 	pre := "echo dump > \"" + filepath.Join(src, "dump.sql") + "\"\necho prepared the dump"
-	post := "echo $BACKUPZIT_STATUS > \"" + statusFile + "\""
+	post := "echo $HCB_STATUS > \"" + statusFile + "\""
 	if runtime.GOOS == "windows" {
-		post = "echo %BACKUPZIT_STATUS%> \"" + statusFile + "\""
+		post = "echo %HCB_STATUS%> \"" + statusFile + "\""
 	}
 	_, loc, _ := admin.do("POST", "/jobs", url.Values{"name": {"docs"}, "kind": {"files"}, "agent_id": {fmt.Sprint(agents[0].ID)},
 		"target_id": {fmt.Sprint(target)}, "paths": {src}, "sched_kind": {"manual"}, "keep_last": {"5"},

@@ -35,7 +35,7 @@ func TestNetworkSettings(t *testing.T) {
 	}
 	os.MkdirAll(filepath.Join(root, filepath.Dir(netcfg.ApplianceMarker)), 0o755)
 	os.WriteFile(filepath.Join(root, netcfg.ApplianceMarker), nil, 0o644)
-	os.WriteFile(filepath.Join(root, "etc", "hostname"), []byte("backupzit\n"), 0o644)
+	os.WriteFile(filepath.Join(root, "etc", "hostname"), []byte("hcb\n"), 0o644)
 	data := t.TempDir()
 	e.srv.StartUpdates(e.ctx, data)
 	e.srv.EnableUpdateHelper()

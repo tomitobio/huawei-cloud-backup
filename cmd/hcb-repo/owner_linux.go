@@ -8,7 +8,7 @@ import (
 
 // fixOwner gives files created by root (add-key, fingerprint, undelete) to
 // the owner and group of their directory. The storage directory is the
-// service user's. The configuration directory is root:backupzit-repo since
+// service user's. The configuration directory is root:hcb-repo since
 // 0.56 (so the service cannot plant links there that root would follow):
 // its files stay root's and are made readable for the group, which is how
 // the service reads its keys and certificate. Links are never followed.

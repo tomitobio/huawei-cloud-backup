@@ -9,8 +9,8 @@
   <tr><td><b>Kompatibilní s S3</b></td><td>Kopie mimo pracoviště / v cloudu: AWS S3, Wasabi, Backblaze B2, MinIO, Ceph, Google Cloud Storage</td><td>Podporuje neměnnost pomocí Object Lock.</td></tr>
   <tr><td><b>Azure Blob Storage</b></td><td>Kopie mimo pracoviště pro firmy zaměřené na Microsoft</td><td>Klíč účtu nebo token SAS; neměnnost přes zásady neměnnosti na úrovni verzí v Azure.</td></tr>
   <tr><td><b>Sdílená složka SMB</b></td><td>Souborové servery Windows, NAS Synology/QNAP</td><td>SMB 2/3; agenti se přihlašují sami, není třeba mapovat jednotky.</td></tr>
-  <tr><td><b>Zabezpečené úložiště</b></td><td>Místní úložiště odolné vůči ransomwaru</td><td>Linuxový server s <code>backupzit-repo</code>; zálohy nelze smazat před koncem jejich doby neměnnosti.</td></tr>
-  <tr><td><b>Rotující disky USB</b></td><td>Offline kopie pro malé kanceláře: dva nebo více disků střídaných jednou týdně</td><td>Hledají se podle jmenovky svazku (BZBACKUP1, BZBACKUP2 …), ne podle písmene jednotky.</td></tr>
+  <tr><td><b>Zabezpečené úložiště</b></td><td>Místní úložiště odolné vůči ransomwaru</td><td>Linuxový server s <code>hcb-repo</code>; zálohy nelze smazat před koncem jejich doby neměnnosti.</td></tr>
+  <tr><td><b>Rotující disky USB</b></td><td>Offline kopie pro malé kanceláře: dva nebo více disků střídaných jednou týdně</td><td>Hledají se podle jmenovky svazku (HCBBACKUP1, HCBBACKUP2 …), ne podle písmene jednotky.</td></tr>
   <tr><td><b>Místní / připojená cesta</b></td><td>Disk USB, druhý disk nebo svazek NFS/iSCSI připojený k agentovi</td><td>Cesta, jak ji vidí agent, např. <code>E:\Backups</code> nebo <code>/mnt/backup</code>. Pod touto složkou agent používá jen skutečné složky a soubory: odkazy, které z ní vedou ven, odkazy na složky, spojení (junction) a přípojné body uvnitř se ignorují (0.59).</td></tr>
 </table>
 <div class="callout tip"><p><b>Pravidlo 3-2-1:</b> mějte 3 kopie dat na 2 různých médiích, z toho 1 mimo pracoviště — například jednu úlohu na místní NAS a druhou do S3 nebo na zabezpečené úložiště v jiné budově.</p></div>
@@ -51,14 +51,14 @@
 <h2>Rotující disky USB</h2>
 <p>Disky, které se odpojují a odvážejí mimo pracoviště, jsou pro malé kanceláře nejjednodušší ochranou proti ransomwaru, požáru a krádeži. Huawei Cloud Backup najde disk podle <b>jmenovky svazku</b>, ať mu Windows přidělí jakékoli písmeno:</p>
 <ol>
-  <li>Naformátujte dva nebo více disků na NTFS (Linux: ext4) a pojmenujte je <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … (Windows: pravé tlačítko na jednotce → Vlastnosti → název).</li>
-  <li>Přidejte cíl úložiště typu <i>Rotující disky USB / vyměnitelné disky</i> se jmenovkou <code>BZBACKUP*</code>.</li>
+  <li>Naformátujte dva nebo více disků na NTFS (Linux: ext4) a pojmenujte je <code>HCBBACKUP1</code>, <code>HCBBACKUP2</code>, … (Windows: pravé tlačítko na jednotce → Vlastnosti → název).</li>
+  <li>Přidejte cíl úložiště typu <i>Rotující disky USB / vyměnitelné disky</i> se jmenovkou <code>HCBBACKUP*</code>.</li>
   <li>Vytvořte do něj úlohu zálohování — nebo lépe úlohu <b>kopie zálohy</b>, která zkopíruje úlohu z NAS nebo cloudu na disk.</li>
   <li>Disky pravidelně střídejte (např. jednou týdně) a odpojený uchovávejte na bezpečném místě.</li>
 </ol>
 <ul>
   <li>Každý disk obsahuje úplnou, nezávislou zálohu s vlastním uchováváním; všechny disky jsou šifrovány klíčem pro obnovení daného cíle.</li>
-  <li>Běh ukazuje, který disk byl použit (<i>Disk BZBACKUP2</i>). Obnova si vyžádá přesně tento disk a řekne vám, který je připojen.</li>
+  <li>Běh ukazuje, který disk byl použit (<i>Disk HCBBACKUP2</i>). Obnova si vyžádá přesně tento disk a řekne vám, který je připojen.</li>
   <li>Pokud není připojen žádný disk, běh selže s jasnou zprávou a upozorněním — připomínkou, abyste disk znovu připojili.</li>
   <li>Připojujte vždy jen jeden z disků.</li>
 </ul>
@@ -68,14 +68,14 @@
 <p id="smb-replacement">Účet SMB musí mít kromě vytváření, čtení a mazání souborů také právo nahrazovat existující soubory úložiště přejmenováním dočasného souboru. Obnovení zámku je tak viditelné atomicky. Neúspěšné nahrazení se hlásí jako chyba zápisu a původní soubor zůstane zachován. Pokud zámek úložiště nelze přečíst, údržba se zastaví místo předpokladu, že zámek neexistuje.</p>
 
 <h2>Zabezpečené úložiště</h2>
-<p>Nainstalujte balíček <code>backupzit-repo</code> na vyhrazený linuxový server a pak na tomto serveru spusťte:</p>
-<pre>backupzit-repo add-key office-console     # shows the access key once
-backupzit-repo fingerprint                # certificate fingerprint</pre>
-<p>Do konzole zadejte adresu serveru, přístupový klíč a otisk. Doba neměnnosti se nastavuje na serveru repozitáře (<code>/etc/backupzit-repo/repo.env</code>) a z konzole ani z agentů ji nelze změnit. Podrobnosti v <a href="/docs/ransomware">Ochrana proti ransomwaru</a>.</p>
+<p>Nainstalujte balíček <code>hcb-repo</code> na vyhrazený linuxový server a pak na tomto serveru spusťte:</p>
+<pre>hcb-repo add-key office-console     # shows the access key once
+hcb-repo fingerprint                # certificate fingerprint</pre>
+<p>Do konzole zadejte adresu serveru, přístupový klíč a otisk. Doba neměnnosti se nastavuje na serveru repozitáře (<code>/etc/hcb-repo/repo.env</code>) a z konzole ani z agentů ji nelze změnit. Podrobnosti v <a href="/docs/ransomware">Ochrana proti ransomwaru</a>.</p>
 <p id="hardened-key-limits">Přístupový klíč lze svázat s jednou cestou repozitáře a omezit. Dejte každému počítači vlastní cíl úložiště a klíč, aby napadený počítač dosáhl jen na své vlastní zálohy:</p>
-<pre>backupzit-repo add-key pc-anna --path office/pc-anna --quota 500G --daily 100G --rate 600
-backupzit-repo set-key pc-anna --quota 1T     # změní limit; none jej odstraní
-backupzit-repo keys                           # klíče a jejich limity</pre>
+<pre>hcb-repo add-key pc-anna --path office/pc-anna --quota 500G --daily 100G --rate 600
+hcb-repo set-key pc-anna --quota 1T     # změní limit; none jej odstraní
+hcb-repo keys                           # klíče a jejich limity</pre>
 <p id="hardened-key-limits-2">S <code>--path</code> pro klíč neexistuje nic mimo <code>hardened://server/office/pc-anna</code>. <code>--quota</code> omezuje data uložená pod cestou (smazané soubory se počítají, dokud jsou uchovávány), <code>--daily</code> nová data za den (UTC), <code>--rate</code> požadavky na zápis za minutu. Limit jen odmítá nová nahrání a záloha pak selže se zprávou; nikdy nic nemaže ani nezkracuje a čtení i obnova nejsou nikdy omezeny. Bez voleb nemá klíč žádné limity, takže velká první záloha se omylem nezablokuje.</p>
 
 <h2>Šifrování a klíč pro obnovení</h2>

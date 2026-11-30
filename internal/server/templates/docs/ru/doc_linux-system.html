@@ -28,15 +28,15 @@
 <p>Восстановите на пустой диск Linux-агента, например второй диск (<code>/dev/sdb</code>), или на саму новую машину (bare metal):</p>
 <ol>
   <li>На странице <a href="/recovery">Восстановление</a> скачайте <b>ISO восстановления Linux</b> и создайте код восстановления. Запишите ISO на USB-флешку (Rufus, balenaEtcher) или подключите его к ВМ. Он загружается на машинах с BIOS и UEFI.</li>
-  <li>Загрузите с него машину. Система восстановления запускает агента, который подключается к консоли с помощью <code>backupzit/recovery.json</code> с другой флешки или диска либо запрашивает адрес сервера и код восстановления.</li>
+  <li>Загрузите с него машину. Система восстановления запускает агента, который подключается к консоли с помощью <code>hcb/recovery.json</code> с другой флешки или диска либо запрашивает адрес сервера и код восстановления.</li>
   <li>Машина появляется как агент <span class="badge">восстановление</span>. В запуске копии системы выберите <b>На диск</b>, этого агента и его диск (обычно <code>/dev/sda</code>, <code>/dev/nvme0n1</code> или <code>/dev/vda</code>).</li>
 </ol>
-<p>Подойдёт и любая live-система Linux: запустите в ней агента командой <code>sudo backupzit-agent recovery --server https://console:8443 --token CODE</code>; недостающие инструменты (gdisk, LVM, mkfs) будут названы. Отметьте <b>Другое оборудование</b>, если машина не исходная.</p>
+<p>Подойдёт и любая live-система Linux: запустите в ней агента командой <code>sudo hcb-agent recovery --server https://console:8443 --token CODE</code>; недостающие инструменты (gdisk, LVM, mkfs) будут названы. Отметьте <b>Другое оборудование</b>, если машина не исходная.</p>
 <p>Целевой диск может быть больше или меньше исходного: последний раздел растёт, чтобы заполнить его, или уменьшается, пока данные помещаются. UUID файловых систем и идентификаторы разделов не меняются, поэтому <code>/etc/fstab</code> и загрузчик не требуют правок. В системах UEFI загрузчик также устанавливается по пути для съёмных носителей <code>\EFI\BOOT\BOOTX64.EFI</code>, который любая прошивка UEFI запускает без загрузочной записи. Системы на базе RHEL (dracut) при переносе на другое оборудование получают новый initramfs со всеми драйверами.</p>
 
 <h2>Командная строка</h2>
-<pre>backupzit-agent system-backup  --repo ... [--exclude PATTERN]
-backupzit-agent system-show    --repo ... latest
-backupzit-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
+<pre>hcb-agent system-backup  --repo ... [--exclude PATTERN]
+hcb-agent system-show    --repo ... latest
+hcb-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
 {{template "docpager" .}}
 </article></div>{{end}}

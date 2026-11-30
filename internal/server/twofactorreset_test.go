@@ -11,7 +11,7 @@ import (
 	"github.com/tomitobio/huawei-cloud-backup/internal/server"
 )
 
-// backupzit-server --reset-two-factor USER: the way back for a last
+// hcb-server --reset-two-factor USER: the way back for a last
 // administrator who lost the authenticator and the recovery codes. It turns
 // two-factor sign-in off, signs the user out and is audited.
 func TestResetTwoFactorFromCommandLine(t *testing.T) {

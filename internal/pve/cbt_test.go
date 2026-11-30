@@ -180,8 +180,8 @@ func TestChangedBlockTracking(t *testing.T) {
 	keys := []string{"scsi0", "virtio1", "sata2"}
 
 	// Earlier bitmaps: one of the previous backup, one left 70 days ago.
-	prev := fmt.Sprintf("backupzit-%d-aaaa", time.Now().Add(-24*time.Hour).Unix())
-	stale := fmt.Sprintf("backupzit-%d-bbbb", time.Now().Add(-70*24*time.Hour).Unix())
+	prev := fmt.Sprintf("hcb-%d-aaaa", time.Now().Add(-24*time.Hour).Unix())
+	stale := fmt.Sprintf("hcb-%d-bbbb", time.Now().Add(-70*24*time.Hour).Unix())
 	m.bitmaps["drive-scsi0"] = []string{prev, stale, "pbs-incremental-dirty-bitmap"}
 
 	tr, err := startTracking(ctx, 100, keys, logf)
@@ -262,7 +262,7 @@ func TestPreviousDisksKey(t *testing.T) {
 			t.Errorf("%+v: %q", c.d, got)
 		}
 	}
-	if !bitmapTime("backupzit-1790000000-ab12").Equal(time.Unix(1790000000, 0)) || !bitmapTime("other").IsZero() {
+	if !bitmapTime("hcb-1790000000-ab12").Equal(time.Unix(1790000000, 0)) || !bitmapTime("other").IsZero() {
 		t.Error("bitmap time")
 	}
 }

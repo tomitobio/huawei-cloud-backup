@@ -119,7 +119,7 @@
         <label class="check"><input type="checkbox" name="replicate" {{if $ra}}checked{{end}}> {{T "Keep replicas of the VMs"}} <small>{{T "Proxmox VE: after each backup, a stopped copy of every guest on the chosen node is brought up to date (only changed blocks are written). If a guest is lost, start its replica from the job page instead of restoring."}}</small></label>
         <div class="row">
           <label>{{T "On node"}} <select name="replica_agent">{{range .ReplicaAgents}}<option value="{{.ID}}" {{if eq .ID $ra}}selected{{end}}>{{.Inv.Node}}{{if ne .Inv.Node .Hostname}} ({{.Hostname}}){{end}}</option>{{end}}</select></label>
-          <label>{{T "Storage"}} <select name="replica_storage"><option value="">{{T "Original storage of each disk"}}</option>{{range .ReplicaAgents}}<optgroup label="{{.Inv.Node}}">{{range .Inv.Storage}}{{if ne . "backupzit-instant"}}<option value="{{.}}" {{if eq . $rs}}selected{{end}}>{{.}}</option>{{end}}{{end}}</optgroup>{{end}}</select></label>
+          <label>{{T "Storage"}} <select name="replica_storage"><option value="">{{T "Original storage of each disk"}}</option>{{range .ReplicaAgents}}<optgroup label="{{.Inv.Node}}">{{range .Inv.Storage}}{{if ne . "hcb-instant"}}<option value="{{.}}" {{if eq . $rs}}selected{{end}}>{{.}}</option>{{end}}{{end}}</optgroup>{{end}}</select></label>
         </div>
       </div>
       {{end}}
@@ -127,7 +127,7 @@
       <label>{{T "Command before the backup"}} <small>{{T "runs on the agent as its service account (root / SYSTEM) with"}} <code>sh</code> {{T "on Linux and"}} <code>cmd</code> {{T "on Windows, e.g."}} <code>pg_dump -U postgres app &gt; /var/backups/app.sql</code>{{T ". If it fails, the backup does not run."}}</small>
         <textarea name="pre_command" class="mono" rows="3">{{.J.Options.PreCommand}}</textarea>
       </label>
-      <label>{{T "Command after the backup"}} <small>{{T "runs also when the backup failed;"}} <code>BACKUPZIT_STATUS</code> {{T "is success, warning or failed. If it fails, the run ends with a warning."}}</small>
+      <label>{{T "Command after the backup"}} <small>{{T "runs also when the backup failed;"}} <code>HCB_STATUS</code> {{T "is success, warning or failed. If it fails, the run ends with a warning."}}</small>
         <textarea name="post_command" class="mono" rows="3">{{.J.Options.PostCommand}}</textarea>
       </label>
       <label>{{T "Time limit per command (minutes)"}} <input type="number" name="command_minutes" min="1" max="1440" value="{{if .J.Options.CommandMinutes}}{{.J.Options.CommandMinutes}}{{else}}30{{end}}"></label>

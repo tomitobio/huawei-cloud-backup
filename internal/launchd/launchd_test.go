@@ -121,7 +121,7 @@ func TestEscapeLikePlutil(t *testing.T) {
 	if got := escape(in); got != want {
 		t.Fatalf("escape:\n%q\nwant\n%q", got, want)
 	}
-	plist, err := Job{Label: "com.backupzit.agent.update.1", ProgramArguments: []string{"/bin/sh", "-c", "echo one >f\necho two >>f"}, LaunchOnlyOnce: true, UserName: "root"}.Plist()
+	plist, err := Job{Label: "com.hcb.agent.update.1", ProgramArguments: []string{"/bin/sh", "-c", "echo one >f\necho two >>f"}, LaunchOnlyOnce: true, UserName: "root"}.Plist()
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -9,8 +9,8 @@
   <tr><td><b>S3 uyumlu</b></td><td>Uzak / bulut kopyaları: AWS S3, Wasabi, Backblaze B2, MinIO, Ceph, Google Cloud Storage</td><td>Object Lock ile değiştirilemezliği destekler.</td></tr>
   <tr><td><b>Azure Blob Storage</b></td><td>Microsoft odaklı şirketler için uzak kopyalar</td><td>Hesap anahtarı veya SAS belirteci; Azure'un sürüm düzeyinde değiştirilemezlik ilkeleriyle değiştirilemezlik.</td></tr>
   <tr><td><b>SMB paylaşımı</b></td><td>Windows dosya sunucuları, Synology/QNAP NAS</td><td>SMB 2/3; aracılar kendileri oturum açar, sürücü eşlemesi gerekmez.</td></tr>
-  <tr><td><b>Güçlendirilmiş depo</b></td><td>Fidye yazılımına dayanıklı yerinde depolama</td><td><code>backupzit-repo</code> çalıştıran bir Linux sunucusu; yedekler değiştirilemezlik süreleri bitmeden silinemez.</td></tr>
-  <tr><td><b>Dönüşümlü USB diskler</b></td><td>Küçük ofisler için çevrimdışı kopyalar: haftalık değiştirilen iki veya daha fazla disk</td><td>Sürücü harfiyle değil, birim etiketiyle (BZBACKUP1, BZBACKUP2 …) bulunur.</td></tr>
+  <tr><td><b>Güçlendirilmiş depo</b></td><td>Fidye yazılımına dayanıklı yerinde depolama</td><td><code>hcb-repo</code> çalıştıran bir Linux sunucusu; yedekler değiştirilemezlik süreleri bitmeden silinemez.</td></tr>
+  <tr><td><b>Dönüşümlü USB diskler</b></td><td>Küçük ofisler için çevrimdışı kopyalar: haftalık değiştirilen iki veya daha fazla disk</td><td>Sürücü harfiyle değil, birim etiketiyle (HCBBACKUP1, HCBBACKUP2 …) bulunur.</td></tr>
   <tr><td><b>Yerel / bağlanmış yol</b></td><td>Bir USB disk, ikinci disk veya aracıya bağlanmış bir NFS/iSCSI birimi</td><td>Aracının gördüğü yol, ör. <code>E:\Backups</code> veya <code>/mnt/backup</code>. Bu klasörün altında ajan yalnızca gerçek klasörleri ve dosyaları kullanır: dışarı çıkan bağlantılar, klasör bağlantıları, junction'lar ve içindeki bağlama noktaları yok sayılır (0.59).</td></tr>
 </table>
 <div class="callout tip"><p><b>3-2-1 kuralı:</b> verilerinizin 3 kopyasını, 2 farklı ortamda, 1'i dış konumda tutun — örneğin bir iş yerel NAS'a, diğeri S3'e veya başka bir binadaki güçlendirilmiş depoya.</p></div>
@@ -51,14 +51,14 @@
 <h2>Dönüşümlü USB diskler</h2>
 <p>Bağlantısı kesilip dışarı götürülen diskler, küçük ofisler için fidye yazılımına, yangına ve hırsızlığa karşı en basit korumadır. Huawei Cloud Backup, Windows hangi sürücü harfini atarsa atasın diski <b>birim etiketiyle</b> bulur:</p>
 <ol>
-  <li>İki veya daha fazla diski NTFS (Linux: ext4) ile biçimlendirin ve <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … olarak adlandırın (Windows: sürücüye sağ tıklayın → Özellikler → ad).</li>
-  <li><code>BZBACKUP*</code> etiketiyle <i>Dönüşümlü USB / çıkarılabilir diskler</i> türünde bir depolama hedefi ekleyin.</li>
+  <li>İki veya daha fazla diski NTFS (Linux: ext4) ile biçimlendirin ve <code>HCBBACKUP1</code>, <code>HCBBACKUP2</code>, … olarak adlandırın (Windows: sürücüye sağ tıklayın → Özellikler → ad).</li>
+  <li><code>HCBBACKUP*</code> etiketiyle <i>Dönüşümlü USB / çıkarılabilir diskler</i> türünde bir depolama hedefi ekleyin.</li>
   <li>Ona bir yedekleme işi oluşturun — ya da daha iyisi, bir NAS veya bulut işini diske kopyalayan bir <b>yedek kopyalama</b> işi.</li>
   <li>Diskleri düzenli olarak (ör. haftalık) değiştirin ve bağlantısı kesilmiş olanı güvenli bir yerde saklayın.</li>
 </ol>
 <ul>
   <li>Her disk, kendi saklama ayarına sahip eksiksiz ve bağımsız bir yedek içerir; tüm diskler hedefin kurtarma anahtarıyla şifrelenir.</li>
-  <li>Çalıştırma hangi diskin kullanıldığını gösterir (<i>Disk BZBACKUP2</i>). Geri yükleme tam olarak o diski ister ve hangisinin bağlı olduğunu söyler.</li>
+  <li>Çalıştırma hangi diskin kullanıldığını gösterir (<i>Disk HCBBACKUP2</i>). Geri yükleme tam olarak o diski ister ve hangisinin bağlı olduğunu söyler.</li>
   <li>Hiçbir disk bağlı değilse çalıştırma açık bir iletiyle ve bir uyarıyla başarısız olur — diski yeniden takmanız için bir hatırlatma.</li>
   <li>Disklerden aynı anda yalnızca birini bağlayın.</li>
 </ul>
@@ -68,14 +68,14 @@
 <p id="smb-replacement">SMB hesabı dosya oluşturma, okuma ve silmenin yanı sıra geçici bir dosyayı yeniden adlandırarak mevcut depo dosyalarını değiştirebilmelidir. Böylece kilit yenilemeleri atomik olarak görünür kalır. Değiştirme başarısız olursa yazma hatası bildirilir ve önceki dosya korunur. Depo kilidi okunamıyorsa bakım, kilidin bulunmadığını varsaymak yerine durur.</p>
 
 <h2>Güçlendirilmiş depo</h2>
-<p><code>backupzit-repo</code> paketini ayrı bir Linux sunucusuna kurun, ardından o sunucuda:</p>
-<pre>backupzit-repo add-key office-console     # shows the access key once
-backupzit-repo fingerprint                # certificate fingerprint</pre>
-<p>Sunucu adresini, erişim anahtarını ve parmak izini konsola girin. Değiştirilemezlik süresi depo sunucusunda (<code>/etc/backupzit-repo/repo.env</code>) yapılandırılır ve konsoldan veya aracılardan değiştirilemez. Ayrıntılar <a href="/docs/ransomware">Fidye yazılımı koruması</a>'nda.</p>
+<p><code>hcb-repo</code> paketini ayrı bir Linux sunucusuna kurun, ardından o sunucuda:</p>
+<pre>hcb-repo add-key office-console     # shows the access key once
+hcb-repo fingerprint                # certificate fingerprint</pre>
+<p>Sunucu adresini, erişim anahtarını ve parmak izini konsola girin. Değiştirilemezlik süresi depo sunucusunda (<code>/etc/hcb-repo/repo.env</code>) yapılandırılır ve konsoldan veya aracılardan değiştirilemez. Ayrıntılar <a href="/docs/ransomware">Fidye yazılımı koruması</a>'nda.</p>
 <p id="hardened-key-limits">Bir erişim anahtarı tek bir depo yoluna bağlanabilir ve sınırlanabilir. Ele geçirilmiş bir bilgisayar yalnızca kendi yedeklerine ulaşabilsin diye her bilgisayara kendi depolama hedefini ve anahtarını verin:</p>
-<pre>backupzit-repo add-key pc-anna --path office/pc-anna --quota 500G --daily 100G --rate 600
-backupzit-repo set-key pc-anna --quota 1T     # bir sınırı değiştirir; none kaldırır
-backupzit-repo keys                           # anahtarlar ve sınırları</pre>
+<pre>hcb-repo add-key pc-anna --path office/pc-anna --quota 500G --daily 100G --rate 600
+hcb-repo set-key pc-anna --quota 1T     # bir sınırı değiştirir; none kaldırır
+hcb-repo keys                           # anahtarlar ve sınırları</pre>
 <p id="hardened-key-limits-2"><code>--path</code> ile anahtar için <code>hardened://server/office/pc-anna</code> dışında hiçbir şey yoktur. <code>--quota</code> yolun altında saklanan veriyi (silinen dosyalar saklandıkları sürece sayılır), <code>--daily</code> günlük yeni veriyi (UTC), <code>--rate</code> dakikadaki yazma isteklerini sınırlar. Bir sınır yalnızca yeni yüklemeleri reddeder ve yedekleme bir mesajla başarısız olur; hiçbir şeyi silmez veya kısaltmaz, okuma ve geri yükleme asla sınırlanmaz. Seçenek olmadan anahtarın sınırı yoktur, böylece büyük bir ilk yedekleme yanlışlıkla engellenmez.</p>
 
 <h2>Şifreleme ve kurtarma anahtarı</h2>

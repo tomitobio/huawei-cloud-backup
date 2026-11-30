@@ -72,7 +72,7 @@ func BackupToRepo(ctx context.Context, r *repo.Repository, o BackupOptions) (*re
 	if err != nil {
 		return nil, problems, err
 	}
-	stage := filepath.Join(dir, fmt.Sprintf("backupzit-%d", time.Now().UnixNano()))
+	stage := filepath.Join(dir, fmt.Sprintf("hcb-%d", time.Now().UnixNano()))
 	if err := os.MkdirAll(stage, 0o755); err != nil { // #nosec G301 -- SQL Server's service account writes the backup into it
 		return nil, problems, err
 	}
@@ -183,7 +183,7 @@ func RestoreFromRepo(ctx context.Context, r *repo.Repository, full *repo.Snapsho
 	if err != nil {
 		return 0, err
 	}
-	stage := filepath.Join(dir, fmt.Sprintf("backupzit-restore-%d", time.Now().UnixNano()))
+	stage := filepath.Join(dir, fmt.Sprintf("hcb-restore-%d", time.Now().UnixNano()))
 	if err := os.MkdirAll(stage, 0o755); err != nil { // #nosec G301 -- SQL Server's service account writes the backup into it
 		return 0, err
 	}

@@ -9,7 +9,7 @@ import (
 )
 
 // SocketPath is the agent's local socket (root only).
-var SocketPath = "/run/backupzit-agent.sock"
+var SocketPath = "/run/hcb-agent.sock"
 
 func Listen() (net.Listener, error) {
 	_ = os.Remove(SocketPath)

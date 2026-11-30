@@ -81,7 +81,7 @@ func TestVMLockInvalidAndCanceled(t *testing.T) {
 }
 
 func TestVMLockProcessExit(t *testing.T) {
-	if id := os.Getenv("BACKUPZIT_TEST_VMLOCK_CHILD"); id != "" {
+	if id := os.Getenv("HCB_TEST_VMLOCK_CHILD"); id != "" {
 		if _, err := lockVM(context.Background(), id, true); err != nil {
 			t.Fatal(err)
 		}
@@ -95,7 +95,7 @@ func TestVMLockProcessExit(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, exe, "-test.run=^TestVMLockProcessExit$")
-	cmd.Env = append(os.Environ(), "BACKUPZIT_TEST_VMLOCK_CHILD="+id)
+	cmd.Env = append(os.Environ(), "HCB_TEST_VMLOCK_CHILD="+id)
 	if output, err := cmd.CombinedOutput(); err != nil {
 		t.Fatalf("child: %s %v", output, err)
 	}

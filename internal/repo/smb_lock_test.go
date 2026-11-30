@@ -16,9 +16,9 @@ import (
 
 func smbLockFixture(t *testing.T) (*Repository, *Repository, *backend.SMB) {
 	t.Helper()
-	location := os.Getenv("BACKUPZIT_TEST_SMB_URL")
+	location := os.Getenv("HCB_TEST_SMB_URL")
 	if location == "" {
-		t.Skip("set BACKUPZIT_TEST_SMB_URL to a disposable SMB test root")
+		t.Skip("set HCB_TEST_SMB_URL to a disposable SMB test root")
 	}
 	u, err := url.Parse(location)
 	if err != nil {
@@ -26,7 +26,7 @@ func smbLockFixture(t *testing.T) (*Repository, *Repository, *backend.SMB) {
 	}
 	u.Path = path.Join(u.Path, fmt.Sprintf("lock-test-%d", time.Now().UnixNano()))
 	ctx := context.Background()
-	opts := backend.Options{SMBPassword: os.Getenv("BACKUPZIT_TEST_SMB_PASSWORD"), SMBDomain: os.Getenv("BACKUPZIT_TEST_SMB_DOMAIN")}
+	opts := backend.Options{SMBPassword: os.Getenv("HCB_TEST_SMB_PASSWORD"), SMBDomain: os.Getenv("HCB_TEST_SMB_DOMAIN")}
 	be, err := backend.OpenSMB(ctx, u, opts)
 	if err != nil {
 		t.Fatal(err)
@@ -104,8 +104,8 @@ func TestSMBLockRefreshPersists(t *testing.T) {
 }
 
 func TestSMBLockHeartbeat(t *testing.T) {
-	if os.Getenv("BACKUPZIT_TEST_SMB_LONG") != "1" {
-		t.Skip("set BACKUPZIT_TEST_SMB_LONG=1 for the real five-minute heartbeat")
+	if os.Getenv("HCB_TEST_SMB_LONG") != "1" {
+		t.Skip("set HCB_TEST_SMB_LONG=1 for the real five-minute heartbeat")
 	}
 	r, peer, be := smbLockFixture(t)
 	ctx := context.Background()

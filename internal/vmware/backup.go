@@ -203,7 +203,7 @@ func (c *Client) backupVM(ctx context.Context, r *repo.Repository, v VM, sn *rep
 		return nil, nil, errors.New("the VM has no virtual disks")
 	}
 	// One Huawei Cloud Backup operation per VM on this proxy: the leftover sweep
-	// removes every backupzit snapshot and the clone path is shared, so a
+	// removes every hcb snapshot and the clone path is shared, so a
 	// parallel run of the same VM would lose its snapshot or clone (M-13).
 	unlockVM, err := vmlock.Lock(ctx, c.vmLockKey(v.UUID))
 	if err != nil {
@@ -459,7 +459,7 @@ func (c *Client) planDisk(ctx context.Context, v VM, s *snapshot, d Disk, prev m
 	return p, nil
 }
 
-const tmpDir = "backupzit-tmp"
+const tmpDir = "hcb-tmp"
 
 // cloneDisk copies a disk (as of the snapshot) to a thin temporary disk on
 // the same datastore.

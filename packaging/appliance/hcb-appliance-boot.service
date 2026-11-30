@@ -1,0 +1,11 @@
+[Unit]
+Description=Huawei Cloud Backup appliance: grow the disk, write the login screen
+After=local-fs.target hcb-firstboot.service hcb-server.service
+Before=getty@tty1.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/hcb-appliance-boot
+
+[Install]
+WantedBy=multi-user.target

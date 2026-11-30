@@ -1,4 +1,4 @@
-// Command backupzit-server runs the management console and agent API.
+// Command hcb-server runs the management console and agent API.
 package main
 
 import (
@@ -20,6 +20,7 @@ import (
 
 	embeddedpostgres "github.com/fergusstrange/embedded-postgres"
 	"github.com/tomitobio/huawei-cloud-backup/internal/backend"
+	"github.com/tomitobio/huawei-cloud-backup/internal/envcompat"
 	"github.com/tomitobio/huawei-cloud-backup/internal/logfile"
 	"github.com/tomitobio/huawei-cloud-backup/internal/repo"
 	"github.com/tomitobio/huawei-cloud-backup/internal/server"
@@ -30,6 +31,7 @@ import (
 var version = "dev"
 
 func main() {
+	envcompat.Apply()
 	if err := run(); err != nil {
 		fmt.Fprintln(os.Stderr, "error:", err)
 		os.Exit(1)
@@ -44,11 +46,11 @@ func env(k, def string) string {
 }
 
 func run() error {
-	listen := flag.String("listen", env("BACKUPZIT_LISTEN", ":8443"), "HTTPS listen address")
-	dbURL := flag.String("db", env("BACKUPZIT_DB", ""), "PostgreSQL URL, e.g. postgres://backupzit:pass@localhost/backupzit")
-	dataDir := flag.String("data-dir", env("BACKUPZIT_DATA_DIR", defaultDataDir()), "directory for TLS certificate and agent downloads")
-	publicURL := flag.String("public-url", env("BACKUPZIT_PUBLIC_URL", ""), "URL agents use to reach this server (default: as seen in the browser)")
-	tlsHosts := flag.String("tls-hosts", env("BACKUPZIT_TLS_HOSTS", ""), "comma-separated DNS names/IPs for the generated certificate")
+	listen := flag.String("listen", env("HCB_LISTEN", ":8443"), "HTTPS listen address")
+	dbURL := flag.String("db", env("HCB_DB", ""), "PostgreSQL URL, e.g. postgres://hcb:pass@localhost/hcb")
+	dataDir := flag.String("data-dir", env("HCB_DATA_DIR", defaultDataDir()), "directory for TLS certificate and agent downloads")
+	publicURL := flag.String("public-url", env("HCB_PUBLIC_URL", ""), "URL agents use to reach this server (default: as seen in the browser)")
+	tlsHosts := flag.String("tls-hosts", env("HCB_TLS_HOSTS", ""), "comma-separated DNS names/IPs for the generated certificate")
 	devDB := flag.Bool("dev-embedded-db", false, "start a private PostgreSQL in the data directory (development/evaluation only)")
 	setPassword := flag.String("set-admin-password", "", "set the password of user 'admin' and exit")
 	unblock := flag.String("unblock-ip", "", "lift the sign-in block of an address (or \"all\") and exit")
@@ -56,9 +58,9 @@ func run() error {
 	devHTTP := flag.String("dev-http", "", "also serve plain HTTP on this loopback address, e.g. 127.0.0.1:8080 (development only)")
 	showVersion := flag.Bool("version", false, "print version and exit")
 	restoreConsole := flag.Bool("restore-console", false, "restore a console backup into the database and data directory, then exit (stop the service first; credentials as on the storage target's recovery sheet, in the environment)")
-	restoreRepo := flag.String("repo", os.Getenv("BACKUPZIT_REPO"), "with --restore-console: repository of the console backups (<target>/backupzit-console)")
+	restoreRepo := flag.String("repo", os.Getenv("HCB_REPO"), "with --restore-console: repository of the console backups (<target>/hcb-console)")
 	restoreSnapshot := flag.String("snapshot", "latest", "with --restore-console: backup to restore")
-	applyUpdate := flag.Bool("apply-update", false, "install an update requested in the web console (run by the backupzit-update service as root) and exit")
+	applyUpdate := flag.Bool("apply-update", false, "install an update requested in the web console (run by the hcb-update service as root) and exit")
 	setup := flag.Bool("setup", false, "the text menu of the appliance (network, server name, admin password); run as root")
 	healthcheck := flag.Bool("healthcheck", false, "container image: exit 0 when the console answers on its listen address (used by HEALTHCHECK)")
 	showInitial := flag.Bool("initial-password", false, "print the generated first password of user 'admin' (while it is still in use) and exit")
@@ -66,7 +68,7 @@ func run() error {
 	flag.Parse()
 
 	if *showVersion {
-		fmt.Println("backupzit-server", version)
+		fmt.Println("hcb-server", version)
 		return nil
 	}
 	if *healthcheck {
@@ -75,7 +77,7 @@ func run() error {
 	if *showInitial {
 		b, err := os.ReadFile(filepath.Join(*dataDir, "initial-admin-password.txt"))
 		if err != nil {
-			return errors.New("no generated first password (it was changed, or BACKUPZIT_ADMIN_PASSWORD was set)")
+			return errors.New("no generated first password (it was changed, or HCB_ADMIN_PASSWORD was set)")
 		}
 		fmt.Print(string(b))
 		return nil
@@ -138,7 +140,7 @@ func run() error {
 		log.Warn("using embedded development database", "dir", filepath.Join(*dataDir, "pgdata"))
 	}
 	if *dbURL == "" {
-		return errors.New("database URL required (--db or BACKUPZIT_DB)")
+		return errors.New("database URL required (--db or HCB_DB)")
 	}
 	var updatedFrom string
 	if server.InContainer() {
@@ -221,7 +223,7 @@ func run() error {
 	srv.PublicURL = strings.TrimRight(*publicURL, "/")
 	srv.DistDir = filepath.Join(*dataDir, "dist")
 	if server.InContainer() {
-		if err := server.SyncDist("/usr/share/backupzit/dist", srv.DistDir); err != nil {
+		if err := server.SyncDist("/usr/share/hcb/dist", srv.DistDir); err != nil {
 			log.Warn("agent installers of the image", "err", err)
 		}
 	}
@@ -274,15 +276,28 @@ func run() error {
 
 func defaultDataDir() string {
 	if os.PathSeparator == '\\' {
-		return filepath.Join(env("ProgramData", `C:\ProgramData`), "backupzit-server")
+		base := env("ProgramData", `C:\ProgramData`)
+		p := filepath.Join(base, "hcb-server")
+		if _, err := os.Stat(p); err != nil {
+			old := filepath.Join(base, "backupzit-server")
+			if _, err := os.Stat(old); err == nil {
+				return old
+			}
+		}
+		return p
 	}
-	return "/var/lib/backupzit"
+	if _, err := os.Stat("/var/lib/hcb"); err != nil {
+		if _, err := os.Stat("/var/lib/backupzit"); err == nil {
+			return "/var/lib/backupzit"
+		}
+	}
+	return "/var/lib/hcb"
 }
 
 // ensureAdmin creates the 'admin' user on first start. The password comes
-// from BACKUPZIT_ADMIN_PASSWORD or is generated and written to a file.
+// from HCB_ADMIN_PASSWORD or is generated and written to a file.
 func ensureAdmin(ctx context.Context, store *server.Store, dataDir string, log *slog.Logger) error {
-	pw := os.Getenv("BACKUPZIT_ADMIN_PASSWORD")
+	pw := os.Getenv("HCB_ADMIN_PASSWORD")
 	generated := pw == ""
 	if generated {
 		pw = server.RandomPassword()
@@ -298,7 +313,7 @@ func ensureAdmin(ctx context.Context, store *server.Store, dataDir string, log *
 		}
 		log.Warn("created user 'admin' with a generated password", "password_file", p)
 	} else {
-		log.Info("created user 'admin' from BACKUPZIT_ADMIN_PASSWORD")
+		log.Info("created user 'admin' from HCB_ADMIN_PASSWORD")
 	}
 	return nil
 }
@@ -307,7 +322,7 @@ func startEmbeddedDB(dataDir string) (*embeddedpostgres.EmbeddedPostgres, string
 	const port = 54321
 	pg := embeddedpostgres.NewDatabase(embeddedpostgres.DefaultConfig().
 		Port(port).
-		Username("backupzit").Password("backupzit").Database("backupzit").
+		Username("hcb").Password("hcb").Database("hcb").
 		DataPath(filepath.Join(dataDir, "pgdata")).
 		RuntimePath(filepath.Join(dataDir, "pgruntime")).
 		BinariesPath(filepath.Join(dataDir, "pgbin")).
@@ -315,7 +330,7 @@ func startEmbeddedDB(dataDir string) (*embeddedpostgres.EmbeddedPostgres, string
 	if err := pg.Start(); err != nil {
 		return nil, "", err
 	}
-	return pg, fmt.Sprintf("postgres://backupzit:backupzit@localhost:%d/backupzit?sslmode=disable", port), nil
+	return pg, fmt.Sprintf("postgres://hcb:hcb@localhost:%d/hcb?sslmode=disable", port), nil
 }
 
 // runApplyUpdate installs an update the console requested (as root).
@@ -329,8 +344,8 @@ func runApplyUpdate(ctx context.Context, dataDir, dbURL, listen string, log *slo
 		port = "8443"
 	}
 	a := &update.Applier{
-		Dir: filepath.Join(dataDir, "update"), Work: "/var/lib/backupzit-update", Binary: bin, CurrentVersion: version,
-		DBURL: dbURL, HealthURL: "https://127.0.0.1:" + port + "/login", Service: "backupzit-server",
+		Dir: filepath.Join(dataDir, "update"), Work: "/var/lib/hcb-update", Binary: bin, CurrentVersion: version,
+		DBURL: dbURL, HealthURL: "https://127.0.0.1:" + port + "/login", Service: "hcb-server",
 		Log: func(format string, args ...any) { log.Info(fmt.Sprintf(format, args...)) },
 	}
 	_, err = a.Apply(ctx)
@@ -340,30 +355,30 @@ func runApplyUpdate(ctx context.Context, dataDir, dbURL, listen string, log *slo
 // runRestoreConsole restores a console backup (see Settings → Console backup).
 func runRestoreConsole(ctx context.Context, dbURL, dataDir, repoURL, snapshot string) error {
 	if dbURL == "" || repoURL == "" {
-		return errors.New("--restore-console needs BACKUPZIT_DB (from /etc/backupzit/server.env) and --repo")
+		return errors.New("--restore-console needs HCB_DB (from /etc/hcb/server.env) and --repo")
 	}
 	opts := backend.Options{
-		SFTPPassword: os.Getenv("BACKUPZIT_SFTP_PASSWORD"), SFTPKeyFile: os.Getenv("BACKUPZIT_SFTP_KEY"), SFTPHostKey: os.Getenv("BACKUPZIT_SFTP_HOSTKEY"),
-		S3AccessKey: os.Getenv("BACKUPZIT_S3_ACCESS_KEY"), S3SecretKey: os.Getenv("BACKUPZIT_S3_SECRET_KEY"), S3Region: os.Getenv("BACKUPZIT_S3_REGION"),
-		SMBPassword: os.Getenv("BACKUPZIT_SMB_PASSWORD"), SMBDomain: os.Getenv("BACKUPZIT_SMB_DOMAIN"),
-		HardenedKey: os.Getenv("BACKUPZIT_HARDENED_KEY"), HardenedFingerprint: os.Getenv("BACKUPZIT_HARDENED_FINGERPRINT"),
-		AzureKey: os.Getenv("BACKUPZIT_AZURE_KEY"), AzureSAS: os.Getenv("BACKUPZIT_AZURE_SAS"),
+		SFTPPassword: os.Getenv("HCB_SFTP_PASSWORD"), SFTPKeyFile: os.Getenv("HCB_SFTP_KEY"), SFTPHostKey: os.Getenv("HCB_SFTP_HOSTKEY"),
+		S3AccessKey: os.Getenv("HCB_S3_ACCESS_KEY"), S3SecretKey: os.Getenv("HCB_S3_SECRET_KEY"), S3Region: os.Getenv("HCB_S3_REGION"),
+		SMBPassword: os.Getenv("HCB_SMB_PASSWORD"), SMBDomain: os.Getenv("HCB_SMB_DOMAIN"),
+		HardenedKey: os.Getenv("HCB_HARDENED_KEY"), HardenedFingerprint: os.Getenv("HCB_HARDENED_FINGERPRINT"),
+		AzureKey: os.Getenv("HCB_AZURE_KEY"), AzureSAS: os.Getenv("HCB_AZURE_SAS"),
 	}
 	be, err := backend.Open(ctx, repoURL, opts)
 	if err != nil {
 		return fmt.Errorf("storage: %w", err)
 	}
-	r, err := repo.Open(ctx, be, repo.Password(os.Getenv("BACKUPZIT_PASSWORD")))
+	r, err := repo.Open(ctx, be, repo.Password(os.Getenv("HCB_PASSWORD")))
 	if err != nil {
 		_ = be.Close()
-		return fmt.Errorf("open repository (recovery key in BACKUPZIT_PASSWORD): %w", err)
+		return fmt.Errorf("open repository (recovery key in HCB_PASSWORD): %w", err)
 	}
 	defer r.Close()
 	sn, err := server.RestoreConsole(ctx, dbURL, dataDir, r, snapshot, func(format string, args ...any) { fmt.Printf(format+"\n", args...) })
 	if err != nil {
 		return err
 	}
-	fmt.Printf("console restored from the backup of %s; start the service: systemctl start backupzit-server\n", sn.Time.Local().Format("2006-01-02 15:04"))
+	fmt.Printf("console restored from the backup of %s; start the service: systemctl start hcb-server\n", sn.Time.Local().Format("2006-01-02 15:04"))
 	return nil
 }
 

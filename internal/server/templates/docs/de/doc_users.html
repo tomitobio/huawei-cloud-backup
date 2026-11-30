@@ -26,7 +26,7 @@
 <p>Unter <a href="/settings/ldap">Einstellungen → LDAP / Active Directory</a>:</p>
 <ol>
   <li><b>Server</b>: <code>ldaps://dc1.example.local:636</code>. Einfaches <code>ldap://</code> wird nur mit StartTLS akzeptiert, sodass Passwörter nie unverschlüsselt übertragen werden.</li>
-  <li><b>Dienstkonto</b>: ein normales Domänenkonto, mit dem Benutzer und Gruppen gesucht werden (Lesezugriff genügt), z. B. <code>CN=svc-backupzit,OU=Service Accounts,DC=example,DC=local</code>.</li>
+  <li><b>Dienstkonto</b>: ein normales Domänenkonto, mit dem Benutzer und Gruppen gesucht werden (Lesezugriff genügt), z. B. <code>CN=svc-hcb,OU=Service Accounts,DC=example,DC=local</code>.</li>
   <li><b>Suchbasis</b>: z. B. <code>DC=example,DC=local</code>.</li>
   <li><b>Benutzerfilter</b>: Active Directory <code>(&amp;(objectClass=user)(sAMAccountName={username}))</code>, OpenLDAP <code>(&amp;(objectClass=inetOrgPerson)(uid={username}))</code>.</li>
   <li><b>Gruppen → Rollen</b>: der vollständige DN einer Gruppe für jede Rolle, die Sie verwenden möchten, z. B. <code>CN=Huawei Cloud Backup Admins,OU=Groups,DC=example,DC=local</code>. Die höchste passende Rolle gewinnt; Benutzer in keiner der Gruppen können sich nicht anmelden. Aktivieren Sie in Active Directory <i>verschachtelte Gruppen</i>, um Mitglieder von Untergruppen einzuschließen.</li>

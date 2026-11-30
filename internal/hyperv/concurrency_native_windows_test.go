@@ -20,10 +20,10 @@ import (
 // OS-less, disconnected VM created specifically for this test. No existing VM
 // may be selected. The setup/cleanup scripts stay outside the project patch.
 func TestConcurrentBackupNative(t *testing.T) {
-	root := os.Getenv("BACKUPZIT_TEST_HYPERV_ROOT")
-	id := os.Getenv("BACKUPZIT_TEST_HYPERV_VM")
+	root := os.Getenv("HCB_TEST_HYPERV_ROOT")
+	id := os.Getenv("HCB_TEST_HYPERV_VM")
 	if root == "" || !guidRe.MatchString(id) {
-		t.Skip("dedicated BACKUPZIT_TEST_HYPERV_ROOT and VM GUID required")
+		t.Skip("dedicated HCB_TEST_HYPERV_ROOT and VM GUID required")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
@@ -52,7 +52,7 @@ func TestConcurrentBackupNative(t *testing.T) {
 	}
 	start := func(role string) (*exec.Cmd, <-chan error) {
 		cmd := exec.CommandContext(ctx, exe, "-test.run=^TestConcurrentBackupWorker$", "-test.v")
-		cmd.Env = append(os.Environ(), "BACKUPZIT_TEST_HYPERV_WORKER="+role, "BACKUPZIT_TEST_HYPERV_RUN="+run)
+		cmd.Env = append(os.Environ(), "HCB_TEST_HYPERV_WORKER="+role, "HCB_TEST_HYPERV_RUN="+run)
 		log, err := os.Create(filepath.Join(run, role+".log"))
 		if err != nil {
 			t.Fatal(err)
@@ -130,18 +130,18 @@ func TestConcurrentBackupNative(t *testing.T) {
 	if !preserved {
 		t.Error("second backup removed the first backup's active checkpoint before its disk reads")
 	}
-	if err := os.WriteFile(filepath.Join(root, "validation", "native-"+os.Getenv("BACKUPZIT_TEST_HYPERV_LABEL")+".json"), []byte(fmt.Sprintf("{\"active_checkpoint_preserved\":%v,\"first_checkpoint\":%q}\n", preserved, checkpointID)), 0o600); err != nil {
+	if err := os.WriteFile(filepath.Join(root, "validation", "native-"+os.Getenv("HCB_TEST_HYPERV_LABEL")+".json"), []byte(fmt.Sprintf("{\"active_checkpoint_preserved\":%v,\"first_checkpoint\":%q}\n", preserved, checkpointID)), 0o600); err != nil {
 		t.Error(err)
 	}
 }
 
 func TestConcurrentBackupWorker(t *testing.T) {
-	role := os.Getenv("BACKUPZIT_TEST_HYPERV_WORKER")
+	role := os.Getenv("HCB_TEST_HYPERV_WORKER")
 	if role == "" {
 		t.Skip("subprocess worker only")
 	}
-	run := os.Getenv("BACKUPZIT_TEST_HYPERV_RUN")
-	id := os.Getenv("BACKUPZIT_TEST_HYPERV_VM")
+	run := os.Getenv("HCB_TEST_HYPERV_RUN")
+	id := os.Getenv("HCB_TEST_HYPERV_VM")
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	if role == "first" {

@@ -33,29 +33,29 @@
 <p id="lock-retained">Après chaque sauvegarde, l’agent prolonge le verrou de toutes les données que la rétention de la tâche conserve encore, pas seulement des données que la nouvelle sauvegarde réutilise : une sauvegarde mensuelle conservée un an reste verrouillée pendant cette année. Cela vaut pour S3 Object Lock et pour le dépôt renforcé. Si vous raccourcissez la rétention pour libérer de l’espace, celui-ci ne revient qu’à la fin des verrous existants, jusqu’à une fois et demie la période de verrouillage plus tard. Si le stockage ne répond pas pour certains fichiers même après de nouvelles tentatives, ils gardent leur verrou actuel, l’exécution avertit avec leur nombre et la sauvegarde suivante réessaie ; tous les autres fichiers sont prolongés malgré tout.</p>
 
 <h2>Dépôt renforcé</h2>
-<p>Un serveur Linux dédié exécutant <code>backupzit-repo</code> :</p>
+<p>Un serveur Linux dédié exécutant <code>hcb-repo</code> :</p>
 <ul>
   <li>Les agents et la console peuvent seulement <b>ajouter</b> des fichiers ; les fichiers existants ne sont jamais écrasés.</li>
   <li>Chaque fichier reçoit l'attribut <code>chattr +i</code> pour la période définie sur ce serveur. Même root ne peut pas le supprimer sans retirer d'abord l'attribut.</li>
   <li>Les suppressions des clients ne font que <b>masquer</b> les fichiers jusqu'à la fin de leur période.</li>
   <li>Le service tourne sous un utilisateur non privilégié ; son seul privilège est de poser l'attribut d'immuabilité.</li>
 </ul>
-<pre>apt install ./backupzit-repo_*.deb
-vi /etc/backupzit-repo/repo.env        # BACKUPZIT_REPO_LOCK_DAYS=30
-systemctl start backupzit-repo
-backupzit-repo add-key office-console
-backupzit-repo fingerprint</pre>
+<pre>apt install ./hcb-repo_*.deb
+vi /etc/hcb-repo/repo.env        # HCB_REPO_LOCK_DAYS=30
+systemctl start hcb-repo
+hcb-repo add-key office-console
+hcb-repo fingerprint</pre>
 <div class="callout warn"><p>Après la configuration, <b>désactivez SSH et tout autre accès distant</b> sur le serveur du dépôt et protégez l'accès à sa console locale / iDRAC / iLO / hyperviseur. La protection n'est pas plus forte que le compte root de cette machine.</p></div>
 <p id="hardened-keys-limit">Liez chaque clé d’accès à un chemin du dépôt et limitez-la (voir <a href="/docs/storage">Cibles de stockage</a>), afin qu’un ordinateur compromis ne puisse ni lire ni remplir les sauvegardes des autres ordinateurs.</p>
-<p id="hardened-metrics">Pour la supervision, définissez <code>BACKUPZIT_REPO_METRICS_TOKEN</code> dans <code>repo.env</code>. Le serveur propose alors des métriques Prometheus par clé d’accès sur <code>https://&lt;server&gt;:8500/metrics</code> (en-tête <code>Authorization: Bearer &lt;token&gt;</code>) : nouveaux fichiers et octets, nouveaux octets du jour, suppressions, demandes de rétention, requêtes refusées par motif (path, quota, daily, rate) et espace utilisé. Ces chiffres viennent du serveur, un ordinateur compromis ne peut donc pas les falsifier : alertez par exemple sur un saut soudain des suppressions ou des nouvelles données.</p>
+<p id="hardened-metrics">Pour la supervision, définissez <code>HCB_REPO_METRICS_TOKEN</code> dans <code>repo.env</code>. Le serveur propose alors des métriques Prometheus par clé d’accès sur <code>https://&lt;server&gt;:8500/metrics</code> (en-tête <code>Authorization: Bearer &lt;token&gt;</code>) : nouveaux fichiers et octets, nouveaux octets du jour, suppressions, demandes de rétention, requêtes refusées par motif (path, quota, daily, rate) et espace utilisé. Ces chiffres viennent du serveur, un ordinateur compromis ne peut donc pas les falsifier : alertez par exemple sur un saut soudain des suppressions ou des nouvelles données.</p>
 
 <h2>Récupérer après une attaque</h2>
 <p>Si un attaquant a supprimé ou écrasé des sauvegardes, lisez le stockage <b>tel qu'il était avant l'attaque</b> — en lecture seule, sans rien modifier :</p>
-<pre>backupzit-agent snapshots --repo &lt;dépôt&gt; --as-of 2026-10-01T14:30
-backupzit-agent restore   --repo &lt;dépôt&gt; --as-of 2026-10-01T14:30 --target D:\Restore latest</pre>
+<pre>hcb-agent snapshots --repo &lt;dépôt&gt; --as-of 2026-10-01T14:30
+hcb-agent restore   --repo &lt;dépôt&gt; --as-of 2026-10-01T14:30 --target D:\Restore latest</pre>
 <p>Sur un dépôt renforcé, l'administrateur peut aussi faire réapparaître les fichiers masqués afin que les sauvegardes reprennent normalement :</p>
-<pre>backupzit-repo status
-backupzit-repo undelete --since 2026-10-01T14:00</pre>
+<pre>hcb-repo status
+hcb-repo undelete --since 2026-10-01T14:00</pre>
 
 <h2>Recommandations</h2>
 <ul>

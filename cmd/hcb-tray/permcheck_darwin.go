@@ -16,7 +16,7 @@ import (
 
 // trayLabel is the launchd label of the LaunchAgent the .pkg installs to
 // open the menu bar app at login.
-const trayLabel = "com.backupzit.tray"
+const trayLabel = "com.hcb.tray"
 
 // trayLaunchAgent is that LaunchAgent's file.
 const trayLaunchAgent = "/Library/LaunchAgents/" + trayLabel + ".plist"

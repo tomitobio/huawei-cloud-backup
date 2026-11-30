@@ -39,7 +39,7 @@ func FuzzParseID(f *testing.F) {
 // authenticates it) with any declared size.
 func FuzzDecodeBlob(f *testing.F) {
 	enc, _ := zstd.NewWriter(nil)
-	plain := []byte("hello backupzit")
+	plain := []byte("hello hcb")
 	f.Add(enc.EncodeAll(plain, nil), uint32(len(plain)))
 	f.Add([]byte{0x28, 0xb5, 0x2f, 0xfd, 0xff, 0xff, 0xff, 0xff}, uint32(1<<31))
 	f.Add([]byte("raw"), uint32(0))

@@ -16,7 +16,7 @@ import (
 const (
 	// LaunchdLabel is the agent's launchd job label, and the package
 	// identifier of its .pkg (what "pkgutil --pkgs" lists).
-	LaunchdLabel = "com.backupzit.agent"
+	LaunchdLabel = "com.hcb.agent"
 	// LaunchdPlist is the agent's LaunchDaemon definition.
 	LaunchdPlist = "/Library/LaunchDaemons/" + LaunchdLabel + ".plist"
 	// LaunchdLogPath receives what the agent writes to stdout and stderr
@@ -26,12 +26,12 @@ const (
 	InstallPrefix = "/Library/Huawei Cloud Backup"
 
 	pkgID           = LaunchdLabel
-	trayLabel       = "com.backupzit.tray"
+	trayLabel       = "com.hcb.tray"
 	trayLaunchAgent = "/Library/LaunchAgents/" + trayLabel + ".plist"
 	trayApp         = "/Applications/Huawei Cloud Backup.app"
 	// cliLink is a convenience link the package may add, so that
-	// "backupzit-agent" works in a Terminal (/usr/local/bin is in PATH).
-	cliLink = "/usr/local/bin/backupzit-agent"
+	// "hcb-agent" works in a Terminal (/usr/local/bin is in PATH).
+	cliLink = "/usr/local/bin/hcb-agent"
 	// macInstaller is Apple's package installer.
 	macInstaller = "/usr/sbin/installer"
 )

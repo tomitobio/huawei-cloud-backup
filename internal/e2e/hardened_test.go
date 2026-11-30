@@ -32,7 +32,7 @@ func TestBackupRestoreHardened(t *testing.T) {
 	srv, opts := startHardened(t)
 	ctx := context.Background()
 	loc := "hardened://" + srv.Host + "/office/pc1"
-	if _, err := backend.Open(ctx, loc, backend.Options{HardenedKey: "bzr_wrong", HardenedFingerprint: srv.Fingerprint}); err == nil {
+	if _, err := backend.Open(ctx, loc, backend.Options{HardenedKey: "hcb_wrong", HardenedFingerprint: srv.Fingerprint}); err == nil {
 		t.Error("wrong key accepted")
 	}
 	if _, err := backend.Open(ctx, loc, backend.Options{HardenedKey: srv.Key, HardenedFingerprint: "SHA256:wrong"}); err == nil {

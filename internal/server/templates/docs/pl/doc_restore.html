@@ -75,24 +75,24 @@
 <h3 id="recovery-iso">ISO odzyskiwania</h3>
 <p>Przywracanie bare metal uruchamia maszynę z ISO odzyskiwania (na pendrivie USB lub podłączonego do maszyny wirtualnej), zobacz <a href="/recovery">Nośniki odzyskiwania</a>:</p>
 <ul>
-  <li><b>ISO odzyskiwania Linux</b> — publikowane z każdą wersją (<code>backupzit-recovery-linux.iso</code>); strona Nośniki odzyskiwania linkuje do niego ze źródła aktualizacji.</li>
+  <li><b>ISO odzyskiwania Linux</b> — publikowane z każdą wersją (<code>hcb-recovery-linux.iso</code>); strona Nośniki odzyskiwania linkuje do niego ze źródła aktualizacji.</li>
   <li id="winpe"><b>ISO odzyskiwania Windows</b> — Windows PE nie może być redystrybuowany, więc buduje się go raz na dowolnym komputerze z Windows 10/11 lub Server:
     <ol>
       <li>Zainstaluj bezpłatny <b>Windows ADK</b> (funkcja <i>Deployment Tools</i>) i <b>dodatek Windows PE</b> od Microsoftu.</li>
-      <li>Pobierz <code>build-winpe.ps1</code> z wydania (obok pakietów agenta) i weź <code>backupzit-agent.exe</code> z <code>C:\Program Files\backupzit Agent</code> maszyny z agentem.</li>
-      <li>W PowerShellu jako administrator: <code>.\build-winpe.ps1 -AgentExe .\backupzit-agent.exe -Out .\backupzit-recovery.iso</code>. Dodaj <code>-DriverDir C:\Drivers</code> dla sterowników pamięci masowej lub sieci (np. VirtIO dla maszyn Proxmox) i <code>-RecoveryJson .\recovery.json</code>, aby łączył się bez wpisywania.</li>
-      <li>Opcjonalnie skopiuj ISO do katalogu <code>/var/lib/backupzit/dist</code> konsoli; wtedy jest ono oferowane na stronie Nośniki odzyskiwania.</li>
+      <li>Pobierz <code>build-winpe.ps1</code> z wydania (obok pakietów agenta) i weź <code>hcb-agent.exe</code> z <code>C:\Program Files\HCB Agent</code> maszyny z agentem.</li>
+      <li>W PowerShellu jako administrator: <code>.\build-winpe.ps1 -AgentExe .\hcb-agent.exe -Out .\HCB-recovery.iso</code>. Dodaj <code>-DriverDir C:\Drivers</code> dla sterowników pamięci masowej lub sieci (np. VirtIO dla maszyn Proxmox) i <code>-RecoveryJson .\recovery.json</code>, aby łączył się bez wpisywania.</li>
+      <li>Opcjonalnie skopiuj ISO do katalogu <code>/var/lib/hcb/dist</code> konsoli; wtedy jest ono oferowane na stronie Nośniki odzyskiwania.</li>
     </ol></li>
 </ul>
 <p>Przeglądanie plików w konsoli działa dla kopii w magazynie sieciowym (SFTP, S3, SMB, Azure, utwardzone repozytorium); konsola czyta je bezpośrednio. Dla kopii na dysku lokalnym agenta lub na SFTP z kluczem SSH przywracanie z opcją <i>Tylko te ścieżki</i> nadal działa z konsoli; aby zajrzeć do ich zawartości, użyj wiersza poleceń.</p>
 
 <h2>Przywracanie bez konsoli</h2>
 <p>Jeśli zostanie utracona sama konsola, każda maszyna z zainstalowanym agentem może przywracać bezpośrednio z magazynu, korzystając z <b>arkusza odzyskiwania</b> miejsca docelowego:</p>
-<pre>set BACKUPZIT_PASSWORD=&lt;recovery key&gt;
-set BACKUPZIT_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
-set BACKUPZIT_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
-backupzit-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
-backupzit-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
+<pre>set HCB_PASSWORD=&lt;recovery key&gt;
+set HCB_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
+set HCB_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
+hcb-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
+hcb-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
 <p><code>latest</code> to najnowsza kopia dowolnego zadania tego komputera; aby przywrócić konkretne zadanie, użyj ID migawki z <code>snapshots</code>. Zobacz <a href="/docs/cli">Dokumentacja wiersza poleceń</a>.</p>
 
 <h2>Automatyczne testy przywracania</h2>

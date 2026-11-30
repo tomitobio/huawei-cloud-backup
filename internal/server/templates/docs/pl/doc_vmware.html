@@ -49,7 +49,7 @@
       <li>Na hostach darmowych CBT można włączyć tylko przy wyłączonej maszynie. Huawei Cloud Backup robi to przy pierwszej kopii, która zastanie maszynę wyłączoną. Do tego czasu każda kopia odczytuje całe dyski, a uruchomienie pokazuje ostrzeżenie.</li>
     </ul>
   </li>
-  <li>Tworzona jest migawka <code>backupzit_…</code>. Gdy w gościu działają <b>VMware Tools</b>, migawka jest <b>wyciszana</b> (quiesced): najpierw opróżniane są aplikacje i systemy plików, co czyni kopię spójną aplikacyjnie. Bez VMware Tools jest spójna awaryjnie. Zainstaluj <code>open-vm-tools</code> w maszynach Linux i VMware Tools w maszynach Windows. Dla gościa, u którego wyciszanie się nie udaje lub działa nieprawidłowo, zaznacz w zadaniu <i>Migawki spójne awaryjnie (bez wyciszania przez VMware Tools)</i>: jego kopie są wtedy spójne awaryjnie, jak po zaniku zasilania (agent 0.58). Na niektórych hostach (ESXi 6.7) dysk wyciszonej migawki jest małą deltą, którą zapisało samo wyciszanie; agent odczytuje ją razem z migawką (agent 0.58; starsi agenci odrzucali ją jako dysk delta migawki).</li>
+  <li>Tworzona jest migawka <code>hcb_…</code>. Gdy w gościu działają <b>VMware Tools</b>, migawka jest <b>wyciszana</b> (quiesced): najpierw opróżniane są aplikacje i systemy plików, co czyni kopię spójną aplikacyjnie. Bez VMware Tools jest spójna awaryjnie. Zainstaluj <code>open-vm-tools</code> w maszynach Linux i VMware Tools w maszynach Windows. Dla gościa, u którego wyciszanie się nie udaje lub działa nieprawidłowo, zaznacz w zadaniu <i>Migawki spójne awaryjnie (bez wyciszania przez VMware Tools)</i>: jego kopie są wtedy spójne awaryjnie, jak po zaniku zasilania (agent 0.58). Na niektórych hostach (ESXi 6.7) dysk wyciszonej migawki jest małą deltą, którą zapisało samo wyciszanie; agent odczytuje ją razem z migawką (agent 0.58; starsi agenci odrzucali ją jako dysk delta migawki).</li>
   <li>CBT wskazuje, które bloki odczytać:
     <ul>
       <li>przy pierwszej kopii tylko używane bloki;</li>
@@ -85,7 +85,7 @@
 <ul>
   <li>Konsola kolejkuje uruchomienie czyszczenia na agencie proxy (tylko on ma poświadczenia hosta), a agent proxy usuwa takie pozostałości także po każdej kopii zapasowej połączenia. Maszyny, nad którymi pracuje kopia lub przywracanie agenta proxy, pozostają nietknięte.</li>
   <li>Pulpit pokazuje każdą pozostałość w sekcji <i>Wymaga uwagi</i> (maszyna, od kiedy, dlaczego) z przyciskiem <b>Usuń teraz</b>, a dla każdej pozostałości, która zostaje, jeden raz wysyłane jest powiadomienie (e-mail, czat).</li>
-  <li>Konsola szuka też migawek <code>backupzit_…</code> starszych niż sześć godzin na liście maszyn, którą odświeża co 10 minut, gdy nie działa żadna kopia zapasowa połączenia, więc pojawiają się również pozostałości starszych agentów. Usuwane są wyłącznie migawki o nazwie <code>backupzit_…</code>; własne migawki maszyny nigdy nie są ruszane.</li>
+  <li>Konsola szuka też migawek <code>hcb_…</code> starszych niż sześć godzin na liście maszyn, którą odświeża co 10 minut, gdy nie działa żadna kopia zapasowa połączenia, więc pojawiają się również pozostałości starszych agentów. Usuwane są wyłącznie migawki o nazwie <code>hcb_…</code>; własne migawki maszyny nigdy nie są ruszane.</li>
 </ul>
 
 <h2>Przywracanie maszyny</h2>
@@ -105,7 +105,7 @@
 <p>Dyski są przywracane jako thin, a zapisywane są tylko bloki z danymi. Obrazy ISO podłączone do napędów CD/DVD nie są częścią kopii, więc te napędy pozostają puste.</p>
 
 <h3>Natychmiastowe odzyskiwanie</h3>
-<p>Wybierz <b>Natychmiast, działając z kopii</b>, aby uruchomić maszynę w kilka sekund, bez wcześniejszego kopiowania dysków. Agent proxy hosta — musi to być agent <b>Linux</b> — udostępnia dyski maszyny wprost z kopii przez NFS; host montuje to jako datastore <code>backupzit-&lt;agent&gt;</code> i uruchamia z niego maszynę. Zmiany wprowadzane przez maszynę są przechowywane na agencie (<code>/var/lib/backupzit/instant-esxi</code>, który potrzebuje na nie wolnego miejsca); sama kopia nigdy się nie zmienia, a przechowywanie zachowuje ją, dopóki maszyna z niej działa. Jeśli oryginalna maszyna nadal istnieje, natychmiastowa maszyna dostaje nowy UUID i nowe adresy MAC.</p>
+<p>Wybierz <b>Natychmiast, działając z kopii</b>, aby uruchomić maszynę w kilka sekund, bez wcześniejszego kopiowania dysków. Agent proxy hosta — musi to być agent <b>Linux</b> — udostępnia dyski maszyny wprost z kopii przez NFS; host montuje to jako datastore <code>hcb-&lt;agent&gt;</code> i uruchamia z niego maszynę. Zmiany wprowadzane przez maszynę są przechowywane na agencie (<code>/var/lib/hcb/instant-esxi</code>, który potrzebuje na nie wolnego miejsca); sama kopia nigdy się nie zmienia, a przechowywanie zachowuje ją, dopóki maszyna z niej działa. Jeśli oryginalna maszyna nadal istnieje, natychmiastowa maszyna dostaje nowy UUID i nowe adresy MAC.</p>
 <p>Na stronie uruchomienia, gdy maszyna działa jak należy:</p>
 <ul>
   <li><b>Zakończ</b> kopiuje ją do datastore hosta: maszyna jest wyłączana (przez VMware Tools, jeśli działają), jej dyski są kopiowane jako thin (przez API na hostach licencjonowanych, poleceniem <code>vmkfstools</code> przez SSH przy darmowej licencji), jest rejestrowana z datastore i uruchamiana ponownie. Samodzielny host nie ma Storage vMotion, więc wymaga to krótkiej przerwy rosnącej z rozmiarem dysków. Jeśli kopiowanie się nie powiedzie, maszyna nadal działa z kopii.</li>
@@ -117,10 +117,10 @@
 <p><b>Przeglądaj pliki</b> na stronie kopii (lub <i>Pliki z maszyny wirtualnej</i> w kreatorze przywracania) otwiera dyski maszyny. Możesz przeglądać NTFS, ext2/3/4 i XFS, także na LVM, oraz pobierać pliki lub przywracać je na dowolnego agenta.</p>
 
 <h2>Wiersz poleceń</h2>
-<p>Te polecenia działają na dowolnym agencie. Ustaw hasło ESXi w <code>BACKUPZIT_VMWARE_PASSWORD</code>:</p>
-<pre>backupzit-agent vmware list    --host 192.168.1.20 [--user root]
-backupzit-agent vmware backup  --host … --repo … [--vmid N,N]
-backupzit-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<p>Te polecenia działają na dowolnym agencie. Ustaw hasło ESXi w <code>HCB_VMWARE_PASSWORD</code>:</p>
+<pre>hcb-agent vmware list    --host 192.168.1.20 [--user root]
+hcb-agent vmware backup  --host … --repo … [--vmid N,N]
+hcb-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <p><code>vmware list</code> pokazuje odciski certyfikatu i klucza SSH hosta. Przekaż je przez <code>--thumbprint</code> i <code>--ssh-host-key</code>, aby przypiąć je również w wierszu poleceń.</p>
 
 <h2>Jeszcze nieobsługiwane</h2>

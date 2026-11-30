@@ -75,24 +75,24 @@
 <h3 id="recovery-iso">ISO di ripristino</h3>
 <p>I ripristini bare metal avviano la macchina da una ISO di ripristino (su una chiavetta USB o collegata a una VM), vedete <a href="/recovery">Supporti di ripristino</a>:</p>
 <ul>
-  <li><b>ISO di ripristino Linux</b> — pubblicata con ogni versione (<code>backupzit-recovery-linux.iso</code>); la pagina Supporti di ripristino la collega dalla fonte degli aggiornamenti.</li>
+  <li><b>ISO di ripristino Linux</b> — pubblicata con ogni versione (<code>hcb-recovery-linux.iso</code>); la pagina Supporti di ripristino la collega dalla fonte degli aggiornamenti.</li>
   <li id="winpe"><b>ISO di ripristino Windows</b> — Windows PE non può essere ridistribuito, quindi si crea una volta su qualsiasi PC Windows 10/11 o Server:
     <ol>
       <li>Installate il <b>Windows ADK</b> gratuito (funzionalità <i>Deployment Tools</i>) e il <b>componente aggiuntivo Windows PE</b> di Microsoft.</li>
-      <li>Scaricate <code>build-winpe.ps1</code> dalla versione (accanto ai pacchetti dell'agente) e prendete <code>backupzit-agent.exe</code> da <code>C:\Program Files\backupzit Agent</code> di una macchina con l'agente.</li>
-      <li>In un PowerShell da amministratore: <code>.\build-winpe.ps1 -AgentExe .\backupzit-agent.exe -Out .\backupzit-recovery.iso</code>. Aggiungete <code>-DriverDir C:\Drivers</code> per driver di storage o di rete (ad es. VirtIO per le VM Proxmox) e <code>-RecoveryJson .\recovery.json</code> perché si colleghi senza digitare nulla.</li>
-      <li>Facoltativamente copiate la ISO nella directory <code>/var/lib/backupzit/dist</code> della console; viene allora offerta nella pagina Supporti di ripristino.</li>
+      <li>Scaricate <code>build-winpe.ps1</code> dalla versione (accanto ai pacchetti dell'agente) e prendete <code>hcb-agent.exe</code> da <code>C:\Program Files\HCB Agent</code> di una macchina con l'agente.</li>
+      <li>In un PowerShell da amministratore: <code>.\build-winpe.ps1 -AgentExe .\hcb-agent.exe -Out .\HCB-recovery.iso</code>. Aggiungete <code>-DriverDir C:\Drivers</code> per driver di storage o di rete (ad es. VirtIO per le VM Proxmox) e <code>-RecoveryJson .\recovery.json</code> perché si colleghi senza digitare nulla.</li>
+      <li>Facoltativamente copiate la ISO nella directory <code>/var/lib/hcb/dist</code> della console; viene allora offerta nella pagina Supporti di ripristino.</li>
     </ol></li>
 </ul>
 <p>La navigazione dei file nella console funziona per i backup su storage di rete (SFTP, S3, SMB, Azure, repository protetto); la console li legge direttamente. Per i backup su un disco locale di un agente, o su SFTP con una chiave SSH, un ripristino con <i>Solo questi percorsi</i> funziona comunque dalla console; per esaminarne il contenuto usate la riga di comando.</p>
 
 <h2>Ripristinare senza la console</h2>
 <p>Se la console stessa va persa, qualsiasi macchina con l'agente installato può ripristinare direttamente dallo storage usando il <b>foglio di ripristino</b> della destinazione di archiviazione:</p>
-<pre>set BACKUPZIT_PASSWORD=&lt;recovery key&gt;
-set BACKUPZIT_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
-set BACKUPZIT_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
-backupzit-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
-backupzit-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
+<pre>set HCB_PASSWORD=&lt;recovery key&gt;
+set HCB_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
+set HCB_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
+hcb-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
+hcb-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
 <p><code>latest</code> è il backup più recente di qualsiasi job di quel computer; per ripristinare un job specifico usate un ID di snapshot ottenuto con <code>snapshots</code>. Vedete <a href="/docs/cli">Riferimento della riga di comando</a>.</p>
 
 <h2>Test di ripristino automatici</h2>

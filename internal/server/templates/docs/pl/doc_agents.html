@@ -15,20 +15,20 @@
 
 <h2>Rejestrowanie agentów</h2>
 <ol>
-  <li>Na stronie <a href="/agents">Agenci</a> kliknij <b>Utwórz token rejestracji</b>. Konsola pokaże <b>kod rejestracji</b> (<code>BZ1-…</code>), ważny 7 dni i używalny na dowolnej liczbie maszyn. Zawiera adres konsoli dla agentów (z portem agentów, zwykle 8443, także gdy strona jest otwarta na porcie WWW 443), token i odcisk certyfikatu. Agenci od 0.33.6 rejestrują się także kodami, które starsze konsole utworzyły na porcie WWW.</li>
+  <li>Na stronie <a href="/agents">Agenci</a> kliknij <b>Utwórz token rejestracji</b>. Konsola pokaże <b>kod rejestracji</b> (<code>HCB1-…</code>), ważny 7 dni i używalny na dowolnej liczbie maszyn. Zawiera adres konsoli dla agentów (z portem agentów, zwykle 8443, także gdy strona jest otwarta na porcie WWW 443), token i odcisk certyfikatu. Agenci od 0.33.6 rejestrują się także kodami, które starsze konsole utworzyły na porcie WWW.</li>
   <li>Windows: uruchom MSI i wklej kod, gdy instalator o niego poprosi. Linux: wykonaj pokazane polecenie. macOS: zainstaluj pakiet, a potem wykonaj pokazane polecenie w Terminalu (zobacz <a href="/docs/macos#enroll">Agenci macOS</a>).</li>
   <li>Maszyna pojawi się na liście agentów w ciągu minuty.</li>
 </ol>
 <p>Jeśli konsola jest niedostępna podczas instalacji, agent zachowuje kod i ponawia próby, aż zdoła się zarejestrować. Aktualizacje zachowują rejestrację i nie pytają ponownie. Cicha instalacja z <code>ENROLLCODE</code> na już zarejestrowanej maszynie zachowuje rejestrację, gdy kod dotyczy tej samej konsoli (GPO lub RMM mogą ją bezpiecznie powtarzać), i przenosi maszynę, gdy kod dotyczy innej konsoli; poprzednia rejestracja jest zachowywana jako <code>agent.json.replaced-<i>data</i></code> obok <code>agent.json</code>, więc przywrócenie nazwy przenosi maszynę z powrotem do starej konsoli jako tego samego agenta.</p>
 <h3>Windows, cicho (GPO, Intune, RMM)</h3>
-<pre>msiexec /i backupzit-agent.msi /qn ENROLLCODE="BZ1-..."</pre>
-<p>Starsza forma <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> nadal działa. Cicha instalacja bez tych właściwości instaluje usługę, która czeka, aż zarejestrujesz ją poleceniem <code>backupzit-agent enroll --code "BZ1-..."</code> w wierszu poleceń administratora.</p>
+<pre>msiexec /i hcb-agent.msi /qn ENROLLCODE="HCB1-..."</pre>
+<p>Starsza forma <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> nadal działa. Cicha instalacja bez tych właściwości instaluje usługę, która czeka, aż zarejestrujesz ją poleceniem <code>hcb-agent enroll --code "HCB1-..."</code> w wierszu poleceń administratora.</p>
 <h3>Linux</h3>
-<pre>apt install ./backupzit-agent_*.deb        # or: dnf install ./backupzit-agent-*.rpm
-backupzit-agent enroll --code "BZ1-..."
-systemctl enable --now backupzit-agent</pre>
+<pre>apt install ./hcb-agent_*.deb        # or: dnf install ./hcb-agent-*.rpm
+hcb-agent enroll --code "HCB1-..."
+systemctl enable --now hcb-agent</pre>
 <h3 id="macos">macOS</h3>
-<pre>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent enroll --code "BZ1-..."</pre>
+<pre>sudo /Library/Huawei Cloud Backup/bin/hcb-agent enroll --code "HCB1-..."</pre>
 <p>Wykonaj je po zainstalowaniu <code>.pkg</code>. MDM zamiast tego zapisuje kod do <code>/Library/Application Support/Huawei Cloud Backup/enroll-code</code> przed instalacją pakietu. Pełny dostęp do dysku musi potem przyznać użytkownik Maca; zobacz <a href="/docs/macos">Agenci macOS</a>.</p>
 
 <h2>Instalowanie agentów z konsoli</h2>
@@ -67,7 +67,7 @@ systemctl enable --now backupzit-agent</pre>
 </table>
 <p>Kliknij ikonę (lub otwórz <b>Huawei Cloud Backup Agent</b> z menu Start), aby zobaczyć okno stanu: stan ochrony, postęp trwającej kopii, ostatnia i następna kopia oraz wszystkie zadania kopii komputera z przyciskiem <b>Utwórz kopię teraz</b>. Prawy przycisk otwiera menu: <i>Back up now</i> dla każdego zadania, <i>Open console in browser</i>, <i>Hide this icon</i> (do następnego logowania; kopie trwają dalej). Okno wymaga Microsoft Edge WebView2, który jest częścią Windows 10 i 11; w starszych systemach ikona i menu działają, a <i>Open</i> pokazuje konsolę w przeglądarce.</p>
 <p>Na Macu aplikacja na pasku menu robi to samo i dodatkowo sprawdza uprawnienia, o które macOS prosi użytkownika (zobacz <a href="/docs/macos#assistant">Agenci macOS</a>).</p>
-<p>Użytkownicy mogą w ten sposób uruchomić kopię swojego komputera; zadania, harmonogramy i retencję ustawia się tylko w konsoli. W każdym systemie <code>backupzit-agent status</code> (jako administrator lub root) wyświetla te same informacje.</p>
+<p>Użytkownicy mogą w ten sposób uruchomić kopię swojego komputera; zadania, harmonogramy i retencję ustawia się tylko w konsoli. W każdym systemie <code>hcb-agent status</code> (jako administrator lub root) wyświetla te same informacje.</p>
 
 <h2 id="parallel">Kilka zadań naraz</h2>
 <p>Domyślnie agent wykonuje jedno zadanie naraz; pozostałe czekają w kolejce. W kolumnie <b>Zadania naraz</b> na stronie Agenci możesz pozwolić na maksymalnie 8 — przydatne dla agentów kopiujących wiele rzeczy, np. agenta proxy dla ESXi, Proxmox, Microsoft 365 lub udziałów NAS. Dwa uruchomienia tego samego zadania nigdy nie działają jednocześnie, a aktualizacje agenta czekają, aż będzie wolny. Uruchomienia równoległe dzielą procesor, dyski i sieć maszyny; zwiększaj liczbę stopniowo. W Windows migawki VSS są tworzone jedna po drugiej. Wymaga agentów 0.39.0 lub nowszych.</p>
@@ -79,7 +79,7 @@ systemctl enable --now backupzit-agent</pre>
   <li>pobiera z konsoli odpowiedni instalator przez swoje przypięte połączenie — MSI dla Windows 10/11/2016+, MSI <i>starsze systemy</i> dla Windows 7/2008 R2/2012 R2, pakiet deb lub rpm w Linuksie, <code>.pkg</code> na Macu — i sprawdza go: od 0.56 instalator musi znajdować się na liście instalatorów agenta podpisanej kluczem wydań Huawei Cloud Backup, którą agent sprawdza wbudowanym w siebie kluczem, więc instalator zmieniony na konsoli zostaje odrzucony,</li>
   <li>instaluje go i uruchamia się ponownie; nowa wersja pojawia się na liście w ciągu kilku minut. Rejestracja i wszystkie ustawienia zostają zachowane.</li>
 </ol>
-<p>Konsola oferuje najnowsze instalatory ze swojego katalogu <code>dist</code>; pakiet serwera zawiera instalatory agentów swojej własnej wersji. Po zaktualizowaniu konsoli w <a href="/settings/updates">Ustawienia → Aktualizacje</a> agenci są aktualizowani automatycznie (można to tam wyłączyć). Aktualizacje z konsoli działają dla agentów od wersji 0.21; starszych agentów aktualizuje się raz, instalując nowszy MSI / pakiet na starym (rejestracja zostaje zachowana). Agenci 0.56 i nowsi przyjmują aktualizację tylko od konsoli 0.56 lub nowszej (jej pakiet zawiera podpisaną listę) i nigdy do wersji starszej niż własna. Dziennik instalatora jest w <code>C:\ProgramData\backupzit\updates</code>, <code>/var/lib/backupzit-agent/updates</code> lub, na Macu, <code>/Library/Application Support/Huawei Cloud Backup/updates</code>. Aktualizacja agenta na Macu, którego pakiet nie jest podpisany identyfikatorem Apple Developer ID, odbiera mu pełny dostęp do dysku (zobacz <a href="/docs/macos#unsigned">Agenci macOS</a>).</p>
+<p>Konsola oferuje najnowsze instalatory ze swojego katalogu <code>dist</code>; pakiet serwera zawiera instalatory agentów swojej własnej wersji. Po zaktualizowaniu konsoli w <a href="/settings/updates">Ustawienia → Aktualizacje</a> agenci są aktualizowani automatycznie (można to tam wyłączyć). Aktualizacje z konsoli działają dla agentów od wersji 0.21; starszych agentów aktualizuje się raz, instalując nowszy MSI / pakiet na starym (rejestracja zostaje zachowana). Agenci 0.56 i nowsi przyjmują aktualizację tylko od konsoli 0.56 lub nowszej (jej pakiet zawiera podpisaną listę) i nigdy do wersji starszej niż własna. Dziennik instalatora jest w <code>C:\ProgramData\HCB\updates</code>, <code>/var/lib/hcb-agent/updates</code> lub, na Macu, <code>/Library/Application Support/Huawei Cloud Backup/updates</code>. Aktualizacja agenta na Macu, którego pakiet nie jest podpisany identyfikatorem Apple Developer ID, odbiera mu pełny dostęp do dysku (zobacz <a href="/docs/macos#unsigned">Agenci macOS</a>).</p>
 
 <h2>Usuwanie agenta</h2>
 <p><b>Usuń</b> na stronie Agenci otwiera stronę z dwoma wyborami; przy włączonym <a href="/docs/users">zatwierdzaniu na cztery oczy</a> najpierw musi to zatwierdzić drugi użytkownik.</p><ul><li><b>Odinstaluj agenta z komputera</b> (agenci online od wersji 0.42.7): agent się zgłasza, sam się odinstalowuje, a potem jest usuwany z konsoli wraz z zadaniami. Agent offline jest usuwany tylko z konsoli — odinstaluj go na komputerze (patrz niżej).</li><li><b>Jego kopie:</b> <i>zachowaj wszystkie</i> (domyślnie — pozostają w magazynie i nadal można je przywrócić), <i>zachowaj tylko najnowszą kopię każdego zadania</i> (każda kopia jest pełna, więc najnowsza przywraca wszystko na swoją datę) lub <i>usuń wszystkie</i>. Usunięcie wymaga wpisania nazwy komputera; konsola usuwa w tle i zapisuje wynik w <a href="/audit">dzienniku audytu</a>. Niezmienny magazyn przechowuje zablokowane dane do wygaśnięcia blokady; kopie na dysku samego komputera i kopie zadań kopiowania nie są usuwane. Agent, który wykonuje kopie innych systemów (Proxmox, VMware, Hyper-V, Microsoft 365, NAS), zabiera ich kopie ze sobą.</li></ul>
@@ -93,25 +93,25 @@ systemctl enable --now backupzit-agent</pre>
   <li><b>wstrzymuje</b> kopie i przywracania agenta, aby nic nie uruchomiło się na niewłaściwej maszynie (przywracanie do oryginalnej lokalizacji mogłoby inaczej nadpisać kopię zamiast oryginału);</li>
   <li>wysyła raz e-mail do administratorów i zapisuje wpis <code>agent.duplicate</code> w dzienniku audytu.</li>
 </ul>
-<p>Zatrzymaj kopię lub — jeśli ma zostać — zarejestruj ją na kopii jako nową maszynę: <code>backupzit-agent enroll --force --code "BZ1-..."</code> (kod ze strony Agenci). Wstrzymane uruchomienia startują kilka minut po tym, jak zostanie tylko jedna maszyna. Przywrócenie systemu Linux przez <a href="/docs/linux-system">Przywróć cały system</a> już wyrejestrowuje agenta w przywróconej kopii, a testy przywracania uruchamiają swoje maszyny bez sieci, więc żadne z nich tego nie powoduje.</p>
+<p>Zatrzymaj kopię lub — jeśli ma zostać — zarejestruj ją na kopii jako nową maszynę: <code>hcb-agent enroll --force --code "HCB1-..."</code> (kod ze strony Agenci). Wstrzymane uruchomienia startują kilka minut po tym, jak zostanie tylko jedna maszyna. Przywrócenie systemu Linux przez <a href="/docs/linux-system">Przywróć cały system</a> już wyrejestrowuje agenta w przywróconej kopii, a testy przywracania uruchamiają swoje maszyny bez sieci, więc żadne z nich tego nie powoduje.</p>
 
 <h2 id="new-address">Gdy konsola dostaje nowy adres</h2>
 <p>Agenci ufają konsoli na podstawie jej certyfikatu, który pozostaje taki sam po zmianie adresu IP lub nazwy, ale łączą się z adresem, z którym zostali zarejestrowani. Po zmianie wykonaj na każdej maszynie z agentem (jako administrator / root):</p>
-<pre>backupzit-agent set-server https://192.168.1.20:8443</pre>
-<p>Polecenie sprawdza, czy konsola odpowiada pod nowym adresem z tym samym certyfikatem, zapisuje go, a agent używa go po ponownym uruchomieniu swojej usługi (<code>systemctl restart backupzit-agent</code> lub w Windows uruchom ponownie usługę <i>Huawei Cloud Backup Agent</i>). Użycie od początku nazwy DNS dla konsoli pozwala uniknąć tego kroku.</p>
+<pre>hcb-agent set-server https://192.168.1.20:8443</pre>
+<p>Polecenie sprawdza, czy konsola odpowiada pod nowym adresem z tym samym certyfikatem, zapisuje go, a agent używa go po ponownym uruchomieniu swojej usługi (<code>systemctl restart hcb-agent</code> lub w Windows uruchom ponownie usługę <i>Huawei Cloud Backup Agent</i>). Użycie od początku nazwy DNS dla konsoli pozwala uniknąć tego kroku.</p>
 
 <h2>Gdzie agent przechowuje konfigurację</h2>
 <ul>
-  <li>Windows: <code>C:\ProgramData\backupzit\agent.json</code> (dostępny tylko dla SYSTEM i Administratorów).</li>
-  <li>Linux: <code>/etc/backupzit/agent.json</code> (tylko root).</li>
+  <li>Windows: <code>C:\ProgramData\HCB\agent.json</code> (dostępny tylko dla SYSTEM i Administratorów).</li>
+  <li>Linux: <code>/etc/hcb/agent.json</code> (tylko root).</li>
   <li>macOS: <code>/Library/Application Support/Huawei Cloud Backup/agent.json</code> (tylko root).</li>
 </ul>
 <p>Plik zawiera sekret agenta. Każdy, kto może go odczytać, może działać jako ten agent, więc zachowaj te uprawnienia.</p>
 
 <h2>Dziennik agenta</h2>
 <ul>
-  <li>Windows: <code>C:\ProgramData\backupzit\agent.log</code></li>
-  <li>Linux: <code>/var/log/backupzit/agent.log</code> i <code>journalctl -u backupzit-agent</code></li>
+  <li>Windows: <code>C:\ProgramData\HCB\agent.log</code></li>
+  <li>Linux: <code>/var/log/hcb/agent.log</code> i <code>journalctl -u hcb-agent</code></li>
   <li>macOS: <code>/Library/Logs/Huawei Cloud Backup/agent.log</code></li>
   <li>Systemy odzyskiwania wyświetlają dziennik na ekranie.</li>
   <li>Dziennik obejmuje do 4 plików po 10 MB (<code>agent.log</code> oraz <code>agent.log.1</code> do <code>.3</code>); starsze wpisy są usuwane.</li>
@@ -119,7 +119,7 @@ systemctl enable --now backupzit-agent</pre>
 </ul>
 
 <h2>Odinstalowanie</h2>
-<p>Windows: <i>Ustawienia → Aplikacje → Huawei Cloud Backup Agent → Odinstaluj</i> (lub <code>msiexec /x</code>). Linux: <code>apt remove backupzit-agent</code> / <code>dnf remove backupzit-agent</code>. macOS: <code>sudo /Library/Huawei Cloud Backup/uninstall.sh</code> (zobacz <a href="/docs/macos#update">Agenci macOS</a>). Następnie usuń agenta w konsoli. Kopie pozostają w magazynie.</p>
-<p>W Windows odinstalowanie odkłada rejestrację na bok (<code>C:\ProgramData\backupzit\agent.json.removed-<i>data</i></code>), więc ponowna instalacja agenta poprosi o kod rejestracji. Jeśli instalator znajdzie rejestrację wcześniejszej wersji, poinformuje o tym: zostaw kod pusty, aby ją zachować, lub wklej nowy kod, aby ponownie zarejestrować komputer (na przykład w innej konsoli).</p>
+<p>Windows: <i>Ustawienia → Aplikacje → Huawei Cloud Backup Agent → Odinstaluj</i> (lub <code>msiexec /x</code>). Linux: <code>apt remove hcb-agent</code> / <code>dnf remove hcb-agent</code>. macOS: <code>sudo /Library/Huawei Cloud Backup/uninstall.sh</code> (zobacz <a href="/docs/macos#update">Agenci macOS</a>). Następnie usuń agenta w konsoli. Kopie pozostają w magazynie.</p>
+<p>W Windows odinstalowanie odkłada rejestrację na bok (<code>C:\ProgramData\HCB\agent.json.removed-<i>data</i></code>), więc ponowna instalacja agenta poprosi o kod rejestracji. Jeśli instalator znajdzie rejestrację wcześniejszej wersji, poinformuje o tym: zostaw kod pusty, aby ją zachować, lub wklej nowy kod, aby ponownie zarejestrować komputer (na przykład w innej konsoli).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

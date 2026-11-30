@@ -139,7 +139,7 @@ func sampleFiles(ctx context.Context, r *repo.Repository, sn *repo.Snapshot, o S
 	if len(include) == 0 {
 		return st, nil
 	}
-	dir, err := os.MkdirTemp(o.TempDir, "backupzit-restore-test-")
+	dir, err := os.MkdirTemp(o.TempDir, "hcb-restore-test-")
 	if err != nil {
 		return st, err
 	}

@@ -1,20 +1,20 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Komut satırı başvurusu</h1>
-<p class="lead">Aracı komut satırından tek başına da çalışır — betikler için, konsol olmadan geri yükleme için ve acil durumlar için. Genel bakış için <code>backupzit-agent</code> komutunu argümansız, bir komutun seçenekleri için <code>backupzit-agent &lt;command&gt; -h</code> komutunu çalıştırın.</p>
+<p class="lead">Aracı komut satırından tek başına da çalışır — betikler için, konsol olmadan geri yükleme için ve acil durumlar için. Genel bakış için <code>hcb-agent</code> komutunu argümansız, bir komutun seçenekleri için <code>hcb-agent &lt;command&gt; -h</code> komutunu çalıştırın.</p>
 
 <h2>Depo ve kimlik bilgileri</h2>
-<p>Yedek okuyan veya yazan her komut <code>--repo</code> (veya <code>BACKUPZIT_REPO</code>) alır; <code>list</code>, <code>status</code>, <code>enroll</code>, <code>service</code> ve <code>disks</code> almaz. Gizli bilgiler için ortam değişkenlerini tercih edin. Bir aracının deposu <code>&lt;depolama konumu&gt;/&lt;hostname&gt;_&lt;id&gt;</code> şeklindedir — çalıştırma sayfasındaki <b>Depo</b> alanına veya kurtarma sayfasına bakın.</p>
+<p>Yedek okuyan veya yazan her komut <code>--repo</code> (veya <code>HCB_REPO</code>) alır; <code>list</code>, <code>status</code>, <code>enroll</code>, <code>service</code> ve <code>disks</code> almaz. Gizli bilgiler için ortam değişkenlerini tercih edin. Bir aracının deposu <code>&lt;depolama konumu&gt;/&lt;hostname&gt;_&lt;id&gt;</code> şeklindedir — çalıştırma sayfasındaki <b>Depo</b> alanına veya kurtarma sayfasına bakın.</p>
 <table>
   <tr><th>Konum</th><th>Kimlik bilgileri</th></tr>
   <tr><td><code>D:\Backups\pc1</code>, <code>/mnt/backup/pc1</code></td><td>—</td></tr>
-  <tr><td><code>sftp://user@host:22/path</code></td><td><code>BACKUPZIT_SFTP_PASSWORD</code> veya <code>--sftp-key file</code>; <code>--sftp-hostkey SHA256:…</code> (<code>BACKUPZIT_SFTP_HOSTKEY</code>)</td></tr>
-  <tr><td><code>s3://endpoint/bucket/prefix</code> (HTTP için <code>?tls=false</code>)</td><td><code>BACKUPZIT_S3_ACCESS_KEY</code>, <code>BACKUPZIT_S3_SECRET_KEY</code>, <code>--s3-region</code>; <code>--s3-lock-days N</code> Object Lock ile yazar</td></tr>
-  <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
-  <tr><td><code>azure://account/container/path</code> (egemen bulutlar, Azure Stack, Azurite için <code>?endpoint=URL</code>)</td><td><code>BACKUPZIT_AZURE_KEY</code> veya <code>BACKUPZIT_AZURE_SAS</code></td></tr>
-  <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>, <code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
-  <tr><td><code>usb://LABEL/path</code> (joker karakterler: <code>usb://BZBACKUP*/Huawei Cloud Backup</code>)</td><td>— (bu birim etiketine sahip takılı disk kullanılır)</td></tr>
+  <tr><td><code>sftp://user@host:22/path</code></td><td><code>HCB_SFTP_PASSWORD</code> veya <code>--sftp-key file</code>; <code>--sftp-hostkey SHA256:…</code> (<code>HCB_SFTP_HOSTKEY</code>)</td></tr>
+  <tr><td><code>s3://endpoint/bucket/prefix</code> (HTTP için <code>?tls=false</code>)</td><td><code>HCB_S3_ACCESS_KEY</code>, <code>HCB_S3_SECRET_KEY</code>, <code>--s3-region</code>; <code>--s3-lock-days N</code> Object Lock ile yazar</td></tr>
+  <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>HCB_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
+  <tr><td><code>azure://account/container/path</code> (egemen bulutlar, Azure Stack, Azurite için <code>?endpoint=URL</code>)</td><td><code>HCB_AZURE_KEY</code> veya <code>HCB_AZURE_SAS</code></td></tr>
+  <tr><td><code>hardened://host:8500/path</code></td><td><code>HCB_HARDENED_KEY</code>, <code>HCB_HARDENED_FINGERPRINT</code></td></tr>
+  <tr><td><code>usb://LABEL/path</code> (joker karakterler: <code>usb://HCBBACKUP*/Huawei Cloud Backup</code>)</td><td>— (bu birim etiketine sahip takılı disk kullanılır)</td></tr>
 </table>
-<p>Şifreli depolar <code>BACKUPZIT_PASSWORD</code> (veya <code>--password</code>) içinde kurtarma anahtarını gerektirir.</p>
+<p>Şifreli depolar <code>HCB_PASSWORD</code> (veya <code>--password</code>) içinde kurtarma anahtarını gerektirir.</p>
 <p><b>Belirli bir andaki görünüm:</b> Object Lock'lu S3'te ve güçlendirilmiş bir depoda <code>--as-of 2026-10-01T14:30</code> (veya bir tarih), depoyu o anda olduğu gibi gösterir — salt okunur, yedekler silindikten veya üzerine yazıldıktan sonra kurtarmak için.</p>
 
 <h2>Dosyalar ve klasörler</h2>
@@ -52,13 +52,13 @@
   <tr><td><code>prepare-hardware --disk N [--drivers DIR]</code></td><td>Geri yüklenmiş bir Windows diskini farklı donanıma hazırlar (önyükleme sürücüleri, ek sürücüler, önyükleme dosyaları) — geri yükleme seçeneğiyle aynıdır, ör. kurtarma ISO'sundan yinelemek için.</td></tr>
 </table>
 
-<h2>VMware ESXi (herhangi bir aracı proxy olarak; parola <code>BACKUPZIT_VMWARE_PASSWORD</code> içinde)</h2>
+<h2>VMware ESXi (herhangi bir aracı proxy olarak; parola <code>HCB_VMWARE_PASSWORD</code> içinde)</h2>
 <table>
   <tr><th>Komut</th><th>Ne yapar</th></tr>
   <tr><td><code>vmware list --host H [--user root]</code></td><td>Ana bilgisayarın VM'lerini, lisans modunu, sertifika ve SSH anahtarı parmak izlerini ve veri depolarını gösterir.</td></tr>
   <tr><td><code>vmware backup --host H [--vmid N,N]</code></td><td>VM'leri (varsayılan: tümü) anlık görüntülerden yedekler; Changed Block Tracking ile yalnızca değişen bloklar okunur.</td></tr>
   <tr><td><code>vmware restore --host H --vmid N [--new] [--name X] [--datastore DS] [--overwrite] [--start] SNAPSHOT&#124;latest</code></td><td>Bir VM'yi yerinde (varsayılan) veya <code>--new</code> ile yeni VM olarak geri yükler. <code>--overwrite</code> mevcut bir VM'nin disklerini değiştirir; eskileri yeniden adlandırılarak saklanır. Bkz. <a href="/docs/vmware">VMware ESXi</a>.</td></tr>
-  <tr><td><code>esxi-nfs-serve</code></td><td>Anında VM'leri ESXi ana bilgisayarlarına NFS üzerinden <code>/var/lib/backupzit/instant-esxi</code> konumundan sunar (Linux; anında kurtarma tarafından <code>backupzit-esxi-nfs</code> systemd birimi olarak başlatılır).</td></tr>
+  <tr><td><code>esxi-nfs-serve</code></td><td>Anında VM'leri ESXi ana bilgisayarlarına NFS üzerinden <code>/var/lib/hcb/instant-esxi</code> konumundan sunar (Linux; anında kurtarma tarafından <code>hcb-esxi-nfs</code> systemd birimi olarak başlatılır).</td></tr>
 </table>
 <p>Ana bilgisayarı <code>--thumbprint SHA256:…</code> ve <code>--ssh-host-key SHA256:…</code> ile sabitleyin (<code>vmware list</code> gösterir).</p>
 
@@ -110,52 +110,52 @@
 <h2>Yönetilen mod</h2>
 <table>
   <tr><th>Komut</th><th>Ne yapar</th></tr>
-  <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>Aracıyı Aracılar sayfasındaki kayıt koduyla bir konsola bağlar (<code>--force</code> mevcut kaydı değiştirir). Eski biçim <code>--server URL --token T --fingerprint F</code> hâlâ çalışır.</td></tr>
+  <tr><td><code>enroll --code HCB1-… [--force]</code></td><td>Aracıyı Aracılar sayfasındaki kayıt koduyla bir konsola bağlar (<code>--force</code> mevcut kaydı değiştirir). Eski biçim <code>--server URL --token T --fingerprint F</code> hâlâ çalışır.</td></tr>
   <tr><td><code>set-server https://address:8443</code></td><td>Kayıtlı bir aracıyı konsolun yeni adresine yönlendirir (aynı sertifika); ardından aracı hizmetini yeniden başlatın. Bkz. <a href="/docs/agents#new-address">Aracılar</a>.</td></tr>
   <tr><td><code>status</code></td><td>Çalışan aracının ne yaptığını ve yedekleme işlerini gösterir (Windows tepsi simgesi de aynısını gösterir). Bir Mac'te normal bir kullanıcı için de <code>full disk access: granted</code> veya <code>denied</code> bilgisini gösterir.</td></tr>
-  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Aracı hizmetini yönetir (yükleyiciler bunu yapar). Bir Mac'te hizmet <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> LaunchDaemon'ıdır ve program, <code>PATH</code>'te olmayan <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>'tır; bkz. <a href="/docs/macos">macOS aracıları</a>.</td></tr>
-  <tr><td><code>recovery</code></td><td>Kurtarma modu, kurtarma ISO'ları tarafından otomatik başlatılır; herhangi bir canlı Linux sisteminde: <code>sudo backupzit-agent recovery --server URL --token CODE</code>.</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Aracı hizmetini yönetir (yükleyiciler bunu yapar). Bir Mac'te hizmet <code>/Library/LaunchDaemons/com.hcb.agent.plist</code> LaunchDaemon'ıdır ve program, <code>PATH</code>'te olmayan <code>/Library/Huawei Cloud Backup/bin/hcb-agent</code>'tır; bkz. <a href="/docs/macos">macOS aracıları</a>.</td></tr>
+  <tr><td><code>recovery</code></td><td>Kurtarma modu, kurtarma ISO'ları tarafından otomatik başlatılır; herhangi bir canlı Linux sisteminde: <code>sudo hcb-agent recovery --server URL --token CODE</code>.</td></tr>
   <tr><td><code>version</code></td><td>Sürümü yazdırır.</td></tr>
   <tr><td><code>forget</code></td><td>Kaydı kenara koyar (yeniden adlandırır, silmez); kaldırıcılar çalıştırır, böylece yeni bir kurulum yeniden kayıt kodu ister.</td></tr>
 </table>
 
 <h3>Örnekler</h3>
-<pre>set BACKUPZIT_PASSWORD=XXXX-XXXX-...
-set BACKUPZIT_S3_ACCESS_KEY=...
-set BACKUPZIT_S3_SECRET_KEY=...
-backupzit-agent snapshots --repo s3://s3.wasabisys.com/company-backups/backupzit/pc1_1a2b3c4d
-backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/pc1_1a2b3c4d --target D:\Restore --include C:\Users\ana\Documents latest
-backupzit-agent check --repo s3://... --read-data
+<pre>set HCB_PASSWORD=XXXX-XXXX-...
+set HCB_S3_ACCESS_KEY=...
+set HCB_S3_SECRET_KEY=...
+hcb-agent snapshots --repo s3://s3.wasabisys.com/company-backups/hcb/pc1_1a2b3c4d
+hcb-agent restore --repo s3://s3.wasabisys.com/company-backups/hcb/pc1_1a2b3c4d --target D:\Restore --include C:\Users\ana\Documents latest
+hcb-agent check --repo s3://... --read-data
 
-backupzit-agent disks
-backupzit-agent image-ls --repo usb://BZBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
-backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
+hcb-agent disks
+hcb-agent image-ls --repo usb://HCBBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
+hcb-agent snapshots --repo hardened://vault:8500/hcb/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
 
-<h2>Güçlendirilmiş depo (<code>backupzit-repo</code>)</h2>
+<h2>Güçlendirilmiş depo (<code>hcb-repo</code>)</h2>
 <table>
   <tr><th>Komut</th><th>Ne yapar</th></tr>
-  <tr><td><code>backupzit-repo serve</code></td><td>Hizmeti çalıştırır (bunu systemd yapar).</td></tr>
-  <tr><td><code>backupzit-repo add-key NAME</code></td><td>Bir erişim anahtarı oluşturur (bir kez gösterilir).</td></tr>
-  <tr><td><code>backupzit-repo add-key NAME --path PATH --quota SIZE --daily SIZE --rate N</code></td><td>Tek bir depo yoluna bağlı ve sınırlanmış erişim anahtarı (bkz. <a href="/docs/storage">Depolama hedefleri</a>).</td></tr>
-  <tr><td><code>backupzit-repo set-key NAME --quota SIZE</code></td><td>Bir anahtarın yolunu veya sınırlarını değiştirir; <code>none</code> birini kaldırır.</td></tr>
-  <tr><td><code>backupzit-repo keys</code> / <code>remove-key NAME</code></td><td>Erişim anahtarlarını listele / iptal et.</td></tr>
-  <tr><td><code>backupzit-repo fingerprint</code></td><td>Konsol için sertifika parmak izi.</td></tr>
-  <tr><td><code>backupzit-repo status</code></td><td>Saklanan ve gizli (silinmiş, hâlâ tutulan) veriler.</td></tr>
-  <tr><td><code>backupzit-repo undelete --since TIME</code></td><td>TIME'dan beri silinen dosyaları yeniden görünür yapar.</td></tr>
+  <tr><td><code>hcb-repo serve</code></td><td>Hizmeti çalıştırır (bunu systemd yapar).</td></tr>
+  <tr><td><code>hcb-repo add-key NAME</code></td><td>Bir erişim anahtarı oluşturur (bir kez gösterilir).</td></tr>
+  <tr><td><code>hcb-repo add-key NAME --path PATH --quota SIZE --daily SIZE --rate N</code></td><td>Tek bir depo yoluna bağlı ve sınırlanmış erişim anahtarı (bkz. <a href="/docs/storage">Depolama hedefleri</a>).</td></tr>
+  <tr><td><code>hcb-repo set-key NAME --quota SIZE</code></td><td>Bir anahtarın yolunu veya sınırlarını değiştirir; <code>none</code> birini kaldırır.</td></tr>
+  <tr><td><code>hcb-repo keys</code> / <code>remove-key NAME</code></td><td>Erişim anahtarlarını listele / iptal et.</td></tr>
+  <tr><td><code>hcb-repo fingerprint</code></td><td>Konsol için sertifika parmak izi.</td></tr>
+  <tr><td><code>hcb-repo status</code></td><td>Saklanan ve gizli (silinmiş, hâlâ tutulan) veriler.</td></tr>
+  <tr><td><code>hcb-repo undelete --since TIME</code></td><td>TIME'dan beri silinen dosyaları yeniden görünür yapar.</td></tr>
 </table>
-<p>Yapılandırma: <code>/etc/backupzit-repo/repo.env</code> veya aynı ayarlar <code>serve</code> seçenekleri olarak: <code>BACKUPZIT_REPO_DATA</code> / <code>--data</code> (depolama dizini, varsayılan <code>/srv/backupzit</code>), <code>BACKUPZIT_REPO_CONFIG</code> / <code>--config-dir</code> (anahtarlar ve sertifika, varsayılan <code>/etc/backupzit-repo</code>), <code>BACKUPZIT_REPO_LISTEN</code> / <code>--listen</code> (varsayılan <code>:8500</code>), <code>BACKUPZIT_REPO_LOCK_DAYS</code> / <code>--lock-days</code> (gün olarak değiştirilemezlik, varsayılan 30) ve <code>BACKUPZIT_REPO_TLS_HOSTS</code> / <code>--tls-hosts</code> (kendinden imzalı sertifika için adlar ve adresler). Anahtar komutları da <code>--data</code> ve <code>--config-dir</code> kabul eder.</p>
-<p id="cli-repo-metrics"><code>BACKUPZIT_REPO_METRICS_TOKEN</code>, <code>/metrics</code> adresinde erişim anahtarı başına Prometheus metriklerini açar (başlık <code>Authorization: Bearer &lt;token&gt;</code>).</p>
+<p>Yapılandırma: <code>/etc/hcb-repo/repo.env</code> veya aynı ayarlar <code>serve</code> seçenekleri olarak: <code>HCB_REPO_DATA</code> / <code>--data</code> (depolama dizini, varsayılan <code>/srv/hcb</code>), <code>HCB_REPO_CONFIG</code> / <code>--config-dir</code> (anahtarlar ve sertifika, varsayılan <code>/etc/hcb-repo</code>), <code>HCB_REPO_LISTEN</code> / <code>--listen</code> (varsayılan <code>:8500</code>), <code>HCB_REPO_LOCK_DAYS</code> / <code>--lock-days</code> (gün olarak değiştirilemezlik, varsayılan 30) ve <code>HCB_REPO_TLS_HOSTS</code> / <code>--tls-hosts</code> (kendinden imzalı sertifika için adlar ve adresler). Anahtar komutları da <code>--data</code> ve <code>--config-dir</code> kabul eder.</p>
+<p id="cli-repo-metrics"><code>HCB_REPO_METRICS_TOKEN</code>, <code>/metrics</code> adresinde erişim anahtarı başına Prometheus metriklerini açar (başlık <code>Authorization: Bearer &lt;token&gt;</code>).</p>
 
-<h2>Yönetim sunucusu (<code>backupzit-server</code>)</h2>
+<h2>Yönetim sunucusu (<code>hcb-server</code>)</h2>
 <table>
   <tr><th>Seçenek / ortam</th><th>Anlamı</th></tr>
-  <tr><td><code>--db</code> / <code>BACKUPZIT_DB</code></td><td>PostgreSQL bağlantı dizesi (zorunlu).</td></tr>
-  <tr><td><code>--listen</code> / <code>BACKUPZIT_LISTEN</code></td><td>HTTPS adresi, varsayılan <code>:8443</code>.</td></tr>
-  <tr><td><code>--data-dir</code> / <code>BACKUPZIT_DATA_DIR</code></td><td>Sertifika, <code>secrets.key</code>, aracı indirmeleri (<code>dist/</code>).</td></tr>
-  <tr><td><code>--public-url</code> / <code>BACKUPZIT_PUBLIC_URL</code></td><td>Aracıların ve e-posta bağlantılarının kullandığı URL.</td></tr>
-  <tr><td><code>--tls-hosts</code> / <code>BACKUPZIT_TLS_HOSTS</code></td><td>Kendinden imzalı sertifika için ek adlar/IP'ler.</td></tr>
-  <tr><td><code>BACKUPZIT_ADMIN_PASSWORD</code></td><td>İlk yönetici parolası (yalnızca ilk başlatmada).</td></tr>
-  <tr><td><code>BACKUPZIT_SECRETS_KEY</code></td><td><code>secrets.key</code> dosyası yerine gizli bilgi anahtarı (base64).</td></tr>
+  <tr><td><code>--db</code> / <code>HCB_DB</code></td><td>PostgreSQL bağlantı dizesi (zorunlu).</td></tr>
+  <tr><td><code>--listen</code> / <code>HCB_LISTEN</code></td><td>HTTPS adresi, varsayılan <code>:8443</code>.</td></tr>
+  <tr><td><code>--data-dir</code> / <code>HCB_DATA_DIR</code></td><td>Sertifika, <code>secrets.key</code>, aracı indirmeleri (<code>dist/</code>).</td></tr>
+  <tr><td><code>--public-url</code> / <code>HCB_PUBLIC_URL</code></td><td>Aracıların ve e-posta bağlantılarının kullandığı URL.</td></tr>
+  <tr><td><code>--tls-hosts</code> / <code>HCB_TLS_HOSTS</code></td><td>Kendinden imzalı sertifika için ek adlar/IP'ler.</td></tr>
+  <tr><td><code>HCB_ADMIN_PASSWORD</code></td><td>İlk yönetici parolası (yalnızca ilk başlatmada).</td></tr>
+  <tr><td><code>HCB_SECRETS_KEY</code></td><td><code>secrets.key</code> dosyası yerine gizli bilgi anahtarı (base64).</td></tr>
   <tr><td><code>--set-admin-password NEW</code></td><td><i>admin</i> parolasını sıfırlar (onu yerel yönetici olarak yeniden etkinleştirir) ve çıkar.</td></tr>
   <tr><td><code>--reset-two-factor USER</code></td><td>Doğrulayıcı uygulamasını ve kurtarma kodlarını kaybetmiş bir kullanıcının iki aşamalı oturum açmasını kapatır, oturumlarını kapatır, bunu denetim günlüğüne yazar ve çıkar.</td></tr>
   <tr><td><code>--unblock-ip ADDRESS|all</code></td><td>Bir adresin veya tüm adreslerin oturum açma engelini kaldırır (kaba kuvvet koruması) ve çıkar.</td></tr>
@@ -165,10 +165,10 @@ backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --
   <tr><td><code>--initial-password</code></td><td><i>admin</i> için oluşturulan ilk parolayı, hâlâ kullanımdayken yazdırır ve çıkar.</td></tr>
   <tr><td><code>--restore-pre-upgrade FOLDER</code> / <code>list</code></td><td>Konteyner imajı: bir güncellemeden önce alınan konsol kopyasını (veri dizinindeki <code>pre-upgrade</code> içinde bir klasör) yükler ve çıkar; kopyanın alındığı sürümün imajıyla çalıştırın. <code>list</code> kopyaları gösterir.</td></tr>
   <tr><td><code>--healthcheck</code></td><td>Konteyner imajı: konsol yanıt verdiğinde 0 ile çıkar (imajın sağlık denetimi).</td></tr>
-  <tr><td><code>--apply-update</code></td><td>Konsolda istenen bir güncellemeyi kurar; elle değil, <code>backupzit-update</code> hizmeti tarafından root olarak çalıştırılır.</td></tr>
+  <tr><td><code>--apply-update</code></td><td>Konsolda istenen bir güncellemeyi kurar; elle değil, <code>hcb-update</code> hizmeti tarafından root olarak çalıştırılır.</td></tr>
   <tr><td><code>--version</code></td><td>Sürümü yazdırır.</td></tr>
 </table>
-<pre>systemctl status backupzit-server
-journalctl -u backupzit-server -f</pre>
+<pre>systemctl status hcb-server
+journalctl -u hcb-server -f</pre>
 {{template "docpager" .}}
 </article></div>{{end}}

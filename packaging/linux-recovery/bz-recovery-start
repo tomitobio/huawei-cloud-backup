@@ -1,7 +1,7 @@
 #!/bin/sh
-# Started on tty1 of the BackupZit Linux recovery system.
+# Started on tty1 of the Huawei Cloud Backup Linux recovery system.
 clear
-echo "BackupZit Linux recovery - $(cat /etc/backupzit-recovery 2>/dev/null)"
+echo "Huawei Cloud Backup Linux recovery - $(cat /etc/hcb-recovery 2>/dev/null)"
 echo
 echo "Waiting for the network..."
 i=0
@@ -10,13 +10,13 @@ ip -4 -br addr | grep -v "^lo"
 # recovery.json may be on another USB stick or disk: look on every
 # partition with a file system (read-only), keep a copy in memory and
 # unmount again — the disk to restore onto must not stay in use.
-mkdir -p /mnt/recovery/backupzit
+mkdir -p /mnt/recovery/hcb
 for dev in $(lsblk -rpno NAME,FSTYPE | awk '$2 ~ /vfat|exfat|ntfs|ext[234]|xfs|iso9660/ {print $1}'); do
     mp="/mnt/$(basename "$dev")"
     mkdir -p "$mp"
     if mount -o ro "$dev" "$mp" 2>/dev/null; then
-        if [ -f "$mp/backupzit/recovery.json" ] && [ ! -f /mnt/recovery/backupzit/recovery.json ]; then
-            cp "$mp/backupzit/recovery.json" /mnt/recovery/backupzit/recovery.json
+        if [ -f "$mp/hcb/recovery.json" ] && [ ! -f /mnt/recovery/hcb/recovery.json ]; then
+            cp "$mp/hcb/recovery.json" /mnt/recovery/hcb/recovery.json
             echo "Using recovery.json from $dev"
         fi
         umount "$mp" 2>/dev/null
@@ -25,7 +25,7 @@ for dev in $(lsblk -rpno NAME,FSTYPE | awk '$2 ~ /vfat|exfat|ntfs|ext[234]|xfs|i
 done
 echo
 while true; do
-    backupzit-agent recovery
+    hcb-agent recovery
     echo
     echo "The recovery agent has stopped. Press Enter to start it again,"
     echo "or type 'shell' for a command line, 'reboot' or 'poweroff'."

@@ -49,7 +49,7 @@
       <li>Sugli host gratuiti il CBT si può attivare solo a VM spenta. Huawei Cloud Backup lo fa al primo backup che trova la VM spenta. Fino ad allora ogni backup legge i dischi interi e l'esecuzione mostra un avviso.</li>
     </ul>
   </li>
-  <li>Viene creato uno snapshot <code>backupzit_…</code>. Quando nel guest girano i <b>VMware Tools</b>, lo snapshot è <b>quiesced</b>: applicazioni e file system vengono prima svuotati, rendendo il backup coerente a livello applicativo. Senza VMware Tools è crash-consistent. Installa <code>open-vm-tools</code> nelle VM Linux e VMware Tools nelle VM Windows. Per un guest il cui quiescing fallisce o si comporta male, spunta <i>Snapshot crash-consistent (senza quiescing di VMware Tools)</i> nel job: i suoi backup sono allora crash-consistent, come dopo un'interruzione di corrente (agente 0.58). Su alcuni host (ESXi 6.7) il disco di uno snapshot quiesced è un piccolo delta scritto dal quiescing stesso; l'agente lo legge con lo snapshot (agente 0.58; gli agenti precedenti lo rifiutavano come disco delta di snapshot).</li>
+  <li>Viene creato uno snapshot <code>hcb_…</code>. Quando nel guest girano i <b>VMware Tools</b>, lo snapshot è <b>quiesced</b>: applicazioni e file system vengono prima svuotati, rendendo il backup coerente a livello applicativo. Senza VMware Tools è crash-consistent. Installa <code>open-vm-tools</code> nelle VM Linux e VMware Tools nelle VM Windows. Per un guest il cui quiescing fallisce o si comporta male, spunta <i>Snapshot crash-consistent (senza quiescing di VMware Tools)</i> nel job: i suoi backup sono allora crash-consistent, come dopo un'interruzione di corrente (agente 0.58). Su alcuni host (ESXi 6.7) il disco di uno snapshot quiesced è un piccolo delta scritto dal quiescing stesso; l'agente lo legge con lo snapshot (agente 0.58; gli agenti precedenti lo rifiutavano come disco delta di snapshot).</li>
   <li>Il CBT indica quali blocchi leggere:
     <ul>
       <li>per il primo backup, solo i blocchi in uso;</li>
@@ -85,7 +85,7 @@
 <ul>
   <li>La console mette in coda un'esecuzione di pulizia sull'agente proxy (solo lui ha le credenziali dell'host), e l'agente proxy rimuove questi residui anche dopo ogni backup della connessione. Le VM su cui sta lavorando un backup o un ripristino dell'agente proxy non vengono toccate.</li>
   <li>La dashboard elenca ogni residuo in <i>Richiede attenzione</i> (VM, da quando, perché) con <b>Rimuovi ora</b>, e per ogni residuo che rimane parte una sola volta una notifica (email, chat).</li>
-  <li>La console cerca inoltre snapshot <code>backupzit_…</code> più vecchi di sei ore nell'elenco delle VM che aggiorna ogni 10 minuti, mentre non è in corso alcun backup della connessione, così compaiono anche i residui di agenti più vecchi. Vengono rimossi solo snapshot chiamati <code>backupzit_…</code>; gli snapshot propri della VM non vengono mai toccati.</li>
+  <li>La console cerca inoltre snapshot <code>hcb_…</code> più vecchi di sei ore nell'elenco delle VM che aggiorna ogni 10 minuti, mentre non è in corso alcun backup della connessione, così compaiono anche i residui di agenti più vecchi. Vengono rimossi solo snapshot chiamati <code>hcb_…</code>; gli snapshot propri della VM non vengono mai toccati.</li>
 </ul>
 
 <h2>Ripristinare una VM</h2>
@@ -105,7 +105,7 @@
 <p>I dischi vengono ripristinati thin e si scrivono solo i blocchi con dati. Le immagini ISO collegate alle unità CD/DVD non fanno parte del backup, quindi quelle unità restano vuote.</p>
 
 <h3>Ripristino istantaneo</h3>
-<p>Scegli <b>Subito, in esecuzione dal backup</b> per avviare una VM in pochi secondi, senza prima copiarne i dischi. L'agente proxy dell'host — deve essere un agente <b>Linux</b> — fornisce i dischi della VM direttamente dal backup tramite NFS; l'host li monta come datastore <code>backupzit-&lt;agent&gt;</code> ed esegue la VM da lì. Le modifiche fatte dalla VM vengono conservate sull'agente (<code>/var/lib/backupzit/instant-esxi</code>, che deve quindi avere spazio libero); il backup in sé non viene mai modificato e la conservazione lo mantiene finché la VM gira da esso. Se la VM originale esiste ancora, la VM istantanea riceve un nuovo UUID e nuovi indirizzi MAC.</p>
+<p>Scegli <b>Subito, in esecuzione dal backup</b> per avviare una VM in pochi secondi, senza prima copiarne i dischi. L'agente proxy dell'host — deve essere un agente <b>Linux</b> — fornisce i dischi della VM direttamente dal backup tramite NFS; l'host li monta come datastore <code>hcb-&lt;agent&gt;</code> ed esegue la VM da lì. Le modifiche fatte dalla VM vengono conservate sull'agente (<code>/var/lib/hcb/instant-esxi</code>, che deve quindi avere spazio libero); il backup in sé non viene mai modificato e la conservazione lo mantiene finché la VM gira da esso. Se la VM originale esiste ancora, la VM istantanea riceve un nuovo UUID e nuovi indirizzi MAC.</p>
 <p>Nella pagina dell'esecuzione, quando la VM funziona come deve:</p>
 <ul>
   <li><b>Completa</b> la copia su un datastore dell'host: la VM viene spenta (tramite VMware Tools se presenti), i suoi dischi vengono copiati thin (tramite l'API sugli host con licenza, con <code>vmkfstools</code> via SSH con la licenza gratuita), viene registrata dal datastore e riavviata. Un host autonomo non ha Storage vMotion, quindi serve un breve fermo che cresce con la dimensione dei dischi. Se la copia non riesce, la VM continua a girare dal backup.</li>
@@ -117,10 +117,10 @@
 <p><b>Sfoglia file</b> nella pagina del backup (o <i>File da una macchina virtuale</i> nella procedura guidata di ripristino) apre i dischi della VM. Puoi sfogliare NTFS, ext2/3/4 e XFS, anche su LVM, e scaricare file o ripristinarli su qualsiasi agente.</p>
 
 <h2>Riga di comando</h2>
-<p>Questi comandi girano su qualsiasi agente. Imposta la password ESXi in <code>BACKUPZIT_VMWARE_PASSWORD</code>:</p>
-<pre>backupzit-agent vmware list    --host 192.168.1.20 [--user root]
-backupzit-agent vmware backup  --host … --repo … [--vmid N,N]
-backupzit-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<p>Questi comandi girano su qualsiasi agente. Imposta la password ESXi in <code>HCB_VMWARE_PASSWORD</code>:</p>
+<pre>hcb-agent vmware list    --host 192.168.1.20 [--user root]
+hcb-agent vmware backup  --host … --repo … [--vmid N,N]
+hcb-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <p><code>vmware list</code> mostra le impronte del certificato e della chiave SSH dell'host. Passale con <code>--thumbprint</code> e <code>--ssh-host-key</code> per fissarle anche da riga di comando.</p>
 
 <h2>Non ancora incluso</h2>

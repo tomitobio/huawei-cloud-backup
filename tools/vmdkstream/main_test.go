@@ -17,7 +17,7 @@ func image(size int64) []byte {
 		case 0:
 			rnd.Read(img[start:end])
 		case 2:
-			copy(img[start:end], bytes.Repeat([]byte("backupzit "), int(end-start)/10))
+			copy(img[start:end], bytes.Repeat([]byte("hcb "), int(end-start)/10))
 		} // 1: an empty grain
 	}
 	return img

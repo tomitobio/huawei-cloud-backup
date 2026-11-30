@@ -17,7 +17,7 @@ import (
 	"github.com/tomitobio/huawei-cloud-backup/internal/leftover"
 )
 
-const snapPrefix = "backupzit_"
+const snapPrefix = "hcb_"
 
 // snapshot is a snapshot taken for a backup.
 type snapshot struct {

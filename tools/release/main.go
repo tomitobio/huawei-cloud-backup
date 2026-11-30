@@ -51,7 +51,7 @@ func run(args []string) error {
 		// list the file with this size and checksum.
 		fs := flag.NewFlagSet("verify", flag.ExitOnError)
 		dir := fs.String("dir", ".", "directory with manifest.json, manifest.json.sig and the file")
-		name := fs.String("file", "", "file to check, e.g. backupzit-server_0.46.0_amd64.deb")
+		name := fs.String("file", "", "file to check, e.g. hcb-server_0.46.0_amd64.deb")
 		_ = fs.Parse(args[1:])
 		raw, err := os.ReadFile(filepath.Join(*dir, "manifest.json"))
 		if err != nil {
@@ -200,7 +200,7 @@ func run(args []string) error {
 		if err != nil {
 			return err
 		}
-		m := update.Manifest{Product: "backupzit", Version: *version, Released: time.Now().UTC().Truncate(time.Second)}
+		m := update.Manifest{Product: "hcb", Version: *version, Released: time.Now().UTC().Truncate(time.Second)}
 		if *notes != "" {
 			n, err := os.ReadFile(*notes)
 			if err != nil {
@@ -250,7 +250,7 @@ func run(args []string) error {
 		if len(files) == 0 {
 			return fmt.Errorf("no agent installers of version %s in %s", *version, *dir)
 		}
-		m := update.Manifest{Product: "backupzit", Version: *version, Released: time.Now().UTC().Truncate(time.Second), Files: files}
+		m := update.Manifest{Product: "hcb", Version: *version, Released: time.Now().UTC().Truncate(time.Second), Files: files}
 		raw, _ := json.MarshalIndent(m, "", "  ")
 		raw = append(raw, '\n')
 		name := filepath.Join(*dir, update.AgentManifestName(*version))
@@ -312,26 +312,26 @@ func packages(dir, v string, kinds map[string]bool) ([]update.File, error) {
 		name := e.Name()
 		f := update.File{Name: name}
 		switch {
-		case name == "backupzit-server_"+v+"_amd64.deb":
+		case name == "hcb-server_"+v+"_amd64.deb":
 			f.Kind, f.Format, f.Arch = "server", "deb", "amd64"
-		case name == "backupzit-server-"+v+"-1.x86_64.rpm":
+		case name == "hcb-server-"+v+"-1.x86_64.rpm":
 			f.Kind, f.Format, f.Arch = "server", "rpm", "amd64"
-		case name == "backupzit-agent_"+v+"_amd64.deb":
+		case name == "hcb-agent_"+v+"_amd64.deb":
 			f.Kind, f.Format, f.Arch = "agent", "deb", "amd64"
-		case name == "backupzit-agent-"+v+"-1.x86_64.rpm":
+		case name == "hcb-agent-"+v+"-1.x86_64.rpm":
 			f.Kind, f.Format, f.Arch = "agent", "rpm", "amd64"
-		case name == "backupzit-agent-"+v+"-x64.msi":
+		case name == "hcb-agent-"+v+"-x64.msi":
 			f.Kind, f.Format, f.Arch = "agent", "msi", "amd64"
-		case name == "backupzit-agent-"+v+"-x64-legacy.msi":
+		case name == "hcb-agent-"+v+"-x64-legacy.msi":
 			f.Kind, f.Format, f.Arch = "agent-legacy", "msi", "amd64"
-		case name == "backupzit-agent_"+v+"_darwin_arm64.pkg":
+		case name == "hcb-agent_"+v+"_darwin_arm64.pkg":
 			// Kind "agent": the macOS agent updates itself from the console
 			// like the others, so its package must be in the signed list
 			// agents check (VerifyAgentInstaller accepts agent kinds only).
 			f.Kind, f.Format, f.Arch = "agent", "pkg", "arm64"
-		case name == "backupzit-repo_"+v+"_amd64.deb":
+		case name == "hcb-repo_"+v+"_amd64.deb":
 			f.Kind, f.Format, f.Arch = "repo", "deb", "amd64"
-		case name == "backupzit-repo-"+v+"-1.x86_64.rpm":
+		case name == "hcb-repo-"+v+"-1.x86_64.rpm":
 			f.Kind, f.Format, f.Arch = "repo", "rpm", "amd64"
 		default:
 			continue

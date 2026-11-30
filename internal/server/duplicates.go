@@ -149,7 +149,7 @@ func (s *Server) agentDuplicate(ctx context.Context, a Agent, instance, host str
 				l.T("Two machines are connected to the console as the agent %q right now: %v.", a.Hostname, m) + "\n\n" +
 					l.T("This happens when a copy of the machine runs (a VM restored as a new VM, an instant recovery, a started replica or a cloned disk).") + " " +
 					l.T("Backups and restores of this agent are held so they cannot run on the wrong machine.") + "\n\n" +
-					l.T("Stop the copy, or enroll it as a new machine there: %s (Agents page).", `backupzit-agent enroll --force --code "BZ1-..."`) + " " +
+					l.T("Stop the copy, or enroll it as a new machine there: %s (Agents page).", `hcb-agent enroll --force --code "HCB1-..."`) + " " +
 					l.T("The runs continue a few minutes after only one machine is left.") + "\n"
 		})
 	}

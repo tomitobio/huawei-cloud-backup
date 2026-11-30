@@ -128,7 +128,7 @@ func randBytes(rng *rand.Rand, n int) []byte {
 func makeSource(t *testing.T, root string, rng *rand.Rand) {
 	writeFile(t, filepath.Join(root, "empty.txt"), nil)
 	writeFile(t, filepath.Join(root, "one-byte.bin"), []byte{0x42})
-	writeFile(t, filepath.Join(root, "small.txt"), []byte("hello backupzit\n"))
+	writeFile(t, filepath.Join(root, "small.txt"), []byte("hello hcb\n"))
 	writeFile(t, filepath.Join(root, "docs", "report 2026 (final).txt"), []byte(strings.Repeat("compressible text line\n", 200000)))
 	writeFile(t, filepath.Join(root, "docs", "unicode čćžšđ 文件 ü.txt"), []byte("unicode name"))
 	writeFile(t, filepath.Join(root, "media", "random-1m.bin"), randBytes(rng, 1*mib))
@@ -457,14 +457,14 @@ func TestBackupRestoreS3(t *testing.T) {
 
 // TestBackupRestoreSMB runs against a real SMB share, e.g.
 //
-//	BACKUPZIT_TEST_SMB=smb://user@host/share BACKUPZIT_TEST_SMB_PASSWORD=... go test ./internal/e2e -run SMB
+//	HCB_TEST_SMB=smb://user@host/share HCB_TEST_SMB_PASSWORD=... go test ./internal/e2e -run SMB
 func TestBackupRestoreSMB(t *testing.T) {
-	loc := os.Getenv("BACKUPZIT_TEST_SMB")
+	loc := os.Getenv("HCB_TEST_SMB")
 	if loc == "" {
-		t.Skip("BACKUPZIT_TEST_SMB not set")
+		t.Skip("HCB_TEST_SMB not set")
 	}
 	ctx := context.Background()
-	opts := backend.Options{SMBPassword: os.Getenv("BACKUPZIT_TEST_SMB_PASSWORD")}
+	opts := backend.Options{SMBPassword: os.Getenv("HCB_TEST_SMB_PASSWORD")}
 	loc = fmt.Sprintf("%s/e2e-%d", strings.TrimRight(loc, "/"), time.Now().UnixNano())
 	if _, err := backend.Open(ctx, loc, backend.Options{SMBPassword: "wrong"}); err == nil {
 		t.Error("wrong SMB password accepted")

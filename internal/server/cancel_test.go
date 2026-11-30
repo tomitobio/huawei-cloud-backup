@@ -37,9 +37,9 @@ func TestCancelRuns(t *testing.T) {
 	postFile := filepath.Join(t.TempDir(), "post.txt")
 
 	// The command before the backup waits long enough to be cancelled.
-	pre, post := "sleep 60", "echo $BACKUPZIT_STATUS > \""+postFile+"\""
+	pre, post := "sleep 60", "echo $HCB_STATUS > \""+postFile+"\""
 	if runtime.GOOS == "windows" {
-		pre, post = "ping -n 60 127.0.0.1 >NUL", "echo %BACKUPZIT_STATUS%> \""+postFile+"\""
+		pre, post = "ping -n 60 127.0.0.1 >NUL", "echo %HCB_STATUS%> \""+postFile+"\""
 	}
 	_, loc, _ := admin.do("POST", "/jobs", url.Values{"name": {"slow"}, "kind": {"files"}, "agent_id": {fmt.Sprint(agents[0].ID)},
 		"target_id": {fmt.Sprint(target)}, "paths": {src}, "sched_kind": {"manual"}, "keep_last": {"5"},

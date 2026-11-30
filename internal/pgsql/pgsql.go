@@ -24,7 +24,7 @@ const WALSpool = BaseDir + "/wal"
 
 // BaseDir holds the WAL spool and temporary files; the postgres account can
 // enter it but not list it.
-const BaseDir = "/var/lib/backupzit-pg"
+const BaseDir = "/var/lib/hcb-pg"
 
 // workDir creates a new directory below BaseDir owned by root (0711, so
 // postgres can reach a folder of its own inside, see pgDir). It stays

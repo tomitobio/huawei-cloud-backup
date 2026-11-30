@@ -18,7 +18,7 @@
 
 <h2>Comment une VM est sauvegardée</h2>
 <ol>
-  <li>Un <b>point de contrôle de récupération</b> temporaire (<code>backupzit_…</code>) est créé. C'est le type de point de contrôle qu'Hyper-V fournit aux applications de sauvegarde. Hyper-V demande à l'invité de s'y préparer :
+  <li>Un <b>point de contrôle de récupération</b> temporaire (<code>hcb_…</code>) est créé. C'est le type de point de contrôle qu'Hyper-V fournit aux applications de sauvegarde. Hyper-V demande à l'invité de s'y préparer :
     <ul>
       <li>Les invités Windows vident les tampons de leurs applications via VSS.</li>
       <li>Les invités Linux gèlent leurs systèmes de fichiers, si les démons Hyper-V sont installés (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
@@ -57,12 +57,12 @@
   <li>remplace ses disques par les disques restaurés.</li>
 </ul>
 <p>La VM conserve son ID, ses cartes réseau et ses adresses MAC, donc les tâches, la supervision et le réseau de l'invité continuent de fonctionner.</p>
-<p id="restore-staging">Avant d’arrêter la VM d’origine ou de fusionner ses points de contrôle, Huawei Cloud Backup reconstruit tous les disques dans un sous-dossier unique <code>backupzit-restore-*</code> du dossier choisi (celui des disques d’origine par défaut). Un échec de préparation laisse la VM inchangée. Après le remplacement, les anciens fichiers gardent leur chemin ; ne les supprimez qu’après avoir vérifié la VM restaurée. Après le début de la bascule, une erreur peut nécessiter une récupération manuelle : les disques reconstruits sont conservés, leur dossier figure dans l’erreur, et les paramètres et points de contrôle ne sont pas rétablis automatiquement.</p>
+<p id="restore-staging">Avant d’arrêter la VM d’origine ou de fusionner ses points de contrôle, Huawei Cloud Backup reconstruit tous les disques dans un sous-dossier unique <code>hcb-restore-*</code> du dossier choisi (celui des disques d’origine par défaut). Un échec de préparation laisse la VM inchangée. Après le remplacement, les anciens fichiers gardent leur chemin ; ne les supprimez qu’après avoir vérifié la VM restaurée. Après le début de la bascule, une erreur peut nécessiter une récupération manuelle : les disques reconstruits sont conservés, leur dossier figure dans l’erreur, et les paramètres et points de contrôle ne sont pas rétablis automatiquement.</p>
 <p>Si la VM d'origine n'existe plus, elle est recréée, avec un nouvel ID Hyper-V.</p>
 
 <h3>Options</h3>
 <ul>
-  <li><b>Dossier des disques virtuels</b> : le dossier par défaut de l'hôte ou tout dossier contenant des disques de VM. Une restauration sur place met les nouveaux disques dans un nouveau sous-dossier <code>backupzit-restore-…</code> et laisse les anciens là où ils étaient. Depuis la 0.59, les disques sont placés dans un dossier que seuls le système, les administrateurs et les administrateurs Hyper-V peuvent modifier (sur un partage SMB, il garde les autorisations du partage), et aucun dossier du chemin ne peut être renommé ni remplacé pendant la restauration ; un lien sur le chemin n'est suivi que s'il appartient au système, comme <code>C:\ClusterStorage\Volume1</code>. Si un dossier au nom de la VM existe et que d'autres utilisateurs peuvent le modifier, les disques vont dans un nouveau dossier <code>backupzit-restore-…</code> à l'intérieur.</li>
+  <li><b>Dossier des disques virtuels</b> : le dossier par défaut de l'hôte ou tout dossier contenant des disques de VM. Une restauration sur place met les nouveaux disques dans un nouveau sous-dossier <code>hcb-restore-…</code> et laisse les anciens là où ils étaient. Depuis la 0.59, les disques sont placés dans un dossier que seuls le système, les administrateurs et les administrateurs Hyper-V peuvent modifier (sur un partage SMB, il garde les autorisations du partage), et aucun dossier du chemin ne peut être renommé ni remplacé pendant la restauration ; un lien sur le chemin n'est suivi que s'il appartient au système, comme <code>C:\ClusterStorage\Volume1</code>. Si un dossier au nom de la VM existe et que d'autres utilisateurs peuvent le modifier, les disques vont dans un nouveau dossier <code>hcb-restore-…</code> à l'intérieur.</li>
   <li><b>Démarrer la VM après la restauration</b>.</li>
 </ul>
 
@@ -109,9 +109,9 @@
 <h2>Ligne de commande</h2>
 <p>Exécutez ces commandes sur l'hôte Hyper-V, en tant qu'administrateur :</p>
 <p id="cli-restore-lock">La restauration Hyper-V en ligne de commande prend un verrou partagé du dépôt avant de sélectionner le point de restauration et le conserve jusqu’à la fin. Elle attend la fin des opérations de maintenance exclusives incompatibles ; si elle ne peut pas obtenir le verrou, elle échoue sans modifier la VM.</p>
-<pre>backupzit-agent hyperv list
-backupzit-agent hyperv backup  --repo ... [--vmid N,N]
-backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<pre>hcb-agent hyperv list
+hcb-agent hyperv backup  --repo ... [--vmid N,N]
+hcb-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
   <li><code>--vmid</code> est le numéro affiché par <code>hyperv list</code>. Huawei Cloud Backup le dérive du GUID de la VM.</li>
   <li>Sans <code>--new</code>, la VM est restaurée sur place.</li>

@@ -1,7 +1,7 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>macOS エージェント（Apple シリコン）</h1>
 <p class="lead">macOS エージェントは、Apple シリコン搭載 Mac のファイルとフォルダーをバックアップします。最初の起動からサービスとして動作し、起動ディスクのバックアップはすべて APFS ローカル スナップショットから読み取り、Mac のファイル メタデータを保持します。メニュー バー アプリが状態を表示し、Mac のユーザーにしか許可できないアクセス権の設定を案内します。</p>
-<div class="callout warn"><p><b>プレビュー。</b>macOS エージェントは 0.59 の新機能です。コントリビューターが作成し、Mac でテストしました。当社のテストはビルド パイプラインの macOS 上で実行しています。動作しない点は <a href="https://github.com/Max-Zit/backupzit/issues">GitHub Issues</a> でお知らせください。</p></div>
+<div class="callout warn"><p><b>プレビュー。</b>macOS エージェントは 0.59 の新機能です。コントリビューターが作成し、Mac でテストしました。当社のテストはビルド パイプラインの macOS 上で実行しています。動作しない点は <a href="https://github.com/tomitobio/huawei-cloud-backup/issues">GitHub Issues</a> でお知らせください。</p></div>
 
 <h2 id="requirements">要件</h2>
 <ul>
@@ -13,18 +13,18 @@
 
 <h2 id="install">インストール</h2>
 <ol>
-  <li><a href="/agents">エージェント</a>ページで <b>macOS エージェント — Apple シリコン</b>（<code>backupzit-agent_<i>version</i>_darwin_arm64.pkg</code>）をダウンロードします。Windows と Linux のインストーラーと同様に、コンソール パッケージに同梱されています。</li>
+  <li><a href="/agents">エージェント</a>ページで <b>macOS エージェント — Apple シリコン</b>（<code>hcb-agent_<i>version</i>_darwin_arm64.pkg</code>）をダウンロードします。Windows と Linux のインストーラーと同様に、コンソール パッケージに同梱されています。</li>
   <li>Mac で <code>.pkg</code> を開き、インストーラーの指示に従います。Apple Developer ID で署名されていないパッケージの場合、macOS はまず確認を求めます: パッケージを右クリックして<b>開く</b>を選びます（新しい macOS では <i>システム設定 → プライバシーとセキュリティ → このまま開く</i>）。</li>
   <li>インストーラーの最後のページで許可すべき<a href="#permissions">アクセス権</a>が説明され、メニュー バー アプリが開きます。</li>
 </ol>
 <p>パッケージがインストールするもの:</p>
 <table>
   <tr><th>内容</th><th>場所</th></tr>
-  <tr><td>エージェント プログラム</td><td><code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code></td></tr>
+  <tr><td>エージェント プログラム</td><td><code>/Library/Huawei Cloud Backup/bin/hcb-agent</code></td></tr>
   <tr><td>アンインストーラー</td><td><code>/Library/Huawei Cloud Backup/uninstall.sh</code></td></tr>
   <tr><td>メニュー バー アプリ</td><td><code>/Applications/Huawei Cloud Backup.app</code></td></tr>
-  <tr><td>エージェント サービス（LaunchDaemon: root として動作し、起動時に開始、停止すると再起動）</td><td><code>/Library/LaunchDaemons/com.backupzit.agent.plist</code></td></tr>
-  <tr><td>ログイン時のメニュー バー アプリ（LaunchAgent）</td><td><code>/Library/LaunchAgents/com.backupzit.tray.plist</code></td></tr>
+  <tr><td>エージェント サービス（LaunchDaemon: root として動作し、起動時に開始、停止すると再起動）</td><td><code>/Library/LaunchDaemons/com.hcb.agent.plist</code></td></tr>
+  <tr><td>ログイン時のメニュー バー アプリ（LaunchAgent）</td><td><code>/Library/LaunchAgents/com.hcb.tray.plist</code></td></tr>
   <tr><td>構成（root のみ、登録時に作成）</td><td><code>/Library/Application Support/Huawei Cloud Backup/agent.json</code></td></tr>
   <tr><td>ログ</td><td><code>/Library/Logs/Huawei Cloud Backup/agent.log</code></td></tr>
 </table>
@@ -34,11 +34,11 @@
 <p>サービスは Mac が登録される前からインストールされて動作しており、登録されるとすぐに作業を始めます。<a href="/agents">エージェント</a>ページの<b>登録トークンを作成</b>で、Windows と Linux のコマンドの隣に macOS のコマンドが表示されます。次の 3 つの方法から 1 つを選びます:</p>
 <ol>
   <li><b>インストール後にターミナルで</b>（通常の方法）:
-<pre>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent enroll --code "BZ1-..."</pre></li>
+<pre>sudo /Library/Huawei Cloud Backup/bin/hcb-agent enroll --code "HCB1-..."</pre></li>
   <li id="mdm"><b>MDM で</b>（Jamf、Intune、Mosyle…）: パッケージをインストールする前に、スクリプトでコードを root 所有のファイルに書き込みます:
-<pre>echo "BZ1-..." | sudo sh -c 'umask 077; mkdir -p "/Library/Application Support/Huawei Cloud Backup"; cat &gt; "/Library/Application Support/Huawei Cloud Backup/enroll-code"'</pre>
+<pre>echo "HCB1-..." | sudo sh -c 'umask 077; mkdir -p "/Library/Application Support/Huawei Cloud Backup"; cat &gt; "/Library/Application Support/Huawei Cloud Backup/enroll-code"'</pre>
   その後パッケージを配布します。インストール時にこのコードで Mac が登録され、ファイルは削除されます。root 所有でないファイルは無視されます。登録済みの Mac を別のコンソールに移すのもこの方法です。</li>
-  <li><b>パッケージの隣のファイル</b>: コードを書いた <code>backupzit-enroll.txt</code> を、Mac の起動ディスク上の <code>.pkg</code> と同じフォルダーに置きます (たとえば <code>/Users/Shared</code>。USB メモリーやネットワーク共有からは、先に両方を Mac にコピーしてください。そのようなボリュームでは、どのファイルでも root のものだと称することができます)。Mac がまだ登録されていない間だけ、しかもほかの誰も書き込めなかった場合だけ使われます。ファイルは root または Mac の管理者のもので、名前は 1 つだけ、変更できるのは所有者だけであり、そのフォルダーは root または管理者のもので、ほかのユーザーは書き込めません (または <code>/Users/Shared</code> のようにスティッキー ビットがあります)。</li>
+  <li><b>パッケージの隣のファイル</b>: コードを書いた <code>hcb-enroll.txt</code> を、Mac の起動ディスク上の <code>.pkg</code> と同じフォルダーに置きます (たとえば <code>/Users/Shared</code>。USB メモリーやネットワーク共有からは、先に両方を Mac にコピーしてください。そのようなボリュームでは、どのファイルでも root のものだと称することができます)。Mac がまだ登録されていない間だけ、しかもほかの誰も書き込めなかった場合だけ使われます。ファイルは root または Mac の管理者のもので、名前は 1 つだけ、変更できるのは所有者だけであり、そのフォルダーは root または管理者のもので、ほかのユーザーは書き込めません (または <code>/Users/Shared</code> のようにスティッキー ビットがあります)。</li>
 </ol>
 <p>インストール中にコンソールに接続できない場合、エージェントはコードを保持して再試行します。登録に失敗した場合、理由は <code>/Library/Application Support/Huawei Cloud Backup/enroll-error.log</code> にあります。その後ターミナルで登録してください。アップグレードと再インストールでは登録が保持されます。</p>
 
@@ -49,12 +49,12 @@
 <ol>
   <li><b>システム設定 → プライバシーとセキュリティ → フルディスクアクセス</b>を開きます。</li>
   <li>一覧の下の <b>+</b> をクリックし、パスワードを入力します。</li>
-  <li><b>Command-Shift-G</b> を押し、<code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code> と入力して return キーを押し、<b>開く</b>をクリックします。</li>
-  <li><b>backupzit-agent</b> の横のスイッチがオンになっていることを確認します。</li>
+  <li><b>Command-Shift-G</b> を押し、<code>/Library/Huawei Cloud Backup/bin/hcb-agent</code> と入力して return キーを押し、<b>開く</b>をクリックします。</li>
+  <li><b>hcb-agent</b> の横のスイッチがオンになっていることを確認します。</li>
 </ol>
-<p><b>+</b> の代わりにファイルを一覧にドラッグすることもできます: Finder で <i>移動 → フォルダへ移動…</i> を選び、<code>/Library/Huawei Cloud Backup/bin</code> と入力して、<b>backupzit-agent</b> を一覧にドラッグします。</p>
+<p><b>+</b> の代わりにファイルを一覧にドラッグすることもできます: Finder で <i>移動 → フォルダへ移動…</i> を選び、<code>/Library/Huawei Cloud Backup/bin</code> と入力して、<b>hcb-agent</b> を一覧にドラッグします。</p>
 <h3 id="background">バックグラウンドのエージェント</h3>
-<p>インストール後、macOS は <i>バックグラウンド項目が追加されました</i> と表示します。<b>システム設定 → 一般 → ログイン項目と機能拡張</b>の<b>バックグラウンドでの実行を許可</b>で、<b>backupzit-agent</b> と <b>Huawei Cloud Backup</b> をオンのままにしてください。オフにするとエージェントは動作せず、バックアップは開始されません。</p>
+<p>インストール後、macOS は <i>バックグラウンド項目が追加されました</i> と表示します。<b>システム設定 → 一般 → ログイン項目と機能拡張</b>の<b>バックグラウンドでの実行を許可</b>で、<b>hcb-agent</b> と <b>Huawei Cloud Backup</b> をオンのままにしてください。オフにするとエージェントは動作せず、バックアップは開始されません。</p>
 <h3 id="notifications">通知とログイン時に開く</h3>
 <ul>
   <li><b>通知</b>: メニュー バー アプリが求めたときに許可するか、後で<b>システム設定 → 通知 → Huawei Cloud Backup</b>（<i>通知を許可</i>）で許可します。バックアップが失敗すると、アプリがそこでユーザーに知らせます。</li>
@@ -63,10 +63,10 @@
 <h3 id="assistant">メニュー バー アプリとそのアシスタント</h3>
 <p>メニュー バーの Huawei Cloud Backup アイコンはエージェントの状態を表示します。そのメニューには、Mac の各ジョブの <b>Back up now</b>、<b>Open console in browser</b>、<b>Hide this icon</b>（次回のログインまで。バックアップは続行されます）があります。<b>Permissions</b> セクションには、バックグラウンドのエージェント、フルディスクアクセス、通知、ログイン時に開くが、それぞれ ✅ または ❌ 付きで一覧表示されます。項目をクリックすると、システム設定の該当ページが開きます。足りない許可は、ログインごとに一度、手順を示すダイアログでも説明されます。足りないものがある間は数秒ごとに自動で再確認するため、アクセス権が許可されるとすぐに ✅ が表示されます。エージェントは、フルディスクアクセスがないことを実行レポートでコンソールにも報告します。</p>
 <h3 id="status">ターミナルでの確認</h3>
-<pre>/Library/Huawei Cloud Backup/bin/backupzit-agent status</pre>
+<pre>/Library/Huawei Cloud Backup/bin/hcb-agent status</pre>
 <p>通常のユーザーでも動作し、コンソール、ジョブ、<code>full disk access: granted</code> または <code>denied</code>（オンにすべきプログラムとともに）を表示します。</p>
 <h3 id="unsigned">更新後のフルディスクアクセス</h3>
-<p>macOS はフルディスクアクセスをプログラムの署名に結び付けます。Apple Developer ID で署名されたパッケージは更新後もそれを保持します。Developer ID なしでビルドされた（<i>アドホック</i>署名の）パッケージは、自己更新のたびにそれを失います: バックアップが再び警告し、メニュー バー アプリは更新以降フルディスクアクセスがなくなったことを伝えます。もう一度許可してください: フルディスクアクセスの一覧で <b>backupzit-agent</b> を選び、<b>−</b> をクリックして削除し（オフにしてオンに戻すだけでは不十分です）、上記のとおり <b>+</b> で再度追加します。</p>
+<p>macOS はフルディスクアクセスをプログラムの署名に結び付けます。Apple Developer ID で署名されたパッケージは更新後もそれを保持します。Developer ID なしでビルドされた（<i>アドホック</i>署名の）パッケージは、自己更新のたびにそれを失います: バックアップが再び警告し、メニュー バー アプリは更新以降フルディスクアクセスがなくなったことを伝えます。もう一度許可してください: フルディスクアクセスの一覧で <b>hcb-agent</b> を選び、<b>−</b> をクリックして削除し（オフにしてオンに戻すだけでは不十分です）、上記のとおり <b>+</b> で再度追加します。</p>
 
 <h2 id="backup">バックアップされるもの</h2>
 <p>Mac エージェントは、他のエージェントと同様に<b>ファイルとフォルダー</b>のジョブを実行します: <code>/Users</code>、<code>/Applications</code>、<code>/</code> などのパス、<a href="/docs/jobs#users"><code>{users}</code> パス</a>（<code>/Users/&lt;name&gt;/Documents</code>）とワイルドカード。<i>すべての macOS エージェント</i> を使った<a href="/docs/jobs#groups">複数エージェント用のジョブ</a>でも同様です。</p>
@@ -88,7 +88,7 @@
 <p>エージェント ページの<b>削除</b>で<b>コンピューターからエージェントをアンインストール</b>を選ぶと、プログラム、メニュー バー アプリ、LaunchDaemon と LaunchAgent、パッケージのレシートが削除されます。構成とログは残ります。手動でアンインストールするには:</p>
 <pre>sudo /Library/Huawei Cloud Backup/uninstall.sh            # keeps configuration and log
 sudo /Library/Huawei Cloud Backup/uninstall.sh --purge    # deletes them too</pre>
-<p><code>--purge</code> なしでは登録が退避される（<code>agent.json.removed-<i>date</i></code>）ため、新しくインストールすると再びコードを求められます。アンインストール後は、<i>プライバシーとセキュリティ → フルディスクアクセス</i>から <b>backupzit-agent</b> を手動で削除してください。macOS はプログラムにそれをさせません。</p>
+<p><code>--purge</code> なしでは登録が退避される（<code>agent.json.removed-<i>date</i></code>）ため、新しくインストールすると再びコードを求められます。アンインストール後は、<i>プライバシーとセキュリティ → フルディスクアクセス</i>から <b>hcb-agent</b> を手動で削除してください。macOS はプログラムにそれをさせません。</p>
 
 <h2 id="limits">Mac エージェントにできないこと</h2>
 <table>
@@ -104,9 +104,9 @@ sudo /Library/Huawei Cloud Backup/uninstall.sh --purge    # deletes them too</pr
 <h2 id="troubleshooting">トラブルシューティング</h2>
 <table>
   <tr><th>状況</th><th>対処</th></tr>
-  <tr><td>Mac が表示されない、またはオフラインと表示される</td><td>登録されていること（<code>backupzit-agent status</code>、<a href="#enroll">登録</a>）と、<i>ログイン項目と機能拡張 → バックグラウンドでの実行を許可</i>で <b>backupzit-agent</b> がオンであることを確認してください。<code>sudo launchctl print system/com.backupzit.agent</code> でサービスを表示し、<code>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent service start</code> で開始します。その後、他のエージェントと同様にコンソールへのネットワーク経路を確認してください（<a href="/docs/troubleshooting">トラブルシューティング</a>）。</td></tr>
+  <tr><td>Mac が表示されない、またはオフラインと表示される</td><td>登録されていること（<code>hcb-agent status</code>、<a href="#enroll">登録</a>）と、<i>ログイン項目と機能拡張 → バックグラウンドでの実行を許可</i>で <b>hcb-agent</b> がオンであることを確認してください。<code>sudo launchctl print system/com.hcb.agent</code> でサービスを表示し、<code>sudo /Library/Huawei Cloud Backup/bin/hcb-agent service start</code> で開始します。その後、他のエージェントと同様にコンソールへのネットワーク経路を確認してください（<a href="/docs/troubleshooting">トラブルシューティング</a>）。</td></tr>
   <tr><td>「Full Disk Access is not granted to the Huawei Cloud Backup agent」、<code>full disk access: denied</code></td><td><a href="#full-disk-access">フルディスクアクセス</a>のとおりに許可してください。</td></tr>
-  <tr><td>更新後にフルディスクアクセスがなくなった</td><td>パッケージが Apple Developer ID で署名されていません: 一覧から <b>−</b> で backupzit-agent を削除し、再度追加してください（<a href="#unsigned">更新後のフルディスクアクセス</a>）。</td></tr>
+  <tr><td>更新後にフルディスクアクセスがなくなった</td><td>パッケージが Apple Developer ID で署名されていません: 一覧から <b>−</b> で hcb-agent を削除し、再度追加してください（<a href="#unsigned">更新後のフルディスクアクセス</a>）。</td></tr>
   <tr><td>実行でファイルが「without a snapshot」で読み取られたと表示される</td><td>「No APFS local snapshot … was taken」: フルディスクアクセスを許可してください。「Not on the startup disk's data volume」: パスが外部ディスクまたは共有上にあり、APFS ローカル スナップショットの対象外です。それでもバックアップはされます。その他の理由はメッセージに表示されます。</td></tr>
   <tr><td>更新の実行が失敗した</td><td>実行に理由が表示されます（例: launchd によるインストーラー ジョブの拒否）。インストーラーの出力は <code>/Library/Application Support/Huawei Cloud Backup/updates</code> にあります（エージェント ページの<b>ログを取得</b>にも含まれます）。新しい <code>.pkg</code> を手動でインストールしても構いません。登録は保持されます。</td></tr>
   <tr><td>Mac のシステム ジョブが拒否される</td><td>想定どおりです: <a href="#limits">Mac エージェントにできないこと</a>を参照してください。</td></tr>

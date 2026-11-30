@@ -72,7 +72,7 @@ func TestS3RetriesTransientErrors(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	data := bytes.Repeat([]byte("backupzit"), 50000)
+	data := bytes.Repeat([]byte("hcb"), 50000)
 
 	// More failures than minio-go retries by itself: only our retry saves it.
 	flaky.putFails.Store(s3ClientRetries + 1)

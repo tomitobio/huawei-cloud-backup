@@ -17,7 +17,7 @@ import (
 )
 
 // Applier installs a requested console update. It runs as root (started by
-// the backupzit-update systemd path unit) and trusts nothing the console
+// the hcb-update systemd path unit) and trusts nothing the console
 // wrote: the manifest signature and the package checksum are verified
 // again, on a copy in a directory only root can write.
 type Applier struct {
@@ -27,7 +27,7 @@ type Applier struct {
 	// Work is root's own directory for the verified copy, database dumps
 	// and the previous binary.
 	Work string
-	// Binary is the installed server program (/usr/bin/backupzit-server).
+	// Binary is the installed server program (/usr/bin/hcb-server).
 	Binary string
 	// CurrentVersion is the running version.
 	CurrentVersion string
@@ -139,7 +139,7 @@ func (a *Applier) Apply(ctx context.Context) (*Result, error) {
 		return a.finish(res)
 	}
 	res.DBBackup = dump
-	prev := filepath.Join(a.Work, "backupzit-server."+a.CurrentVersion)
+	prev := filepath.Join(a.Work, "hcb-server."+a.CurrentVersion)
 	if err := copyRegular(a.Binary, prev); err != nil {
 		res.Status, res.Message = "failed", "keep the current program: "+err.Error()
 		return a.finish(res)
@@ -161,8 +161,8 @@ func (a *Applier) Apply(ctx context.Context) (*Result, error) {
 		a.prune()
 		// The appliance's login screen reflects the restarted console (it
 		// shows the initial password only while that is still valid).
-		if _, err := os.Stat(filepath.Join(a.Root, "/usr/local/sbin/backupzit-appliance-boot")); err == nil {
-			_, _ = a.Run(ctx, "/usr/local/sbin/backupzit-appliance-boot", "issue")
+		if _, err := os.Stat(filepath.Join(a.Root, "/usr/local/sbin/hcb-appliance-boot")); err == nil {
+			_, _ = a.Run(ctx, "/usr/local/sbin/hcb-appliance-boot", "issue")
 		}
 		return a.finish(res)
 	}
@@ -226,7 +226,7 @@ func (a *Applier) healthy(ctx context.Context) error {
 
 // prune keeps the three newest database dumps and previous programs.
 func (a *Applier) prune() {
-	for _, pattern := range []string{"db-before-*.dump", "backupzit-server.*"} {
+	for _, pattern := range []string{"db-before-*.dump", "hcb-server.*"} {
 		files, _ := filepath.Glob(filepath.Join(a.Work, pattern))
 		sort.Slice(files, func(i, j int) bool {
 			fi, _ := os.Stat(files[i])

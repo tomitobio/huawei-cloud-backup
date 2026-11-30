@@ -262,8 +262,8 @@ func ecsUserData(keepHostname, disableAgent bool) string {
 	}
 	if disableAgent {
 		b.WriteString("runcmd:\n")
-		b.WriteString("  - sh -c 'systemctl disable --now backupzit-agent 2>/dev/null || true'\n")
-		b.WriteString("  - sh -c 'rm -f /etc/backupzit/agent.json'\n")
+		b.WriteString("  - sh -c 'systemctl disable --now hcb-agent 2>/dev/null || true'\n")
+		b.WriteString("  - sh -c 'rm -f /etc/hcb/agent.json'\n")
 	}
 	return b.String()
 }

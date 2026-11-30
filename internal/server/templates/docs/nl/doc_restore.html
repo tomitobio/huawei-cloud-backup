@@ -75,24 +75,24 @@
 <h3 id="recovery-iso">Herstel-ISO's</h3>
 <p>Bare-metal-herstel start de machine vanaf een herstel-ISO (op een USB-stick of gekoppeld aan een VM), zie <a href="/recovery">Herstelmedia</a>:</p>
 <ul>
-  <li><b>Linux-herstel-ISO</b> — gepubliceerd bij elke versie (<code>backupzit-recovery-linux.iso</code>); de pagina Herstelmedia linkt ernaar vanuit de updatebron.</li>
+  <li><b>Linux-herstel-ISO</b> — gepubliceerd bij elke versie (<code>hcb-recovery-linux.iso</code>); de pagina Herstelmedia linkt ernaar vanuit de updatebron.</li>
   <li id="winpe"><b>Windows-herstel-ISO</b> — Windows PE mag niet worden herverdeeld, dus wordt hij één keer gebouwd op een willekeurige Windows 10/11- of Server-pc:
     <ol>
       <li>Installeer de gratis <b>Windows ADK</b> (onderdeel <i>Deployment Tools</i>) en de <b>Windows PE-invoegtoepassing</b> van Microsoft.</li>
-      <li>Download <code>build-winpe.ps1</code> uit de versie (naast de agentpakketten) en neem <code>backupzit-agent.exe</code> uit <code>C:\Program Files\backupzit Agent</code> van een machine met de agent.</li>
-      <li>In een PowerShell als beheerder: <code>.\build-winpe.ps1 -AgentExe .\backupzit-agent.exe -Out .\backupzit-recovery.iso</code>. Voeg <code>-DriverDir C:\Drivers</code> toe voor opslag- of netwerkstuurprogramma's (bijv. VirtIO voor Proxmox-VM's) en <code>-RecoveryJson .\recovery.json</code> zodat hij zonder typen verbinding maakt.</li>
-      <li>Kopieer de ISO optioneel naar de map <code>/var/lib/backupzit/dist</code> van de console; hij wordt dan aangeboden op de pagina Herstelmedia.</li>
+      <li>Download <code>build-winpe.ps1</code> uit de versie (naast de agentpakketten) en neem <code>hcb-agent.exe</code> uit <code>C:\Program Files\HCB Agent</code> van een machine met de agent.</li>
+      <li>In een PowerShell als beheerder: <code>.\build-winpe.ps1 -AgentExe .\hcb-agent.exe -Out .\HCB-recovery.iso</code>. Voeg <code>-DriverDir C:\Drivers</code> toe voor opslag- of netwerkstuurprogramma's (bijv. VirtIO voor Proxmox-VM's) en <code>-RecoveryJson .\recovery.json</code> zodat hij zonder typen verbinding maakt.</li>
+      <li>Kopieer de ISO optioneel naar de map <code>/var/lib/hcb/dist</code> van de console; hij wordt dan aangeboden op de pagina Herstelmedia.</li>
     </ol></li>
 </ul>
 <p>Bestanden bladeren in de console werkt voor back-ups op netwerkopslag (SFTP, S3, SMB, Azure, geharde repository); de console leest ze rechtstreeks. Voor back-ups op een lokale schijf van een agent, of op SFTP met een SSH-sleutel, werkt een herstel met <i>Alleen deze paden</i> nog steeds vanuit de console; gebruik de opdrachtregel om erin te kijken.</p>
 
 <h2>Herstellen zonder de console</h2>
 <p>Gaat de console zelf verloren, dan kan elke machine met de agent rechtstreeks vanaf de opslag herstellen met het <b>herstelblad</b> van het opslagdoel:</p>
-<pre>set BACKUPZIT_PASSWORD=&lt;recovery key&gt;
-set BACKUPZIT_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
-set BACKUPZIT_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
-backupzit-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
-backupzit-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
+<pre>set HCB_PASSWORD=&lt;recovery key&gt;
+set HCB_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
+set HCB_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
+hcb-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
+hcb-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
 <p><code>latest</code> is de nieuwste back-up van een willekeurige taak van die computer; gebruik voor het herstellen van een bepaalde taak een snapshot-ID uit <code>snapshots</code>. Zie <a href="/docs/cli">Opdrachtregelreferentie</a>.</p>
 
 <h2>Automatische hersteltests</h2>

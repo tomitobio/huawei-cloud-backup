@@ -26,7 +26,7 @@
 <p><a href="/settings/ldap">Ayarlar → LDAP / Active Directory</a> altında:</p>
 <ol>
   <li><b>Sunucu</b>: <code>ldaps://dc1.example.local:636</code>. Düz <code>ldap://</code> yalnızca StartTLS ile kabul edilir; böylece parolalar asla şifrelenmeden iletilmez.</li>
-  <li><b>Hizmet hesabı</b>: kullanıcıları ve grupları aramak için kullanılan normal bir etki alanı hesabı (okuma erişimi yeterlidir), ör. <code>CN=svc-backupzit,OU=Service Accounts,DC=example,DC=local</code>.</li>
+  <li><b>Hizmet hesabı</b>: kullanıcıları ve grupları aramak için kullanılan normal bir etki alanı hesabı (okuma erişimi yeterlidir), ör. <code>CN=svc-hcb,OU=Service Accounts,DC=example,DC=local</code>.</li>
   <li><b>Arama tabanı</b>: ör. <code>DC=example,DC=local</code>.</li>
   <li><b>Kullanıcı filtresi</b>: Active Directory <code>(&amp;(objectClass=user)(sAMAccountName={username}))</code>, OpenLDAP <code>(&amp;(objectClass=inetOrgPerson)(uid={username}))</code>.</li>
   <li><b>Gruplar → roller</b>: kullanmak istediğiniz her rol için bir grubun tam DN'i, ör. <code>CN=Huawei Cloud Backup Admins,OU=Groups,DC=example,DC=local</code>. Eşleşen en yüksek rol geçerlidir; hiçbir grupta olmayan kullanıcılar oturum açamaz. Alt grupların üyelerini dahil etmek için Active Directory'de <i>iç içe gruplar</i>'ı işaretleyin.</li>

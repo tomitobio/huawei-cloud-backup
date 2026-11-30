@@ -38,7 +38,7 @@ var templateFS embed.FS
 //go:embed static
 var staticFS embed.FS
 
-const sessionCookie = "bz_session"
+const sessionCookie = "hcb_session"
 
 // Server is the management console.
 type Server struct {

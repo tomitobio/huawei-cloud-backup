@@ -1,4 +1,4 @@
--- One backupzit server serves one organization and is deployed on its
+-- One hcb server serves one organization and is deployed on its
 -- local network.
 
 CREATE TABLE users (

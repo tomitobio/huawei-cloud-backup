@@ -15,20 +15,20 @@
 
 <h2>注册代理</h2>
 <ol>
-  <li>在 <a href="/agents">Agent</a> 页面上点击<b>创建注册令牌</b>。控制台会显示一个<b>注册码</b>（<code>BZ1-…</code>），有效期 7 天，可用于任意数量的机器。它包含供代理使用的控制台地址（带代理端口，通常为 8443，即使页面是通过 Web 端口 443 打开的）、令牌和证书指纹。0.33.6 及以后的代理也可以使用旧版控制台在 Web 端口上生成的注册码进行注册。</li>
+  <li>在 <a href="/agents">Agent</a> 页面上点击<b>创建注册令牌</b>。控制台会显示一个<b>注册码</b>（<code>HCB1-…</code>），有效期 7 天，可用于任意数量的机器。它包含供代理使用的控制台地址（带代理端口，通常为 8443，即使页面是通过 Web 端口 443 打开的）、令牌和证书指纹。0.33.6 及以后的代理也可以使用旧版控制台在 Web 端口上生成的注册码进行注册。</li>
   <li>Windows：运行 MSI，在安装程序要求时粘贴注册码。Linux：运行显示的命令。macOS：安装安装包，然后在“终端”中运行显示的命令（参见 <a href="/docs/macos#enroll">macOS 代理</a>）。</li>
   <li>机器会在一分钟内出现在代理列表中。</li>
 </ol>
 <p>如果安装期间无法连接控制台，代理会保留注册码并不断重试，直到注册成功。升级会保留注册，不会再次询问。在已注册的机器上使用 <code>ENROLLCODE</code> 进行静默安装时，如果注册码属于同一控制台，则保留注册（GPO 或 RMM 可以安全地重复执行）；如果属于其他控制台，则迁移该机器；之前的注册会以 <code>agent.json.replaced-<i>日期</i></code> 保存在 <code>agent.json</code> 旁边，将其改回原名即可让机器以同一代理身份回到旧控制台。</p>
 <h3>Windows 静默安装（GPO、Intune、RMM）</h3>
-<pre>msiexec /i backupzit-agent.msi /qn ENROLLCODE="BZ1-..."</pre>
-<p>旧形式 <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> 仍然可用。不带这些属性的静默安装会设置服务，服务会等待您在管理员命令提示符中用 <code>backupzit-agent enroll --code "BZ1-..."</code> 进行注册。</p>
+<pre>msiexec /i hcb-agent.msi /qn ENROLLCODE="HCB1-..."</pre>
+<p>旧形式 <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> 仍然可用。不带这些属性的静默安装会设置服务，服务会等待您在管理员命令提示符中用 <code>hcb-agent enroll --code "HCB1-..."</code> 进行注册。</p>
 <h3>Linux</h3>
-<pre>apt install ./backupzit-agent_*.deb        # or: dnf install ./backupzit-agent-*.rpm
-backupzit-agent enroll --code "BZ1-..."
-systemctl enable --now backupzit-agent</pre>
+<pre>apt install ./hcb-agent_*.deb        # or: dnf install ./hcb-agent-*.rpm
+hcb-agent enroll --code "HCB1-..."
+systemctl enable --now hcb-agent</pre>
 <h3 id="macos">macOS</h3>
-<pre>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent enroll --code "BZ1-..."</pre>
+<pre>sudo /Library/Huawei Cloud Backup/bin/hcb-agent enroll --code "HCB1-..."</pre>
 <p>在安装 <code>.pkg</code> 后运行。使用 MDM 时，则改为在安装安装包之前将注册码写入 <code>/Library/Application Support/Huawei Cloud Backup/enroll-code</code>。之后必须由 Mac 的用户授予完全磁盘访问权限；参见 <a href="/docs/macos">macOS 代理</a>。</p>
 
 <h2>从控制台安装代理</h2>
@@ -67,7 +67,7 @@ systemctl enable --now backupzit-agent</pre>
 </table>
 <p>点击图标（或从“开始”菜单打开 <b>Huawei Cloud Backup Agent</b>）可打开状态窗口：保护状态、正在运行的备份进度、上次和下次备份，以及该计算机的所有备份作业和<b>立即备份</b>按钮。右键单击打开菜单：每个作业的 <i>Back up now</i>、<i>Open console in browser</i>、<i>Hide this icon</i>（直到下次登录；备份继续进行）。该窗口需要 Microsoft Edge WebView2，它是 Windows 10 和 11 的一部分；在旧系统上，图标和菜单可用，<i>Open</i> 会在浏览器中显示控制台。</p>
 <p>在 Mac 上，菜单栏 App 提供同样的功能，并且还会检查 macOS 要求用户授予的权限（参见 <a href="/docs/macos#assistant">macOS 代理</a>）。</p>
-<p>用户可以通过这种方式启动其计算机的备份；作业、计划和保留只能在控制台中设置。在任何系统上，<code>backupzit-agent status</code>（以管理员或 root 身份）都会打印相同的信息。</p>
+<p>用户可以通过这种方式启动其计算机的备份；作业、计划和保留只能在控制台中设置。在任何系统上，<code>hcb-agent status</code>（以管理员或 root 身份）都会打印相同的信息。</p>
 
 <h2 id="parallel">同时运行多个作业</h2>
 <p>默认情况下，一个代理一次只运行一个作业，其余作业在队列中等待。在“代理”页面的 <b>同时作业数</b> 列中最多可允许 8 个——适用于备份多项内容的代理，例如用于 ESXi、Proxmox、Microsoft 365 或 NAS 共享的代理。同一作业的两次运行绝不会同时进行，代理更新会等到代理空闲时再执行。同时运行会共享机器的 CPU、磁盘和网络，请逐步提高该数值。在 Windows 上，VSS 快照会依次创建。需要代理 0.39.0 或更高版本。</p>
@@ -79,7 +79,7 @@ systemctl enable --now backupzit-agent</pre>
   <li>通过其固定的连接从控制台下载相应的安装程序——Windows 10/11/2016+ 用 MSI，Windows 7/2008 R2/2012 R2 用<i>旧系统</i> MSI，Linux 上用 deb 或 rpm 软件包，Mac 上用 <code>.pkg</code>——并对其进行检查：自 0.56 起，安装程序必须在以 Huawei Cloud Backup 发布密钥签名的代理安装程序列表中，代理用内置的密钥验证该列表，因此在控制台上被改动的安装程序会被拒绝，</li>
   <li>安装并重启；新版本会在几分钟内出现在列表中。注册和所有设置都会保留。</li>
 </ol>
-<p>控制台提供其 <code>dist</code> 目录中最新的安装程序；服务器软件包附带其自身版本的代理安装程序。通过 <a href="/settings/updates">设置 → 更新</a> 更新控制台后，代理会自动更新（可在那里关闭）。从控制台更新适用于 0.21 及以后版本的代理；更旧的代理需通过在旧版本上安装较新的 MSI / 软件包更新一次（注册会保留）。0.56 及更高版本的代理只接受来自 0.56 或更高版本控制台的更新（其软件包带有已签名的列表），并且绝不会更新到比自身更旧的版本。安装程序日志位于 <code>C:\ProgramData\backupzit\updates</code>、<code>/var/lib/backupzit-agent/updates</code>，或在 Mac 上位于 <code>/Library/Application Support/Huawei Cloud Backup/updates</code>。如果 Mac 的安装包未使用 Apple Developer ID 签名，代理更新会使其失去完全磁盘访问权限（参见 <a href="/docs/macos#unsigned">macOS 代理</a>）。</p>
+<p>控制台提供其 <code>dist</code> 目录中最新的安装程序；服务器软件包附带其自身版本的代理安装程序。通过 <a href="/settings/updates">设置 → 更新</a> 更新控制台后，代理会自动更新（可在那里关闭）。从控制台更新适用于 0.21 及以后版本的代理；更旧的代理需通过在旧版本上安装较新的 MSI / 软件包更新一次（注册会保留）。0.56 及更高版本的代理只接受来自 0.56 或更高版本控制台的更新（其软件包带有已签名的列表），并且绝不会更新到比自身更旧的版本。安装程序日志位于 <code>C:\ProgramData\HCB\updates</code>、<code>/var/lib/hcb-agent/updates</code>，或在 Mac 上位于 <code>/Library/Application Support/Huawei Cloud Backup/updates</code>。如果 Mac 的安装包未使用 Apple Developer ID 签名，代理更新会使其失去完全磁盘访问权限（参见 <a href="/docs/macos#unsigned">macOS 代理</a>）。</p>
 
 <h2>移除代理</h2>
 <p>“Agent”页面上的<b>移除</b>会打开一个包含两项选择的页面；启用<a href="/docs/users">双人审批</a>时，需要另一位用户先批准。</p><ul><li><b>从计算机卸载代理</b>（0.42.7 及更高版本的在线代理）：代理报告后自行卸载，然后连同其作业从控制台移除。离线代理只会从控制台移除——请在计算机上卸载（见下文）。</li><li><b>其备份：</b><i>全部保留</i>（默认——备份保留在存储上，仍可恢复）、<i>每个作业只保留最新的备份</i>（每个备份都是完整的，因此最新的备份可恢复其日期时的全部内容）或<i>全部删除</i>。删除需要输入计算机名称；控制台在后台删除，并将结果写入<a href="/audit">审计日志</a>。不可变存储会保留已锁定的数据直到锁定到期；计算机自身磁盘上的备份和复制作业的副本不会被删除。备份其他系统（Proxmox、VMware、Hyper-V、Microsoft 365、NAS）的代理会连同它们的备份一起删除。</li></ul>
@@ -93,25 +93,25 @@ systemctl enable --now backupzit-agent</pre>
   <li><b>暂停</b>该代理的备份和还原，以免在错误的机器上运行（否则还原到原始位置可能会覆盖副本而不是原机器）；</li>
   <li>向管理员发送一次电子邮件，并在审计日志中写入 <code>agent.duplicate</code> 条目。</li>
 </ul>
-<p>停止副本，或者——如果副本需要保留——在副本上将其注册为新机器：<code>backupzit-agent enroll --force --code "BZ1-..."</code>（注册码来自 Agent 页面）。只剩一台机器几分钟后，被暂停的运行就会开始。使用<a href="/docs/linux-system">还原整个系统</a>还原 Linux 系统时，已在还原副本中注销代理，而还原测试在无网络的情况下启动其虚拟机，因此两者都不会导致此情况。</p>
+<p>停止副本，或者——如果副本需要保留——在副本上将其注册为新机器：<code>hcb-agent enroll --force --code "HCB1-..."</code>（注册码来自 Agent 页面）。只剩一台机器几分钟后，被暂停的运行就会开始。使用<a href="/docs/linux-system">还原整个系统</a>还原 Linux 系统时，已在还原副本中注销代理，而还原测试在无网络的情况下启动其虚拟机，因此两者都不会导致此情况。</p>
 
 <h2 id="new-address">控制台地址变更时</h2>
 <p>代理通过控制台的证书信任它，证书在 IP 地址或名称变化时保持不变，但代理会连接到注册时使用的地址。变更后，在每台代理机器上（以管理员 / root 身份）运行：</p>
-<pre>backupzit-agent set-server https://192.168.1.20:8443</pre>
-<p>该命令检查控制台是否在新地址上以相同证书响应，保存该地址，代理在其服务重启后使用它（<code>systemctl restart backupzit-agent</code>，或在 Windows 上重启 <i>Huawei Cloud Backup Agent</i> 服务）。从一开始就为控制台使用 DNS 名称可以省去这一步。</p>
+<pre>hcb-agent set-server https://192.168.1.20:8443</pre>
+<p>该命令检查控制台是否在新地址上以相同证书响应，保存该地址，代理在其服务重启后使用它（<code>systemctl restart hcb-agent</code>，或在 Windows 上重启 <i>Huawei Cloud Backup Agent</i> 服务）。从一开始就为控制台使用 DNS 名称可以省去这一步。</p>
 
 <h2>代理的配置保存位置</h2>
 <ul>
-  <li>Windows：<code>C:\ProgramData\backupzit\agent.json</code>（仅 SYSTEM 和 Administrators 可访问）。</li>
-  <li>Linux：<code>/etc/backupzit/agent.json</code>（仅 root）。</li>
+  <li>Windows：<code>C:\ProgramData\HCB\agent.json</code>（仅 SYSTEM 和 Administrators 可访问）。</li>
+  <li>Linux：<code>/etc/hcb/agent.json</code>（仅 root）。</li>
   <li>macOS：<code>/Library/Application Support/Huawei Cloud Backup/agent.json</code>（仅 root）。</li>
 </ul>
 <p>该文件包含代理的机密。任何能读取它的人都可以冒充该代理，因此请保持这些权限。</p>
 
 <h2>代理日志</h2>
 <ul>
-  <li>Windows：<code>C:\ProgramData\backupzit\agent.log</code></li>
-  <li>Linux：<code>/var/log/backupzit/agent.log</code> 和 <code>journalctl -u backupzit-agent</code></li>
+  <li>Windows：<code>C:\ProgramData\HCB\agent.log</code></li>
+  <li>Linux：<code>/var/log/hcb/agent.log</code> 和 <code>journalctl -u hcb-agent</code></li>
   <li>macOS：<code>/Library/Logs/Huawei Cloud Backup/agent.log</code></li>
   <li>恢复系统会在屏幕上显示日志。</li>
   <li>日志最多保留 4 个 10 MB 的文件（<code>agent.log</code> 和 <code>agent.log.1</code> 至 <code>.3</code>）；更早的记录会被删除。</li>
@@ -119,7 +119,7 @@ systemctl enable --now backupzit-agent</pre>
 </ul>
 
 <h2>卸载</h2>
-<p>Windows：<i>设置 → 应用 → Huawei Cloud Backup Agent → 卸载</i>（或 <code>msiexec /x</code>）。Linux：<code>apt remove backupzit-agent</code> / <code>dnf remove backupzit-agent</code>。macOS：<code>sudo /Library/Huawei Cloud Backup/uninstall.sh</code>（参见 <a href="/docs/macos#update">macOS 代理</a>）。然后在控制台中移除该代理。备份保留在存储上。</p>
-<p>在 Windows 上，卸载会将注册搁置（<code>C:\ProgramData\backupzit\agent.json.removed-<i>日期</i></code>），因此再次安装代理时会要求输入注册码。如果安装程序发现早期版本的注册，会提示：将注册码留空以保留它，或粘贴新的注册码重新注册计算机（例如注册到另一个控制台）。</p>
+<p>Windows：<i>设置 → 应用 → Huawei Cloud Backup Agent → 卸载</i>（或 <code>msiexec /x</code>）。Linux：<code>apt remove hcb-agent</code> / <code>dnf remove hcb-agent</code>。macOS：<code>sudo /Library/Huawei Cloud Backup/uninstall.sh</code>（参见 <a href="/docs/macos#update">macOS 代理</a>）。然后在控制台中移除该代理。备份保留在存储上。</p>
+<p>在 Windows 上，卸载会将注册搁置（<code>C:\ProgramData\HCB\agent.json.removed-<i>日期</i></code>），因此再次安装代理时会要求输入注册码。如果安装程序发现早期版本的注册，会提示：将注册码留空以保留它，或粘贴新的注册码重新注册计算机（例如注册到另一个控制台）。</p>
 {{template "docpager" .}}
 </article></div>{{end}}

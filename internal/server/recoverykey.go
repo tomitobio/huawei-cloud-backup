@@ -48,40 +48,40 @@ func recoverySheet(t Target, now time.Time) string {
 		"  <location>/<hostname>_<id>\r\n\r\n" +
 		"Restoring without the Huawei Cloud Backup server, on any machine with the agent\r\n" +
 		"(Windows: set NAME=value in an administrator prompt; Linux: export NAME=value as root):\r\n" +
-		"  BACKUPZIT_PASSWORD=<recovery key>\r\n")
+		"  HCB_PASSWORD=<recovery key>\r\n")
 	// The storage's own credentials are not on the sheet; their names are,
 	// together with the fingerprints the console pinned (not secret).
 	switch t.Kind {
 	case "sftp":
-		b.WriteString("  BACKUPZIT_SFTP_PASSWORD=<password of the storage account> (or BACKUPZIT_SFTP_KEY=<private key file>)\r\n")
+		b.WriteString("  HCB_SFTP_PASSWORD=<password of the storage account> (or HCB_SFTP_KEY=<private key file>)\r\n")
 		if t.SFTPHostKey != "" {
-			fmt.Fprintf(&b, "  BACKUPZIT_SFTP_HOSTKEY=%s\r\n", t.SFTPHostKey)
+			fmt.Fprintf(&b, "  HCB_SFTP_HOSTKEY=%s\r\n", t.SFTPHostKey)
 		} else {
-			b.WriteString("  BACKUPZIT_SFTP_HOSTKEY=<SSH host key fingerprint of the server, SHA256:...>\r\n")
+			b.WriteString("  HCB_SFTP_HOSTKEY=<SSH host key fingerprint of the server, SHA256:...>\r\n")
 		}
 	case "s3":
-		b.WriteString("  BACKUPZIT_S3_ACCESS_KEY=<access key>\r\n  BACKUPZIT_S3_SECRET_KEY=<secret key>\r\n")
+		b.WriteString("  HCB_S3_ACCESS_KEY=<access key>\r\n  HCB_S3_SECRET_KEY=<secret key>\r\n")
 		if t.S3Region != "" {
-			fmt.Fprintf(&b, "  BACKUPZIT_S3_REGION=%s\r\n", t.S3Region)
+			fmt.Fprintf(&b, "  HCB_S3_REGION=%s\r\n", t.S3Region)
 		}
 	case "smb":
-		b.WriteString("  BACKUPZIT_SMB_PASSWORD=<password of the share account>\r\n")
+		b.WriteString("  HCB_SMB_PASSWORD=<password of the share account>\r\n")
 		if t.SMBDomain != "" {
-			fmt.Fprintf(&b, "  BACKUPZIT_SMB_DOMAIN=%s\r\n", t.SMBDomain)
+			fmt.Fprintf(&b, "  HCB_SMB_DOMAIN=%s\r\n", t.SMBDomain)
 		}
 	case "hardened":
-		b.WriteString("  BACKUPZIT_HARDENED_KEY=<access key of the hardened repository>\r\n")
-		fmt.Fprintf(&b, "  BACKUPZIT_HARDENED_FINGERPRINT=%s\r\n", t.HardenedFingerprint)
+		b.WriteString("  HCB_HARDENED_KEY=<access key of the hardened repository>\r\n")
+		fmt.Fprintf(&b, "  HCB_HARDENED_FINGERPRINT=%s\r\n", t.HardenedFingerprint)
 	case "azure":
-		b.WriteString("  BACKUPZIT_AZURE_KEY=<storage account key> (or BACKUPZIT_AZURE_SAS=<SAS token>)\r\n")
+		b.WriteString("  HCB_AZURE_KEY=<storage account key> (or HCB_AZURE_SAS=<SAS token>)\r\n")
 	}
 	b.WriteString("then:\r\n" +
-		"  backupzit-agent snapshots --repo <location>/<hostname>_<id>\r\n" +
-		"  backupzit-agent restore --repo <location>/<hostname>_<id> --target C:\\Restore latest\r\n")
+		"  hcb-agent snapshots --repo <location>/<hostname>_<id>\r\n" +
+		"  hcb-agent restore --repo <location>/<hostname>_<id> --target C:\\Restore latest\r\n")
 	if t.S3LockDays > 0 {
 		fmt.Fprintf(&b, "\r\nImmutable storage (S3 Object Lock, %s). If backups were deleted or\r\n"+
 			"overwritten, add --as-of <time before the incident>, e.g.\r\n"+
-			"  backupzit-agent snapshots --repo <location>/<hostname>_<id> --as-of 2026-10-01T14:30\r\n", days(t.S3LockDays))
+			"  hcb-agent snapshots --repo <location>/<hostname>_<id> --as-of 2026-10-01T14:30\r\n", days(t.S3LockDays))
 	}
 	return b.String()
 }
@@ -95,7 +95,7 @@ func (s *Server) handleRecoverySheet(w http.ResponseWriter, r *http.Request, use
 	s.log.Warn("recovery sheet downloaded", "target", t.Name, "user", user, "remote", s.guard.ClientIP(r))
 	s.audit(r, "storage.recovery_sheet", "recovery sheet of %s downloaded", t.Name)
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
-	w.Header().Set("Content-Disposition", `attachment; filename="backupzit-recovery-sheet.txt"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="hcb-recovery-sheet.txt"`)
 	w.Header().Set("Cache-Control", "no-store")
 	_, _ = w.Write([]byte(recoverySheet(t, time.Now())))
 }

@@ -1,11 +1,11 @@
 <!--
-  BackupZit Agent MSI (publisher MaxZit).
+  Huawei Cloud Backup Agent MSI (publisher MaxZit).
 
   Interactive: the installer asks for the enrollment code shown in the console
   (Agents -> Create enrollment token).
 
   Silent install with enrollment:
-    msiexec /i backupzit-agent.msi /qn ENROLLCODE="BZ1-..."
+    msiexec /i hcb-agent.msi /qn ENROLLCODE="HCB1-..."
   (older form: SERVER="https://backup:8443" TOKEN="..." FINGERPRINT="SHA256:...")
 
   If the console cannot be reached during installation, the service keeps
@@ -17,7 +17,7 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
      xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util"
      xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
-  <Package Name="BackupZit Agent"
+  <Package Name="Huawei Cloud Backup Agent"
            Manufacturer="MaxZit"
            Version="$(var.Version)"
            UpgradeCode="6C1B6F8E-3B1A-4E0F-9A57-2C5B8D1E7A40"
@@ -25,15 +25,15 @@
            InstallerVersion="500"
            Compressed="yes">
 
-    <SummaryInformation Description="BackupZit Agent $(var.Version)" Manufacturer="MaxZit" />
+    <SummaryInformation Description="Huawei Cloud Backup Agent $(var.Version)" Manufacturer="MaxZit" />
     <MajorUpgrade DowngradeErrorMessage="A newer version of [ProductName] is already installed." />
     <MediaTemplate EmbedCab="yes" />
 
-    <Icon Id="BackupZitIcon" SourceFile="$(var.IconFile)" />
+    <Icon Id="Huawei Cloud BackupIcon" SourceFile="$(var.IconFile)" />
     <WixVariable Id="WixUIDialogBmp" Value="$(var.ArtDir)/dialog.bmp" />
     <WixVariable Id="WixUIBannerBmp" Value="$(var.ArtDir)/banner.bmp" />
-    <Property Id="ARPPRODUCTICON" Value="BackupZitIcon" />
-    <Property Id="ARPCOMMENTS" Value="Backup agent managed by the BackupZit console" />
+    <Property Id="ARPPRODUCTICON" Value="Huawei Cloud BackupIcon" />
+    <Property Id="ARPCOMMENTS" Value="Backup agent managed by the Huawei Cloud Backup console" />
     <Property Id="ARPCONTACT" Value="MaxZit" />
     <Property Id="ARPNOMODIFY" Value="1" />
 
@@ -45,22 +45,22 @@
     <Property Id="SKIPENROLL" Secure="yes" />
     <!-- Set by the agent after a successful enrollment. -->
     <Property Id="ALREADYENROLLED" Secure="yes">
-      <RegistrySearch Id="EnrolledSearch" Root="HKLM" Key="SOFTWARE\BackupZit\Agent" Name="Enrolled" Type="raw" Bitness="always64" />
+      <RegistrySearch Id="EnrolledSearch" Root="HKLM" Key="SOFTWARE\Huawei Cloud Backup\Agent" Name="Enrolled" Type="raw" Bitness="always64" />
     </Property>
 
     <!-- The tray app runs in user sessions; close it so its file can be replaced. -->
-    <util:CloseApplication Id="CloseTray" Target="backupzit-tray.exe" TerminateProcess="0" RebootPrompt="no" Condition="NOT Installed OR REINSTALL OR REMOVE" />
+    <util:CloseApplication Id="CloseTray" Target="hcb-tray.exe" TerminateProcess="0" RebootPrompt="no" Condition="NOT Installed OR REINSTALL OR REMOVE" />
 
     <Launch Condition="VersionNT64" Message="This package requires 64-bit Windows." />
 
     <StandardDirectory Id="ProgramFiles64Folder">
-      <Directory Id="INSTALLFOLDER" Name="backupzit Agent">
+      <Directory Id="INSTALLFOLDER" Name="hcb Agent">
         <Component Id="AgentExe" Bitness="always64">
-          <File Id="AgentExeFile" Source="$(var.AgentExe)" Name="backupzit-agent.exe" KeyPath="yes" />
+          <File Id="AgentExeFile" Source="$(var.AgentExe)" Name="hcb-agent.exe" KeyPath="yes" />
           <ServiceInstall Id="AgentService"
-                          Name="backupzit-agent"
-                          DisplayName="BackupZit Agent"
-                          Description="Backs up this machine as instructed by the BackupZit management console."
+                          Name="hcb-agent"
+                          DisplayName="Huawei Cloud Backup Agent"
+                          Description="Backs up this machine as instructed by the Huawei Cloud Backup management console."
                           Type="ownProcess"
                           Start="auto"
                           ErrorControl="normal"
@@ -69,22 +69,22 @@
                           Vital="yes">
             <util:ServiceConfig FirstFailureActionType="restart" SecondFailureActionType="restart" ThirdFailureActionType="restart" RestartServiceDelayInSeconds="30" ResetPeriodInDays="1" />
           </ServiceInstall>
-          <ServiceControl Id="AgentServiceControl" Name="backupzit-agent" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
+          <ServiceControl Id="AgentServiceControl" Name="hcb-agent" Start="install" Stop="both" Remove="uninstall" Wait="yes" />
           <!-- Make the CLI available in admin shells. -->
           <Environment Id="PathEntry" Name="PATH" Value="[INSTALLFOLDER]" Part="last" Action="set" System="yes" Permanent="no" />
-          <RegistryValue Root="HKLM" Key="SOFTWARE\BackupZit\Agent" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
+          <RegistryValue Root="HKLM" Key="SOFTWARE\Huawei Cloud Backup\Agent" Name="InstallDir" Value="[INSTALLFOLDER]" Type="string" />
         </Component>
         <!-- Tray app: icon next to the clock with status and "Back up now". It starts
              at every sign-in; the service also starts it in open sessions after
              installation and updates. -->
         <Component Id="TrayExe" Bitness="always64">
-          <File Id="TrayExeFile" Source="$(var.TrayExe)" Name="backupzit-tray.exe" KeyPath="yes">
-            <Shortcut Id="TrayShortcut" Directory="ProgramMenuFolder" Name="BackupZit Agent" Description="Status of this computer's backups"
-                      Arguments="--show" WorkingDirectory="INSTALLFOLDER" Icon="BackupZitIcon" Advertise="yes" />
+          <File Id="TrayExeFile" Source="$(var.TrayExe)" Name="hcb-tray.exe" KeyPath="yes">
+            <Shortcut Id="TrayShortcut" Directory="ProgramMenuFolder" Name="Huawei Cloud Backup Agent" Description="Status of this computer's backups"
+                      Arguments="--show" WorkingDirectory="INSTALLFOLDER" Icon="Huawei Cloud BackupIcon" Advertise="yes" />
           </File>
-          <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Run" Name="BackupZit Agent" Value="&quot;[INSTALLFOLDER]backupzit-tray.exe&quot;" Type="string" />
+          <RegistryValue Root="HKLM" Key="SOFTWARE\Microsoft\Windows\CurrentVersion\Run" Name="Huawei Cloud Backup Agent" Value="&quot;[INSTALLFOLDER]hcb-tray.exe&quot;" Type="string" />
         </Component>
-        <!-- License of BackupZit and of the third-party components it includes. -->
+        <!-- License of Huawei Cloud Backup and of the third-party components it includes. -->
         <Component Id="License" Bitness="always64">
           <File Id="LicenseFile" Source="$(var.RootDir)\LICENSE" Name="LICENSE.txt" KeyPath="yes" />
         </Component>
@@ -127,12 +127,12 @@
     </InstallExecuteSequence>
 
     <!-- Installer dialogs: welcome/enrollment, progress, finish. -->
-    <UI Id="BackupZitUI">
+    <UI Id="Huawei Cloud BackupUI">
       <TextStyle Id="WixUI_Font_Normal" FaceName="Segoe UI" Size="9" />
       <TextStyle Id="WixUI_Font_Bigger" FaceName="Segoe UI" Size="12" />
       <TextStyle Id="WixUI_Font_Title" FaceName="Segoe UI" Size="9" Bold="yes" />
       <Property Id="DefaultUIFont" Value="WixUI_Font_Normal" />
-      <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="The agent runs in the background. Once enrolled, this computer appears in your BackupZit console within a minute." />
+      <Property Id="WIXUI_EXITDIALOGOPTIONALTEXT" Value="The agent runs in the background. Once enrolled, this computer appears in your Huawei Cloud Backup console within a minute." />
 
       <DialogRef Id="ErrorDlg" />
       <DialogRef Id="FatalError" />
@@ -148,12 +148,12 @@
 
       <Dialog Id="EnrollDlg" Width="370" Height="270" Title="[ProductName] Setup">
         <Control Id="Bitmap" Type="Bitmap" X="0" Y="0" Width="370" Height="234" TabSkip="no" Text="!(loc.WelcomeDlgBitmap)" />
-        <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="40" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Bigger}Connect to your BackupZit console" />
+        <Control Id="Title" Type="Text" X="135" Y="20" Width="220" Height="40" Transparent="yes" NoPrefix="yes" Text="{\WixUI_Font_Bigger}Connect to your Huawei Cloud Backup console" />
         <Control Id="Intro" Type="Text" X="135" Y="64" Width="220" Height="52" Transparent="yes" NoPrefix="yes"
-                 Text="In the BackupZit console open Agents, click Create enrollment token and copy the enrollment code. Paste it here:" />
+                 Text="In the Huawei Cloud Backup console open Agents, click Create enrollment token and copy the enrollment code. Paste it here:" />
         <Control Id="CodeEdit" Type="Edit" X="135" Y="120" Width="220" Height="18" Property="ENROLLCODE" Text="{1024}" />
         <Control Id="Skip" Type="CheckBox" X="135" Y="148" Width="220" Height="17" Property="SKIPENROLL" CheckBoxValue="1"
-                 Text="Enroll later (backupzit-agent enroll --code ...)" />
+                 Text="Enroll later (hcb-agent enroll --code ...)" />
         <Control Id="Hint" Type="Text" X="135" Y="172" Width="220" Height="50" Transparent="yes" NoPrefix="yes" HideCondition="ALREADYENROLLED"
                  Text="The code contains the console address and the certificate fingerprint the agent checks, so it cannot connect to a wrong server." />
         <Control Id="Already" Type="Text" X="135" Y="172" Width="220" Height="56" Transparent="yes" NoPrefix="yes" HideCondition="NOT ALREADYENROLLED"
@@ -161,8 +161,8 @@
         <Control Id="BottomLine" Type="Line" X="0" Y="234" Width="370" Height="0" />
         <Control Id="Back" Type="PushButton" X="180" Y="243" Width="56" Height="17" Disabled="yes" Text="!(loc.WixUIBack)" />
         <Control Id="Next" Type="PushButton" X="236" Y="243" Width="56" Height="17" Default="yes" Text="Install">
-          <Publish Event="SpawnDialog" Value="BadCodeDlg" Condition="NOT SKIPENROLL AND NOT (ENROLLCODE &lt;&lt; &quot;BZ1-&quot;) AND NOT (ALREADYENROLLED AND NOT ENROLLCODE)" />
-          <Publish Event="EndDialog" Value="Return" Condition="SKIPENROLL OR (ENROLLCODE &lt;&lt; &quot;BZ1-&quot;) OR (ALREADYENROLLED AND NOT ENROLLCODE)" />
+          <Publish Event="SpawnDialog" Value="BadCodeDlg" Condition="NOT SKIPENROLL AND NOT (ENROLLCODE &lt;&lt; &quot;HCB1-&quot;) AND NOT (ALREADYENROLLED AND NOT ENROLLCODE)" />
+          <Publish Event="EndDialog" Value="Return" Condition="SKIPENROLL OR (ENROLLCODE &lt;&lt; &quot;HCB1-&quot;) OR (ALREADYENROLLED AND NOT ENROLLCODE)" />
         </Control>
         <Control Id="Cancel" Type="PushButton" X="304" Y="243" Width="56" Height="17" Cancel="yes" Text="!(loc.WixUICancel)">
           <Publish Event="SpawnDialog" Value="CancelDlg" />
@@ -171,7 +171,7 @@
 
       <Dialog Id="BadCodeDlg" Width="260" Height="95" Title="[ProductName] Setup" NoMinimize="yes">
         <Control Id="Text" Type="Text" X="20" Y="15" Width="220" Height="45" NoPrefix="yes"
-                 Text="Paste the enrollment code from the console (it starts with BZ1-), or tick &quot;Enroll later&quot;." />
+                 Text="Paste the enrollment code from the console (it starts with HCB1-), or tick &quot;Enroll later&quot;." />
         <Control Id="OK" Type="PushButton" X="102" Y="68" Width="56" Height="17" Default="yes" Cancel="yes" Text="OK">
           <Publish Event="EndDialog" Value="Return" />
         </Control>

@@ -49,7 +49,7 @@
       <li>Auf kostenlosen Hosts kann CBT nur eingeschaltet werden, während die VM ausgeschaltet ist. Huawei Cloud Backup tut das bei der ersten Sicherung, die die VM ausgeschaltet vorfindet. Bis dahin liest jede Sicherung die ganzen Festplatten, und der Lauf zeigt eine Warnung.</li>
     </ul>
   </li>
-  <li>Ein Snapshot <code>backupzit_…</code> wird erstellt. Laufen <b>VMware Tools</b> im Gast, wird der Snapshot <b>stillgelegt</b> (quiesced): Anwendungen und Dateisysteme werden vorher geleert, was die Sicherung anwendungskonsistent macht. Ohne VMware Tools ist sie absturzkonsistent. Installieren Sie <code>open-vm-tools</code> in Linux-VMs und VMware Tools in Windows-VMs. Für einen Gast, dessen Stilllegung fehlschlägt oder fehlerhaft arbeitet, aktivieren Sie im Job <i>Absturzkonsistente Snapshots (ohne Stilllegung durch VMware Tools)</i>: Seine Sicherungen sind dann absturzkonsistent, wie nach einem Stromausfall (Agent 0.58). Auf manchen Hosts (ESXi 6.7) ist die Festplatte eines stillgelegten Snapshots ein kleines Delta, das die Stilllegung selbst geschrieben hat; der Agent liest es mit dem Snapshot (Agent 0.58; ältere Agenten lehnten es als Snapshot-Delta-Festplatte ab).</li>
+  <li>Ein Snapshot <code>hcb_…</code> wird erstellt. Laufen <b>VMware Tools</b> im Gast, wird der Snapshot <b>stillgelegt</b> (quiesced): Anwendungen und Dateisysteme werden vorher geleert, was die Sicherung anwendungskonsistent macht. Ohne VMware Tools ist sie absturzkonsistent. Installieren Sie <code>open-vm-tools</code> in Linux-VMs und VMware Tools in Windows-VMs. Für einen Gast, dessen Stilllegung fehlschlägt oder fehlerhaft arbeitet, aktivieren Sie im Job <i>Absturzkonsistente Snapshots (ohne Stilllegung durch VMware Tools)</i>: Seine Sicherungen sind dann absturzkonsistent, wie nach einem Stromausfall (Agent 0.58). Auf manchen Hosts (ESXi 6.7) ist die Festplatte eines stillgelegten Snapshots ein kleines Delta, das die Stilllegung selbst geschrieben hat; der Agent liest es mit dem Snapshot (Agent 0.58; ältere Agenten lehnten es als Snapshot-Delta-Festplatte ab).</li>
   <li>CBT meldet, welche Blöcke zu lesen sind:
     <ul>
       <li>bei der ersten Sicherung nur die belegten Blöcke;</li>
@@ -85,7 +85,7 @@
 <ul>
   <li>Die Konsole reiht einen Bereinigungslauf auf dem Proxy-Agenten ein (nur er hat die Zugangsdaten des Hosts), und der Proxy-Agent entfernt solche Überreste auch nach jeder Sicherung der Verbindung. VMs, an denen eine Sicherung oder Wiederherstellung des Proxy-Agenten gerade arbeitet, bleiben unberührt.</li>
   <li>Das Dashboard listet jeden Überrest unter <i>Benötigt Aufmerksamkeit</i> auf (VM, seit wann, warum), mit <b>Jetzt entfernen</b>, und für jeden Überrest, der bestehen bleibt, geht einmal eine Benachrichtigung (E-Mail, Chat) hinaus.</li>
-  <li>Die Konsole sucht außerdem in der VM-Liste, die sie alle 10 Minuten aktualisiert, nach <code>backupzit_…</code>-Snapshots, die älter als sechs Stunden sind, solange keine Sicherung der Verbindung läuft; so tauchen auch Überreste älterer Agenten auf. Entfernt werden ausschließlich Snapshots namens <code>backupzit_…</code>; die eigenen Snapshots der VM werden nie angetastet.</li>
+  <li>Die Konsole sucht außerdem in der VM-Liste, die sie alle 10 Minuten aktualisiert, nach <code>hcb_…</code>-Snapshots, die älter als sechs Stunden sind, solange keine Sicherung der Verbindung läuft; so tauchen auch Überreste älterer Agenten auf. Entfernt werden ausschließlich Snapshots namens <code>hcb_…</code>; die eigenen Snapshots der VM werden nie angetastet.</li>
 </ul>
 
 <h2>Eine VM wiederherstellen</h2>
@@ -105,7 +105,7 @@
 <p>Festplatten werden thin wiederhergestellt, und nur Blöcke mit Daten werden geschrieben. ISO-Images, die mit CD/DVD-Laufwerken verbunden waren, sind nicht Teil der Sicherung, diese Laufwerke bleiben also leer.</p>
 
 <h3>Sofortige Wiederherstellung</h3>
-<p>Wählen Sie <b>Sofort, aus der Sicherung laufend</b>, um eine VM innerhalb von Sekunden zu starten, ohne vorher ihre Festplatten zu kopieren. Der Proxy-Agent des Hosts — es muss ein <b>Linux</b>-Agent sein — stellt die Festplatten der VM direkt aus der Sicherung über NFS bereit; der Host bindet das als Datastore <code>backupzit-&lt;agent&gt;</code> ein und führt die VM davon aus. Änderungen der VM werden auf dem Agenten gehalten (<code>/var/lib/backupzit/instant-esxi</code>, dafür braucht er freien Platz); die Sicherung selbst wird nie verändert, und die Aufbewahrung behält sie, solange die VM daraus läuft. Existiert die Original-VM noch, erhält die sofortige VM eine neue UUID und neue MAC-Adressen.</p>
+<p>Wählen Sie <b>Sofort, aus der Sicherung laufend</b>, um eine VM innerhalb von Sekunden zu starten, ohne vorher ihre Festplatten zu kopieren. Der Proxy-Agent des Hosts — es muss ein <b>Linux</b>-Agent sein — stellt die Festplatten der VM direkt aus der Sicherung über NFS bereit; der Host bindet das als Datastore <code>hcb-&lt;agent&gt;</code> ein und führt die VM davon aus. Änderungen der VM werden auf dem Agenten gehalten (<code>/var/lib/hcb/instant-esxi</code>, dafür braucht er freien Platz); die Sicherung selbst wird nie verändert, und die Aufbewahrung behält sie, solange die VM daraus läuft. Existiert die Original-VM noch, erhält die sofortige VM eine neue UUID und neue MAC-Adressen.</p>
 <p>Auf der Laufseite, wenn die VM wie gewünscht funktioniert:</p>
 <ul>
   <li><b>Abschließen</b> kopiert sie auf einen Datastore des Hosts: Die VM wird heruntergefahren (über VMware Tools, falls diese laufen), ihre Festplatten werden thin kopiert (über die API auf lizenzierten Hosts, mit <code>vmkfstools</code> über SSH bei der kostenlosen Lizenz), sie wird vom Datastore registriert und wieder gestartet. Ein einzelner Host hat kein Storage vMotion, daher ist eine kurze Ausfallzeit nötig, die mit der Festplattengröße wächst. Schlägt das Kopieren fehl, läuft die VM weiter aus der Sicherung.</li>
@@ -117,10 +117,10 @@
 <p><b>Dateien durchsuchen</b> auf der Seite der Sicherung (oder <i>Dateien aus einer virtuellen Maschine</i> im Wiederherstellungsassistenten) öffnet die Festplatten der VM. Sie können NTFS, ext2/3/4 und XFS durchsuchen, auch auf LVM, und Dateien herunterladen oder auf einem beliebigen Agenten wiederherstellen.</p>
 
 <h2>Befehlszeile</h2>
-<p>Diese Befehle laufen auf jedem Agenten. Setzen Sie das ESXi-Passwort in <code>BACKUPZIT_VMWARE_PASSWORD</code>:</p>
-<pre>backupzit-agent vmware list    --host 192.168.1.20 [--user root]
-backupzit-agent vmware backup  --host … --repo … [--vmid N,N]
-backupzit-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<p>Diese Befehle laufen auf jedem Agenten. Setzen Sie das ESXi-Passwort in <code>HCB_VMWARE_PASSWORD</code>:</p>
+<pre>hcb-agent vmware list    --host 192.168.1.20 [--user root]
+hcb-agent vmware backup  --host … --repo … [--vmid N,N]
+hcb-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <p><code>vmware list</code> zeigt die Fingerabdrücke des Zertifikats und des SSH-Schlüssels des Hosts. Übergeben Sie sie mit <code>--thumbprint</code> und <code>--ssh-host-key</code>, um sie auch in der Befehlszeile zu pinnen.</p>
 
 <h2>Noch nicht enthalten</h2>

@@ -11,7 +11,7 @@ import (
 )
 
 // TrayExe is the tray app next to the agent executable.
-const TrayExe = "backupzit-tray.exe"
+const TrayExe = "hcb-tray.exe"
 
 // StartTrayInSessions starts the tray app in every logged-on user session
 // that does not run it yet. Logons later start it through the Run key the

@@ -55,7 +55,7 @@
         <option value="sftp">{{T "SFTP"}}</option>
         <option value="s3">{{T "S3 compatible (AWS, Wasabi, Backblaze B2, MinIO, …)"}}</option>
         <option value="azure">{{T "Azure Blob Storage"}}</option>
-        <option value="hardened">{{T "Hardened repository (backupzit-repo on Linux, immutable)"}}</option>
+        <option value="hardened">{{T "Hardened repository (hcb-repo on Linux, immutable)"}}</option>
         <option value="smb">{{T "SMB share (Windows server, NAS)"}}</option>
         <option value="usb">{{T "Rotating USB / removable disks (offline copies)"}}</option>
         <option value="local">{{T "Local / mounted path (on the agent machine)"}}</option>
@@ -64,20 +64,20 @@
     <div data-kind="hardened" hidden class="stack">
       <div class="row">
         <label>{{T "Server"}} <small>{{T "host or host:port (default port 8500)"}}</small><input name="hardened_host" placeholder="10.0.0.30"></label>
-        <label>{{T "Folder"}} <small>{{T "optional, default backupzit"}}</small><input name="hardened_path" placeholder="{{T "backupzit"}}"></label>
+        <label>{{T "Folder"}} <small>{{T "optional, default hcb"}}</small><input name="hardened_path" placeholder="{{T "hcb"}}"></label>
       </div>
       <div class="row">
-        <label>{{T "Access key"}} <small>{{T "backupzit-repo add-key <name>"}}</small><input name="hardened_key" type="password" autocomplete="new-password" placeholder="{{T "bzr_..."}}"></label>
-        <label>{{T "Certificate fingerprint"}} <small>{{T "backupzit-repo fingerprint"}}</small><input name="hardened_fingerprint" placeholder="{{T "SHA256:..."}}"></label>
+        <label>{{T "Access key"}} <small>{{T "hcb-repo add-key <name>"}}</small><input name="hardened_key" type="password" autocomplete="new-password" placeholder="{{T "hcb_..."}}"></label>
+        <label>{{T "Certificate fingerprint"}} <small>{{T "hcb-repo fingerprint"}}</small><input name="hardened_fingerprint" placeholder="{{T "SHA256:..."}}"></label>
       </div>
-      <small class="muted">{{T "A Linux server running backupzit-repo. Backups written there cannot be changed or deleted by agents, this console or anyone holding the access key until the immutability period set on that server ends — protection against ransomware and compromised credentials. Disable SSH and other remote access to that server after setup."}}</small>
+      <small class="muted">{{T "A Linux server running hcb-repo. Backups written there cannot be changed or deleted by agents, this console or anyone holding the access key until the immutability period set on that server ends — protection against ransomware and compromised credentials. Disable SSH and other remote access to that server after setup."}}</small>
     </div>
     <div data-kind="smb" hidden class="stack">
       <div class="row">
         <label>{{T "Server"}} <small>{{T "name or IP, e.g. nas01 or 10.0.0.20"}}</small><input name="smb_host" placeholder="10.0.0.20"></label>
         <label>{{T "Share"}} <small>{{T "e.g. Backups"}}</small><input name="smb_share" placeholder="{{T "Backups"}}"></label>
       </div>
-      <label>{{T "Folder in share"}} <small>{{T "optional"}}</small><input name="smb_path" placeholder="{{T "backupzit"}}"></label>
+      <label>{{T "Folder in share"}} <small>{{T "optional"}}</small><input name="smb_path" placeholder="{{T "hcb"}}"></label>
       <div class="row">
         <label>{{T "User"}} <input name="smb_user" autocomplete="off"></label>
         <label>{{T "Password"}} <input name="smb_password" type="password" autocomplete="new-password"></label>
@@ -90,7 +90,7 @@
         <label>{{T "Storage account"}} <small>{{T "e.g. contosobackups"}}</small><input name="azure_account" placeholder="{{T "contosobackups"}}"></label>
         <label>{{T "Container"}} <small>{{T "create it first in the Azure portal"}}</small><input name="azure_container" placeholder="{{T "backups"}}"></label>
       </div>
-      <label>{{T "Folder in container"}} <small>{{T "optional"}}</small><input name="azure_path" placeholder="{{T "backupzit"}}"></label>
+      <label>{{T "Folder in container"}} <small>{{T "optional"}}</small><input name="azure_path" placeholder="{{T "hcb"}}"></label>
       <div class="row">
         <label>{{T "Authentication"}}
           <select name="azure_auth">
@@ -108,10 +108,10 @@
     </div>
     <div data-kind="usb" hidden class="stack">
       <div class="row">
-        <label>{{T "Disk label"}} <small>{{T "volume label of the disks, e.g. BZBACKUP* for BZBACKUP1, BZBACKUP2 …"}}</small><input name="usb_label" placeholder="{{T "BZBACKUP*"}}"></label>
+        <label>{{T "Disk label"}} <small>{{T "volume label of the disks, e.g. HCBBACKUP* for HCBBACKUP1, HCBBACKUP2 …"}}</small><input name="usb_label" placeholder="{{T "HCBBACKUP*"}}"></label>
         <label>{{T "Folder on the disk"}} <small>{{T "optional, default Huawei Cloud Backup"}}</small><input name="usb_path" placeholder="{{T "Huawei Cloud Backup"}}"></label>
       </div>
-      <small class="muted">{{T "For offline copies on rotating USB disks: name each disk's volume BZBACKUP1, BZBACKUP2 … (Windows: right-click the drive → Properties). The agent finds the connected disk by its label, whatever drive letter it gets. Each disk holds a complete, independent backup; take one home or to a safe and swap them regularly. Connect only one disk at a time."}}</small>
+      <small class="muted">{{T "For offline copies on rotating USB disks: name each disk's volume HCBBACKUP1, HCBBACKUP2 … (Windows: right-click the drive → Properties). The agent finds the connected disk by its label, whatever drive letter it gets. Each disk holds a complete, independent backup; take one home or to a safe and swap them regularly. Connect only one disk at a time."}}</small>
     </div>
     <div data-kind="s3" hidden class="stack">
       <div class="row">
@@ -120,7 +120,7 @@
       </div>
       <div class="row">
         <label>{{T "Bucket"}} <input name="s3_bucket" placeholder="{{T "company-backups"}}"></label>
-        <label>{{T "Folder in bucket"}} <small>{{T "optional"}}</small><input name="s3_prefix" placeholder="{{T "backupzit"}}"></label>
+        <label>{{T "Folder in bucket"}} <small>{{T "optional"}}</small><input name="s3_prefix" placeholder="{{T "hcb"}}"></label>
       </div>
       <div class="row">
         <label>{{T "Access key"}} <input name="s3_access_key" autocomplete="off"></label>

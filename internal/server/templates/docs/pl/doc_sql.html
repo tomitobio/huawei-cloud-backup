@@ -27,11 +27,11 @@
 
 <h2>PostgreSQL</h2>
 <p>Agent działa jako konto <code>postgres</code> przez lokalne gniazdo — dla kopii nie trzeba nic konfigurować. Pełna kopia zapisuje cały klaster (<b>pg_basebackup</b>), role (<code>pg_dumpall --globals-only</code>) i <b>pg_dump</b> każdej bazy.</p>
-<p><b>Odtwarzanie na określoną chwilę</b> wymaga archiwizacji WAL. Przy włączonych kopiach dzienników pierwsza pełna kopia konfiguruje ją przez <code>ALTER SYSTEM</code>: <code>archive_mode = on</code> i <code>archive_command</code>, które kopiuje zakończone segmenty WAL do <code>/var/lib/backupzit-pg/wal</code>; kopie dzienników zapisują je i stamtąd usuwają. <code>archive_mode</code> zaczyna działać po <b>jednym restarcie</b> PostgreSQL (<code>systemctl restart postgresql</code>) — uruchomienie o tym informuje. Jeśli inne narzędzie już używa <code>archive_command</code>, Huawei Cloud Backup go nie rusza i tworzy kopie bez odtwarzania na określoną chwilę. Jeśli kopie dzienników ustaną (zadanie wyłączone lub usunięte), ponownie wyłącz archiwizację (<code>ALTER SYSTEM RESET archive_mode</code>, restart), aby folder się nie zapełnił. Polecenie kopiuje każdy segment pod tymczasową nazwą i zmienia ją po zakończeniu, więc kopia logów nigdy nie bierze w połowie skopiowanego segmentu; agenci 0.55 i nowsi sami aktualizują polecenie starszych wersji (przeładowanie, bez restartu). Kopia jest zapisywana na dysk przed zmianą nazwy. Jeśli niepełny segment (pozostawiony przez starszą wersję lub awarię) blokuje archiwizację, następna kopia logów ostrzega i usuwa go, gdy nic już do niego nie pisze, więc PostgreSQL archiwizuje segment ponownie; jeśli archiwizacja zawodzi z innego powodu, kopia logów również ostrzega.</p>
+<p><b>Odtwarzanie na określoną chwilę</b> wymaga archiwizacji WAL. Przy włączonych kopiach dzienników pierwsza pełna kopia konfiguruje ją przez <code>ALTER SYSTEM</code>: <code>archive_mode = on</code> i <code>archive_command</code>, które kopiuje zakończone segmenty WAL do <code>/var/lib/hcb-pg/wal</code>; kopie dzienników zapisują je i stamtąd usuwają. <code>archive_mode</code> zaczyna działać po <b>jednym restarcie</b> PostgreSQL (<code>systemctl restart postgresql</code>) — uruchomienie o tym informuje. Jeśli inne narzędzie już używa <code>archive_command</code>, Huawei Cloud Backup go nie rusza i tworzy kopie bez odtwarzania na określoną chwilę. Jeśli kopie dzienników ustaną (zadanie wyłączone lub usunięte), ponownie wyłącz archiwizację (<code>ALTER SYSTEM RESET archive_mode</code>, restart), aby folder się nie zapełnił. Polecenie kopiuje każdy segment pod tymczasową nazwą i zmienia ją po zakończeniu, więc kopia logów nigdy nie bierze w połowie skopiowanego segmentu; agenci 0.55 i nowsi sami aktualizują polecenie starszych wersji (przeładowanie, bez restartu). Kopia jest zapisywana na dysk przed zmianą nazwy. Jeśli niepełny segment (pozostawiony przez starszą wersję lub awarię) blokuje archiwizację, następna kopia logów ostrzega i usuwa go, gdy nic już do niego nie pisze, więc PostgreSQL archiwizuje segment ponownie; jeśli archiwizacja zawodzi z innego powodu, kopia logów również ostrzega.</p>
 <ul>
   <li><b>Przywróć bazę danych</b> w stanie pełnej kopii: z jej pg_dump do działającego serwera, pod nową nazwą lub zastępując bazę.</li>
   <li><b>Na określoną chwilę</b> (lub najnowszy stan): agent rozpakowuje kopię klastra do tymczasowej instancji na wolnym porcie (tylko gniazdo, bez sieci, bez archiwizacji), odtwarza WAL do tej chwili, zrzuca z niej bazę do działającego serwera i usuwa tymczasową instancję. Maszyna potrzebuje przez pewien czas wolnego miejsca na klaster. Przestrzenie tabel użytkownika również są rozpakowywane do folderu tymczasowego, nigdy do oryginalnych katalogów, które należą do działającego serwera.</li>
-  <li><b>Cały klaster</b>: przywracany w ten sam sposób jako osobna instancja, która działa dalej na wolnym porcie; uruchomienie podaje jej port i katalog danych (w <code>/var/lib/backupzit-pg</code>) oraz jak się z nią połączyć i ją zatrzymać.</li>
+  <li><b>Cały klaster</b>: przywracany w ten sam sposób jako osobna instancja, która działa dalej na wolnym porcie; uruchomienie podaje jej port i katalog danych (w <code>/var/lib/hcb-pg</code>) oraz jak się z nią połączyć i ją zatrzymać.</li>
 </ul>
 
 <h2>MySQL i MariaDB</h2>
@@ -56,15 +56,15 @@ expire_logs_days = 7</pre>
 </ul>
 
 <h2>Wiersz poleceń</h2>
-<pre>backupzit-agent sql list    [--instance SQLEXPRESS]
-backupzit-agent sql backup  --repo ... [--instance I] [--db a,b] [--system] [--log] [--copy-only]
-backupzit-agent sql restore --repo ... [--instance I] --db NAME [--as NEW] [--replace] [--at "2026-10-04 14:59:00"] SNAPSHOT|latest
-backupzit-agent pg list     [--port 5432]
-backupzit-agent pg backup   --repo ... [--port P] [--db a,b] [--pitr | --wal]
-backupzit-agent pg restore  --repo ... --db NAME|"(cluster)" [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest
-backupzit-agent mysql list
-backupzit-agent mysql backup  --repo ... [--db a,b] [--binlog]
-backupzit-agent mysql restore --repo ... --db NAME [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest</pre>
+<pre>hcb-agent sql list    [--instance SQLEXPRESS]
+hcb-agent sql backup  --repo ... [--instance I] [--db a,b] [--system] [--log] [--copy-only]
+hcb-agent sql restore --repo ... [--instance I] --db NAME [--as NEW] [--replace] [--at "2026-10-04 14:59:00"] SNAPSHOT|latest
+hcb-agent pg list     [--port 5432]
+hcb-agent pg backup   --repo ... [--port P] [--db a,b] [--pitr | --wal]
+hcb-agent pg restore  --repo ... --db NAME|"(cluster)" [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest
+hcb-agent mysql list
+hcb-agent mysql backup  --repo ... [--db a,b] [--binlog]
+hcb-agent mysql restore --repo ... --db NAME [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest</pre>
 
 <h2>Nieobsługiwane</h2>
 <ul>

@@ -60,7 +60,7 @@ func (a *Applier) netAction(ctx context.Context, req Request) (*Result, error) {
 		return nil, err
 	}
 	if req.Action == ActionTimeZone && res.Status == "done" {
-		_, _ = a.Run(ctx, "systemctl", "restart", "backupzit-server")
+		_, _ = a.Run(ctx, "systemctl", "restart", "hcb-server")
 	}
 	return nil, nil
 }

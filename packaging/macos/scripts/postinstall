@@ -3,14 +3,14 @@
 # being installed, $3 the target volume. Its output goes to
 # /var/log/install.log.
 #
-# 1. Enrolls the agent when an enrollment code (BZ1-..., Agents > Create
+# 1. Enrolls the agent when an enrollment code (HCB1-..., Agents > Create
 #    enrollment token in the console) is provided. A package takes no
 #    properties on the command line as the MSI does (ENROLLCODE=...), so the
 #    code comes from a file, the first one found of:
-#      /Library/Application Support/BackupZit/enroll-code
+#      /Library/Application Support/HCB/enroll-code
 #          written by an MDM script before the installation (owned by root),
 #          deleted once used: it holds an enrollment token
-#      backupzit-enroll.txt next to the .pkg
+#      hcb-enroll.txt next to the .pkg
 #          for an installation by hand, on the startup disk; used only
 #          while the Mac is not enrolled, and only when no other user could
 #          have put it there (see side_code)
@@ -24,15 +24,15 @@
 #    assistant guides him through the permissions only he can grant.
 set -u
 
-[ "${3:-/}" = "/" ] || { echo "BackupZit: not installed on the startup disk, nothing started"; exit 0; }
+[ "${3:-/}" = "/" ] || { echo "Huawei Cloud Backup: not installed on the startup disk, nothing started"; exit 0; }
 
-AGENT=/Library/BackupZit/bin/backupzit-agent
-APP=/Applications/BackupZit.app
-TRAY_PLIST=/Library/LaunchAgents/com.backupzit.tray.plist
-TRAY_LABEL=com.backupzit.tray
+AGENT=/Library/HCB/bin/hcb-agent
+APP=/Applications/Huawei Cloud Backup.app
+TRAY_PLIST=/Library/LaunchAgents/com.hcb.tray.plist
+TRAY_LABEL=com.hcb.tray
 # The agent's own folders on macOS (agent.DefaultConfigPath, agent.LogPath).
-CFG_DIR="/Library/Application Support/BackupZit"
-LOG_FILE=/Library/Logs/BackupZit/agent.log
+CFG_DIR="/Library/Application Support/HCB"
+LOG_FILE=/Library/Logs/Huawei Cloud Backup/agent.log
 MDM_CODE="$CFG_DIR/enroll-code"
 AGENT_CFG=$CFG_DIR/agent.json
 
@@ -45,7 +45,7 @@ DSEDITGROUP=/usr/sbin/dseditgroup
 SYSTEM_DATA="/Library/Application Support"
 
 # Messages go to stderr: what read_code prints is the code itself.
-log() { echo "BackupZit postinstall: $*" >&2; }
+log() { echo "Huawei Cloud Backup postinstall: $*" >&2; }
 
 # read_code prints the enrollment code found in file $1, without the white
 # space a copy and paste adds (as the agent itself does), or nothing.
@@ -59,11 +59,11 @@ read_code() {
 read_code_from() {
     code=$(head -c 8192 | tr -d ' \t\r\n')
     case $code in
-        BZ1-*) ;;
-        *) log "ignoring $1: not a BackupZit enrollment code (it starts with BZ1-)"; return 0 ;;
+        HCB1-*) ;;
+        *) log "ignoring $1: not a Huawei Cloud Backup enrollment code (it starts with HCB1-)"; return 0 ;;
     esac
     # The rest is URL-safe base64: anything else is a damaged copy.
-    case ${code#BZ1-} in
+    case ${code#HCB1-} in
         '' | *[!A-Za-z0-9_-]*) log "ignoring $1: the enrollment code is damaged, copy it again from the console"; return 0 ;;
     esac
     printf '%s' "$code"
@@ -101,7 +101,7 @@ is_admin() {
 # replace a file they do not own.
 #
 # Why not the owner of the package (as before): a standard user may own the
-# official package (downloaded it), put his own backupzit-enroll.txt next to
+# official package (downloaded it), put his own hcb-enroll.txt next to
 # it and ask IT to install it; the Mac would then be enrolled into his
 # console, which can restore any file as root. One name only: macOS lets any
 # user hard-link a file he can read (there is no protected_hardlinks rule),
@@ -171,14 +171,14 @@ trusted_side_file() {
     return 0
 }
 
-# side_code prints the code of the backupzit-enroll.txt next to package $1,
+# side_code prints the code of the hcb-enroll.txt next to package $1,
 # or nothing. A Mac already enrolled ignores it, so that an upgrade or a
 # reinstall never moves the agent to another console.
 side_code() {
     [ -n "$1" ] || return 0
     # Product archives may name the inner package after a '#'.
     pkg=${1%%#*}
-    f="$(dirname "$pkg")/backupzit-enroll.txt"
+    f="$(dirname "$pkg")/hcb-enroll.txt"
     [ -e "$f" ] || [ -L "$f" ] || return 0
     if [ -e "$AGENT_CFG" ]; then
         log "ignoring $f: this Mac is already enrolled (to move it to another console, use $MDM_CODE)"
@@ -201,7 +201,7 @@ enroll() {
     code=$(mdm_code)
     if [ -z "$code" ] && [ -n "${1:-}" ]; then
         pkg=${1%%#*}
-        src="$(dirname "$pkg")/backupzit-enroll.txt"
+        src="$(dirname "$pkg")/hcb-enroll.txt"
         code=$(side_code "$1")
     fi
     # The MDM file goes once read, whatever happens next: the code enrolls
@@ -213,7 +213,7 @@ enroll() {
     [ -n "$code" ] || return 0
     log "enrolling with the code from $src"
     if ! "$AGENT" enroll --code "$code" --if-not-enrolled --pending-ok; then
-        log "enrollment failed (reason in $CFG_DIR/enroll-error.log); enroll later in Terminal: sudo $AGENT enroll --code BZ1-..."
+        log "enrollment failed (reason in $CFG_DIR/enroll-error.log); enroll later in Terminal: sudo $AGENT enroll --code HCB1-..."
     fi
 }
 

@@ -18,7 +18,7 @@ import (
 // Proxmox VE node; backs up VMs and containers without agents in them).
 func cmdPVE(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: backupzit-agent pve list|backup|show|ls|extract|restore [options]")
+		return errors.New("usage: hcb-agent pve list|backup|show|ls|extract|restore [options]")
 	}
 	if args[0] != "show" && args[0] != "ls" && args[0] != "extract" && !pve.Available() {
 		return errors.New("this machine is not a Proxmox VE node (no /etc/pve/storage.cfg or qm)")
@@ -91,7 +91,7 @@ func cmdPVE(ctx context.Context, args []string) error {
 		rf := addRepoFlags(fs)
 		_ = fs.Parse(args[1:])
 		if fs.NArg() != 1 {
-			return errors.New("usage: backupzit-agent pve show [options] <snapshot-id|latest>")
+			return errors.New("usage: hcb-agent pve show [options] <snapshot-id|latest>")
 		}
 		r, err := rf.open(ctx)
 		if err != nil {
@@ -121,7 +121,7 @@ func cmdPVE(ctx context.Context, args []string) error {
 		removeFirst := fs.Bool("remove-first", false, "with --overwrite: delete the existing guest before the disks are written (room for one copy only; no guest if the restore fails)")
 		start := fs.Bool("start", false, "start the guest after the restore")
 		fs.Usage = func() {
-			fmt.Fprintln(os.Stderr, "Usage: backupzit-agent pve restore [options] --vmid N <snapshot-id|latest>")
+			fmt.Fprintln(os.Stderr, "Usage: hcb-agent pve restore [options] --vmid N <snapshot-id|latest>")
 			fs.PrintDefaults()
 		}
 		_ = fs.Parse(args[1:])
@@ -192,7 +192,7 @@ func cmdPVEFiles(ctx context.Context, cmd string, args []string) error {
 	volume := fs.String("volume", "", "partition or logical volume, e.g. p1 or lvm/vg/root (default: first one with files)")
 	target := fs.String("target", "", "extract: folder to copy the files into")
 	fs.Usage = func() {
-		fmt.Fprintf(os.Stderr, "Usage: backupzit-agent pve %s [options] --vmid N <snapshot-id|latest> [path ...]\n", cmd)
+		fmt.Fprintf(os.Stderr, "Usage: hcb-agent pve %s [options] --vmid N <snapshot-id|latest> [path ...]\n", cmd)
 		fs.PrintDefaults()
 	}
 	_ = fs.Parse(args)

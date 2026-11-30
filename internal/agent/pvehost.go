@@ -17,7 +17,7 @@ import (
 // include it also gets a consistent copy made just before.
 var (
 	pveConfigDB      = "/var/lib/pve-cluster/config.db"
-	pveConfigCopyDir = "/var/lib/backupzit/pve-config"
+	pveConfigCopyDir = "/var/lib/hcb/pve-config"
 	pveHostOS        = runtime.GOOS == "linux"
 )
 

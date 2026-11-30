@@ -105,7 +105,7 @@ type Options struct {
 //	s3://endpoint[:port]/bucket[/prefix]   -> S3 (?tls=false for plain HTTP)
 //	obs://endpoint[:port]/bucket[/prefix]  -> Huawei Cloud OBS (virtual-hosted)
 //	smb://[domain;]user@host/share[/path]  -> SMB2/3 share
-//	hardened://host[:port]/path             -> backupzit hardened repository
+//	hardened://host[:port]/path             -> hcb hardened repository
 //	azure://account/container[/prefix]     -> Azure Blob Storage
 //	usb://LABEL[*]/path                     -> removable disk found by its volume label
 func Open(ctx context.Context, location string, opts Options) (Backend, error) {

@@ -18,7 +18,7 @@
 
 <h2>Bir VM nasıl yedeklenir</h2>
 <ol>
-  <li>Geçici bir <b>kurtarma denetim noktası</b> (<code>backupzit_…</code>) alınır. Bu, Hyper-V'nin yedekleme uygulamaları için sağladığı denetim noktası türüdür. Hyper-V konuktan hazırlanmasını ister:
+  <li>Geçici bir <b>kurtarma denetim noktası</b> (<code>hcb_…</code>) alınır. Bu, Hyper-V'nin yedekleme uygulamaları için sağladığı denetim noktası türüdür. Hyper-V konuktan hazırlanmasını ister:
     <ul>
       <li>Windows konukları uygulamalarının arabelleklerini VSS ile boşaltır.</li>
       <li>Linux konukları, Hyper-V daemon'ları kuruluysa (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>) dosya sistemlerini dondurur.</li>
@@ -57,12 +57,12 @@
   <li>disklerini geri yüklenenlerle değiştirir.</li>
 </ul>
 <p>VM kimliğini, ağ bağdaştırıcılarını ve MAC adreslerini korur; böylece işler, izleme ve konuğun ağı çalışmaya devam eder.</p>
-<p id="restore-staging">Özgün VM durdurulmadan veya denetim noktaları birleştirilmeden önce Huawei Cloud Backup, tüm diskleri seçilen disk klasörünün (varsayılan olarak özgün klasörün) benzersiz bir <code>backupzit-restore-*</code> alt klasöründe yeniden oluşturur. Hazırlık hataları VM’yi değiştirmez. Eski disklerin yolları korunur; yalnızca geri yüklenen VM doğrulandıktan sonra silin. Geçiş başladıktan sonraki bir hata elle kurtarma gerektirebilir: yeniden oluşturulan diskler korunur, hata klasörlerini belirtir ve ayarlar veya denetim noktaları otomatik olarak geri alınmaz.</p>
+<p id="restore-staging">Özgün VM durdurulmadan veya denetim noktaları birleştirilmeden önce Huawei Cloud Backup, tüm diskleri seçilen disk klasörünün (varsayılan olarak özgün klasörün) benzersiz bir <code>hcb-restore-*</code> alt klasöründe yeniden oluşturur. Hazırlık hataları VM’yi değiştirmez. Eski disklerin yolları korunur; yalnızca geri yüklenen VM doğrulandıktan sonra silin. Geçiş başladıktan sonraki bir hata elle kurtarma gerektirebilir: yeniden oluşturulan diskler korunur, hata klasörlerini belirtir ve ayarlar veya denetim noktaları otomatik olarak geri alınmaz.</p>
 <p>Orijinal VM artık yoksa, yeni bir Hyper-V kimliğiyle yeniden oluşturulur.</p>
 
 <h3>Seçenekler</h3>
 <ul>
-  <li><b>Sanal diskler için klasör</b>: ana bilgisayarın varsayılan klasörü veya VM diskleri içeren herhangi bir klasör. Yerinde geri yükleme yeni diskleri yeni bir <code>backupzit-restore-…</code> alt klasörüne koyar ve eskilerini oldukları yerde bırakır. 0.59'dan beri diskler yalnızca sistemin, yöneticilerin ve Hyper-V Yöneticilerinin değiştirebileceği bir klasöre konur (SMB paylaşımında paylaşımın izinlerini korur) ve geri yükleme sürerken yoldaki hiçbir klasör yeniden adlandırılamaz veya değiştirilemez; yoldaki bir bağlantı yalnızca <code>C:\ClusterStorage\Volume1</code> gibi sisteme aitse izlenir. VM'nin adını taşıyan bir klasör zaten varsa ve başka kullanıcılar onu değiştirebiliyorsa, diskler içinde yeni bir <code>backupzit-restore-…</code> klasörüne konur.</li>
+  <li><b>Sanal diskler için klasör</b>: ana bilgisayarın varsayılan klasörü veya VM diskleri içeren herhangi bir klasör. Yerinde geri yükleme yeni diskleri yeni bir <code>hcb-restore-…</code> alt klasörüne koyar ve eskilerini oldukları yerde bırakır. 0.59'dan beri diskler yalnızca sistemin, yöneticilerin ve Hyper-V Yöneticilerinin değiştirebileceği bir klasöre konur (SMB paylaşımında paylaşımın izinlerini korur) ve geri yükleme sürerken yoldaki hiçbir klasör yeniden adlandırılamaz veya değiştirilemez; yoldaki bir bağlantı yalnızca <code>C:\ClusterStorage\Volume1</code> gibi sisteme aitse izlenir. VM'nin adını taşıyan bir klasör zaten varsa ve başka kullanıcılar onu değiştirebiliyorsa, diskler içinde yeni bir <code>hcb-restore-…</code> klasörüne konur.</li>
   <li><b>Geri yüklemeden sonra VM'yi başlat</b>.</li>
 </ul>
 
@@ -109,9 +109,9 @@
 <h2>Komut satırı</h2>
 <p>Bunları Hyper-V ana bilgisayarında yönetici olarak çalıştırın:</p>
 <p id="cli-restore-lock">Komut satırından Hyper-V geri yükleme, anlık görüntüyü seçmeden önce depoda paylaşımlı bir kilit alır ve geri yükleme bitene kadar kilidi tutar. Çakışan özel kilitli bakımın tamamlanmasını bekler; kilidi alamazsa VM üzerinde değişiklik yapmadan hata ile sonlanır.</p>
-<pre>backupzit-agent hyperv list
-backupzit-agent hyperv backup  --repo ... [--vmid N,N]
-backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<pre>hcb-agent hyperv list
+hcb-agent hyperv backup  --repo ... [--vmid N,N]
+hcb-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
   <li><code>--vmid</code>, <code>hyperv list</code>'in gösterdiği numaradır. Huawei Cloud Backup bunu VM'nin GUID'inden türetir.</li>
   <li><code>--new</code> olmadan VM yerinde geri yüklenir.</li>

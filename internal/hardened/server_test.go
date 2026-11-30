@@ -190,13 +190,13 @@ func TestMetrics(t *testing.T) {
 	w := ts.do("GET", "/metrics", "metrics-secret", nil)
 	body := w.Body.String()
 	for _, want := range []string{
-		`backupzit_repo_uploads_total{key="pc1"} 1`,
-		`backupzit_repo_uploaded_bytes_total{key="pc1"} 5`,
-		`backupzit_repo_deletes_total{key="pc1"} 1`,
-		`backupzit_repo_refused_total{key="pc1",reason="path"} 1`,
-		`backupzit_repo_quota_bytes{key="pc1"} 1048576`,
-		`backupzit_repo_used_bytes{key="pc1",path="pc1"} 5`,
-		`backupzit_repo_lock_days 7`,
+		`hcb_repo_uploads_total{key="pc1"} 1`,
+		`hcb_repo_uploaded_bytes_total{key="pc1"} 5`,
+		`hcb_repo_deletes_total{key="pc1"} 1`,
+		`hcb_repo_refused_total{key="pc1",reason="path"} 1`,
+		`hcb_repo_quota_bytes{key="pc1"} 1048576`,
+		`hcb_repo_used_bytes{key="pc1",path="pc1"} 5`,
+		`hcb_repo_lock_days 7`,
 	} {
 		if !strings.Contains(body, want) {
 			t.Errorf("metrics lack %q:\n%s", want, body)

@@ -22,7 +22,7 @@ func uninstallerCommand() (func() error, error) {
 	}
 	return func() error {
 		if _, err := exec.LookPath("systemd-run"); err == nil {
-			unit := "backupzit-agent-uninstall-" + strconv.FormatInt(time.Now().Unix(), 10)
+			unit := "hcb-agent-uninstall-" + strconv.FormatInt(time.Now().Unix(), 10)
 			return exec.Command("systemd-run", "--unit", unit, "--collect", "--quiet", "/bin/sh", "-c", script).Run() // #nosec G204 -- script built by the agent from fixed text and its own paths
 		}
 		cmd := exec.Command("/bin/sh", "-c", script) // #nosec G204 -- script built by the agent from fixed text and its own paths
@@ -38,10 +38,10 @@ func uninstallerCommand() (func() error, error) {
 // the agent is not a package).
 func uninstallScript(has func(string) bool, debInstalled func(string) bool) string {
 	switch {
-	case has("dpkg") && debInstalled("backupzit-agent"):
-		return "sleep 2; mkdir -p -m 700 /var/lib/backupzit-agent; dpkg -r backupzit-agent >/var/lib/backupzit-agent/uninstall.log 2>&1"
+	case has("dpkg") && debInstalled("hcb-agent"):
+		return "sleep 2; mkdir -p -m 700 /var/lib/hcb-agent; dpkg -r hcb-agent >/var/lib/hcb-agent/uninstall.log 2>&1"
 	case has("rpm"):
-		return "sleep 2; mkdir -p -m 700 /var/lib/backupzit-agent; rpm -q backupzit-agent >/dev/null 2>&1 && rpm -e backupzit-agent >/var/lib/backupzit-agent/uninstall.log 2>&1"
+		return "sleep 2; mkdir -p -m 700 /var/lib/hcb-agent; rpm -q hcb-agent >/dev/null 2>&1 && rpm -e hcb-agent >/var/lib/hcb-agent/uninstall.log 2>&1"
 	}
 	return ""
 }

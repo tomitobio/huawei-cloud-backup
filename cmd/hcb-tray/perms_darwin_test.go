@@ -11,7 +11,7 @@ import (
 func status(version, fda string) *localipc.Status {
 	st := &localipc.Status{Version: version}
 	if fda != "" {
-		st.MacPermissions = &localipc.MacPermissions{FullDiskAccess: fda, AgentPath: "/Library/Huawei Cloud Backup/backupzit-agent"}
+		st.MacPermissions = &localipc.MacPermissions{FullDiskAccess: fda, AgentPath: "/Library/Huawei Cloud Backup/hcb-agent"}
 	}
 	return st
 }
@@ -61,7 +61,7 @@ func TestGuideStepByStep(t *testing.T) {
 	p := permsFrom(status("0.58", "denied"), permDenied, permDenied)
 
 	d, _ := g.next(p, now)
-	if d == nil || d.key != keyFDA || !strings.Contains(d.text, "/Library/Huawei Cloud Backup/backupzit-agent") {
+	if d == nil || d.key != keyFDA || !strings.Contains(d.text, "/Library/Huawei Cloud Backup/hcb-agent") {
 		t.Fatalf("first dialog %+v", d)
 	}
 	if d2, _ := g.next(p, now); d2 != nil {

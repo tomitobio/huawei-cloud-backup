@@ -49,7 +49,7 @@
       <li>在免费主机上，只有在虚拟机关闭时才能开启 CBT。Huawei Cloud Backup 会在第一次发现虚拟机处于关闭状态的备份时开启它。在此之前，每次备份都读取整个磁盘，运行会显示警告。</li>
     </ul>
   </li>
-  <li>创建快照 <code>backupzit_…</code>。当来宾中运行着 <b>VMware Tools</b> 时，快照会<b>静默</b>（quiesced）：先刷新应用程序和文件系统，使备份具有应用一致性。没有 VMware Tools 时则为崩溃一致性。请在 Linux 虚拟机中安装 <code>open-vm-tools</code>，在 Windows 虚拟机中安装 VMware Tools。对于静默失败或工作异常的来宾，请在作业中勾选 <i>崩溃一致快照（不经 VMware Tools 静默）</i>：其备份将是崩溃一致的，如同断电之后（代理 0.58）。在某些主机（ESXi 6.7）上，静默快照的磁盘是由静默本身写入的小型增量；代理会连同快照一起读取它（代理 0.58；更早的代理会将其视为快照增量磁盘而拒绝）。</li>
+  <li>创建快照 <code>hcb_…</code>。当来宾中运行着 <b>VMware Tools</b> 时，快照会<b>静默</b>（quiesced）：先刷新应用程序和文件系统，使备份具有应用一致性。没有 VMware Tools 时则为崩溃一致性。请在 Linux 虚拟机中安装 <code>open-vm-tools</code>，在 Windows 虚拟机中安装 VMware Tools。对于静默失败或工作异常的来宾，请在作业中勾选 <i>崩溃一致快照（不经 VMware Tools 静默）</i>：其备份将是崩溃一致的，如同断电之后（代理 0.58）。在某些主机（ESXi 6.7）上，静默快照的磁盘是由静默本身写入的小型增量；代理会连同快照一起读取它（代理 0.58；更早的代理会将其视为快照增量磁盘而拒绝）。</li>
   <li>CBT 报告需要读取哪些块：
     <ul>
       <li>第一次备份时，只读取已使用的块；</li>
@@ -85,7 +85,7 @@
 <ul>
   <li>控制台会在备份代理上排队一次清理运行（只有备份代理拥有主机的凭据），备份代理也会在该连接的每次备份后删除此类遗留项。备份代理的备份或还原正在处理的虚拟机不会被触及。</li>
   <li>仪表板在<i>需要关注</i>下列出每个遗留项（虚拟机、起始时间、原因）并提供<b>立即移除</b>，对每个持续存在的遗留项只发送一次通知（电子邮件、聊天）。</li>
-  <li>在该连接没有备份运行时，控制台还会在每 10 分钟刷新一次的虚拟机列表中查找超过六小时的 <code>backupzit_…</code> 快照，因此旧版代理留下的遗留项也会显示出来。只有名为 <code>backupzit_…</code> 的快照才会被删除；虚拟机自己的快照绝不会被触及。</li>
+  <li>在该连接没有备份运行时，控制台还会在每 10 分钟刷新一次的虚拟机列表中查找超过六小时的 <code>hcb_…</code> 快照，因此旧版代理留下的遗留项也会显示出来。只有名为 <code>hcb_…</code> 的快照才会被删除；虚拟机自己的快照绝不会被触及。</li>
 </ul>
 
 <h2>还原虚拟机</h2>
@@ -105,7 +105,7 @@
 <p>磁盘以精简方式还原，只写入有数据的块。连接到 CD/DVD 驱动器的 ISO 映像不属于备份，因此这些驱动器保持为空。</p>
 
 <h3>即时恢复</h3>
-<p>选择 <b>即时从备份运行</b>，即可在几秒钟内启动虚拟机，而无需先复制其磁盘。主机的代理（proxy）—— 必须是 <b>Linux</b> 代理 —— 通过 NFS 直接从备份提供虚拟机磁盘；主机将其挂载为数据存储 <code>backupzit-&lt;agent&gt;</code> 并从中运行虚拟机。虚拟机所做的更改保存在代理上（<code>/var/lib/backupzit/instant-esxi</code>，因此需要为此留出可用空间）；备份本身永远不会被更改，只要虚拟机还从中运行，保留策略就会保留它。如果原虚拟机仍然存在，即时虚拟机会获得新的 UUID 和新的 MAC 地址。</p>
+<p>选择 <b>即时从备份运行</b>，即可在几秒钟内启动虚拟机，而无需先复制其磁盘。主机的代理（proxy）—— 必须是 <b>Linux</b> 代理 —— 通过 NFS 直接从备份提供虚拟机磁盘；主机将其挂载为数据存储 <code>hcb-&lt;agent&gt;</code> 并从中运行虚拟机。虚拟机所做的更改保存在代理上（<code>/var/lib/hcb/instant-esxi</code>，因此需要为此留出可用空间）；备份本身永远不会被更改，只要虚拟机还从中运行，保留策略就会保留它。如果原虚拟机仍然存在，即时虚拟机会获得新的 UUID 和新的 MAC 地址。</p>
 <p>在运行页面上，当虚拟机按预期工作时：</p>
 <ul>
   <li><b>完成</b> 会将其复制到主机的数据存储：关闭虚拟机（如果 VMware Tools 正在运行则通过它关闭），以精简方式复制其磁盘（有许可证的主机通过 API，免费许可证通过 SSH 使用 <code>vmkfstools</code>），从数据存储注册并重新启动。独立主机没有 Storage vMotion，因此需要短暂停机，停机时间随磁盘大小增加。如果复制失败，虚拟机将继续从备份运行。</li>
@@ -117,10 +117,10 @@
 <p>备份页面上的 <b>浏览文件</b>（或还原向导中的 <i>虚拟机中的文件</i>）会打开虚拟机的磁盘。您可以浏览 NTFS、ext2/3/4 和 XFS（包括 LVM 上的），并下载文件或将其还原到任意代理。</p>
 
 <h2>命令行</h2>
-<p>这些命令可在任意代理上运行。请在 <code>BACKUPZIT_VMWARE_PASSWORD</code> 中设置 ESXi 密码：</p>
-<pre>backupzit-agent vmware list    --host 192.168.1.20 [--user root]
-backupzit-agent vmware backup  --host … --repo … [--vmid N,N]
-backupzit-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<p>这些命令可在任意代理上运行。请在 <code>HCB_VMWARE_PASSWORD</code> 中设置 ESXi 密码：</p>
+<pre>hcb-agent vmware list    --host 192.168.1.20 [--user root]
+hcb-agent vmware backup  --host … --repo … [--vmid N,N]
+hcb-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <p><code>vmware list</code> 会显示主机证书和 SSH 密钥的指纹。使用 <code>--thumbprint</code> 和 <code>--ssh-host-key</code> 传入它们，即可在命令行中同样进行固定。</p>
 
 <h2>尚未包含</h2>

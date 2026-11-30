@@ -67,7 +67,7 @@ func TestRPO(t *testing.T) {
 	if _, body := apiCall(t, e, tok, "GET", fmt.Sprintf("/api/v1/jobs/%d", j.ID)); !strings.Contains(body, `"rpo_hours":24`) || !strings.Contains(body, `"rpo_met":true`) || !strings.Contains(body, `"last_good_backup"`) {
 		t.Errorf("API job: %s", body)
 	}
-	if _, body := apiCall(t, e, tok, "GET", "/api/v1/metrics"); !strings.Contains(body, `backupzit_job_rpo_met{job_id="`) || !strings.Contains(body, `rpo_hours="24"} 1`) {
+	if _, body := apiCall(t, e, tok, "GET", "/api/v1/metrics"); !strings.Contains(body, `hcb_job_rpo_met{job_id="`) || !strings.Contains(body, `rpo_hours="24"} 1`) {
 		t.Errorf("metrics lack the RPO")
 	}
 

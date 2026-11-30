@@ -16,7 +16,7 @@ import (
 // machine, as the agent's account).
 func cmdSQL(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: backupzit-agent sql list|backup|show|restore [options]")
+		return errors.New("usage: hcb-agent sql list|backup|show|restore [options]")
 	}
 	switch args[0] {
 	case "list":
@@ -115,7 +115,7 @@ func cmdSQL(ctx context.Context, args []string) error {
 		at := fs.String("at", "", `point in time, "2006-01-02 15:04:05" (local time; needs log backups)`)
 		_ = fs.Parse(args[1:])
 		if *db == "" || fs.NArg() != 1 {
-			return errors.New(`usage: backupzit-agent sql restore --repo R --db NAME [--as NEW] [--replace] [--at "YYYY-MM-DD HH:MM:SS"] FULL-SNAPSHOT|latest`)
+			return errors.New(`usage: hcb-agent sql restore --repo R --db NAME [--as NEW] [--replace] [--at "YYYY-MM-DD HH:MM:SS"] FULL-SNAPSHOT|latest`)
 		}
 		var stop time.Time
 		if *at != "" {

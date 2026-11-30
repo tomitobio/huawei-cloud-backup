@@ -23,7 +23,7 @@ import (
 )
 
 // snapPrefix names the temporary checkpoints taken for a backup.
-const snapPrefix = "backupzit_"
+const snapPrefix = "hcb_"
 
 var guidRe = regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`)
 

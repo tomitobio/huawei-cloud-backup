@@ -225,7 +225,7 @@ func (s *Store) QueueInstantEnd(ctx context.Context, instantRunID int64, finish 
 			where = host.Name
 			if inv := host.Inv(); inv != nil {
 				for _, ds := range inv.Storage {
-					ok = ok || (ds == storage && !strings.HasPrefix(ds, "backupzit-"))
+					ok = ok || (ds == storage && !strings.HasPrefix(ds, "hcb-"))
 				}
 			}
 		} else {
@@ -236,7 +236,7 @@ func (s *Store) QueueInstantEnd(ctx context.Context, instantRunID int64, finish 
 			where = a.Hostname
 			if inv := a.PVE(); inv != nil {
 				for _, st := range inv.Storage {
-					ok = ok || (st == storage && st != "backupzit-instant")
+					ok = ok || (st == storage && st != "hcb-instant")
 				}
 			}
 		}

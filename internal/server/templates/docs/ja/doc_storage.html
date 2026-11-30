@@ -9,8 +9,8 @@
   <tr><td><b>S3 互換</b></td><td>オフサイト / クラウドのコピー: AWS S3、Wasabi、Backblaze B2、MinIO、Ceph、Google Cloud Storage</td><td>Object Lock による不変性に対応。</td></tr>
   <tr><td><b>Azure Blob Storage</b></td><td>Microsoft 中心の企業向けのオフサイト コピー</td><td>アカウント キーまたは SAS トークン。Azure のバージョン レベルの不変性ポリシーで不変性を実現。</td></tr>
   <tr><td><b>SMB 共有</b></td><td>Windows ファイル サーバー、Synology/QNAP NAS</td><td>SMB 2/3。エージェントが自分でサインインするため、ドライブの割り当ては不要です。</td></tr>
-  <tr><td><b>強化リポジトリ</b></td><td>ランサムウェアに強いオンプレミス ストレージ</td><td><code>backupzit-repo</code> を実行する Linux サーバー。不変期間が終わるまでバックアップは削除できません。</td></tr>
-  <tr><td><b>ローテーション USB ディスク</b></td><td>小規模オフィス向けのオフライン コピー: 2 台以上のディスクを毎週交換</td><td>ドライブ文字ではなくボリューム ラベル（BZBACKUP1、BZBACKUP2 …）で検出します。</td></tr>
+  <tr><td><b>強化リポジトリ</b></td><td>ランサムウェアに強いオンプレミス ストレージ</td><td><code>hcb-repo</code> を実行する Linux サーバー。不変期間が終わるまでバックアップは削除できません。</td></tr>
+  <tr><td><b>ローテーション USB ディスク</b></td><td>小規模オフィス向けのオフライン コピー: 2 台以上のディスクを毎週交換</td><td>ドライブ文字ではなくボリューム ラベル（HCBBACKUP1、HCBBACKUP2 …）で検出します。</td></tr>
   <tr><td><b>ローカル / マウント パス</b></td><td>USB ディスク、2 台目のディスク、またはエージェントにマウントされた NFS/iSCSI ボリューム</td><td>エージェントから見たパス。例: <code>E:\Backups</code> や <code>/mnt/backup</code>。そのフォルダーの下では、エージェントは実際のフォルダーとファイルだけを使います。外へ出るリンク、フォルダーへのリンク、ジャンクション、内部のマウント ポイントは無視されます (0.59)。</td></tr>
 </table>
 <div class="callout tip"><p><b>3-2-1 ルール:</b> データのコピーを 3 つ、2 種類の異なるメディアに、うち 1 つはオフサイトに保管します。たとえば、1 つのジョブはローカル NAS へ、もう 1 つは S3 か別の建物にある強化リポジトリへ。</p></div>
@@ -51,14 +51,14 @@
 <h2>ローテーション USB ディスク</h2>
 <p>取り外してオフサイトに持ち出すディスクは、小規模オフィスにとってランサムウェア、火災、盗難に対する最も簡単な保護です。Huawei Cloud Backup は、Windows が割り当てるドライブ文字に関係なく、<b>ボリューム ラベル</b>でディスクを検出します:</p>
 <ol>
-  <li>2 台以上のディスクを NTFS（Linux: ext4）でフォーマットし、<code>BZBACKUP1</code>、<code>BZBACKUP2</code>、… と名前を付けます（Windows: ドライブを右クリック → プロパティ → 名前）。</li>
-  <li>ラベル <code>BZBACKUP*</code> で <i>ローテーション USB / リムーバブル ディスク</i> タイプのストレージ ターゲットを追加します。</li>
+  <li>2 台以上のディスクを NTFS（Linux: ext4）でフォーマットし、<code>HCBBACKUP1</code>、<code>HCBBACKUP2</code>、… と名前を付けます（Windows: ドライブを右クリック → プロパティ → 名前）。</li>
+  <li>ラベル <code>HCBBACKUP*</code> で <i>ローテーション USB / リムーバブル ディスク</i> タイプのストレージ ターゲットを追加します。</li>
   <li>そこへのバックアップ ジョブを作成します。より良いのは、NAS やクラウドのジョブをディスクにコピーする<b>バックアップ コピー</b> ジョブです。</li>
   <li>ディスクを定期的に（例: 毎週）交換し、取り外したディスクは安全な場所に保管します。</li>
 </ol>
 <ul>
   <li>各ディスクには、独自の保持設定を持つ完全で独立したバックアップが入ります。すべてのディスクはターゲットの回復キーで暗号化されます。</li>
-  <li>実行には使用したディスクが表示されます（<i>ディスク BZBACKUP2</i>）。復元ではまさにそのディスクを求め、どれが接続されているかを示します。</li>
+  <li>実行には使用したディスクが表示されます（<i>ディスク HCBBACKUP2</i>）。復元ではまさにそのディスクを求め、どれが接続されているかを示します。</li>
   <li>ディスクが接続されていない場合、実行はわかりやすいメッセージとアラートとともに失敗します。ディスクを再接続するためのリマインダーです。</li>
   <li>一度に接続するディスクは 1 台だけにしてください。</li>
 </ul>
@@ -68,14 +68,14 @@
 <p id="smb-replacement">SMB アカウントには、ファイルの作成・読み取り・削除に加え、一時ファイルの名前変更によって既存のリポジトリファイルを置き換える権限が必要です。これにより、ロックの更新がアトミックに反映されます。置換に失敗した場合は書き込みエラーを報告し、以前のファイルを保持します。 リポジトリのロックを読み取れない場合、ロックが存在しないとは判断せず、メンテナンスを停止します。</p>
 
 <h2>強化リポジトリ</h2>
-<p>専用の Linux サーバーに <code>backupzit-repo</code> パッケージをインストールし、そのサーバーで次を実行します:</p>
-<pre>backupzit-repo add-key office-console     # shows the access key once
-backupzit-repo fingerprint                # certificate fingerprint</pre>
-<p>サーバーのアドレス、アクセス キー、フィンガープリントをコンソールに入力します。不変期間はリポジトリ サーバー（<code>/etc/backupzit-repo/repo.env</code>）で設定し、コンソールやエージェントからは変更できません。詳細は<a href="/docs/ransomware">ランサムウェア対策</a>を参照してください。</p>
+<p>専用の Linux サーバーに <code>hcb-repo</code> パッケージをインストールし、そのサーバーで次を実行します:</p>
+<pre>hcb-repo add-key office-console     # shows the access key once
+hcb-repo fingerprint                # certificate fingerprint</pre>
+<p>サーバーのアドレス、アクセス キー、フィンガープリントをコンソールに入力します。不変期間はリポジトリ サーバー（<code>/etc/hcb-repo/repo.env</code>）で設定し、コンソールやエージェントからは変更できません。詳細は<a href="/docs/ransomware">ランサムウェア対策</a>を参照してください。</p>
 <p id="hardened-key-limits">アクセス キーはリポジトリの 1 つのパスに限定し、制限を付けられます。侵害されたコンピューターが自分のバックアップにしか届かないよう、コンピューターごとに専用の保存先とキーを用意してください:</p>
-<pre>backupzit-repo add-key pc-anna --path office/pc-anna --quota 500G --daily 100G --rate 600
-backupzit-repo set-key pc-anna --quota 1T     # 制限を変更 (none で解除)
-backupzit-repo keys                           # キーとその制限</pre>
+<pre>hcb-repo add-key pc-anna --path office/pc-anna --quota 500G --daily 100G --rate 600
+hcb-repo set-key pc-anna --quota 1T     # 制限を変更 (none で解除)
+hcb-repo keys                           # キーとその制限</pre>
 <p id="hardened-key-limits-2"><code>--path</code> を付けると、そのキーには <code>hardened://server/office/pc-anna</code> 以外のものは存在しません。<code>--quota</code> はパス配下に保存されるデータ (削除されても保持中のファイルを含む)、<code>--daily</code> は 1 日 (UTC) あたりの新しいデータ、<code>--rate</code> は 1 分あたりの書き込み要求を制限します。制限は新しいアップロードを拒否するだけで、バックアップはメッセージ付きで失敗します。何かを削除したり短縮したりすることはなく、読み取りと復元は制限されません。オプションなしのキーには制限がないため、大きな最初のバックアップが誤ってブロックされることはありません。</p>
 
 <h2>暗号化と回復キー</h2>

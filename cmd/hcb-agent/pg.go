@@ -16,7 +16,7 @@ import (
 // postgres account).
 func cmdPG(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: backupzit-agent pg list|backup|restore [options]")
+		return errors.New("usage: hcb-agent pg list|backup|restore [options]")
 	}
 	switch args[0] {
 	case "list":
@@ -95,7 +95,7 @@ func cmdPG(ctx context.Context, args []string) error {
 		latest := fs.Bool("latest", false, "replay all archived WAL after the full backup")
 		_ = fs.Parse(args[1:])
 		if *db == "" || fs.NArg() != 1 {
-			return errors.New(`usage: backupzit-agent pg restore --repo R --db NAME [--as NEW] [--replace] [--at "YYYY-MM-DD HH:MM:SS" | --latest] FULL-SNAPSHOT|latest`)
+			return errors.New(`usage: hcb-agent pg restore --repo R --db NAME [--as NEW] [--replace] [--at "YYYY-MM-DD HH:MM:SS" | --latest] FULL-SNAPSHOT|latest`)
 		}
 		var stop time.Time
 		if *at != "" {

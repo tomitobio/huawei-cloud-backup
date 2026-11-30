@@ -33,29 +33,29 @@
 <p id="lock-retained">バックアップのたびに、エージェントは新しいバックアップが再利用するデータだけでなく、ジョブの保持ポリシーがまだ保持しているすべてのデータのロックを延長します。1 年間保持する月次バックアップは、その 1 年間ロックされたままです。これは S3 Object Lock と堅牢化リポジトリに当てはまります。容量を空けるために保持期間を短くした場合、容量が戻るのは既存のロックが終わってから (最大でロック期間の 1.5 倍後) です。 再試行してもストレージが一部のファイルに応答しない場合、それらは現在のロックを保持し、実行はその数を示す警告を出し、次のバックアップで再試行します。その他のファイルはすべて延長されます。</p>
 
 <h2>強化リポジトリ</h2>
-<p><code>backupzit-repo</code> を実行する専用の Linux サーバー:</p>
+<p><code>hcb-repo</code> を実行する専用の Linux サーバー:</p>
 <ul>
   <li>エージェントとコンソールはファイルの<b>追加</b>しかできません。既存のファイルが上書きされることはありません。</li>
   <li>各ファイルには、そのサーバーで設定した期間 <code>chattr +i</code> 属性が付きます。root でも先にフラグを外さない限り削除できません。</li>
   <li>クライアントからの削除は、期間が終わるまでファイルを<b>非表示</b>にするだけです。</li>
   <li>サービスは非特権ユーザーとして動作し、唯一の権限は変更不可フラグの設定です。</li>
 </ul>
-<pre>apt install ./backupzit-repo_*.deb
-vi /etc/backupzit-repo/repo.env        # BACKUPZIT_REPO_LOCK_DAYS=30
-systemctl start backupzit-repo
-backupzit-repo add-key office-console
-backupzit-repo fingerprint</pre>
+<pre>apt install ./hcb-repo_*.deb
+vi /etc/hcb-repo/repo.env        # HCB_REPO_LOCK_DAYS=30
+systemctl start hcb-repo
+hcb-repo add-key office-console
+hcb-repo fingerprint</pre>
 <div class="callout warn"><p>セットアップ後は、リポジトリ サーバーで <b>SSH などのリモート アクセスを無効化</b>し、ローカル コンソール / iDRAC / iLO / ハイパーバイザーへのアクセスを保護してください。保護の強さは、そのマシンの root アカウントの強さで決まります。</p></div>
 <p id="hardened-keys-limit">侵害されたコンピューターが他のコンピューターのバックアップを読み取ったり埋め尽くしたりできないよう、各アクセス キーをリポジトリの 1 つのパスに限定して制限を付けてください (<a href="/docs/storage">保存先</a> を参照)。</p>
-<p id="hardened-metrics">監視には <code>repo.env</code> で <code>BACKUPZIT_REPO_METRICS_TOKEN</code> を設定します。サーバーは <code>https://&lt;server&gt;:8500/metrics</code> (ヘッダー <code>Authorization: Bearer &lt;token&gt;</code>) で、アクセス キーごとの Prometheus メトリクスを提供します: 新しいファイルとバイト数、今日の新しいバイト数、削除、保持要求、理由別 (path、quota、daily、rate) の拒否された要求、使用容量。これらの数値はサーバーから得られるため、侵害されたコンピューターは偽装できません。たとえば削除や新しいデータの急増でアラートを出してください。</p>
+<p id="hardened-metrics">監視には <code>repo.env</code> で <code>HCB_REPO_METRICS_TOKEN</code> を設定します。サーバーは <code>https://&lt;server&gt;:8500/metrics</code> (ヘッダー <code>Authorization: Bearer &lt;token&gt;</code>) で、アクセス キーごとの Prometheus メトリクスを提供します: 新しいファイルとバイト数、今日の新しいバイト数、削除、保持要求、理由別 (path、quota、daily、rate) の拒否された要求、使用容量。これらの数値はサーバーから得られるため、侵害されたコンピューターは偽装できません。たとえば削除や新しいデータの急増でアラートを出してください。</p>
 
 <h2>攻撃後の復旧</h2>
 <p>攻撃者がバックアップを削除または上書きした場合は、ストレージを<b>攻撃前の状態</b>で読み取ります — 読み取り専用で、何も変更しません:</p>
-<pre>backupzit-agent snapshots --repo &lt;リポジトリ&gt; --as-of 2026-10-01T14:30
-backupzit-agent restore   --repo &lt;リポジトリ&gt; --as-of 2026-10-01T14:30 --target D:\Restore latest</pre>
+<pre>hcb-agent snapshots --repo &lt;リポジトリ&gt; --as-of 2026-10-01T14:30
+hcb-agent restore   --repo &lt;リポジトリ&gt; --as-of 2026-10-01T14:30 --target D:\Restore latest</pre>
 <p>強化リポジトリでは、管理者が非表示のファイルを元に戻し、バックアップを通常どおり続けることもできます:</p>
-<pre>backupzit-repo status
-backupzit-repo undelete --since 2026-10-01T14:00</pre>
+<pre>hcb-repo status
+hcb-repo undelete --since 2026-10-01T14:00</pre>
 
 <h2>推奨事項</h2>
 <ul>

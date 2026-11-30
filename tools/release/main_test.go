@@ -32,7 +32,7 @@ func testKey(t *testing.T) (string, ed25519.PrivateKey) {
 func signedRelease(t *testing.T, key string) string {
 	t.Helper()
 	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "backupzit-server_0.56.0_amd64.deb"), []byte("package"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "hcb-server_0.56.0_amd64.deb"), []byte("package"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if err := run([]string{"sign", "-key", key, "-version", "0.56.0", "-dir", dir}); err != nil {
@@ -94,7 +94,7 @@ func TestNotesVerifiesBeforeSigning(t *testing.T) {
 func TestSignFile(t *testing.T) {
 	key, priv := testKey(t)
 	p := filepath.Join(t.TempDir(), "SHA256SUMS")
-	content := []byte("0123  backupzit-appliance.iso\n")
+	content := []byte("0123  hcb-appliance.iso\n")
 	if err := os.WriteFile(p, content, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -125,7 +125,7 @@ func TestSignFile(t *testing.T) {
 // in the signed lists the console and the agents check.
 func TestPackagesListsMacPackage(t *testing.T) {
 	dir := t.TempDir()
-	for _, n := range []string{"backupzit-agent_0.59.0_darwin_arm64.pkg", "backupzit-agent_0.58.0_darwin_arm64.pkg", "notes.txt"} {
+	for _, n := range []string{"hcb-agent_0.59.0_darwin_arm64.pkg", "hcb-agent_0.58.0_darwin_arm64.pkg", "notes.txt"} {
 		if err := os.WriteFile(filepath.Join(dir, n), []byte("x"), 0o600); err != nil {
 			t.Fatal(err)
 		}
@@ -134,7 +134,7 @@ func TestPackagesListsMacPackage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(files) != 1 || files[0].Name != "backupzit-agent_0.59.0_darwin_arm64.pkg" || files[0].Kind != "agent" || files[0].Format != "pkg" || files[0].Arch != "arm64" {
+	if len(files) != 1 || files[0].Name != "hcb-agent_0.59.0_darwin_arm64.pkg" || files[0].Kind != "agent" || files[0].Format != "pkg" || files[0].Arch != "arm64" {
 		t.Fatalf("%+v", files)
 	}
 }

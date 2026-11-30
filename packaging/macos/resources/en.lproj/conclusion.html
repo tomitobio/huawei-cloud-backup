@@ -14,7 +14,7 @@
 </style>
 </head>
 <body>
-<h1>The BackupZit agent is installed</h1>
+<h1>The Huawei Cloud Backup agent is installed</h1>
 <p>macOS lets only you grant the permissions below. Without <b>Full Disk Access</b>, backups
 silently miss protected folders (Mail, Messages, Safari, Desktop and Documents of other users,
 app data).</p>
@@ -24,40 +24,40 @@ app data).</p>
   <li>Open <b>System Settings &gt; Privacy &amp; Security &gt; Full Disk Access</b>.</li>
   <li>Click the <b>+</b> button below the list and enter your password.</li>
   <li>In the window that opens, press <b>Command-Shift-G</b>, type
-      <code>/Library/BackupZit/bin/backupzit-agent</code> and press Return, then click <b>Open</b>.</li>
-  <li>Check that the switch next to <b>backupzit-agent</b> is on.</li>
+      <code>/Library/HCB/bin/hcb-agent</code> and press Return, then click <b>Open</b>.</li>
+  <li>Check that the switch next to <b>hcb-agent</b> is on.</li>
 </ol>
 <p>Instead of the <b>+</b> button you can drag the file into the list: in the Finder choose
-<b>Go &gt; Go to Folder…</b>, type <code>/Library/BackupZit/bin</code>, then drag
-<b>backupzit-agent</b> onto the Full Disk Access list.</p>
+<b>Go &gt; Go to Folder…</b>, type <code>/Library/HCB/bin</code>, then drag
+<b>hcb-agent</b> onto the Full Disk Access list.</p>
 
 <h2>2. Allow the agent in the background</h2>
 <ol>
   <li>macOS shows the notification “Background Items Added”: the agent is a background service
       and must stay allowed.</li>
   <li>Open <b>System Settings &gt; General &gt; Login Items &amp; Extensions</b>.</li>
-  <li>Under <b>Allow in the Background</b>, check that <b>backupzit-agent</b> and
-      <b>BackupZit</b> are switched on.</li>
+  <li>Under <b>Allow in the Background</b>, check that <b>hcb-agent</b> and
+      <b>Huawei Cloud Backup</b> are switched on.</li>
 </ol>
 
 <h2>3. Allow notifications</h2>
 <ol>
-  <li>When the BackupZit menu bar app asks to send notifications, click <b>Allow</b>.</li>
-  <li>Later: <b>System Settings &gt; Notifications &gt; BackupZit</b>, switch on
-      <b>Allow notifications</b>. BackupZit tells you there when a backup fails.</li>
+  <li>When the Huawei Cloud Backup menu bar app asks to send notifications, click <b>Allow</b>.</li>
+  <li>Later: <b>System Settings &gt; Notifications &gt; Huawei Cloud Backup</b>, switch on
+      <b>Allow notifications</b>. Huawei Cloud Backup tells you there when a backup fails.</li>
 </ol>
 
 <h2>4. The menu bar app checks it for you</h2>
-<p>The BackupZit icon is now in the menu bar. Its assistant checks each of these permissions,
+<p>The Huawei Cloud Backup icon is now in the menu bar. Its assistant checks each of these permissions,
 shows what is still missing and opens the right page of System Settings. The agent also
-reports a missing permission to your BackupZit console.</p>
+reports a missing permission to your Huawei Cloud Backup console.</p>
 
 <h2>Not enrolled yet?</h2>
 <p>If you did not provide an enrollment code, copy one from the console (<b>Agents &gt; Create
 enrollment token</b>) and run in Terminal:<br>
-<code>sudo /Library/BackupZit/bin/backupzit-agent enroll --code BZ1-...</code><br>
+<code>sudo /Library/HCB/bin/hcb-agent enroll --code HCB1-...</code><br>
 The agent is already running and starts working as soon as it is enrolled.</p>
 
-<p class="note">To remove BackupZit later: <code>sudo /Library/BackupZit/uninstall.sh</code></p>
+<p class="note">To remove Huawei Cloud Backup later: <code>sudo /Library/HCB/uninstall.sh</code></p>
 </body>
 </html>

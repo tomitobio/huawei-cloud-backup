@@ -1,4 +1,4 @@
-// Command backupzit-repo is the Huawei Cloud Backup hardened repository: an HTTPS
+// Command hcb-repo is the Huawei Cloud Backup hardened repository: an HTTPS
 // service on a Linux server that stores backups write-once and immutable.
 package main
 
@@ -18,6 +18,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/tomitobio/huawei-cloud-backup/internal/envcompat"
 	"github.com/tomitobio/huawei-cloud-backup/internal/hardened"
 	"github.com/tomitobio/huawei-cloud-backup/internal/tlsutil"
 )
@@ -25,26 +26,26 @@ import (
 var version = "dev"
 
 func usage() {
-	fmt.Fprint(os.Stderr, `backupzit-repo - Huawei Cloud Backup hardened repository
+	fmt.Fprint(os.Stderr, `hcb-repo - Huawei Cloud Backup hardened repository
 
 Usage:
-  backupzit-repo serve                 run the service (systemd does this)
-  backupzit-repo add-key <name> [--path PATH] [--quota SIZE] [--daily SIZE] [--rate N]
+  hcb-repo serve                 run the service (systemd does this)
+  hcb-repo add-key <name> [--path PATH] [--quota SIZE] [--daily SIZE] [--rate N]
                                        create an access key for a Huawei Cloud Backup console / agents,
                                        optionally bound to one repository path and limited
-  backupzit-repo set-key <name> [...]  change the path and limits of a key ('none' clears one)
-  backupzit-repo keys                  list access keys with their limits
-  backupzit-repo remove-key <name>     revoke an access key
-  backupzit-repo fingerprint           show the TLS certificate fingerprint clients pin
-  backupzit-repo status                show stored and deleted (still retained) data
-  backupzit-repo undelete --since TIME restore files deleted at or after TIME
-  backupzit-repo version
+  hcb-repo set-key <name> [...]  change the path and limits of a key ('none' clears one)
+  hcb-repo keys                  list access keys with their limits
+  hcb-repo remove-key <name>     revoke an access key
+  hcb-repo fingerprint           show the TLS certificate fingerprint clients pin
+  hcb-repo status                show stored and deleted (still retained) data
+  hcb-repo undelete --since TIME restore files deleted at or after TIME
+  hcb-repo version
 
 Common flags (or environment variables):
-  --data DIR         storage directory (BACKUPZIT_REPO_DATA, default /srv/backupzit)
-  --config-dir DIR   keys and certificate (BACKUPZIT_REPO_CONFIG, default /etc/backupzit-repo)
+  --data DIR         storage directory (HCB_REPO_DATA, default /srv/hcb)
+  --config-dir DIR   keys and certificate (HCB_REPO_CONFIG, default /etc/hcb-repo)
 
-serve also reads BACKUPZIT_REPO_METRICS_TOKEN: with it, GET /metrics (Prometheus) answers
+serve also reads HCB_REPO_METRICS_TOKEN: with it, GET /metrics (Prometheus) answers
 requests carrying "Authorization: Bearer <token>".
 `)
 }
@@ -54,8 +55,8 @@ type config struct {
 }
 
 func (c *config) flags(fs *flag.FlagSet) {
-	fs.StringVar(&c.data, "data", envOr("BACKUPZIT_REPO_DATA", "/srv/backupzit"), "storage directory")
-	fs.StringVar(&c.configDir, "config-dir", envOr("BACKUPZIT_REPO_CONFIG", "/etc/backupzit-repo"), "configuration directory")
+	fs.StringVar(&c.data, "data", envOr("HCB_REPO_DATA", "/srv/hcb"), "storage directory")
+	fs.StringVar(&c.configDir, "config-dir", envOr("HCB_REPO_CONFIG", "/etc/hcb-repo"), "configuration directory")
 }
 
 func (c *config) keys() *hardened.Keys { return hardened.NewKeys(filepath.Join(c.configDir, "keys")) }
@@ -68,6 +69,7 @@ func envOr(k, def string) string {
 }
 
 func main() {
+	envcompat.Apply()
 	if len(os.Args) < 2 {
 		usage()
 		os.Exit(2)
@@ -92,7 +94,7 @@ func main() {
 	case "undelete":
 		err = cmdUndelete(args)
 	case "version":
-		fmt.Println("backupzit-repo", version)
+		fmt.Println("hcb-repo", version)
 	case "help", "-h", "--help":
 		usage()
 	default:
@@ -109,10 +111,10 @@ func cmdServe(args []string) error {
 	fs := flag.NewFlagSet("serve", flag.ExitOnError)
 	var c config
 	c.flags(fs)
-	listen := fs.String("listen", envOr("BACKUPZIT_REPO_LISTEN", ":8500"), "listen address")
-	lockDays := fs.Int("lock-days", atoi(envOr("BACKUPZIT_REPO_LOCK_DAYS", "30")), "immutability period in days for every stored file")
-	hosts := fs.String("tls-hosts", os.Getenv("BACKUPZIT_REPO_TLS_HOSTS"), "comma-separated names/IPs for the self-signed certificate")
-	metricsToken := os.Getenv("BACKUPZIT_REPO_METRICS_TOKEN")
+	listen := fs.String("listen", envOr("HCB_REPO_LISTEN", ":8500"), "listen address")
+	lockDays := fs.Int("lock-days", atoi(envOr("HCB_REPO_LOCK_DAYS", "30")), "immutability period in days for every stored file")
+	hosts := fs.String("tls-hosts", os.Getenv("HCB_REPO_TLS_HOSTS"), "comma-separated names/IPs for the self-signed certificate")
+	metricsToken := os.Getenv("HCB_REPO_METRICS_TOKEN")
 	_ = fs.Parse(args)
 	log := slog.New(slog.NewTextHandler(os.Stderr, nil))
 
@@ -129,7 +131,7 @@ func cmdServe(args []string) error {
 	}
 	keys := c.keys()
 	if names, _ := keys.Names(); len(names) == 0 {
-		log.Warn("no access keys yet; create one with: backupzit-repo add-key <name>")
+		log.Warn("no access keys yet; create one with: hcb-repo add-key <name>")
 	}
 	srv := &http.Server{
 		Addr:              *listen,
@@ -258,7 +260,7 @@ func cmdAddKey(args []string) error {
 	lf.define(fs)
 	pos := parseArgs(fs, args)
 	if len(pos) != 1 {
-		return errors.New("usage: backupzit-repo add-key <name> [--path PATH] [--quota SIZE] [--daily SIZE] [--rate N]")
+		return errors.New("usage: hcb-repo add-key <name> [--path PATH] [--quota SIZE] [--daily SIZE] [--rate N]")
 	}
 	var lim hardened.Limits
 	if err := lf.apply(fs, &lim); err != nil {
@@ -287,7 +289,7 @@ func cmdSetKey(args []string) error {
 	lf.define(fs)
 	pos := parseArgs(fs, args)
 	if len(pos) != 1 || fs.NFlag() == 0 {
-		return errors.New("usage: backupzit-repo set-key <name> [--path PATH|none] [--quota SIZE|none] [--daily SIZE|none] [--rate N]")
+		return errors.New("usage: hcb-repo set-key <name> [--path PATH|none] [--quota SIZE|none] [--daily SIZE|none] [--rate N]")
 	}
 	keys, err := c.keys().List()
 	if err != nil {
@@ -337,7 +339,7 @@ func cmdRemoveKey(args []string) error {
 	c.flags(fs)
 	_ = fs.Parse(args)
 	if fs.NArg() != 1 {
-		return errors.New("usage: backupzit-repo remove-key <name>")
+		return errors.New("usage: hcb-repo remove-key <name>")
 	}
 	if err := c.keys().Remove(fs.Arg(0)); err != nil {
 		return err
@@ -351,7 +353,7 @@ func cmdFingerprint(args []string) error {
 	fs := flag.NewFlagSet("fingerprint", flag.ExitOnError)
 	var c config
 	c.flags(fs)
-	hosts := fs.String("tls-hosts", os.Getenv("BACKUPZIT_REPO_TLS_HOSTS"), "names/IPs for a new certificate")
+	hosts := fs.String("tls-hosts", os.Getenv("HCB_REPO_TLS_HOSTS"), "names/IPs for a new certificate")
 	_ = fs.Parse(args)
 	cert, err := tlsutil.LoadOrCreateCert(c.configDir, splitList(*hosts))
 	if err != nil {
@@ -401,7 +403,7 @@ func cmdUndelete(args []string) error {
 	if err != nil {
 		return err
 	}
-	fixOwner(filepath.Join(c.data, ".backupzit", "deleted.log"))
+	fixOwner(filepath.Join(c.data, ".hcb", "deleted.log"))
 	fmt.Printf("%d files restored.\n", n)
 	return nil
 }

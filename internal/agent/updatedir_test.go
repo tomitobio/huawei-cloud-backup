@@ -13,7 +13,7 @@ import (
 // first (in /var/tmp before 0.54.1), or a link, is refused; a folder that
 // others could write gets 0700.
 func TestPrivateUpdateDir(t *testing.T) {
-	want := "/var/lib/backupzit-agent/updates"
+	want := "/var/lib/hcb-agent/updates"
 	if runtime.GOOS == "darwin" {
 		want = "/Library/Application Support/Huawei Cloud Backup/updates"
 	}

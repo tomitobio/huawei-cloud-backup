@@ -30,7 +30,7 @@ func TestStore(t *testing.T) {
 		return string(b), err
 	}
 
-	for _, bad := range []string{"", "/abs", "a/../b", "a//b", ".backupzit/deleted.log", "a/.tmp-1", "a b", "a\\b"} {
+	for _, bad := range []string{"", "/abs", "a/../b", "a//b", ".hcb/deleted.log", "a/.tmp-1", "a b", "a\\b"} {
 		if err := save(bad, "x"); !errors.Is(err, ErrInvalidName) {
 			t.Errorf("name %q: %v", bad, err)
 		}

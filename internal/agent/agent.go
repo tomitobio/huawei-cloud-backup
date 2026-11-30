@@ -41,35 +41,50 @@ type Config struct {
 	Secret      string `json:"secret"`
 }
 
-// DefaultConfigPath is where the service keeps its configuration.
+// DefaultConfigPath is where the service keeps its configuration. When the
+// new path does not exist yet but the pre-rename path does, the old path is
+// used, so existing agents keep their enrollment after an upgrade.
 func DefaultConfigPath() string {
 	if runtime.GOOS == "windows" {
 		pd := os.Getenv("ProgramData")
 		if pd == "" {
 			pd = `C:\ProgramData`
 		}
-		return filepath.Join(pd, "backupzit", "agent.json")
+		return existingOr(filepath.Join(pd, "hcb", "agent.json"), filepath.Join(pd, "backupzit", "agent.json"))
 	}
 	if runtime.GOOS == "darwin" {
 		// macOS keeps /etc for the system (a link into /private):
 		// system-wide application data belongs in /Library/Application
 		// Support, which only root can write to.
-		return "/Library/Application Support/Huawei Cloud Backup/agent.json"
+		return existingOr("/Library/Application Support/HCB/agent.json", "/Library/Application Support/BackupZit/agent.json")
 	}
-	return "/etc/backupzit/agent.json"
+	return existingOr("/etc/hcb/agent.json", "/etc/backupzit/agent.json")
+}
+
+// existingOr returns path when it exists, else legacy when that exists, else path.
+func existingOr(path, legacy string) string {
+	if _, err := os.Stat(path); err == nil {
+		return path
+	}
+	if legacy != "" {
+		if _, err := os.Stat(legacy); err == nil {
+			return legacy
+		}
+	}
+	return path
 }
 
 // LogPath is the agent's log file for a configuration file: with the
-// default configuration /var/log/backupzit/agent.log on Linux and
+// default configuration /var/log/hcb/agent.log on Linux and
 // /Library/Logs/Huawei Cloud Backup/agent.log on macOS (where Console.app lists it),
-// otherwise agent.log next to the configuration (C:\ProgramData\backupzit
+// otherwise agent.log next to the configuration (C:\ProgramData\HCB
 // on Windows). Rotated files end in .1 to .3.
 func LogPath(cfgPath string) string {
 	if runtime.GOOS == "darwin" && cfgPath == DefaultConfigPath() {
-		return "/Library/Logs/Huawei Cloud Backup/agent.log"
+		return "/Library/Logs/HCB/agent.log"
 	}
 	if runtime.GOOS != "windows" && cfgPath == DefaultConfigPath() {
-		return "/var/log/backupzit/agent.log"
+		return "/var/log/hcb/agent.log"
 	}
 	return filepath.Join(filepath.Dir(cfgPath), "agent.log")
 }
@@ -132,7 +147,7 @@ func httpClient(fingerprint string) *http.Client {
 // Linux agent. macOS only: the reported system decides which jobs and
 // updates the console offers, and nothing but testing a Mac against an
 // older console needs to change it.
-const reportOSEnv = "BACKUPZIT_REPORT_OS"
+const reportOSEnv = "HCB_REPORT_OS"
 
 func hostInfo(version string) (hostname, osName, arch string) {
 	hostname, _ = os.Hostname()

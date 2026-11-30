@@ -158,7 +158,7 @@
   </table></div>
   {{if gt (len $.Data.Blocks) 1}}<form method="post" action="/settings/unblock" class="mt" data-confirm="{{T "Lift all blocks?"}}"><input type="hidden" name="ip" value="all"><button class="secondary">{{T "Unblock all"}}</button></form>{{end}}
   {{else}}<p class="muted">{{T "No address is blocked."}}</p>{{end}}
-  <p class="muted small mt">{{T "Locked yourself out? Sign in from another address, or on the server run"}} <code>backupzit-server --unblock-ip all</code> {{T "(with the same database options as the service). Every block and unblock is in the"}} <a href="/audit">{{T "audit log"}}</a>.</p>
+  <p class="muted small mt">{{T "Locked yourself out? Sign in from another address, or on the server run"}} <code>hcb-server --unblock-ip all</code> {{T "(with the same database options as the service). Every block and unblock is in the"}} <a href="/audit">{{T "audit log"}}</a>.</p>
 </div>
 {{end}}
 <div class="panel" id="web-access">
@@ -403,8 +403,8 @@ docker compose up -d</pre>
   <p><a class="btn" href="/settings/diagnostics/bundle">{{template "icon" "download"}}{{T "Download diagnostics"}}</a></p>
   <h3>{{T "Where the logs are"}}</h3>
   <ul>
-    <li>{{T "Console:"}} {{if .LogFile}}<code>{{.LogFile}}</code> {{T "and"}} {{end}}<code>journalctl -u backupzit-server</code></li>
-    <li>{{T "Agents:"}} {{T "the button Get log on the Agents page, or on the machine"}} <code>C:\ProgramData\backupzit\agent.log</code> (Windows), <code>/var/log/backupzit/agent.log</code> {{T "and"}} <code>journalctl -u backupzit-agent</code> (Linux)</li>
+    <li>{{T "Console:"}} {{if .LogFile}}<code>{{.LogFile}}</code> {{T "and"}} {{end}}<code>journalctl -u hcb-server</code></li>
+    <li>{{T "Agents:"}} {{T "the button Get log on the Agents page, or on the machine"}} <code>C:\ProgramData\HCB\agent.log</code> (Windows), <code>/var/log/hcb/agent.log</code> {{T "and"}} <code>journalctl -u hcb-agent</code> (Linux)</li>
     <li>{{T "Each backup and restore:"}} {{T "its page under Activity (messages, errors, command output)"}}</li>
     <li>{{T "Who changed what:"}} <a href="/audit">{{T "Audit log"}}</a></li>
   </ul>
@@ -422,7 +422,7 @@ docker compose up -d</pre>
   <form method="post" action="/settings/console" class="stack mt">
     <label class="check"><input type="checkbox" name="enabled" {{if .Enabled}}checked{{end}}> {{T "Back up the console every day"}}</label>
     <div class="row">
-      <label>{{T "Storage target"}} <small>{{T "network storage; the backup goes to the folder"}} <code>backupzit-console</code> {{T "there"}}</small>
+      <label>{{T "Storage target"}} <small>{{T "network storage; the backup goes to the folder"}} <code>hcb-console</code> {{T "there"}}</small>
         <select name="target_id">{{$sel := .TargetID}}{{range .Targets}}<option value="{{.ID}}" {{if eq .ID $sel}}selected{{end}}>{{.Name}}</option>{{else}}<option value="0">{{T "no network storage target yet"}}</option>{{end}}</select>
       </label>
       <label>{{T "At"}} <select name="hour">{{$h := .Hour}}{{range $i, $x := (seq 24)}}<option value="{{$i}}" {{if eq $i $h}}selected{{end}}>{{printf "%02d:00" $i}}</option>{{end}}</select></label>
@@ -437,11 +437,11 @@ docker compose up -d</pre>
     <li>{{T "Install a new console, for example from the Huawei Cloud Backup appliance ISO, with the same or a newer version."}}</li>
     <li>{{T "Take the"}} <b>{{T "recovery sheet"}}</b> {{T "of the storage target. It holds the address, the access credentials and the recovery key."}}</li>
     <li>{{T "On the new console server, as root, set the credentials as on the recovery sheet and run:"}}
-<pre>systemctl stop backupzit-server
-set -a; . /etc/backupzit/server.env; set +a
-export BACKUPZIT_PASSWORD='&lt;recovery key&gt;'  BACKUPZIT_SFTP_PASSWORD='…'   # or the S3/SMB/Azure/hardened variables
-backupzit-server --restore-console --repo '{{with .RepoURL}}{{.}}{{else}}&lt;target address&gt;/backupzit-console{{end}}'
-systemctl start backupzit-server</pre></li>
+<pre>systemctl stop hcb-server
+set -a; . /etc/hcb/server.env; set +a
+export HCB_PASSWORD='&lt;recovery key&gt;'  HCB_SFTP_PASSWORD='…'   # or the S3/SMB/Azure/hardened variables
+hcb-server --restore-console --repo '{{with .RepoURL}}{{.}}{{else}}&lt;target address&gt;/hcb-console{{end}}'
+systemctl start hcb-server</pre></li>
     <li>{{T "Give the new server the old server's address (IP or DNS name). The agents then reconnect by themselves."}}</li>
   </ol>
 </div>
@@ -457,7 +457,7 @@ systemctl start backupzit-server</pre></li>
       <label class="check top"><input type="checkbox" name="starttls" {{if .StartTLS}}checked{{end}}> {{T "Use StartTLS (only for ldap:// URLs)"}}</label>
     </div>
     <div class="row">
-      <label>{{T "Service account (bind DN)"}} <small>{{T "used to look up users and groups"}}</small><input name="bind_dn" value="{{.BindDN}}" placeholder="{{T "CN=svc-backupzit,OU=Service Accounts,DC=example,DC=local"}}"></label>
+      <label>{{T "Service account (bind DN)"}} <small>{{T "used to look up users and groups"}}</small><input name="bind_dn" value="{{.BindDN}}" placeholder="{{T "CN=svc-hcb,OU=Service Accounts,DC=example,DC=local"}}"></label>
       <label>{{T "Service account password"}} <small>{{if .HasPassword}}{{T "leave empty to keep the stored one"}}{{end}}</small><input name="bind_password" type="password" autocomplete="new-password"></label>
     </div>
     <div class="row">

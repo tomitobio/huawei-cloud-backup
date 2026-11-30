@@ -9,8 +9,8 @@
   <tr><td><b>S3 兼容</b></td><td>异地 / 云副本：AWS S3、Wasabi、Backblaze B2、MinIO、Ceph、Google Cloud Storage</td><td>通过 Object Lock 支持不可变性。</td></tr>
   <tr><td><b>Azure Blob Storage</b></td><td>以 Microsoft 为中心的公司的异地副本</td><td>帐户密钥或 SAS 令牌；通过 Azure 的版本级不可变策略实现不可变性。</td></tr>
   <tr><td><b>SMB 共享</b></td><td>Windows 文件服务器、Synology/QNAP NAS</td><td>SMB 2/3；代理自行登录，无需映射驱动器。</td></tr>
-  <tr><td><b>加固存储库</b></td><td>防勒索软件的本地存储</td><td>运行 <code>backupzit-repo</code> 的 Linux 服务器；备份在其不可变期结束前无法删除。</td></tr>
-  <tr><td><b>轮换 USB 磁盘</b></td><td>小型办公室的离线副本：两块或更多磁盘每周轮换</td><td>按卷标（BZBACKUP1、BZBACKUP2 …）识别，而不是按驱动器号。</td></tr>
+  <tr><td><b>加固存储库</b></td><td>防勒索软件的本地存储</td><td>运行 <code>hcb-repo</code> 的 Linux 服务器；备份在其不可变期结束前无法删除。</td></tr>
+  <tr><td><b>轮换 USB 磁盘</b></td><td>小型办公室的离线副本：两块或更多磁盘每周轮换</td><td>按卷标（HCBBACKUP1、HCBBACKUP2 …）识别，而不是按驱动器号。</td></tr>
   <tr><td><b>本地 / 挂载路径</b></td><td>USB 磁盘、第二块磁盘，或挂载在代理上的 NFS/iSCSI 卷</td><td>代理看到的路径，例如 <code>E:\Backups</code> 或 <code>/mnt/backup</code>。在该文件夹下，代理只使用真实的文件夹和文件：指向其外部的链接、指向文件夹的链接、联接（junction）以及其中的装载点都会被忽略（0.59）。</td></tr>
 </table>
 <div class="callout tip"><p><b>3-2-1 规则：</b>保留 3 份数据副本，存放在 2 种不同介质上，其中 1 份异地存放——例如一个作业备份到本地 NAS，另一个备份到 S3 或另一栋楼中的加固存储库。</p></div>
@@ -51,14 +51,14 @@
 <h2>轮换 USB 磁盘</h2>
 <p>断开连接并带离办公室的磁盘是小型办公室防范勒索软件、火灾和盗窃最简单的方式。Huawei Cloud Backup 通过<b>卷标</b>找到磁盘，无论 Windows 分配了哪个驱动器号：</p>
 <ol>
-  <li>将两块或更多磁盘格式化为 NTFS（Linux：ext4），并命名为 <code>BZBACKUP1</code>、<code>BZBACKUP2</code>、…（Windows：右键单击驱动器 → 属性 → 名称）。</li>
-  <li>添加类型为<i>轮换 USB / 可移动磁盘</i>的存储目标，卷标为 <code>BZBACKUP*</code>。</li>
+  <li>将两块或更多磁盘格式化为 NTFS（Linux：ext4），并命名为 <code>HCBBACKUP1</code>、<code>HCBBACKUP2</code>、…（Windows：右键单击驱动器 → 属性 → 名称）。</li>
+  <li>添加类型为<i>轮换 USB / 可移动磁盘</i>的存储目标，卷标为 <code>HCBBACKUP*</code>。</li>
   <li>创建一个备份到该目标的备份作业——或者更好的是，创建一个<b>备份复制</b>作业，将 NAS 或云作业复制到磁盘。</li>
   <li>定期（例如每周）轮换磁盘，并将断开的磁盘存放在安全的地方。</li>
 </ol>
 <ul>
   <li>每块磁盘都包含完整、独立的备份，有各自的保留策略；所有磁盘都使用该目标的恢复密钥加密。</li>
-  <li>运行记录会显示使用了哪块磁盘（<i>磁盘 BZBACKUP2</i>）。还原时会准确要求这块磁盘，并告诉您当前连接的是哪块。</li>
+  <li>运行记录会显示使用了哪块磁盘（<i>磁盘 HCBBACKUP2</i>）。还原时会准确要求这块磁盘，并告诉您当前连接的是哪块。</li>
   <li>如果没有连接磁盘，运行会失败并显示明确的消息和警报——提醒您重新插入磁盘。</li>
   <li>一次只连接一块磁盘。</li>
 </ul>
@@ -68,14 +68,14 @@
 <p id="smb-replacement">SMB 账户除了能够创建、读取和删除文件外，还必须能够通过重命名临时文件来替换仓库中的现有文件。这样，锁的刷新会以原子方式可见。替换失败时会返回写入错误，并保留原来的文件。 如果无法读取仓库锁，维护操作会停止，而不会假定锁不存在。</p>
 
 <h2>加固存储库</h2>
-<p>在专用 Linux 服务器上安装 <code>backupzit-repo</code> 软件包，然后在该服务器上运行：</p>
-<pre>backupzit-repo add-key office-console     # shows the access key once
-backupzit-repo fingerprint                # certificate fingerprint</pre>
-<p>在控制台中输入服务器地址、访问密钥和指纹。不可变期在存储库服务器上配置（<code>/etc/backupzit-repo/repo.env</code>），无法从控制台或代理更改。详情见 <a href="/docs/ransomware">勒索软件防护</a>。</p>
+<p>在专用 Linux 服务器上安装 <code>hcb-repo</code> 软件包，然后在该服务器上运行：</p>
+<pre>hcb-repo add-key office-console     # shows the access key once
+hcb-repo fingerprint                # certificate fingerprint</pre>
+<p>在控制台中输入服务器地址、访问密钥和指纹。不可变期在存储库服务器上配置（<code>/etc/hcb-repo/repo.env</code>），无法从控制台或代理更改。详情见 <a href="/docs/ransomware">勒索软件防护</a>。</p>
 <p id="hardened-key-limits">访问密钥可以绑定到存储库的一个路径并加以限制。为每台计算机配置自己的存储目标和密钥，这样被入侵的计算机只能访问它自己的备份：</p>
-<pre>backupzit-repo add-key pc-anna --path office/pc-anna --quota 500G --daily 100G --rate 600
-backupzit-repo set-key pc-anna --quota 1T     # 修改限制；none 表示取消
-backupzit-repo keys                           # 密钥及其限制</pre>
+<pre>hcb-repo add-key pc-anna --path office/pc-anna --quota 500G --daily 100G --rate 600
+hcb-repo set-key pc-anna --quota 1T     # 修改限制；none 表示取消
+hcb-repo keys                           # 密钥及其限制</pre>
 <p id="hardened-key-limits-2">使用 <code>--path</code> 后，对该密钥而言 <code>hardened://server/office/pc-anna</code> 之外的内容都不存在。<code>--quota</code> 限制该路径下存储的数据（已删除但仍在保留期内的文件也计入），<code>--daily</code> 限制每天（UTC）的新数据，<code>--rate</code> 限制每分钟的写入请求。限制只会拒绝新的上传，备份随之失败并给出提示；它从不删除或缩短任何内容，读取和还原也从不受限。不带选项时密钥没有限制，因此不会意外阻止较大的首次备份。</p>
 
 <h2>加密和恢复密钥</h2>

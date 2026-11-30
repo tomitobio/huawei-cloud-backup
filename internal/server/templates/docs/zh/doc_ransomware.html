@@ -33,29 +33,29 @@
 <p id="lock-retained">每次备份后，代理会延长作业保留策略仍保留的所有数据的锁定，而不仅是新备份复用的数据：保留一年的月度备份在这一年内都保持锁定。这适用于 S3 Object Lock 和加固存储库。缩短保留期以释放空间时，空间要等现有锁定到期后才会释放，最多晚一个半锁定期。 如果存储在重试后仍未对某些文件作出响应，这些文件保留当前锁定，运行会给出带数量的警告，下一次备份会再次尝试；其他所有文件照常延长。</p>
 
 <h2>加固存储库</h2>
-<p>一台运行 <code>backupzit-repo</code> 的专用 Linux 服务器：</p>
+<p>一台运行 <code>hcb-repo</code> 的专用 Linux 服务器：</p>
 <ul>
   <li>代理和控制台只能<b>添加</b>文件；现有文件永远不会被覆盖。</li>
   <li>每个文件在该服务器设置的期限内带有 <code>chattr +i</code> 属性。即使 root 也必须先移除该标志才能删除它。</li>
   <li>客户端的删除只会<b>隐藏</b>文件，直到其期限结束。</li>
   <li>该服务以非特权用户运行；它唯一的特权是设置不可变标志。</li>
 </ul>
-<pre>apt install ./backupzit-repo_*.deb
-vi /etc/backupzit-repo/repo.env        # BACKUPZIT_REPO_LOCK_DAYS=30
-systemctl start backupzit-repo
-backupzit-repo add-key office-console
-backupzit-repo fingerprint</pre>
+<pre>apt install ./hcb-repo_*.deb
+vi /etc/hcb-repo/repo.env        # HCB_REPO_LOCK_DAYS=30
+systemctl start hcb-repo
+hcb-repo add-key office-console
+hcb-repo fingerprint</pre>
 <div class="callout warn"><p>设置完成后，请在存储库服务器上<b>禁用 SSH 和其他远程访问</b>，并保护其本地控制台 / iDRAC / iLO / 虚拟化管理程序的访问。防护强度取决于该机器 root 帐户的安全性。</p></div>
 <p id="hardened-keys-limit">将每个访问密钥绑定到存储库的一个路径并加以限制（参见<a href="/docs/storage">存储目标</a>），这样被入侵的计算机既无法读取也无法填满其他计算机的备份。</p>
-<p id="hardened-metrics">如需监控，请在 <code>repo.env</code> 中设置 <code>BACKUPZIT_REPO_METRICS_TOKEN</code>。服务器随后在 <code>https://&lt;server&gt;:8500/metrics</code>（请求头 <code>Authorization: Bearer &lt;token&gt;</code>）按访问密钥提供 Prometheus 指标：新文件和字节数、今日新字节数、删除次数、保留请求、按原因（path、quota、daily、rate）统计的被拒请求以及已用空间。这些数字来自服务器，被入侵的计算机无法伪造：例如可在删除次数或新数据突然激增时发出告警。</p>
+<p id="hardened-metrics">如需监控，请在 <code>repo.env</code> 中设置 <code>HCB_REPO_METRICS_TOKEN</code>。服务器随后在 <code>https://&lt;server&gt;:8500/metrics</code>（请求头 <code>Authorization: Bearer &lt;token&gt;</code>）按访问密钥提供 Prometheus 指标：新文件和字节数、今日新字节数、删除次数、保留请求、按原因（path、quota、daily、rate）统计的被拒请求以及已用空间。这些数字来自服务器，被入侵的计算机无法伪造：例如可在删除次数或新数据突然激增时发出告警。</p>
 
 <h2>遭受攻击后的恢复</h2>
 <p>如果攻击者删除或覆盖了备份，请读取<b>攻击前状态</b>的存储 —— 这是只读操作，不会更改任何内容：</p>
-<pre>backupzit-agent snapshots --repo &lt;存储库&gt; --as-of 2026-10-01T14:30
-backupzit-agent restore   --repo &lt;存储库&gt; --as-of 2026-10-01T14:30 --target D:\Restore latest</pre>
+<pre>hcb-agent snapshots --repo &lt;存储库&gt; --as-of 2026-10-01T14:30
+hcb-agent restore   --repo &lt;存储库&gt; --as-of 2026-10-01T14:30 --target D:\Restore latest</pre>
 <p>在加固存储库上，管理员还可以恢复被隐藏的文件，使备份正常继续：</p>
-<pre>backupzit-repo status
-backupzit-repo undelete --since 2026-10-01T14:00</pre>
+<pre>hcb-repo status
+hcb-repo undelete --since 2026-10-01T14:00</pre>
 
 <h2>建议</h2>
 <ul>

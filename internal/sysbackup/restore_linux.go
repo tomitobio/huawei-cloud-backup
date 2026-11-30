@@ -557,7 +557,7 @@ func (j *restoreJob) mkfs() error {
 }
 
 func (j *restoreJob) mount() error {
-	dir, err := os.MkdirTemp("", "backupzit-restore-")
+	dir, err := os.MkdirTemp("", "hcb-restore-")
 	if err != nil {
 		return err
 	}
@@ -601,7 +601,7 @@ func (j *restoreJob) bootloader() error {
 		j.adaptNetwork()
 	}
 	if j.opts.DisableAgent {
-		cfg := filepath.Join(j.mnt, "etc/backupzit/agent.json")
+		cfg := filepath.Join(j.mnt, "etc/hcb/agent.json")
 		if _, err := os.Stat(cfg); err == nil && os.Rename(cfg, cfg+".original") == nil {
 			j.res.Notes = append(j.res.Notes, "the Huawei Cloud Backup agent in the restored system was unenrolled (it would report as the original machine); enroll it as a new machine if needed")
 		}
@@ -788,7 +788,7 @@ func (j *restoreJob) adaptNetwork() {
 	}
 	rules := filepath.Join(j.mnt, "etc/udev/rules.d/70-persistent-net.rules")
 	if _, err := os.Stat(rules); err == nil {
-		if os.Rename(rules, rules+".backupzit-old") == nil {
+		if os.Rename(rules, rules+".hcb-old") == nil {
 			j.res.Notes = append(j.res.Notes, "/etc/udev/rules.d/70-persistent-net.rules disabled (bound to the old network cards)")
 		}
 	}

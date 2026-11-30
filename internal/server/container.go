@@ -14,14 +14,14 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-// The console in a container (the Docker image sets BACKUPZIT_CONTAINER):
+// The console in a container (the Docker image sets HCB_CONTAINER):
 // it is updated by pulling a new image, not from the web console, and the
 // appliance's system settings do not apply. Before a new version changes
 // the database, a copy of the console is kept in the data volume, so the
 // previous image can be started again with that copy.
 
 // InContainer reports whether the console runs from the container image.
-func InContainer() bool { return os.Getenv("BACKUPZIT_CONTAINER") != "" }
+func InContainer() bool { return os.Getenv("HCB_CONTAINER") != "" }
 
 // PreUpgradeDir holds the copies made before a new version started.
 const PreUpgradeDir = "pre-upgrade"

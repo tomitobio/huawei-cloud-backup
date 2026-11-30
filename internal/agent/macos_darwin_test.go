@@ -64,7 +64,7 @@ func TestProtectDirClearsACL(t *testing.T) {
 }
 
 func TestPkgInstallScript(t *testing.T) {
-	p := "/Library/Application Support/Huawei Cloud Backup/updates/backupzit-agent-0.59.0-darwin-arm64'$(id).pkg"
+	p := "/Library/Application Support/Huawei Cloud Backup/updates/hcb-agent-0.59.0-darwin-arm64'$(id).pkg"
 	s := pkgInstallScript(p)
 	shellSyntax(t, s)
 	q := shellQuote(p)
@@ -77,7 +77,7 @@ func TestPkgInstallScript(t *testing.T) {
 }
 
 func TestInstallerCommandNeedsPkg(t *testing.T) {
-	for _, name := range []string{"backupzit-agent.deb", "backupzit-agent.rpm", "backupzit-agent.msi", "backupzit-agent.pkg.sh"} {
+	for _, name := range []string{"hcb-agent.deb", "hcb-agent.rpm", "hcb-agent.msi", "hcb-agent.pkg.sh"} {
 		if _, err := installerCommand(filepath.Join(t.TempDir(), name)); err == nil {
 			t.Errorf("%s accepted", name)
 		}
@@ -90,7 +90,7 @@ func TestInstallerCommandNeedsPkg(t *testing.T) {
 			dir, kind, script = d, k, s
 			return func() error { return nil }, nil
 		}
-		if _, err := installerCommand("/x/backupzit-agent-0.59.0.pkg"); err != nil {
+		if _, err := installerCommand("/x/hcb-agent-0.59.0.pkg"); err != nil {
 			t.Errorf("pkg refused: %v", err)
 		}
 		// Prepared before the run is reported, in the update
@@ -111,7 +111,7 @@ func TestInstallerCommandReportsRefusedJob(t *testing.T) {
 	prepareJob = func(string, string, string) (func() error, error) {
 		return nil, errors.New("launchd refused the update job: exit status 5")
 	}
-	if _, err := installerCommand("/x/backupzit-agent-0.59.0.pkg"); err == nil || !strings.Contains(err.Error(), "launchd refused") {
+	if _, err := installerCommand("/x/hcb-agent-0.59.0.pkg"); err == nil || !strings.Contains(err.Error(), "launchd refused") {
 		t.Fatalf("refused job: %v", err)
 	}
 }
@@ -119,8 +119,8 @@ func TestInstallerCommandReportsRefusedJob(t *testing.T) {
 // The one-shot job runs once, as root, removes itself, and does not start
 // when it is loaded: it is started after the run is reported.
 func TestOneShotJob(t *testing.T) {
-	plist := "/Library/Application Support/Huawei Cloud Backup/updates/com.backupzit.agent.update.1.plist"
-	j := oneShotJob("com.backupzit.agent.update.1", plist, "echo hi")
+	plist := "/Library/Application Support/Huawei Cloud Backup/updates/com.hcb.agent.update.1.plist"
+	j := oneShotJob("com.hcb.agent.update.1", plist, "echo hi")
 	if j.RunAtLoad || j.KeepAlive || !j.LaunchOnlyOnce || j.UserName != "root" {
 		t.Errorf("job %+v", j)
 	}
@@ -129,7 +129,7 @@ func TestOneShotJob(t *testing.T) {
 	}
 	script := j.ProgramArguments[2]
 	shellSyntax(t, script)
-	for _, want := range []string{"echo hi\n", "rm -f " + shellQuote(plist), "exec /bin/launchctl bootout 'system/com.backupzit.agent.update.1'"} {
+	for _, want := range []string{"echo hi\n", "rm -f " + shellQuote(plist), "exec /bin/launchctl bootout 'system/com.hcb.agent.update.1'"} {
 		if !strings.Contains(script, want) {
 			t.Errorf("script lacks %q:\n%s", want, script)
 		}
@@ -145,7 +145,7 @@ func TestOneShotJob(t *testing.T) {
 			t.Errorf("plutil: %v: %s", err, out)
 		}
 	}
-	if a, b := detachedLabel("update"), detachedLabel("update"); a == b || !strings.HasPrefix(a, "com.backupzit.agent.update.") {
+	if a, b := detachedLabel("update"), detachedLabel("update"); a == b || !strings.HasPrefix(a, "com.hcb.agent.update.") {
 		t.Errorf("labels %s, %s", a, b)
 	}
 }
@@ -154,12 +154,12 @@ func TestUninstallScriptDarwin(t *testing.T) {
 	s := uninstallScript()
 	shellSyntax(t, s)
 	for _, want := range []string{
-		"/bin/launchctl bootout 'system/com.backupzit.agent'",
-		"rm -f '/Library/LaunchDaemons/com.backupzit.agent.plist'",
-		`/bin/launchctl bootout "gui/$uid/com.backupzit.tray"`,
-		"rm -f '/Library/LaunchAgents/com.backupzit.tray.plist'",
+		"/bin/launchctl bootout 'system/com.hcb.agent'",
+		"rm -f '/Library/LaunchDaemons/com.hcb.agent.plist'",
+		`/bin/launchctl bootout "gui/$uid/com.hcb.tray"`,
+		"rm -f '/Library/LaunchAgents/com.hcb.tray.plist'",
 		"rm -rf '/Library/Huawei Cloud Backup' '/Applications/Huawei Cloud Backup.app'",
-		"/usr/sbin/pkgutil --forget 'com.backupzit.agent'",
+		"/usr/sbin/pkgutil --forget 'com.hcb.agent'",
 		"exec >>'/Library/Logs/Huawei Cloud Backup/uninstall.log' 2>&1",
 	} {
 		if !strings.Contains(s, want) {

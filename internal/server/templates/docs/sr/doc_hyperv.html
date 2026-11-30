@@ -18,7 +18,7 @@
 
 <h2>Kako se pravi bekap VM-a</h2>
 <ol>
-  <li>Pravi se privremeni <b>recovery checkpoint</b> (<code>backupzit_…</code>). To je vrsta checkpoint-a koju Hyper-V nudi programima za bekap. Hyper-V traži od gosta da se pripremi za njega:
+  <li>Pravi se privremeni <b>recovery checkpoint</b> (<code>hcb_…</code>). To je vrsta checkpoint-a koju Hyper-V nudi programima za bekap. Hyper-V traži od gosta da se pripremi za njega:
     <ul>
       <li>Windows gosti upisuju podatke svojih aplikacija preko VSS-a.</li>
       <li>Linux gosti „zamrzavaju“ svoje fajl-sisteme, ako su instalirani Hyper-V servisi (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
@@ -57,12 +57,12 @@
   <li>menja njene diskove vraćenim.</li>
 </ul>
 <p>VM zadržava ID, mrežne adaptere i MAC adrese, pa poslovi, nadzor i mreža gosta nastavljaju da rade.</p>
-<p id="restore-staging">Pre zaustavljanja originalnog VM-a ili spajanja njegovih checkpoint-a, Huawei Cloud Backup rekonstruiše sve diskove u jedinstvenom poddirektorijumu <code>backupzit-restore-*</code> izabranog direktorijuma diskova (podrazumevano originalnog). Greške pripreme ostavljaju VM neizmenjen. Stari diskovi zadržavaju putanje; obrišite ih tek posle provere vraćenog VM-a. Greška nakon početka zamene može zahtevati ručni oporavak: rekonstruisani diskovi ostaju sačuvani, greška navodi njihov direktorijum, a podešavanja i checkpoint-i se ne vraćaju automatski.</p>
+<p id="restore-staging">Pre zaustavljanja originalnog VM-a ili spajanja njegovih checkpoint-a, Huawei Cloud Backup rekonstruiše sve diskove u jedinstvenom poddirektorijumu <code>hcb-restore-*</code> izabranog direktorijuma diskova (podrazumevano originalnog). Greške pripreme ostavljaju VM neizmenjen. Stari diskovi zadržavaju putanje; obrišite ih tek posle provere vraćenog VM-a. Greška nakon početka zamene može zahtevati ručni oporavak: rekonstruisani diskovi ostaju sačuvani, greška navodi njihov direktorijum, a podešavanja i checkpoint-i se ne vraćaju automatski.</p>
 <p>Ako originalna VM više ne postoji, ponovo se pravi, sa novim Hyper-V ID-jem.</p>
 
 <h3>Opcije</h3>
 <ul>
-  <li><b>Folder za virtuelne diskove</b>: podrazumevani folder hosta ili bilo koji folder sa diskovima virtuelnih mašina. Vraćanje na mesto originala stavlja nove diskove u nov podfolder <code>backupzit-restore-…</code>, a stare ostavlja tamo gde su bili. Od verzije 0.59 diskovi idu u folder koji smeju da menjaju samo sistem, administratori i Hyper-V Administrators (na SMB deljenom folderu zadržava dozvole tog foldera), a nijedan folder na putanji ne može da se preimenuje ili zameni dok restore traje; link na putanji se prati samo ako pripada sistemu, kao <code>C:\ClusterStorage\Volume1</code>. Ako folder sa imenom VM-a već postoji i drugi korisnici smeju da ga menjaju, diskovi idu u novi folder <code>backupzit-restore-…</code> unutar njega.</li>
+  <li><b>Folder za virtuelne diskove</b>: podrazumevani folder hosta ili bilo koji folder sa diskovima virtuelnih mašina. Vraćanje na mesto originala stavlja nove diskove u nov podfolder <code>hcb-restore-…</code>, a stare ostavlja tamo gde su bili. Od verzije 0.59 diskovi idu u folder koji smeju da menjaju samo sistem, administratori i Hyper-V Administrators (na SMB deljenom folderu zadržava dozvole tog foldera), a nijedan folder na putanji ne može da se preimenuje ili zameni dok restore traje; link na putanji se prati samo ako pripada sistemu, kao <code>C:\ClusterStorage\Volume1</code>. Ako folder sa imenom VM-a već postoji i drugi korisnici smeju da ga menjaju, diskovi idu u novi folder <code>hcb-restore-…</code> unutar njega.</li>
   <li><b>Pokreni VM posle vraćanja</b>.</li>
 </ul>
 
@@ -109,9 +109,9 @@
 <h2>Komandna linija</h2>
 <p>Pokrenite ih na Hyper-V hostu, kao administrator:</p>
 <p id="cli-restore-lock">Hyper-V vraćanje iz komandne linije preuzima deljenu blokadu repozitorijuma pre izbora snimka i zadržava je do završetka vraćanja. Čeka da se završi održavanje sa isključivom blokadom; ako ne može da preuzme blokadu, završava se greškom bez izmena VM-a.</p>
-<pre>backupzit-agent hyperv list
-backupzit-agent hyperv backup  --repo ... [--vmid N,N]
-backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<pre>hcb-agent hyperv list
+hcb-agent hyperv backup  --repo ... [--vmid N,N]
+hcb-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
   <li><code>--vmid</code> je broj koji prikazuje <code>hyperv list</code>. Huawei Cloud Backup ga izvodi iz GUID-a VM-a.</li>
   <li>Bez <code>--new</code>, VM se vraća na mesto originala.</li>

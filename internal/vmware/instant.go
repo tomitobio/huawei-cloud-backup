@@ -141,7 +141,7 @@ ddb.virtualHWVersion = "13"
 
 // InstantDatastore is the name of the NFS datastore of a proxy agent.
 func InstantDatastore(agentHost string) string {
-	return "backupzit-" + strings.ToLower(badNameChars.ReplaceAllString(strings.Split(agentHost, ".")[0], "_"))
+	return "hcb-" + strings.ToLower(badNameChars.ReplaceAllString(strings.Split(agentHost, ".")[0], "_"))
 }
 
 // InstantStart mounts the agent's NFS export as datastore ds (unless

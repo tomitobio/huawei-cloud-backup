@@ -421,7 +421,7 @@ func (rep *Report) Subject(l *language) string {
 }
 
 func (rep *Report) FileName() string {
-	return fmt.Sprintf("backupzit-report-%s-%s.csv", rep.Period.From.Format("20060102"), rep.Period.To.AddDate(0, 0, -1).Format("20060102"))
+	return fmt.Sprintf("hcb-report-%s-%s.csv", rep.Period.From.Format("20060102"), rep.Period.To.AddDate(0, 0, -1).Format("20060102"))
 }
 
 // ---- web

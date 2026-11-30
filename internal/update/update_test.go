@@ -30,8 +30,8 @@ func newRelease(t *testing.T, version string) *release {
 	pub, key, _ := ed25519.GenerateKey(rand.Reader)
 	pkg := []byte("fake package " + version)
 	sum := sha256.Sum256(pkg)
-	name := "backupzit-server_" + version + "_amd64.deb"
-	m := Manifest{Product: "backupzit", Version: version, Files: []File{{Name: name, Kind: "server", Format: "deb", Arch: "amd64",
+	name := "hcb-server_" + version + "_amd64.deb"
+	m := Manifest{Product: "hcb", Version: version, Files: []File{{Name: name, Kind: "server", Format: "deb", Arch: "amd64",
 		Size: int64(len(pkg)), SHA256: hex.EncodeToString(sum[:])}}}
 	raw, _ := json.Marshal(m)
 	return &release{key: key, keys: []string{base64.StdEncoding.EncodeToString(pub)}, raw: raw, sig: Sign(raw, key), pkg: pkg, name: name}
@@ -79,7 +79,7 @@ func TestVerify(t *testing.T) {
 
 func setupApply(t *testing.T, r *release, healthOK *atomic.Bool) (*Applier, *[]string) {
 	dir, work := t.TempDir(), t.TempDir()
-	bin := filepath.Join(t.TempDir(), "backupzit-server")
+	bin := filepath.Join(t.TempDir(), "hcb-server")
 	os.WriteFile(bin, []byte("old program"), 0o755)
 	health := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		if !healthOK.Load() {
@@ -89,7 +89,7 @@ func setupApply(t *testing.T, r *release, healthOK *atomic.Bool) (*Applier, *[]s
 	t.Cleanup(health.Close)
 	var calls []string
 	a := &Applier{Dir: dir, Work: work, Binary: bin, CurrentVersion: "0.27.0", DBURL: "postgres://x", HealthURL: health.URL,
-		Service: "backupzit-server", Keys: r.keys, HealthWait: 3e9,
+		Service: "hcb-server", Keys: r.keys, HealthWait: 3e9,
 		Run: func(_ context.Context, name string, args ...string) ([]byte, error) {
 			calls = append(calls, name+" "+strings.Join(args, " "))
 			if name == "dpkg" {
@@ -114,7 +114,7 @@ func TestApply(t *testing.T) {
 	}
 	joined := strings.Join(*calls, "\n")
 	if !strings.Contains(joined, "pg_dump --format=custom") || !strings.Contains(joined, "dpkg -i "+filepath.Join(a.Work, r.name)) ||
-		!strings.Contains(joined, "systemctl restart backupzit-server") {
+		!strings.Contains(joined, "systemctl restart hcb-server") {
 		t.Errorf("commands:\n%s", joined)
 	}
 	if _, err := os.Stat(filepath.Join(a.Dir, "request.json")); err == nil {

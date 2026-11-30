@@ -27,7 +27,7 @@ import (
 // restart of the VM, or when anything does not fit (other disk size, disk
 // moved, bitmap gone), the disk is read completely as before.
 
-const bitmapPrefix = "backupzit-"
+const bitmapPrefix = "hcb-"
 
 // bitmapMaxAge: bitmaps of jobs that stopped running are removed.
 const bitmapMaxAge = 60 * 24 * time.Hour
@@ -35,7 +35,7 @@ const bitmapMaxAge = 60 * 24 * time.Hour
 // nbdSocketDir holds the sockets of the NBD exports; dirtyAreas reads a
 // bitmap (tests replace both).
 var (
-	nbdSocketDir = "/run/backupzit"
+	nbdSocketDir = "/run/hcb"
 	dirtyAreas   = nbd.DirtyAreas
 )
 

@@ -49,7 +49,7 @@ func TestRestorePreparationFailure(t *testing.T) {
 					return cfg, nil
 				}
 				if strings.HasPrefix(script, "New-VHD -Path ") {
-					paths, err := filepath.Glob(filepath.Join(folder, "backupzit-restore-*"))
+					paths, err := filepath.Glob(filepath.Join(folder, "hcb-restore-*"))
 					if err != nil || len(paths) != 1 {
 						t.Fatalf("expected unique staging directory: %v, %v", paths, err)
 					}

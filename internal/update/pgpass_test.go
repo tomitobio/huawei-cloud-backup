@@ -14,10 +14,10 @@ import (
 func TestPGConnection(t *testing.T) {
 	dir := t.TempDir()
 	for _, tc := range []struct{ in, pass string }{
-		{"postgres://backupzit:s3cr%3At@localhost:5432/backupzit?sslmode=disable", `s3cr\:t`},
-		{"postgresql://backupzit@db/backupzit?password=p%5Cw&sslmode=disable", `p\\w`},
-		{"postgres://backupzit@localhost/backupzit", ""},
-		{"host=localhost user=backupzit dbname=backupzit", ""},
+		{"postgres://hcb:s3cr%3At@localhost:5432/hcb?sslmode=disable", `s3cr\:t`},
+		{"postgresql://hcb@db/hcb?password=p%5Cw&sslmode=disable", `p\\w`},
+		{"postgres://hcb@localhost/hcb", ""},
+		{"host=localhost user=hcb dbname=hcb", ""},
 	} {
 		conn, remove, err := pgConnection(tc.in, dir)
 		if err != nil {
@@ -60,7 +60,7 @@ func TestApplyPasswordNotInArgs(t *testing.T) {
 		var up atomic.Bool
 		up.Store(healthy)
 		a, calls := setupApply(t, r, &up)
-		a.DBURL = "postgres://backupzit:Secret123@localhost:5432/backupzit?sslmode=disable"
+		a.DBURL = "postgres://hcb:Secret123@localhost:5432/hcb?sslmode=disable"
 		run := a.Run
 		a.Run = func(ctx context.Context, name string, args ...string) ([]byte, error) {
 			if name == "pg_dump" || name == "pg_restore" {

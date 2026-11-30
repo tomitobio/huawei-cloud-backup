@@ -2,17 +2,17 @@
 # Builds the macOS (Apple silicon) agent, its menu bar app and the installer
 # package.
 #   ./packaging/macos/build-pkg.sh 0.59.0
-# Output: dist/backupzit-agent_<version>_darwin_arm64.pkg
+# Output: dist/hcb-agent_<version>_darwin_arm64.pkg
 # Runs on a Mac with Go and the Xcode command line tools (pkgbuild,
 # productbuild, codesign, sips, iconutil). OUT_DIR overrides dist/, WORK_DIR
 # the build directory bin/macos (CI builds into its temporary directory).
 #
-# Signing is optional, as BACKUPZIT_SIGN_THUMBPRINT is for the MSI:
-#   BACKUPZIT_MAC_APP_IDENTITY        "Developer ID Application: ..." signs the
+# Signing is optional, as HCB_SIGN_THUMBPRINT is for the MSI:
+#   HCB_MAC_APP_IDENTITY        "Developer ID Application: ..." signs the
 #                                     agent and the app (hardened runtime)
-#   BACKUPZIT_MAC_INSTALLER_IDENTITY  "Developer ID Installer: ..." signs the
+#   HCB_MAC_INSTALLER_IDENTITY  "Developer ID Installer: ..." signs the
 #                                     package
-#   BACKUPZIT_MAC_NOTARY_PROFILE      keychain profile of "xcrun notarytool
+#   HCB_MAC_NOTARY_PROFILE      keychain profile of "xcrun notarytool
 #                                     store-credentials": the package is
 #                                     notarized and the ticket stapled to it
 # Without them the programs are signed ad hoc and the package is unsigned:
@@ -39,10 +39,10 @@ echo "$PKG_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' ||
 for tool in go pkgbuild productbuild codesign plutil; do
     command -v "$tool" >/dev/null 2>&1 || die "$tool not found (install Go and the Xcode command line tools)"
 done
-if [ -n "${BACKUPZIT_MAC_NOTARY_PROFILE:-}" ]; then
+if [ -n "${HCB_MAC_NOTARY_PROFILE:-}" ]; then
     # Apple only notarizes Developer ID signed code in a signed package.
-    [ -n "${BACKUPZIT_MAC_APP_IDENTITY:-}" ] && [ -n "${BACKUPZIT_MAC_INSTALLER_IDENTITY:-}" ] ||
-        die "notarization needs BACKUPZIT_MAC_APP_IDENTITY and BACKUPZIT_MAC_INSTALLER_IDENTITY"
+    [ -n "${HCB_MAC_APP_IDENTITY:-}" ] && [ -n "${HCB_MAC_INSTALLER_IDENTITY:-}" ] ||
+        die "notarization needs HCB_MAC_APP_IDENTITY and HCB_MAC_INSTALLER_IDENTITY"
 fi
 
 cd "$(dirname "$0")/../.."
@@ -57,35 +57,35 @@ mkdir -p "$WORK"
 WORK=$(cd "$WORK" && pwd)
 
 PAY=$WORK/payload
-BIN=$PAY/Library/BackupZit/bin
-APP=$PAY/Applications/BackupZit.app
+BIN=$PAY/Library/HCB/bin
+APP=$PAY/Applications/Huawei Cloud Backup.app
 mkdir -p "$BIN" "$APP/Contents/MacOS" "$APP/Contents/Resources" "$PAY/Library/LaunchAgents"
 
 # Programs. cgo stays on: the menu bar app talks to AppKit.
 export GOOS=darwin GOARCH=arm64 CGO_ENABLED=1
 LDFLAGS="-s -w -X main.version=$VERSION"
-go build -trimpath -ldflags "$LDFLAGS" -o "$BIN/backupzit-agent" ./cmd/backupzit-agent
-go build -trimpath -ldflags "$LDFLAGS" -o "$APP/Contents/MacOS/backupzit-tray" ./cmd/backupzit-tray
+go build -trimpath -ldflags "$LDFLAGS" -o "$BIN/hcb-agent" ./cmd/hcb-agent
+go build -trimpath -ldflags "$LDFLAGS" -o "$APP/Contents/MacOS/hcb-tray" ./cmd/hcb-tray
 
 # The license texts of all bundled components ship with the package, as
 # with the Linux packages; uninstall.sh stays on the disk for removal.
-cp LICENSE "$PAY/Library/BackupZit/LICENSE.txt"
-go run ./tools/licenses > "$PAY/Library/BackupZit/THIRD_PARTY_LICENSES.txt"
-cp "$HERE/uninstall.sh" "$PAY/Library/BackupZit/uninstall.sh"
-chmod 755 "$PAY/Library/BackupZit/uninstall.sh"
+cp LICENSE "$PAY/Library/HCB/LICENSE.txt"
+go run ./tools/licenses > "$PAY/Library/HCB/THIRD_PARTY_LICENSES.txt"
+cp "$HERE/uninstall.sh" "$PAY/Library/HCB/uninstall.sh"
+chmod 755 "$PAY/Library/HCB/uninstall.sh"
 
 # The menu bar app bundle and the LaunchAgent that starts it at login.
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@PKG_VERSION@/$PKG_VERSION/g" "$HERE/Info.plist.in" > "$APP/Contents/Info.plist"
 plutil -lint "$APP/Contents/Info.plist" >/dev/null
-cp "$HERE/com.backupzit.tray.plist" "$PAY/Library/LaunchAgents/com.backupzit.tray.plist"
-plutil -lint "$PAY/Library/LaunchAgents/com.backupzit.tray.plist" >/dev/null
-chmod 644 "$PAY/Library/LaunchAgents/com.backupzit.tray.plist"
+cp "$HERE/com.hcb.tray.plist" "$PAY/Library/LaunchAgents/com.hcb.tray.plist"
+plutil -lint "$PAY/Library/LaunchAgents/com.hcb.tray.plist" >/dev/null
+chmod 644 "$PAY/Library/LaunchAgents/com.hcb.tray.plist"
 
 # make_icon converts the tray's Windows icon (256 px) into the app's .icns.
 make_icon() {
-    set_dir=$WORK/BackupZit.iconset
+    set_dir=$WORK/Huawei Cloud Backup.iconset
     mkdir -p "$set_dir"
-    sips -s format png "$ROOT/cmd/backupzit-tray/icons/app.ico" --out "$WORK/icon.png" >/dev/null 2>&1 || return 1
+    sips -s format png "$ROOT/cmd/hcb-tray/icons/app.ico" --out "$WORK/icon.png" >/dev/null 2>&1 || return 1
     for size in 16 32 128 256; do
         sips -z "$size" "$size" "$WORK/icon.png" --out "$set_dir/icon_${size}x${size}.png" >/dev/null || return 1
         double=$((size * 2))
@@ -93,7 +93,7 @@ make_icon() {
             sips -z "$double" "$double" "$WORK/icon.png" --out "$set_dir/icon_${size}x${size}@2x.png" >/dev/null || return 1
         fi
     done
-    iconutil -c icns "$set_dir" -o "$APP/Contents/Resources/BackupZit.icns"
+    iconutil -c icns "$set_dir" -o "$APP/Contents/Resources/Huawei Cloud Backup.icns"
 }
 if command -v sips >/dev/null 2>&1 && command -v iconutil >/dev/null 2>&1 && make_icon; then
     :
@@ -110,17 +110,17 @@ xattr -cr "$PAY" 2>/dev/null || true
 # runtime and a secure timestamp (needed for notarization) when configured,
 # ad hoc otherwise (Apple silicon runs nothing unsigned).
 sign_code() {
-    if [ -n "${BACKUPZIT_MAC_APP_IDENTITY:-}" ]; then
-        codesign --force --options runtime --timestamp --sign "$BACKUPZIT_MAC_APP_IDENTITY" "$@"
+    if [ -n "${HCB_MAC_APP_IDENTITY:-}" ]; then
+        codesign --force --options runtime --timestamp --sign "$HCB_MAC_APP_IDENTITY" "$@"
     else
         codesign --force --sign - "$@"
     fi
 }
 # The agent is a bare program: its identifier is what System Settings and
 # Full Disk Access know it by. The app takes its identifier from Info.plist.
-sign_code --identifier com.backupzit.agent "$BIN/backupzit-agent"
+sign_code --identifier com.hcb.agent "$BIN/hcb-agent"
 sign_code "$APP"
-codesign --verify --strict "$BIN/backupzit-agent"
+codesign --verify --strict "$BIN/hcb-agent"
 codesign --verify --strict --deep "$APP"
 
 # Installer scripts and pages.
@@ -130,9 +130,9 @@ chmod 755 "$WORK/scripts/preinstall" "$WORK/scripts/postinstall"
 cp -R "$HERE/resources" "$WORK/resources"
 sed -e "s/@PKG_VERSION@/$PKG_VERSION/g" "$HERE/distribution.xml.in" > "$WORK/distribution.xml"
 
-# pkgbuild "relocates" an app bundle by default: if a copy of BackupZit.app
+# pkgbuild "relocates" an app bundle by default: if a copy of Huawei Cloud Backup.app
 # exists elsewhere on the disk, the installer updates that copy instead of
-# /Applications. The LaunchAgent starts /Applications/BackupZit.app, so the
+# /Applications. The LaunchAgent starts /Applications/Huawei Cloud Backup.app, so the
 # app is never relocated.
 pkgbuild --analyze --root "$PAY" "$WORK/components.plist" >/dev/null
 i=0
@@ -149,23 +149,23 @@ xattr -cr "$PAY"
 
 mkdir -p "$WORK/packages"
 pkgbuild --root "$PAY" --component-plist "$WORK/components.plist" --scripts "$WORK/scripts" \
-    --identifier com.backupzit.agent --version "$PKG_VERSION" --install-location / \
-    --ownership recommended "$WORK/packages/backupzit-agent-component.pkg"
+    --identifier com.hcb.agent --version "$PKG_VERSION" --install-location / \
+    --ownership recommended "$WORK/packages/hcb-agent-component.pkg"
 
-PKG=$OUT_DIR/backupzit-agent_${VERSION}_darwin_arm64.pkg
+PKG=$OUT_DIR/hcb-agent_${VERSION}_darwin_arm64.pkg
 rm -f "$PKG"
-if [ -n "${BACKUPZIT_MAC_INSTALLER_IDENTITY:-}" ]; then
+if [ -n "${HCB_MAC_INSTALLER_IDENTITY:-}" ]; then
     productbuild --distribution "$WORK/distribution.xml" --resources "$WORK/resources" \
-        --package-path "$WORK/packages" --sign "$BACKUPZIT_MAC_INSTALLER_IDENTITY" --timestamp "$PKG"
+        --package-path "$WORK/packages" --sign "$HCB_MAC_INSTALLER_IDENTITY" --timestamp "$PKG"
 else
     productbuild --distribution "$WORK/distribution.xml" --resources "$WORK/resources" \
         --package-path "$WORK/packages" "$PKG"
 fi
 
-if [ -n "${BACKUPZIT_MAC_NOTARY_PROFILE:-}" ]; then
+if [ -n "${HCB_MAC_NOTARY_PROFILE:-}" ]; then
     # "submit --wait" also ends without an error when Apple rejects the
     # package: only the status "Accepted" counts.
-    xcrun notarytool submit "$PKG" --keychain-profile "$BACKUPZIT_MAC_NOTARY_PROFILE" --wait \
+    xcrun notarytool submit "$PKG" --keychain-profile "$HCB_MAC_NOTARY_PROFILE" --wait \
         --output-format plist > "$WORK/notary.plist"
     status=$(plutil -extract status raw "$WORK/notary.plist" 2>/dev/null || echo unknown)
     [ "$status" = Accepted ] || die "notarization status: $status (xcrun notarytool log <id> --keychain-profile ... tells why)"
@@ -173,13 +173,13 @@ if [ -n "${BACKUPZIT_MAC_NOTARY_PROFILE:-}" ]; then
     xcrun stapler validate "$PKG"
 fi
 
-if [ -z "${BACKUPZIT_MAC_APP_IDENTITY:-}" ]; then
-    echo "note: programs signed ad hoc (BACKUPZIT_MAC_APP_IDENTITY not set): Full Disk Access must be granted again after each update"
+if [ -z "${HCB_MAC_APP_IDENTITY:-}" ]; then
+    echo "note: programs signed ad hoc (HCB_MAC_APP_IDENTITY not set): Full Disk Access must be granted again after each update"
 fi
-if [ -z "${BACKUPZIT_MAC_INSTALLER_IDENTITY:-}" ]; then
-    echo "note: package not signed (BACKUPZIT_MAC_INSTALLER_IDENTITY not set): Gatekeeper asks for confirmation (right-click > Open)"
+if [ -z "${HCB_MAC_INSTALLER_IDENTITY:-}" ]; then
+    echo "note: package not signed (HCB_MAC_INSTALLER_IDENTITY not set): Gatekeeper asks for confirmation (right-click > Open)"
 fi
-if [ -z "${BACKUPZIT_MAC_NOTARY_PROFILE:-}" ]; then
-    echo "note: package not notarized (BACKUPZIT_MAC_NOTARY_PROFILE not set)"
+if [ -z "${HCB_MAC_NOTARY_PROFILE:-}" ]; then
+    echo "note: package not notarized (HCB_MAC_NOTARY_PROFILE not set)"
 fi
 echo "built $PKG"

@@ -75,24 +75,24 @@
 <h3 id="recovery-iso">Kurtarma ISO'ları</h3>
 <p>Çıplak donanım geri yüklemeleri makineyi bir kurtarma ISO'sundan başlatır (bir USB bellekte veya bir VM'ye bağlı), bkz. <a href="/recovery">Kurtarma ortamı</a>:</p>
 <ul>
-  <li><b>Linux kurtarma ISO'su</b> — her sürümle yayımlanır (<code>backupzit-recovery-linux.iso</code>); Kurtarma ortamı sayfası ona güncelleme kaynağından bağlantı verir.</li>
+  <li><b>Linux kurtarma ISO'su</b> — her sürümle yayımlanır (<code>hcb-recovery-linux.iso</code>); Kurtarma ortamı sayfası ona güncelleme kaynağından bağlantı verir.</li>
   <li id="winpe"><b>Windows kurtarma ISO'su</b> — Windows PE yeniden dağıtılamaz; bu yüzden herhangi bir Windows 10/11 veya Server PC'de bir kez oluşturulur:
     <ol>
       <li>Microsoft'un ücretsiz <b>Windows ADK</b>'sını (<i>Deployment Tools</i> özelliği) ve <b>Windows PE eklentisini</b> kurun.</li>
-      <li>Sürümden <code>build-winpe.ps1</code>'i indirin (aracı paketlerinin yanında) ve aracının kurulu olduğu bir makinenin <code>C:\Program Files\backupzit Agent</code> klasöründen <code>backupzit-agent.exe</code>'yi alın.</li>
-      <li>Yönetici PowerShell'inde: <code>.\build-winpe.ps1 -AgentExe .\backupzit-agent.exe -Out .\backupzit-recovery.iso</code>. Depolama veya ağ sürücüleri için <code>-DriverDir C:\Drivers</code> (ör. Proxmox VM'leri için VirtIO), yazmadan bağlanması için <code>-RecoveryJson .\recovery.json</code> ekleyin.</li>
-      <li>İsteğe bağlı olarak ISO'yu konsolun <code>/var/lib/backupzit/dist</code> dizinine kopyalayın; ardından Kurtarma ortamı sayfasında sunulur.</li>
+      <li>Sürümden <code>build-winpe.ps1</code>'i indirin (aracı paketlerinin yanında) ve aracının kurulu olduğu bir makinenin <code>C:\Program Files\HCB Agent</code> klasöründen <code>hcb-agent.exe</code>'yi alın.</li>
+      <li>Yönetici PowerShell'inde: <code>.\build-winpe.ps1 -AgentExe .\hcb-agent.exe -Out .\HCB-recovery.iso</code>. Depolama veya ağ sürücüleri için <code>-DriverDir C:\Drivers</code> (ör. Proxmox VM'leri için VirtIO), yazmadan bağlanması için <code>-RecoveryJson .\recovery.json</code> ekleyin.</li>
+      <li>İsteğe bağlı olarak ISO'yu konsolun <code>/var/lib/hcb/dist</code> dizinine kopyalayın; ardından Kurtarma ortamı sayfasında sunulur.</li>
     </ol></li>
 </ul>
 <p>Konsolda dosyalara göz atma, ağ depolamasındaki yedekler için çalışır (SFTP, S3, SMB, Azure, güçlendirilmiş depo); konsol onları doğrudan okur. Bir aracının yerel diskindeki veya SSH anahtarıyla erişilen SFTP'deki yedekler için <i>Yalnızca bu yollar</i> ile geri yükleme konsoldan yine çalışır; içlerine bakmak için komut satırını kullanın.</p>
 
 <h2>Konsol olmadan geri yükleme</h2>
 <p>Konsolun kendisi kaybolursa, aracısı kurulu herhangi bir makine, depolama hedefinin <b>kurtarma sayfası</b>nı kullanarak doğrudan depolamadan geri yükleyebilir:</p>
-<pre>set BACKUPZIT_PASSWORD=&lt;recovery key&gt;
-set BACKUPZIT_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
-set BACKUPZIT_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
-backupzit-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
-backupzit-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
+<pre>set HCB_PASSWORD=&lt;recovery key&gt;
+set HCB_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
+set HCB_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
+hcb-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
+hcb-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
 <p><code>latest</code>, o bilgisayarın herhangi bir işinin en yeni yedeğidir; belirli bir işi geri yüklemek için <code>snapshots</code> çıktısındaki bir anlık görüntü kimliğini kullanın. Bkz. <a href="/docs/cli">Komut satırı başvurusu</a>.</p>
 
 <h2>Otomatik geri yükleme testleri</h2>

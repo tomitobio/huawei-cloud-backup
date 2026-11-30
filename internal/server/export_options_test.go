@@ -64,7 +64,7 @@ func TestECSUserData(t *testing.T) {
 		t.Errorf("empty options must produce no user data, got %q", got)
 	}
 	got := ecsUserData(true, true)
-	for _, want := range []string{"#cloud-config", "preserve_hostname: true", "systemctl disable --now backupzit-agent", "rm -f /etc/backupzit/agent.json"} {
+	for _, want := range []string{"#cloud-config", "preserve_hostname: true", "systemctl disable --now hcb-agent", "rm -f /etc/hcb/agent.json"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("user data missing %q:\n%s", want, got)
 		}

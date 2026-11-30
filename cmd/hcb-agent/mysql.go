@@ -16,7 +16,7 @@ import (
 // machine, as root over the local socket).
 func cmdMySQL(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: backupzit-agent mysql list|backup|restore [options]")
+		return errors.New("usage: hcb-agent mysql list|backup|restore [options]")
 	}
 	switch args[0] {
 	case "list":
@@ -88,7 +88,7 @@ func cmdMySQL(ctx context.Context, args []string) error {
 		latest := fs.Bool("latest", false, "replay all stored binary logs after the dump")
 		_ = fs.Parse(args[1:])
 		if *db == "" || fs.NArg() != 1 {
-			return errors.New(`usage: backupzit-agent mysql restore --repo R --db NAME [--as NEW] [--replace] [--at "YYYY-MM-DD HH:MM:SS" | --latest] FULL-SNAPSHOT|latest`)
+			return errors.New(`usage: hcb-agent mysql restore --repo R --db NAME [--as NEW] [--replace] [--at "YYYY-MM-DD HH:MM:SS" | --latest] FULL-SNAPSHOT|latest`)
 		}
 		var stop time.Time
 		if *at != "" {

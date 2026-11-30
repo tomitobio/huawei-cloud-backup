@@ -13,7 +13,7 @@ type peer struct {
 var userCommands = []string{CmdStatus, CmdRun}
 
 // allowedCommand decides whether p may run cmd: root (the agent's own
-// tools, "sudo backupzit-agent status") may run everything, like SYSTEM and
+// tools, "sudo hcb-agent status") may run everything, like SYSTEM and
 // administrators on Windows; a member of staff (a person's account) may run
 // the user commands; any other account (daemons) nothing.
 func allowedCommand(p peer, cmd string, staffGID uint32) bool {

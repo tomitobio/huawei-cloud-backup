@@ -128,7 +128,7 @@ var releaseDisk = func(dev string, log func(string, ...any)) {
 // lockHotAdd serializes attaching disks and finding their devices across
 // the agent's runs (several backups may run at once).
 var lockHotAdd = func() (func(), error) {
-	f, err := os.OpenFile("/run/backupzit-hotadd.lock", os.O_CREATE|os.O_RDWR, 0o600)
+	f, err := os.OpenFile("/run/hcb-hotadd.lock", os.O_CREATE|os.O_RDWR, 0o600)
 	if err != nil {
 		return nil, err
 	}

@@ -11,23 +11,23 @@ import (
 
 // TestLDAPLive runs against a real directory, e.g. the lab OpenLDAP:
 //
-//	BACKUPZIT_TEST_LDAP=ldaps://host:636 BACKUPZIT_TEST_LDAP_BIND_PW=... BACKUPZIT_TEST_LDAP_USER_PW=... go test -run LDAPLive
+//	HCB_TEST_LDAP=ldaps://host:636 HCB_TEST_LDAP_BIND_PW=... HCB_TEST_LDAP_USER_PW=... go test -run LDAPLive
 //
 // It expects dc=lab,dc=local with ana (admins), marko (operators) and petar
 // (no group), all with the user password.
 func TestLDAPLive(t *testing.T) {
-	url := os.Getenv("BACKUPZIT_TEST_LDAP")
+	url := os.Getenv("HCB_TEST_LDAP")
 	if url == "" {
-		t.Skip("BACKUPZIT_TEST_LDAP not set")
+		t.Skip("HCB_TEST_LDAP not set")
 	}
 	ctx := context.Background()
 	fp, err := tlsutil.FetchFingerprint(ctx, url[len("ldaps://"):])
 	if err != nil {
 		t.Fatal(err)
 	}
-	pw := os.Getenv("BACKUPZIT_TEST_LDAP_USER_PW")
+	pw := os.Getenv("HCB_TEST_LDAP_USER_PW")
 	l := LDAPSettings{Enabled: true, URL: url, Fingerprint: fp,
-		BindDN: "cn=svc-backupzit,ou=services,dc=lab,dc=local", BindPassword: os.Getenv("BACKUPZIT_TEST_LDAP_BIND_PW"),
+		BindDN: "cn=svc-hcb,ou=services,dc=lab,dc=local", BindPassword: os.Getenv("HCB_TEST_LDAP_BIND_PW"),
 		BaseDN: "dc=lab,dc=local", UserFilter: ldapUserFilter,
 		AdminGroup:    "cn=Huawei Cloud Backup Admins,ou=groups,dc=lab,dc=local",
 		OperatorGroup: "cn=Huawei Cloud Backup Operators,ou=groups,dc=lab,dc=local",

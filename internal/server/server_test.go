@@ -694,13 +694,13 @@ func TestS3Target(t *testing.T) {
 	}
 	post("/login", url.Values{"username": {"admin"}, "password": {"admin-pass-123"}})
 	r := post("/targets", url.Values{"name": {"minio"}, "kind": {"s3"}, "s3_endpoint": {"http://" + s3.Host + "/"},
-		"s3_bucket": {"company-backups"}, "s3_prefix": {"/backupzit/"}, "s3_http": {"on"},
+		"s3_bucket": {"company-backups"}, "s3_prefix": {"/hcb/"}, "s3_http": {"on"},
 		"s3_access_key": {"AK"}, "s3_secret_key": {"SK"}, "s3_region": {"us-east-1"}})
 	if loc := r.Header.Get("Location"); strings.Contains(loc, "err=") {
 		t.Fatalf("create s3 target: %s", loc)
 	}
 	targets, _ := e.store.ListTargets(ctx)
-	if len(targets) != 1 || targets[0].URL != "s3://"+s3.Host+"/company-backups/backupzit?tls=false" || targets[0].S3SecretKey != "SK" {
+	if len(targets) != 1 || targets[0].URL != "s3://"+s3.Host+"/company-backups/hcb?tls=false" || targets[0].S3SecretKey != "SK" {
 		t.Fatalf("target: %+v", targets)
 	}
 	// Immutability needs a bucket with Object Lock; the form stores the period.
@@ -734,7 +734,7 @@ func TestS3Target(t *testing.T) {
 	runID, _ := e.store.QueueBackup(ctx, jobID, "manual")
 	runAgent(t, ag)
 	run, _ := e.store.GetRun(ctx, runID)
-	if run.Status != api.StatusSuccess || !strings.HasSuffix(run.RepoURL, "/company-backups/backupzit/"+agents[0].RepoDir+"?tls=false") {
+	if run.Status != api.StatusSuccess || !strings.HasSuffix(run.RepoURL, "/company-backups/hcb/"+agents[0].RepoDir+"?tls=false") {
 		t.Fatalf("backup to s3: %s %q repo %s", run.Status, run.Message, run.RepoURL)
 	}
 	dst := filepath.Join(t.TempDir(), "out")
@@ -1849,11 +1849,11 @@ func TestAgentUpdate(t *testing.T) {
 	e.srv.DistDir = dist
 	msi := []byte("fake msi 0.20.0")
 	for name, data := range map[string][]byte{
-		"backupzit-agent-0.19.0-x64.msi":        []byte("old"),
-		"backupzit-agent-0.20.0-x64.msi":        msi,
-		"backupzit-agent-0.21.0-x64-legacy.msi": []byte("legacy"),
-		"backupzit-agent_0.20.0_amd64.deb":      []byte("deb"),
-		"backupzit-server_0.20.0_amd64.deb":     []byte("server"),
+		"hcb-agent-0.19.0-x64.msi":        []byte("old"),
+		"hcb-agent-0.20.0-x64.msi":        msi,
+		"hcb-agent-0.21.0-x64-legacy.msi": []byte("legacy"),
+		"hcb-agent_0.20.0_amd64.deb":      []byte("deb"),
+		"hcb-server_0.20.0_amd64.deb":     []byte("server"),
 	} {
 		os.WriteFile(filepath.Join(dist, name), data, 0o644)
 	}
@@ -1932,23 +1932,23 @@ func TestAgentUpdate(t *testing.T) {
 	json.NewDecoder(resp.Body).Decode(&pr)
 	resp.Body.Close()
 	sum := sha256.Sum256(msi)
-	if pr.Run == nil || pr.Run.Kind != api.KindAgentUpdate || pr.Run.UpdateFile != "backupzit-agent-0.20.0-x64.msi" ||
+	if pr.Run == nil || pr.Run.Kind != api.KindAgentUpdate || pr.Run.UpdateFile != "hcb-agent-0.20.0-x64.msi" ||
 		pr.Run.UpdateVersion != "0.20.0" || pr.Run.UpdateSHA256 != hex.EncodeToString(sum[:]) {
 		rr, _ := e.store.ListRuns(ctx, server.RunFilter{AgentID: a.ID})
 		t.Fatalf("update run: %+v; runs %+v", pr.Run, rr)
 	}
-	resp = agentReq("GET", api.PathDownloadPrefix+"backupzit-agent-0.20.0-x64.msi", nil)
+	resp = agentReq("GET", api.PathDownloadPrefix+"hcb-agent-0.20.0-x64.msi", nil)
 	got, _ := io.ReadAll(resp.Body)
 	resp.Body.Close()
 	if resp.StatusCode != 200 || !bytes.Equal(got, msi) {
 		t.Fatalf("download: %d %q", resp.StatusCode, got)
 	}
-	for _, bad := range []string{"backupzit-server_0.20.0_amd64.deb", "..%2Fsecrets.key"} {
+	for _, bad := range []string{"hcb-server_0.20.0_amd64.deb", "..%2Fsecrets.key"} {
 		if resp := agentReq("GET", api.PathDownloadPrefix+bad, nil); resp.StatusCode != 404 {
 			t.Errorf("download of %s: %d", bad, resp.StatusCode)
 		}
 	}
-	req, _ := http.NewRequest("GET", e.ts.URL+api.PathDownloadPrefix+"backupzit-agent-0.20.0-x64.msi", nil)
+	req, _ := http.NewRequest("GET", e.ts.URL+api.PathDownloadPrefix+"hcb-agent-0.20.0-x64.msi", nil)
 	if resp, _ := e.ts.Client().Do(req); resp.StatusCode != 401 {
 		t.Errorf("download without agent credentials: %d", resp.StatusCode)
 	}
@@ -2270,7 +2270,7 @@ func TestBruteForceProtection(t *testing.T) {
 	if resp, err := http.DefaultClient.Do(r2); err != nil || resp.StatusCode != http.StatusTooManyRequests {
 		t.Fatal("block lost after restart")
 	}
-	// Lift the block (as `backupzit-server --unblock-ip` does).
+	// Lift the block (as `hcb-server --unblock-ip` does).
 	if n, err := e.store.UnblockAddress(ctx, "all"); err != nil || n != 1 {
 		t.Fatalf("unblock: %d %v", n, err)
 	}

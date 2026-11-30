@@ -26,7 +26,7 @@
 <p>В <a href="/settings/ldap">Настройки → LDAP / Active Directory</a>:</p>
 <ol>
   <li><b>Сервер</b>: <code>ldaps://dc1.example.local:636</code>. Простой <code>ldap://</code> принимается только со StartTLS, поэтому пароли никогда не передаются в открытом виде.</li>
-  <li><b>Служебная учётная запись</b>: обычная доменная учётная запись для поиска пользователей и групп (достаточно права чтения), например <code>CN=svc-backupzit,OU=Service Accounts,DC=example,DC=local</code>.</li>
+  <li><b>Служебная учётная запись</b>: обычная доменная учётная запись для поиска пользователей и групп (достаточно права чтения), например <code>CN=svc-hcb,OU=Service Accounts,DC=example,DC=local</code>.</li>
   <li><b>База поиска</b>: например <code>DC=example,DC=local</code>.</li>
   <li><b>Фильтр пользователей</b>: Active Directory <code>(&amp;(objectClass=user)(sAMAccountName={username}))</code>, OpenLDAP <code>(&amp;(objectClass=inetOrgPerson)(uid={username}))</code>.</li>
   <li><b>Группы → роли</b>: полный DN группы для каждой роли, которую вы хотите использовать, например <code>CN=Huawei Cloud Backup Admins,OU=Groups,DC=example,DC=local</code>. Побеждает самая высокая подходящая роль; пользователи, не входящие ни в одну группу, не могут войти. В Active Directory отметьте <i>вложенные группы</i>, чтобы учитывать членов подгрупп.</li>

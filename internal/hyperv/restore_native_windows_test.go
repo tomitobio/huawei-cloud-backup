@@ -21,9 +21,9 @@ import (
 // selected root. It never restores over a pre-existing VM. Requires admin,
 // Hyper-V and enough memory to start a 512 MiB Generation 2 fixture.
 func TestRestoreStagingNative(t *testing.T) {
-	root := os.Getenv("BACKUPZIT_TEST_RESTORE_ROOT")
+	root := os.Getenv("HCB_TEST_RESTORE_ROOT")
 	if root == "" {
-		t.Skip("BACKUPZIT_TEST_RESTORE_ROOT required for disposable Hyper-V fixtures")
+		t.Skip("HCB_TEST_RESTORE_ROOT required for disposable Hyper-V fixtures")
 	}
 	if !filepath.IsAbs(root) {
 		t.Fatal("fixture root must be absolute")
@@ -146,7 +146,7 @@ func TestRestoreStagingNative(t *testing.T) {
 				if err != nil || strings.TrimSpace(string(out)) != "True" {
 					t.Errorf("original checkpoint lost: %s, %v", out, err)
 				}
-				staged, _ := filepath.Glob(filepath.Join(dir, "backupzit-restore-*"))
+				staged, _ := filepath.Glob(filepath.Join(dir, "hcb-restore-*"))
 				if len(staged) != 0 {
 					t.Errorf("failed preparation left staging directories: %v", staged)
 				}

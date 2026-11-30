@@ -84,7 +84,7 @@ func main() {
 	for _, s := range []int{16, 20, 24, 32, 40, 48, 64, 256} {
 		imgs = append(imgs, render(s))
 	}
-	must(os.WriteFile(filepath.Join(dir, "backupzit.ico"), encodeICO(imgs), 0o644)) // #nosec G306 G703 -- output file of a development tool, not secret
+	must(os.WriteFile(filepath.Join(dir, "hcb.ico"), encodeICO(imgs), 0o644)) // #nosec G306 G703 -- output file of a development tool, not secret
 	if len(os.Args) > 2 {
 		writeTrayIcons(os.Args[2])
 	}
@@ -101,7 +101,7 @@ func main() {
 	}))
 	var big bytes.Buffer
 	_ = png.Encode(&big, render(256))
-	must(os.WriteFile(filepath.Join(dir, "backupzit-256.png"), big.Bytes(), 0o644)) // #nosec G306 G703 -- output file of a development tool, not secret
+	must(os.WriteFile(filepath.Join(dir, "hcb-256.png"), big.Bytes(), 0o644)) // #nosec G306 G703 -- output file of a development tool, not secret
 }
 
 func must(err error) {

@@ -13,7 +13,7 @@ import (
 )
 
 // PipeName is the agent's local pipe.
-const PipeName = `\\.\pipe\backupzit-agent`
+const PipeName = `\\.\pipe\hcb-agent`
 
 // pipeSDDL: SYSTEM and administrators have full access, interactively
 // logged-on users may read the status and start backups.

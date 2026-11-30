@@ -49,7 +49,7 @@
       <li>Na bezplatných hostitelích lze CBT zapnout jen při vypnutém VM. Huawei Cloud Backup to udělá při první záloze, která najde VM vypnutý. Do té doby každá záloha čte celé disky a běh ukazuje varování.</li>
     </ul>
   </li>
-  <li>Pořídí se snímek <code>backupzit_…</code>. Když v hostovi běží <b>VMware Tools</b>, snímek se <b>uklidní</b> (quiesced): aplikace a souborové systémy se nejdřív vyprázdní, takže záloha je konzistentní na úrovni aplikací. Bez VMware Tools je konzistentní jako při havárii. Do linuxových VM nainstalujte <code>open-vm-tools</code> a do VM s Windows VMware Tools. Pro hosta, u kterého uklidnění selhává nebo nefunguje správně, zaškrtněte v úloze <i>Snímky konzistentní při pádu (bez uklidnění pomocí VMware Tools)</i>: jeho zálohy jsou pak konzistentní při pádu, jako po výpadku napájení (agent 0.58). Na některých hostitelích (ESXi 6.7) je disk uklidněného snímku malá delta, kterou zapsalo samo uklidnění; agent ji čte spolu se snímkem (agent 0.58; starší agenti ji odmítali jako delta disk snímku).</li>
+  <li>Pořídí se snímek <code>hcb_…</code>. Když v hostovi běží <b>VMware Tools</b>, snímek se <b>uklidní</b> (quiesced): aplikace a souborové systémy se nejdřív vyprázdní, takže záloha je konzistentní na úrovni aplikací. Bez VMware Tools je konzistentní jako při havárii. Do linuxových VM nainstalujte <code>open-vm-tools</code> a do VM s Windows VMware Tools. Pro hosta, u kterého uklidnění selhává nebo nefunguje správně, zaškrtněte v úloze <i>Snímky konzistentní při pádu (bez uklidnění pomocí VMware Tools)</i>: jeho zálohy jsou pak konzistentní při pádu, jako po výpadku napájení (agent 0.58). Na některých hostitelích (ESXi 6.7) je disk uklidněného snímku malá delta, kterou zapsalo samo uklidnění; agent ji čte spolu se snímkem (agent 0.58; starší agenti ji odmítali jako delta disk snímku).</li>
   <li>CBT hlásí, které bloky číst:
     <ul>
       <li>při první záloze jen používané bloky;</li>
@@ -85,7 +85,7 @@
 <ul>
   <li>Konzole zařadí na agenta proxy běh úklidu (přihlašovací údaje hostitele má jen on) a agent proxy takové zbytky odstraňuje také po každé záloze připojení. VM, se kterými právě pracuje záloha nebo obnova agenta proxy, zůstanou nedotčené.</li>
   <li>Řídicí panel vypíše každý zbytek v části <i>Vyžaduje pozornost</i> (VM, od kdy, proč) s tlačítkem <b>Odebrat nyní</b> a pro každý zbytek, který zůstane, se jednou odešle oznámení (e-mail, chat).</li>
-  <li>Konzole navíc v seznamu VM, který obnovuje každých 10 minut, hledá snímky <code>backupzit_…</code> starší než šest hodin, pokud neběží žádná záloha připojení, takže se objeví i zbytky starších agentů. Odstraňují se vždy jen snímky pojmenované <code>backupzit_…</code>; vlastních snímků VM se nikdy nedotkne.</li>
+  <li>Konzole navíc v seznamu VM, který obnovuje každých 10 minut, hledá snímky <code>hcb_…</code> starší než šest hodin, pokud neběží žádná záloha připojení, takže se objeví i zbytky starších agentů. Odstraňují se vždy jen snímky pojmenované <code>hcb_…</code>; vlastních snímků VM se nikdy nedotkne.</li>
 </ul>
 
 <h2>Obnova VM</h2>
@@ -105,7 +105,7 @@
 <p>Disky se obnovují jako thin a zapisují se jen bloky s daty. ISO obrazy připojené k jednotkám CD/DVD nejsou součástí zálohy, takže tyto jednotky zůstanou prázdné.</p>
 
 <h3>Okamžitá obnova</h3>
-<p>Zvolte <b>Okamžitě, běží ze zálohy</b> a VM se spustí během několika sekund, aniž by se nejdřív kopírovaly jeho disky. Proxy agent hostitele — musí to být agent pro <b>Linux</b> — poskytuje disky VM přímo ze zálohy přes NFS; hostitel to připojí jako datastore <code>backupzit-&lt;agent&gt;</code> a spustí z něj VM. Změny, které VM provede, se ukládají na agentovi (<code>/var/lib/backupzit/instant-esxi</code>, takže pro ně potřebuje volné místo); samotná záloha se nikdy nemění a uchovávání ji drží, dokud z ní VM běží. Pokud původní VM stále existuje, okamžitý VM dostane nové UUID a nové MAC adresy.</p>
+<p>Zvolte <b>Okamžitě, běží ze zálohy</b> a VM se spustí během několika sekund, aniž by se nejdřív kopírovaly jeho disky. Proxy agent hostitele — musí to být agent pro <b>Linux</b> — poskytuje disky VM přímo ze zálohy přes NFS; hostitel to připojí jako datastore <code>hcb-&lt;agent&gt;</code> a spustí z něj VM. Změny, které VM provede, se ukládají na agentovi (<code>/var/lib/hcb/instant-esxi</code>, takže pro ně potřebuje volné místo); samotná záloha se nikdy nemění a uchovávání ji drží, dokud z ní VM běží. Pokud původní VM stále existuje, okamžitý VM dostane nové UUID a nové MAC adresy.</p>
 <p>Na stránce běhu, když VM funguje, jak má:</p>
 <ul>
   <li><b>Dokončit</b> ho zkopíruje na datastore hostitele: VM se vypne (přes VMware Tools, pokud běží), jeho disky se zkopírují jako thin (přes API na licencovaných hostitelích, pomocí <code>vmkfstools</code> přes SSH u bezplatné licence), zaregistruje se z datastoru a znovu spustí. Samostatný hostitel nemá Storage vMotion, takže je potřeba krátký výpadek, který roste s velikostí disků. Pokud kopírování selže, VM dál běží ze zálohy.</li>
@@ -117,10 +117,10 @@
 <p><b>Procházet soubory</b> na stránce zálohy (nebo <i>Soubory z virtuálního počítače</i> v průvodci obnovou) otevře disky VM. Procházet lze NTFS, ext2/3/4 a XFS, i na LVM, a soubory stáhnout nebo obnovit na libovolného agenta.</p>
 
 <h2>Příkazový řádek</h2>
-<p>Tyto příkazy běží na libovolném agentovi. Heslo ESXi nastavte v <code>BACKUPZIT_VMWARE_PASSWORD</code>:</p>
-<pre>backupzit-agent vmware list    --host 192.168.1.20 [--user root]
-backupzit-agent vmware backup  --host … --repo … [--vmid N,N]
-backupzit-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<p>Tyto příkazy běží na libovolném agentovi. Heslo ESXi nastavte v <code>HCB_VMWARE_PASSWORD</code>:</p>
+<pre>hcb-agent vmware list    --host 192.168.1.20 [--user root]
+hcb-agent vmware backup  --host … --repo … [--vmid N,N]
+hcb-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <p><code>vmware list</code> ukazuje otisky certifikátu a SSH klíče hostitele. Předejte je pomocí <code>--thumbprint</code> a <code>--ssh-host-key</code>, abyste je připnuli i na příkazovém řádku.</p>
 
 <h2>Zatím nezahrnuto</h2>

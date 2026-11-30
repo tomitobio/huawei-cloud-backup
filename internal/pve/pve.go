@@ -30,7 +30,7 @@ import (
 const BlockSize = 1 << 20
 
 // snapPrefix names the temporary guest snapshots taken for a backup.
-const snapPrefix = "backupzit_"
+const snapPrefix = "hcb_"
 
 // ConfigDir is where pmxcfs exposes the cluster configuration.
 var ConfigDir = "/etc/pve"

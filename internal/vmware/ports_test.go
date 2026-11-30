@@ -39,14 +39,14 @@ func TestMovePortFiles(t *testing.T) {
 			VirtualDeviceFileBackingInfo: types.VirtualDeviceFileBackingInfo{FileName: file}}}}
 	}
 	spec := types.VirtualMachineConfigSpec{DeviceChange: []types.BaseVirtualDeviceConfigSpec{
-		&types.VirtualDeviceConfigSpec{Operation: types.VirtualDeviceConfigSpecOperationAdd, Device: port("[backupzit-nfs] old/serial.log")},
+		&types.VirtualDeviceConfigSpec{Operation: types.VirtualDeviceConfigSpecOperationAdd, Device: port("[hcb-nfs] old/serial.log")},
 		&types.VirtualDeviceConfigSpec{Operation: types.VirtualDeviceConfigSpecOperationAdd, Device: port("[other] keep/com2.log")},
 	}}
 	tk, err := vm.Reconfigure(ctx, spec)
 	if err := c.wait(ctx, tk, err); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.movePortFiles(ctx, vm, "backupzit-nfs"); err != nil {
+	if err := c.movePortFiles(ctx, vm, "hcb-nfs"); err != nil {
 		t.Fatal(err)
 	}
 	var m mo.VirtualMachine

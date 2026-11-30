@@ -46,7 +46,7 @@ func TestUpdateBanner(t *testing.T) {
 	e.srv.SetAvailableUpdate("0.52.0")
 	_, _, body := admin.do("GET", "/jobs", nil)
 	for _, want := range []string{hide, "Huawei Cloud Backup 0.52.0 is available (installed: 0.51.0).", `href="/settings/updates"`,
-		`href="https://github.com/Max-Zit/backupzit/releases/tag/v0.52.0"`} {
+		`href="https://github.com/tomitobio/huawei-cloud-backup/releases/tag/v0.52.0"`} {
 		if !strings.Contains(body, want) {
 			t.Errorf("banner lacks %q", want)
 		}
@@ -90,7 +90,7 @@ func TestUpdateBanner(t *testing.T) {
 	}
 
 	// A container console is updated by pulling the image: no Install button.
-	t.Setenv("BACKUPZIT_CONTAINER", "1")
+	t.Setenv("HCB_CONTAINER", "1")
 	_, _, body = admin.do("GET", "/", nil)
 	if !strings.Contains(body, "Pull the new image.") || strings.Contains(body, `<a class="btn" href="/settings/updates">`) {
 		t.Error("container banner should point to the image, without Install")

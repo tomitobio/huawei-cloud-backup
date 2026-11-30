@@ -1,61 +1,61 @@
-name: backupzit-server
+name: hcb-server
 arch: ${ARCH}
 platform: linux
 version: ${VERSION}
 section: admin
 priority: optional
-maintainer: BackupZit <support@backupzit.example>
+maintainer: Huawei Cloud Backup <support@hcb.example>
 description: |
-  BackupZit management server: web console and API for BackupZit agents.
-vendor: BackupZit
-homepage: https://github.com/Max-Zit/backupzit
+  Huawei Cloud Backup management server: web console and API for Huawei Cloud Backup agents.
+vendor: Huawei Cloud Backup
+homepage: https://github.com/tomitobio/huawei-cloud-backup
 license: AGPL-3.0-only
 recommends:
   - postgresql
   - postgresql-client
 contents:
   - src: ./LICENSE
-    dst: /usr/share/doc/backupzit-server/copyright
+    dst: /usr/share/doc/hcb-server/copyright
   - src: ./THIRD_PARTY_LICENSES.txt
-    dst: /usr/share/doc/backupzit-server/THIRD_PARTY_LICENSES.txt
+    dst: /usr/share/doc/hcb-server/THIRD_PARTY_LICENSES.txt
   - src: ./bin/linux/agents/*
-    dst: /usr/share/backupzit/dist/
-  - src: ./bin/linux/backupzit-server
-    dst: /usr/bin/backupzit-server
+    dst: /usr/share/hcb/dist/
+  - src: ./bin/linux/hcb-server
+    dst: /usr/bin/hcb-server
     file_info:
       mode: 0755
-  - src: ./packaging/linux/backupzit-server.service
-    dst: /usr/lib/systemd/system/backupzit-server.service
-  - src: ./packaging/linux/backupzit-update.path
-    dst: /usr/lib/systemd/system/backupzit-update.path
-  - src: ./packaging/linux/backupzit-update.service
-    dst: /usr/lib/systemd/system/backupzit-update.service
-  - src: ./packaging/appliance/backupzit-menu.sh
-    dst: /usr/share/backupzit/appliance/backupzit-menu.sh
-  - src: ./packaging/appliance/sudoers-backupzit-setup
-    dst: /usr/share/backupzit/appliance/sudoers-backupzit-setup
-  - src: ./packaging/appliance/sshd-backupzit.conf
-    dst: /usr/share/backupzit/appliance/sshd-backupzit.conf
-  - src: ./packaging/appliance/modprobe-backupzit.conf
-    dst: /usr/share/backupzit/appliance/modprobe-backupzit.conf
-  - src: ./packaging/appliance/sysctl-backupzit.conf
-    dst: /usr/share/backupzit/appliance/sysctl-backupzit.conf
+  - src: ./packaging/linux/hcb-server.service
+    dst: /usr/lib/systemd/system/hcb-server.service
+  - src: ./packaging/linux/hcb-update.path
+    dst: /usr/lib/systemd/system/hcb-update.path
+  - src: ./packaging/linux/hcb-update.service
+    dst: /usr/lib/systemd/system/hcb-update.service
+  - src: ./packaging/appliance/hcb-menu.sh
+    dst: /usr/share/hcb/appliance/hcb-menu.sh
+  - src: ./packaging/appliance/sudoers-hcb-setup
+    dst: /usr/share/hcb/appliance/sudoers-hcb-setup
+  - src: ./packaging/appliance/sshd-hcb.conf
+    dst: /usr/share/hcb/appliance/sshd-hcb.conf
+  - src: ./packaging/appliance/modprobe-hcb.conf
+    dst: /usr/share/hcb/appliance/modprobe-hcb.conf
+  - src: ./packaging/appliance/sysctl-hcb.conf
+    dst: /usr/share/hcb/appliance/sysctl-hcb.conf
   - src: ./packaging/appliance/icmp-timestamp.nft
-    dst: /usr/share/backupzit/appliance/icmp-timestamp.nft
-  - src: ./packaging/appliance/backupzit-icmp.service
-    dst: /usr/share/backupzit/appliance/backupzit-icmp.service
-  - src: ./packaging/appliance/backupzit-appliance-boot
-    dst: /usr/share/backupzit/appliance/backupzit-appliance-boot
+    dst: /usr/share/hcb/appliance/icmp-timestamp.nft
+  - src: ./packaging/appliance/hcb-icmp.service
+    dst: /usr/share/hcb/appliance/hcb-icmp.service
+  - src: ./packaging/appliance/hcb-appliance-boot
+    dst: /usr/share/hcb/appliance/hcb-appliance-boot
     file_info:
       mode: 0755
-  - src: ./packaging/appliance/backupzit-dns.path
-    dst: /usr/share/backupzit/appliance/backupzit-dns.path
-  - src: ./packaging/appliance/backupzit-dns.service
-    dst: /usr/share/backupzit/appliance/backupzit-dns.service
-  - src: ./packaging/appliance/backupzit-appliance-boot.service
-    dst: /usr/share/backupzit/appliance/backupzit-appliance-boot.service
+  - src: ./packaging/appliance/hcb-dns.path
+    dst: /usr/share/hcb/appliance/hcb-dns.path
+  - src: ./packaging/appliance/hcb-dns.service
+    dst: /usr/share/hcb/appliance/hcb-dns.service
+  - src: ./packaging/appliance/hcb-appliance-boot.service
+    dst: /usr/share/hcb/appliance/hcb-appliance-boot.service
   - src: ./packaging/linux/server.env
-    dst: /etc/backupzit/server.env
+    dst: /etc/hcb/server.env
     type: config|noreplace
     file_info:
       mode: 0640

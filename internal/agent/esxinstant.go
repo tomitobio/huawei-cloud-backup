@@ -28,8 +28,8 @@ import (
 // vms/ and a directory in export/.
 
 const (
-	esxiInstantDir  = "/var/lib/backupzit/instant-esxi"
-	esxiInstantUnit = "backupzit-esxi-nfs"
+	esxiInstantDir  = "/var/lib/hcb/instant-esxi"
+	esxiInstantUnit = "hcb-esxi-nfs"
 )
 
 // esxiInstant describes a VM running from a backup on an ESXi host.

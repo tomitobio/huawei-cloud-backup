@@ -37,7 +37,7 @@ func TestUnixMetadata(t *testing.T) {
 	must(os.WriteFile(filepath.Join(src, "a"), []byte("hard linked"), 0o644))
 	must(os.Link(filepath.Join(src, "a"), filepath.Join(src, "b")))
 	must(os.Symlink("a", filepath.Join(src, "link")))
-	xattrOK := unix.Lsetxattr(filepath.Join(src, "a"), "user.backupzit", []byte("v1"), 0) == nil
+	xattrOK := unix.Lsetxattr(filepath.Join(src, "a"), "user.hcb", []byte("v1"), 0) == nil
 	must(unix.Mkfifo(filepath.Join(src, "fifo"), 0o600))
 	if root {
 		must(os.Chown(filepath.Join(src, "a"), 1234, 2345))
@@ -86,7 +86,7 @@ func TestUnixMetadata(t *testing.T) {
 	}
 	if xattrOK {
 		buf := make([]byte, 16)
-		n, err := unix.Lgetxattr(filepath.Join(out, "a"), "user.backupzit", buf)
+		n, err := unix.Lgetxattr(filepath.Join(out, "a"), "user.hcb", buf)
 		if err != nil || !bytes.Equal(buf[:n], []byte("v1")) {
 			t.Errorf("xattr: %q %v", buf[:n], err)
 		}

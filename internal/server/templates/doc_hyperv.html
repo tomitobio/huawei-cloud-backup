@@ -18,7 +18,7 @@
 
 <h2>How a VM is backed up</h2>
 <ol>
-  <li>A temporary <b>recovery checkpoint</b> (<code>backupzit_…</code>) is taken. This is the checkpoint type Hyper-V provides for backup applications. Hyper-V asks the guest to prepare for it:
+  <li>A temporary <b>recovery checkpoint</b> (<code>hcb_…</code>) is taken. This is the checkpoint type Hyper-V provides for backup applications. Hyper-V asks the guest to prepare for it:
     <ul>
       <li>Windows guests flush their applications through VSS.</li>
       <li>Linux guests freeze their file systems, if the Hyper-V daemons are installed (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
@@ -57,12 +57,12 @@
   <li>swaps its disks for the restored ones.</li>
 </ul>
 <p>The VM keeps its ID, network adapters and MAC addresses, so jobs, monitoring and the guest's network keep working.</p>
-<p id="restore-staging">Before stopping the original VM or merging its checkpoints, Huawei Cloud Backup reconstructs every disk in a unique <code>backupzit-restore-*</code> subfolder of the selected disk folder (the original disk folder by default). Preparation failures leave the VM unchanged. After the swap, old disk files keep their paths; delete them only after verifying the restored VM. Once cutover starts, an error may require manual recovery: reconstructed disks are retained, their folder is reported in the error, and there is no automatic rollback of VM settings or checkpoints.</p>
+<p id="restore-staging">Before stopping the original VM or merging its checkpoints, Huawei Cloud Backup reconstructs every disk in a unique <code>hcb-restore-*</code> subfolder of the selected disk folder (the original disk folder by default). Preparation failures leave the VM unchanged. After the swap, old disk files keep their paths; delete them only after verifying the restored VM. Once cutover starts, an error may require manual recovery: reconstructed disks are retained, their folder is reported in the error, and there is no automatic rollback of VM settings or checkpoints.</p>
 <p>If the original VM no longer exists, it is created again, with a new Hyper-V ID.</p>
 
 <h3>Options</h3>
 <ul>
-  <li><b>Folder for the virtual disks</b>: the host's default folder or any folder that holds VM disks. An in-place restore puts the new disks in a new <code>backupzit-restore-…</code> subfolder and leaves the old ones where they were. Since 0.59 the disks go into a folder that only the system, administrators and Hyper-V Administrators may change (on an SMB share it keeps the share's permissions), and no folder on the way can be renamed or replaced while the restore runs; a link on the way is followed only if it belongs to the system, such as <code>C:\ClusterStorage\Volume1</code>. If a folder with the VM's name exists and other users may change it, the disks go into a new <code>backupzit-restore-…</code> folder inside it.</li>
+  <li><b>Folder for the virtual disks</b>: the host's default folder or any folder that holds VM disks. An in-place restore puts the new disks in a new <code>hcb-restore-…</code> subfolder and leaves the old ones where they were. Since 0.59 the disks go into a folder that only the system, administrators and Hyper-V Administrators may change (on an SMB share it keeps the share's permissions), and no folder on the way can be renamed or replaced while the restore runs; a link on the way is followed only if it belongs to the system, such as <code>C:\ClusterStorage\Volume1</code>. If a folder with the VM's name exists and other users may change it, the disks go into a new <code>hcb-restore-…</code> folder inside it.</li>
   <li><b>Start the VM after the restore</b>.</li>
 </ul>
 
@@ -109,9 +109,9 @@
 <h2>Command line</h2>
 <p>Run these on the Hyper-V host, as administrator:</p>
 <p id="cli-restore-lock">The command-line Hyper-V restore takes a shared repository lock before selecting the snapshot and holds it until restoration finishes. It waits for conflicting exclusive maintenance and fails without modifying the VM if it cannot acquire the lock.</p>
-<pre>backupzit-agent hyperv list
-backupzit-agent hyperv backup  --repo ... [--vmid N,N]
-backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<pre>hcb-agent hyperv list
+hcb-agent hyperv backup  --repo ... [--vmid N,N]
+hcb-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
   <li><code>--vmid</code> is the number shown by <code>hyperv list</code>. Huawei Cloud Backup derives it from the VM's GUID.</li>
   <li>Without <code>--new</code>, the VM is restored in place.</li>

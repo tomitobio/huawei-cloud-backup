@@ -16,19 +16,19 @@ import (
 // the API only, restores it as a new VM and checks the restored disks hold
 // the same data:
 //
-//	BACKUPZIT_TEST_ESXI=192.168.101.100 BACKUPZIT_TEST_ESXI_PASSWORD=… BACKUPZIT_TEST_ESXI_VM=esx-deb go test ./internal/vmware -run LiveAPI -v
+//	HCB_TEST_ESXI=192.168.101.100 HCB_TEST_ESXI_PASSWORD=… HCB_TEST_ESXI_VM=esx-deb go test ./internal/vmware -run LiveAPI -v
 func TestLiveAPIBackupRestore(t *testing.T) {
-	host, name := os.Getenv("BACKUPZIT_TEST_ESXI"), os.Getenv("BACKUPZIT_TEST_ESXI_VM")
+	host, name := os.Getenv("HCB_TEST_ESXI"), os.Getenv("HCB_TEST_ESXI_VM")
 	if host == "" || name == "" {
-		t.Skip("BACKUPZIT_TEST_ESXI / BACKUPZIT_TEST_ESXI_VM not set")
+		t.Skip("HCB_TEST_ESXI / HCB_TEST_ESXI_VM not set")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Minute)
 	defer cancel()
-	user := os.Getenv("BACKUPZIT_TEST_ESXI_USER")
+	user := os.Getenv("HCB_TEST_ESXI_USER")
 	if user == "" {
 		user = "root"
 	}
-	c, err := Connect(ctx, Conn{Host: host, User: user, Password: os.Getenv("BACKUPZIT_TEST_ESXI_PASSWORD"), Method: MethodAPI})
+	c, err := Connect(ctx, Conn{Host: host, User: user, Password: os.Getenv("HCB_TEST_ESXI_PASSWORD"), Method: MethodAPI})
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -75,24 +75,24 @@
 <h3 id="recovery-iso">Recovery ISOs</h3>
 <p>Bare-metal restores boot the machine from a recovery ISO (on a USB stick or attached to a VM), see <a href="/recovery">Recovery media</a>:</p>
 <ul>
-  <li><b>Linux recovery ISO</b> — published with every release (<code>backupzit-recovery-linux.iso</code>); the Recovery media page links it from the update source.</li>
+  <li><b>Linux recovery ISO</b> — published with every release (<code>hcb-recovery-linux.iso</code>); the Recovery media page links it from the update source.</li>
   <li id="winpe"><b>Windows recovery ISO</b> — Windows PE may not be redistributed, so it is built once on any Windows 10/11 or Server PC:
     <ol>
       <li>Install the free <b>Windows ADK</b> (feature <i>Deployment Tools</i>) and the <b>Windows PE add-on</b> from Microsoft.</li>
-      <li>Download <code>build-winpe.ps1</code> from the release (next to the agent packages) and take <code>backupzit-agent.exe</code> from <code>C:\Program Files\backupzit Agent</code> of a machine with the agent.</li>
-      <li>In an administrator PowerShell: <code>.\build-winpe.ps1 -AgentExe .\backupzit-agent.exe -Out .\backupzit-recovery.iso</code>. Add <code>-DriverDir C:\Drivers</code> for storage or network drivers (e.g. VirtIO for Proxmox VMs) and <code>-RecoveryJson .\recovery.json</code> so it connects without typing.</li>
-      <li>Optionally copy the ISO into the console's <code>/var/lib/backupzit/dist</code>; it is then offered on the Recovery media page.</li>
+      <li>Download <code>build-winpe.ps1</code> from the release (next to the agent packages) and take <code>hcb-agent.exe</code> from <code>C:\Program Files\HCB Agent</code> of a machine with the agent.</li>
+      <li>In an administrator PowerShell: <code>.\build-winpe.ps1 -AgentExe .\hcb-agent.exe -Out .\HCB-recovery.iso</code>. Add <code>-DriverDir C:\Drivers</code> for storage or network drivers (e.g. VirtIO for Proxmox VMs) and <code>-RecoveryJson .\recovery.json</code> so it connects without typing.</li>
+      <li>Optionally copy the ISO into the console's <code>/var/lib/hcb/dist</code>; it is then offered on the Recovery media page.</li>
     </ol></li>
 </ul>
 <p>Browsing files in the console works for backups on network storage (SFTP, S3, SMB, Azure, hardened repository); the console reads them directly. For backups on a local disk of an agent, or on SFTP with an SSH key, a restore with <i>Only these paths</i> still works from the console; to look into them, use the command line.</p>
 
 <h2>Restore without the console</h2>
 <p>If the console itself is lost, any machine with the agent installed can restore directly from the storage using the <b>recovery sheet</b> of the storage target:</p>
-<pre>set BACKUPZIT_PASSWORD=&lt;recovery key&gt;
-set BACKUPZIT_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
-set BACKUPZIT_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
-backupzit-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
-backupzit-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
+<pre>set HCB_PASSWORD=&lt;recovery key&gt;
+set HCB_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
+set HCB_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
+hcb-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
+hcb-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
 <p><code>latest</code> is the newest backup of any job of that computer; to restore a particular job, use a snapshot ID from <code>snapshots</code>. See <a href="/docs/cli">Command line reference</a>.</p>
 
 <h2>Automatic restore tests</h2>

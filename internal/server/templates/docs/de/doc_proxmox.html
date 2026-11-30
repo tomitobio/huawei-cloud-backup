@@ -5,9 +5,9 @@
 <h2>Einrichtung</h2>
 <ol>
   <li>Installieren Sie das Paket <b>Linux-Agent — Debian / Ubuntu</b> von <a href="/agents">Agenten</a> auf jedem Proxmox-Knoten (Proxmox VE 7, 8 und 9 basieren auf Debian):
-<pre>apt install ./backupzit-agent_*.deb
-backupzit-agent enroll --code "BZ1-..."
-systemctl enable --now backupzit-agent</pre></li>
+<pre>apt install ./hcb-agent_*.deb
+hcb-agent enroll --code "HCB1-..."
+systemctl enable --now hcb-agent</pre></li>
   <li>Innerhalb einer Minute erscheint der Knoten auf der Seite Agenten mit dem Kennzeichen <b>Proxmox VE · N guests</b>.</li>
   <li>Wählen Sie unter <a href="/jobs">Sicherungsaufträge</a> diesen Agenten und <b>Virtuelle Maschinen (Proxmox VE, Hyper-V, VMware)</b>. Wählen Sie dann <b>Alle VMs (und Container) auf dem Host</b> (später erstellte Gäste werden automatisch einbezogen) oder markieren Sie einzelne.</li>
 </ol>
@@ -16,7 +16,7 @@ systemctl enable --now backupzit-agent</pre></li>
 
 <h2>Wie ein Gast gesichert wird</h2>
 <ol>
-  <li>Ein temporärer Proxmox-Snapshot wird erstellt (<code>backupzit_…</code>, für einige Sekunden bis Minuten unter <i>Snapshots</i> sichtbar). Der Gast läuft weiter.</li>
+  <li>Ein temporärer Proxmox-Snapshot wird erstellt (<code>hcb_…</code>, für einige Sekunden bis Minuten unter <i>Snapshots</i> sichtbar). Der Gast läuft weiter.</li>
   <li>Läuft der <b>QEMU-Gastagent</b> in der VM (und ist er in den VM-Optionen aktiviert), friert Proxmox die Dateisysteme für den Snapshot ein — die Sicherung ist dann anwendungskonsistent. Ohne ihn ist die Sicherung absturzkonsistent, wie bei einem Stromausfall. Installieren Sie <code>qemu-guest-agent</code> in Linux-VMs und die VirtIO-Gastwerkzeuge in Windows-VMs.</li>
   <li>Jede Festplatte wird aus dem Snapshot in Blöcken zu 1 MiB gelesen. Leere Blöcke werden nicht gespeichert und Blöcke, die bereits im Repository liegen, nicht erneut hochgeladen; nach der ersten Sicherung werden also nur geänderte Daten übertragen.  Laufende VMs mit Festplatten auf LVM-thin, ZFS, Ceph RBD oder qcow2-Dateien erhalten zusätzlich die <b>Verfolgung geänderter Blöcke</b> (QEMU Dirty Bitmaps): Ab der zweiten Sicherung werden nur die seit der vorherigen Sicherung geschriebenen Bereiche gelesen, was Sekunden statt Minuten dauert. Nachdem die VM gestoppt, neu gestartet oder auf einen anderen Knoten verschoben oder die Größe einer Festplatte geändert wurde, liest die nächste Sicherung ihre Festplatten einmal vollständig; die Seite der Ausführung zeigt, welche Festplatten nur als geänderte Blöcke gelesen wurden. Das ist die Standard-Blockgröße; ein Job kann stattdessen 256 oder 512 KiB verwenden (siehe <a href="/docs/jobs#compression">Jobs</a>).</li>
   <li>Der Snapshot wird entfernt. Die Gastkonfiguration (CPU, Arbeitsspeicher, Netzwerk, Festplatten) wird mit der Sicherung gespeichert.</li>
@@ -38,7 +38,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <ul>
   <li>Gäste, an denen eine Sicherung oder Wiederherstellung des Agenten gerade arbeitet, und Gäste, für die Proxmox VE eine Aufgabe ausführt (eine vzdump-Sicherung, eine Migration), bleiben unberührt.</li>
   <li>Eine Snapshot-Sperre (<code>lock: snapshot</code>), die eine unterbrochene Erstellung hinterlassen hat, wird zusammen mit dem Snapshot entfernt; Ceph-RBD-Geräte des Snapshots werden vorher getrennt (unmap).</li>
-  <li><code>backupzit_…</code>-Snapshots, die älter als einen Tag sind und zu denen der Agent keinen Vermerk hat (etwa von älteren Versionen), werden ebenfalls entfernt. Ihre eigenen Snapshots werden nie angetastet.</li>
+  <li><code>hcb_…</code>-Snapshots, die älter als einen Tag sind und zu denen der Agent keinen Vermerk hat (etwa von älteren Versionen), werden ebenfalls entfernt. Ihre eigenen Snapshots werden nie angetastet.</li>
   <li>Eine Sicherungssperre wird nur entfernt, wenn der Vermerk zeigt, dass Huawei Cloud Backup sie gesetzt hat. Eine Sperre, die es nicht gesetzt hat, wird mit dem Befehl gemeldet, der sie entfernt (<code>qm unlock</code>, <code>pct unlock</code>), denn vzdump verwendet dieselbe Sperre.</li>
   <li>Was sich nicht entfernen lässt, steht im Dashboard unter <i>Benötigt Aufmerksamkeit</i> mit <b>Jetzt entfernen</b> und wird einmal gemeldet.</li>
 </ul>
@@ -68,11 +68,11 @@ systemctl enable --now backupzit-agent</pre></li>
 <h2>Sofortige Wiederherstellung</h2>
 <p>Das Wiederherstellen einer großen VM dauert so lange wie das Kopieren ihrer Festplatten. Mit <b>Sofort, aus der Sicherung laufend</b> im Wiederherstellungsformular läuft die VM stattdessen innerhalb von Sekunden, während ihre Festplatten noch in der Sicherung liegen:</p>
 <ol>
-  <li>Der Agent stellt die Festplatten der VM schreibgeschützt aus der Sicherung bereit (ein kleiner NBD-Server, der als systemd-Unit <code>backupzit-instant-&lt;ID&gt;</code> läuft) und erstellt eine neue VM mit der nächsten freien ID, deren Festplatten qcow2-Overlays auf dem Verzeichnisspeicher <code>backupzit-instant</code> sind (<code>/var/lib/backupzit-instant</code>, automatisch hinzugefügt). Daten werden bei Bedarf aus der Sicherung gelesen; alles, was die VM schreibt, bleibt in den Overlays. Firmware-Variablen (EFI-Festplatte) und TPM-Zustand sind klein und werden kopiert.</li>
+  <li>Der Agent stellt die Festplatten der VM schreibgeschützt aus der Sicherung bereit (ein kleiner NBD-Server, der als systemd-Unit <code>hcb-instant-&lt;ID&gt;</code> läuft) und erstellt eine neue VM mit der nächsten freien ID, deren Festplatten qcow2-Overlays auf dem Verzeichnisspeicher <code>hcb-instant</code> sind (<code>/var/lib/hcb-instant</code>, automatisch hinzugefügt). Daten werden bei Bedarf aus der Sicherung gelesen; alles, was die VM schreibt, bleibt in den Overlays. Firmware-Variablen (EFI-Festplatte) und TPM-Zustand sind klein und werden kopiert.</li>
   <li>Die VM startet. Prüfen Sie sie — sie erhält wie jede Kopie neue MAC-Adressen. Das Dashboard listet jede VM auf, die noch aus einer Sicherung läuft.</li>
   <li>Auf der Laufseite entweder <b>Abschließen</b>: Die Festplatten werden auf den gewählten Speicher verschoben, während die VM weiterläuft (<code>qm disk move</code>); danach wird die Sicherung nicht mehr verwendet. Oder <b>Verwerfen</b>: Die VM wird gestoppt und samt ihren Änderungen gelöscht.</li>
 </ol>
-<p>Solange eine VM aus einer Sicherung läuft, entfernt die Aufbewahrung diese Sicherung nie. Die VM ist so schnell, wie es der Sicherungsspeicher erlaubt: Ein Repository auf einer lokalen Festplatte oder einer schnellen Netzwerkfreigabe funktioniert am besten; Lesezugriffe über SFTP oder S3 aus der Ferne machen sie langsam, bis sie abgeschlossen ist. Die sofortige Wiederherstellung gilt für VMs (nicht für Container) und erstellt eine neue VM — an Ort und Stelle stellen Sie mit einer normalen Wiederherstellung wieder her. Die EFI-Festplatte kann nicht verschoben werden, während die VM läuft; sie bleibt dann auf <code>backupzit-instant</code> (siehe Laufmeldung) und kann nach dem Herunterfahren der VM verschoben werden: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
+<p>Solange eine VM aus einer Sicherung läuft, entfernt die Aufbewahrung diese Sicherung nie. Die VM ist so schnell, wie es der Sicherungsspeicher erlaubt: Ein Repository auf einer lokalen Festplatte oder einer schnellen Netzwerkfreigabe funktioniert am besten; Lesezugriffe über SFTP oder S3 aus der Ferne machen sie langsam, bis sie abgeschlossen ist. Die sofortige Wiederherstellung gilt für VMs (nicht für Container) und erstellt eine neue VM — an Ort und Stelle stellen Sie mit einer normalen Wiederherstellung wieder her. Die EFI-Festplatte kann nicht verschoben werden, während die VM läuft; sie bleibt dann auf <code>hcb-instant</code> (siehe Laufmeldung) und kann nach dem Herunterfahren der VM verschoben werden: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
 
 <h2>Replikation</h2>
 <p>Für Gäste, die innerhalb von Minuten wieder da sein müssen, kann ein VM-Auftrag <b>Replikate</b> vorhalten: Aktivieren Sie unter <b>Erweitert</b> im Auftragsformular <b>Replikate der VMs vorhalten</b> und wählen Sie den Knoten (jeder Knoten mit dem Huawei Cloud Backup-Agenten, auch in einem anderen Cluster) und den Speicher. Nach jeder Sicherung bringt der Agent auf diesem Knoten eine <b>gestoppte Kopie</b> jedes Gasts des Auftrags auf den neuesten Stand:</p>
@@ -86,13 +86,13 @@ systemctl enable --now backupzit-agent</pre></li>
 </ul>
 
 <h2>Befehlszeile</h2>
-<pre>backupzit-agent pve list
-backupzit-agent pve backup  --repo ... [--vmid 100,200] [--exclude 300]
-backupzit-agent pve show    --repo ... latest
-backupzit-agent pve restore --repo ... --vmid 100 [--new-vmid -1|N] [--name copy] [--storage local-lvm] [--overwrite [--remove-first]] [--start] SNAPSHOT|latest
-backupzit-agent pve instant --repo ... --vmid 100 [--new-vmid N] [--name X] SNAPSHOT|latest
-backupzit-agent pve instant-finish --vmid 101 --storage local-lvm
-backupzit-agent pve instant-discard --vmid 101</pre>
+<pre>hcb-agent pve list
+hcb-agent pve backup  --repo ... [--vmid 100,200] [--exclude 300]
+hcb-agent pve show    --repo ... latest
+hcb-agent pve restore --repo ... --vmid 100 [--new-vmid -1|N] [--name copy] [--storage local-lvm] [--overwrite [--remove-first]] [--start] SNAPSHOT|latest
+hcb-agent pve instant --repo ... --vmid 100 [--new-vmid N] [--name X] SNAPSHOT|latest
+hcb-agent pve instant-finish --vmid 101 --storage local-lvm
+hcb-agent pve instant-discard --vmid 101</pre>
 <p>Die Repository-Optionen sind dieselben wie bei allen Befehlen (siehe <a href="/docs/cli">Befehlszeilenreferenz</a>). Die Befehlszeile funktioniert ohne Konsole, zum Beispiel um nach einem Desaster einen ganzen Knoten wiederherzustellen.</p>
 
 <h2>Cluster</h2>
@@ -104,10 +104,10 @@ backupzit-agent pve instant-discard --vmid 101</pre>
   <li><b>Herunterladen</b> — eine Datei unverändert, mehrere Dateien oder Ordner als ZIP-Archiv, direkt in Ihren Browser;</li>
   <li><b>Auf Agent wiederherstellen</b> — in einen Ordner auf einem beliebigen Agenten kopieren, z. B. zurück in die VM (wenn dort der Huawei Cloud Backup-Agent läuft) oder auf einen Dateiserver.</li>
 </ul>
-<p>In der Befehlszeile: <code>backupzit-agent pve ls --vmid 100 latest /etc</code> und <code>backupzit-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> wählt eine Partition oder ein logisches Volume (<code>pve ls</code> ohne Pfad listet sie auf). Das Durchsuchen in der Konsole erfordert die Sicherung auf Netzwerkspeicher (SFTP, S3, SMB, Azure, gehärtetes Repository).</p>
+<p>In der Befehlszeile: <code>hcb-agent pve ls --vmid 100 latest /etc</code> und <code>hcb-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> wählt eine Partition oder ein logisches Volume (<code>pve ls</code> ohne Pfad listet sie auf). Das Durchsuchen in der Konsole erfordert die Sicherung auf Netzwerkspeicher (SFTP, S3, SMB, Azure, gehärtetes Repository).</p>
 <p>Bei Containern (LXC) auf ZFS öffnet <b>Dateien durchsuchen</b> direkt ihre Dateien, wie bei einer Dateisicherung; die Ordner <code>rootfs</code>, <code>mp0</code>, <code>mp1</code>… sind die Volumes des Containers. Auf einem Agenten wiederhergestellte Dateien behalten Besitzer und Berechtigungen. Sie werden in einen Ordner wiederhergestellt, nicht am ursprünglichen Ort: Die Pfade in der Sicherung sind die im Container, nicht auf dem Host. Eine symbolische Verknüpfung wird nur innerhalb ihres Volumes verfolgt. Replikate von Containern, die Datei für Datei gesichert wurden, werden noch nicht unterstützt; stellen Sie sie stattdessen wieder her.</p>
 
-<h2 id="host">Sicherung der Host-Konfiguration</h2><p>Die Gäste sind nur die Hälfte eines Proxmox-Knotens: Speicherdefinitionen, Netzwerk, Benutzer, Firewall, Zertifikate und die Einstellungen jeder VM und jedes Containers stehen in seiner Konfiguration. Sichern Sie sie mit einem gewöhnlichen Dateiauftrag auf dem Agenten des Knotens: Wählen Sie unter <a href="/jobs">Sicherungsaufträge</a> den Agenten des Knotens und <b>Dateien und Ordner</b> und klicken Sie dann auf <b>Host-Konfiguration eintragen</b>. Das trägt die Pfade <code>/etc</code> (mit <code>/etc/pve</code>, dem Netzwerk und <code>/etc/hosts</code>), <code>/var/lib/pve-cluster</code> (die Konfigurationsdatenbank <code>config.db</code>) und <code>/root</code> ein; führen Sie den Auftrag z. B. täglich aus. Die Datenbank ändert sich, während der Knoten läuft, daher erstellt der Agent zuerst eine konsistente Kopie davon, die in der Sicherung als <code>/var/lib/backupzit/pve-config/config.db</code> enthalten ist; zusätzliche Pakete sind nicht nötig.</p><p>So bauen Sie einen ausgefallenen Knoten wieder auf: Installieren Sie dieselbe Proxmox-VE-Version mit demselben Hostnamen und derselben Adresse, installieren Sie den Agenten, stellen Sie <code>/etc/network/interfaces</code> und <code>/etc/hosts</code> an ihrem Ort wieder her, stoppen Sie dann den Cluster-Dienst (<code>systemctl stop pve-cluster</code>), löschen Sie <code>config.db-wal</code> und <code>config.db-shm</code> in <code>/var/lib/pve-cluster</code>, falls vorhanden, stellen Sie die konsistente Kopie aus <code>/var/lib/backupzit/pve-config</code> nach <code>/var/lib/pve-cluster</code> wieder her (<code>config.db</code> und <code>config.db-wal</code>, falls die Sicherung eine enthält), starten Sie den Dienst wieder und stellen Sie die Gäste wieder her. In einem Cluster fügen Sie einen neu installierten Knoten wieder dem Cluster hinzu, statt <code>config.db</code> wiederherzustellen.</p>
+<h2 id="host">Sicherung der Host-Konfiguration</h2><p>Die Gäste sind nur die Hälfte eines Proxmox-Knotens: Speicherdefinitionen, Netzwerk, Benutzer, Firewall, Zertifikate und die Einstellungen jeder VM und jedes Containers stehen in seiner Konfiguration. Sichern Sie sie mit einem gewöhnlichen Dateiauftrag auf dem Agenten des Knotens: Wählen Sie unter <a href="/jobs">Sicherungsaufträge</a> den Agenten des Knotens und <b>Dateien und Ordner</b> und klicken Sie dann auf <b>Host-Konfiguration eintragen</b>. Das trägt die Pfade <code>/etc</code> (mit <code>/etc/pve</code>, dem Netzwerk und <code>/etc/hosts</code>), <code>/var/lib/pve-cluster</code> (die Konfigurationsdatenbank <code>config.db</code>) und <code>/root</code> ein; führen Sie den Auftrag z. B. täglich aus. Die Datenbank ändert sich, während der Knoten läuft, daher erstellt der Agent zuerst eine konsistente Kopie davon, die in der Sicherung als <code>/var/lib/hcb/pve-config/config.db</code> enthalten ist; zusätzliche Pakete sind nicht nötig.</p><p>So bauen Sie einen ausgefallenen Knoten wieder auf: Installieren Sie dieselbe Proxmox-VE-Version mit demselben Hostnamen und derselben Adresse, installieren Sie den Agenten, stellen Sie <code>/etc/network/interfaces</code> und <code>/etc/hosts</code> an ihrem Ort wieder her, stoppen Sie dann den Cluster-Dienst (<code>systemctl stop pve-cluster</code>), löschen Sie <code>config.db-wal</code> und <code>config.db-shm</code> in <code>/var/lib/pve-cluster</code>, falls vorhanden, stellen Sie die konsistente Kopie aus <code>/var/lib/hcb/pve-config</code> nach <code>/var/lib/pve-cluster</code> wieder her (<code>config.db</code> und <code>config.db-wal</code>, falls die Sicherung eine enthält), starten Sie den Dienst wieder und stellen Sie die Gäste wieder her. In einem Cluster fügen Sie einen neu installierten Knoten wieder dem Cluster hinzu, statt <code>config.db</code> wiederherzustellen.</p>
 <h2>Noch nicht enthalten</h2>
 <ul>
   <li>XCP-ng-Hosts. Hyper-V und VMware ESXi: siehe <a href="/docs/hyperv">Hyper-V</a> und <a href="/docs/vmware">VMware ESXi</a>.</li>

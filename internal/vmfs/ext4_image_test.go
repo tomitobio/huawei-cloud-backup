@@ -9,13 +9,13 @@ import (
 )
 
 // TestExt4ImageLargeFile reads a large file from a real ext4 image made by
-// mkfs.ext4 (lab: BACKUPZIT_TEST_EXT4_IMAGE, BACKUPZIT_TEST_EXT4_FILE,
-// BACKUPZIT_TEST_EXT4_SHA256). Files above 128 MiB have extents of the full
+// mkfs.ext4 (lab: HCB_TEST_EXT4_IMAGE, HCB_TEST_EXT4_FILE,
+// HCB_TEST_EXT4_SHA256). Files above 128 MiB have extents of the full
 // length, which were read as zeros (#49).
 func TestExt4ImageLargeFile(t *testing.T) {
-	img, name, want := os.Getenv("BACKUPZIT_TEST_EXT4_IMAGE"), os.Getenv("BACKUPZIT_TEST_EXT4_FILE"), os.Getenv("BACKUPZIT_TEST_EXT4_SHA256")
+	img, name, want := os.Getenv("HCB_TEST_EXT4_IMAGE"), os.Getenv("HCB_TEST_EXT4_FILE"), os.Getenv("HCB_TEST_EXT4_SHA256")
 	if img == "" {
-		t.Skip("BACKUPZIT_TEST_EXT4_IMAGE not set")
+		t.Skip("HCB_TEST_EXT4_IMAGE not set")
 	}
 	f, err := os.Open(img)
 	if err != nil {

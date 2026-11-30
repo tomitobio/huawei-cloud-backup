@@ -17,21 +17,21 @@ import (
 
 // TestBackupRestoreAzure runs against Azure Blob Storage or Azurite, e.g.
 //
-//	BACKUPZIT_TEST_AZURE="azure://devstoreaccount1/?endpoint=http://host:10000/devstoreaccount1"
-//	BACKUPZIT_TEST_AZURE_KEY=<account key> go test ./internal/e2e -run Azure
+//	HCB_TEST_AZURE="azure://devstoreaccount1/?endpoint=http://host:10000/devstoreaccount1"
+//	HCB_TEST_AZURE_KEY=<account key> go test ./internal/e2e -run Azure
 //
 // A new container is created for each run.
 func TestBackupRestoreAzure(t *testing.T) {
-	loc := os.Getenv("BACKUPZIT_TEST_AZURE")
+	loc := os.Getenv("HCB_TEST_AZURE")
 	if loc == "" {
-		t.Skip("BACKUPZIT_TEST_AZURE not set")
+		t.Skip("HCB_TEST_AZURE not set")
 	}
 	ctx := context.Background()
 	u, err := url.Parse(loc)
 	if err != nil {
 		t.Fatal(err)
 	}
-	key := os.Getenv("BACKUPZIT_TEST_AZURE_KEY")
+	key := os.Getenv("HCB_TEST_AZURE_KEY")
 	cname := fmt.Sprintf("bz-e2e-%d", time.Now().UnixNano())
 	endpoint := u.Query().Get("endpoint")
 	if endpoint == "" {

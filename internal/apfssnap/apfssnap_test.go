@@ -142,7 +142,7 @@ func (f *fakeMac) system() *system {
 	return &system{
 		run:            f.run,
 		mountOf:        f.mountOf,
-		mkdirTemp:      func() (string, error) { return "/tmp/backupzit-apfs-1", nil },
+		mkdirTemp:      func() (string, error) { return "/tmp/hcb-apfs-1", nil },
 		mkdir:          func(string, os.FileMode) error { return nil },
 		lstat:          f.lstat,
 		ours:           func(os.FileInfo) bool { return true },
@@ -170,7 +170,7 @@ func TestSnapshotLifecycle(t *testing.T) {
 	if err != nil || len(*errs) > 0 {
 		t.Fatalf("create: %v %v", err, *errs)
 	}
-	if got := s.Map("/Users/anna/Documents/a.txt"); got != "/tmp/backupzit-apfs-1/snapshot/Users/anna/Documents/a.txt" {
+	if got := s.Map("/Users/anna/Documents/a.txt"); got != "/tmp/hcb-apfs-1/snapshot/Users/anna/Documents/a.txt" {
 		t.Fatalf("map: %s", got)
 	}
 	if v := s.Volumes(); !slices.Equal(v, []string{DataVolume}) {
@@ -185,15 +185,15 @@ func TestSnapshotLifecycle(t *testing.T) {
 	want := []string{
 		"tmutil listlocalsnapshotdates /System/Volumes/Data",
 		"tmutil localsnapshot",
-		"mount_apfs -o rdonly,nobrowse -s com.apple.TimeMachine.2026-11-22-194429.local /System/Volumes/Data /tmp/backupzit-apfs-1/snapshot",
-		"umount /tmp/backupzit-apfs-1/snapshot",
+		"mount_apfs -o rdonly,nobrowse -s com.apple.TimeMachine.2026-11-22-194429.local /System/Volumes/Data /tmp/hcb-apfs-1/snapshot",
+		"umount /tmp/hcb-apfs-1/snapshot",
 		"tmutil deletelocalsnapshots 2026-11-22-194429",
 		"tmutil listlocalsnapshotdates /System/Volumes/Data",
 	}
 	if !slices.Equal(f.calls, want) {
 		t.Fatalf("calls:\n%s\nwant:\n%s", strings.Join(f.calls, "\n"), strings.Join(want, "\n"))
 	}
-	if len(f.dates) != 0 || len(f.mounts) != 0 || !slices.Equal(f.removed, []string{"/tmp/backupzit-apfs-1/snapshot", "/tmp/backupzit-apfs-1"}) {
+	if len(f.dates) != 0 || len(f.mounts) != 0 || !slices.Equal(f.removed, []string{"/tmp/hcb-apfs-1/snapshot", "/tmp/hcb-apfs-1"}) {
 		t.Fatalf("left: dates %v mounts %v removed %v", f.dates, f.mounts, f.removed)
 	}
 	if got := s.Map("/Users/anna/a"); got != "/Users/anna/a" {
@@ -209,7 +209,7 @@ func TestMapPaths(t *testing.T) {
 	_, onErr := collect()
 	s, _ := f.system().create(context.Background(), []string{"/", "/Volumes/External/photos"}, time.Minute, onErr)
 	defer func() { _ = s.Close() }()
-	m := "/tmp/backupzit-apfs-1/snapshot"
+	m := "/tmp/hcb-apfs-1/snapshot"
 	for in, want := range map[string]string{
 		"/Users/anna":                    m + "/Users/anna",
 		"/Users":                         m + "/Users",
@@ -273,7 +273,7 @@ func TestSnapshotFailureFallsBack(t *testing.T) {
 		{"mount_apfs -o", "macOS mounts a snapshot only for a program with Full Disk Access", []string{
 			"tmutil listlocalsnapshotdates /System/Volumes/Data",
 			"tmutil localsnapshot",
-			"mount_apfs -o rdonly,nobrowse -s com.apple.TimeMachine.2026-11-22-194429.local /System/Volumes/Data /tmp/backupzit-apfs-1/snapshot",
+			"mount_apfs -o rdonly,nobrowse -s com.apple.TimeMachine.2026-11-22-194429.local /System/Volumes/Data /tmp/hcb-apfs-1/snapshot",
 			"tmutil deletelocalsnapshots 2026-11-22-194429",
 			"tmutil listlocalsnapshotdates /System/Volumes/Data",
 		}},
@@ -311,15 +311,15 @@ func TestCloseForcesUnmountAndRecordsFailure(t *testing.T) {
 	_, onErr := collect()
 	y := f.system()
 	s, _ := y.create(leftover.WithRun(context.Background(), 7), []string{"/Users/anna"}, time.Minute, onErr)
-	if items := leftover.List(); len(items) != 1 || items[0].RunID != 7 || items[0].Detail != "/tmp/backupzit-apfs-1/snapshot" || items[0].Platform != leftover.MacOS {
+	if items := leftover.List(); len(items) != 1 || items[0].RunID != 7 || items[0].Detail != "/tmp/hcb-apfs-1/snapshot" || items[0].Platform != leftover.MacOS {
 		t.Fatalf("ledger during the backup: %+v", items)
 	}
 	// Busy: a plain unmount fails, the forced one works.
-	f.fail["umount /tmp/backupzit-apfs-1/snapshot"] = errors.New("resource busy")
+	f.fail["umount /tmp/hcb-apfs-1/snapshot"] = errors.New("resource busy")
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Contains(f.calls, "umount -f /tmp/backupzit-apfs-1/snapshot") || len(f.dates) != 0 {
+	if !slices.Contains(f.calls, "umount -f /tmp/hcb-apfs-1/snapshot") || len(f.dates) != 0 {
 		t.Fatalf("calls %v dates %v", f.calls, f.dates)
 	}
 	if items := leftover.List(); len(items) != 0 {
@@ -330,7 +330,7 @@ func TestCloseForcesUnmountAndRecordsFailure(t *testing.T) {
 	f = newFakeMac()
 	y = f.system()
 	s, _ = y.create(context.Background(), []string{"/Users/anna"}, time.Minute, onErr)
-	f.fail["umount /tmp/backupzit-apfs-1/snapshot"] = errors.New("resource busy")
+	f.fail["umount /tmp/hcb-apfs-1/snapshot"] = errors.New("resource busy")
 	f.fail["umount -f"] = errors.New("resource busy")
 	if err := s.Close(); err == nil || !strings.Contains(err.Error(), "still mounted") {
 		t.Fatalf("close: %v", err)
@@ -344,7 +344,7 @@ func TestCloseForcesUnmountAndRecordsFailure(t *testing.T) {
 	}
 
 	// The janitor finishes the job once the mount is free.
-	delete(f.fail, "umount /tmp/backupzit-apfs-1/snapshot")
+	delete(f.fail, "umount /tmp/hcb-apfs-1/snapshot")
 	delete(f.fail, "umount -f")
 	removed, err := y.cleanLeftovers(context.Background(), leftover.List(), nil)
 	if err != nil || !slices.Equal(removed, []string{"com.apple.TimeMachine.2026-11-22-194429.local"}) {
@@ -388,11 +388,11 @@ func TestSharedSnapshot(t *testing.T) {
 	if a.snap != b.snap || a.snap.refs != 2 {
 		t.Fatal("not shared")
 	}
-	items := []leftover.Item{ledgerItem("2026-11-22-194429", "/tmp/backupzit-apfs-1/snapshot")}
+	items := []leftover.Item{ledgerItem("2026-11-22-194429", "/tmp/hcb-apfs-1/snapshot")}
 	if removed, err := y.cleanLeftovers(context.Background(), items, nil); err != nil || len(removed) != 0 {
 		t.Fatalf("janitor touched a snapshot in use: %v %v", removed, err)
 	}
-	if err := a.Close(); err != nil || len(f.dates) != 1 || !f.mounts["/tmp/backupzit-apfs-1/snapshot"] {
+	if err := a.Close(); err != nil || len(f.dates) != 1 || !f.mounts["/tmp/hcb-apfs-1/snapshot"] {
 		t.Fatalf("first close: %v %v %v", err, f.dates, f.mounts)
 	}
 	if err := b.Close(); err != nil || len(f.dates) != 0 || len(f.mounts) != 0 {
@@ -445,7 +445,7 @@ func TestJanitorKeepsForeignFolders(t *testing.T) {
 	if err != nil || len(removed) != 1 || len(f.removed) != 0 || !f.mounts["/Users/anna"] {
 		t.Fatalf("removed %v err %v dirs %v mounts %v", removed, err, f.removed, f.mounts)
 	}
-	for dir, own := range map[string]bool{"/tmp/backupzit-apfs-1/snapshot": true, "/var/folders/x/T/backupzit-apfs-42/snapshot": true, "/var/folders/x/T/backupzit-apfs-42": false, "/tmp/other/snapshot": false, "backupzit-apfs-1": false, "/tmp/../Users/backupzit-apfs-1": false, "/Users/anna": false, "": false} {
+	for dir, own := range map[string]bool{"/tmp/hcb-apfs-1/snapshot": true, "/var/folders/x/T/hcb-apfs-42/snapshot": true, "/var/folders/x/T/hcb-apfs-42": false, "/tmp/other/snapshot": false, "hcb-apfs-1": false, "/tmp/../Users/hcb-apfs-1": false, "/Users/anna": false, "": false} {
 		if ownMountDir(dir) != own {
 			t.Errorf("ownMountDir(%q) = %v", dir, !own)
 		}
@@ -467,19 +467,19 @@ func TestMountPointResolved(t *testing.T) {
 	if len(*errs) != 0 || s.snap == nil {
 		t.Fatalf("not mounted: %v", *errs)
 	}
-	if got := s.Map("/Users/anna/a"); got != "/private/tmp/backupzit-apfs-1/snapshot/Users/anna/a" {
+	if got := s.Map("/Users/anna/a"); got != "/private/tmp/hcb-apfs-1/snapshot/Users/anna/a" {
 		t.Fatalf("map: %s", got)
 	}
-	if items := leftover.List(); len(items) != 1 || items[0].Detail != "/private/tmp/backupzit-apfs-1/snapshot" {
+	if items := leftover.List(); len(items) != 1 || items[0].Detail != "/private/tmp/hcb-apfs-1/snapshot" {
 		t.Fatalf("ledger: %+v", items)
 	}
 	if err := s.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Contains(f.calls, "umount /private/tmp/backupzit-apfs-1/snapshot") || len(f.mounts) != 0 || len(f.dates) != 0 {
+	if !slices.Contains(f.calls, "umount /private/tmp/hcb-apfs-1/snapshot") || len(f.mounts) != 0 || len(f.dates) != 0 {
 		t.Fatalf("calls %v mounts %v dates %v", f.calls, f.mounts, f.dates)
 	}
-	if !slices.Equal(f.removed, []string{"/private/tmp/backupzit-apfs-1/snapshot", "/private/tmp/backupzit-apfs-1"}) || len(leftover.List()) != 0 {
+	if !slices.Equal(f.removed, []string{"/private/tmp/hcb-apfs-1/snapshot", "/private/tmp/hcb-apfs-1"}) || len(leftover.List()) != 0 {
 		t.Fatalf("removed %v ledger %+v", f.removed, leftover.List())
 	}
 }
@@ -491,12 +491,12 @@ func TestJanitorUnmountsUnresolvedRecord(t *testing.T) {
 	f.links = map[string]string{"/tmp": "/private/tmp"}
 	y := f.system()
 	f.dates = []string{"2026-11-22-194429"}
-	f.mounts["/private/tmp/backupzit-apfs-7/snapshot"] = true
-	removed, err := y.cleanLeftovers(context.Background(), []leftover.Item{ledgerItem("2026-11-22-194429", "/tmp/backupzit-apfs-7/snapshot")}, nil)
+	f.mounts["/private/tmp/hcb-apfs-7/snapshot"] = true
+	removed, err := y.cleanLeftovers(context.Background(), []leftover.Item{ledgerItem("2026-11-22-194429", "/tmp/hcb-apfs-7/snapshot")}, nil)
 	if err != nil || len(removed) != 1 || len(f.mounts) != 0 || len(f.dates) != 0 {
 		t.Fatalf("removed %v err %v mounts %v dates %v", removed, err, f.mounts, f.dates)
 	}
-	if !slices.Contains(f.calls, "umount /tmp/backupzit-apfs-7/snapshot") {
+	if !slices.Contains(f.calls, "umount /tmp/hcb-apfs-7/snapshot") {
 		t.Fatalf("calls %v", f.calls)
 	}
 }
@@ -510,7 +510,7 @@ func TestSystemAliases(t *testing.T) {
 	if len(*errs) != 0 || s.snap == nil {
 		t.Fatalf("no snapshot: %v", *errs)
 	}
-	if got := s.Map("/var/db/x"); got != "/tmp/backupzit-apfs-1/snapshot/private/var/db/x" {
+	if got := s.Map("/var/db/x"); got != "/tmp/hcb-apfs-1/snapshot/private/var/db/x" {
 		t.Fatalf("map: %s", got)
 	}
 	if err := s.Close(); err != nil {
@@ -586,10 +586,10 @@ func TestJanitorRefusesPlantedLink(t *testing.T) {
 	f := newFakeMac()
 	y := f.system()
 	f.dates = []string{"2026-11-22-194429"}
-	f.planted = map[string]bool{"/tmp/backupzit-apfs-1": true}
+	f.planted = map[string]bool{"/tmp/hcb-apfs-1": true}
 	f.mounts["/Users/anna"] = true
-	f.links = map[string]string{"/tmp/backupzit-apfs-1/snapshot": "/Users/anna"}
-	removed, err := y.cleanLeftovers(context.Background(), []leftover.Item{ledgerItem("2026-11-22-194429", "/tmp/backupzit-apfs-1/snapshot")}, nil)
+	f.links = map[string]string{"/tmp/hcb-apfs-1/snapshot": "/Users/anna"}
+	removed, err := y.cleanLeftovers(context.Background(), []leftover.Item{ledgerItem("2026-11-22-194429", "/tmp/hcb-apfs-1/snapshot")}, nil)
 	if err != nil || len(removed) != 1 || !f.mounts["/Users/anna"] || len(f.removed) != 0 {
 		t.Fatalf("removed %v err %v mounts %v dirs %v", removed, err, f.mounts, f.removed)
 	}

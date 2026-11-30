@@ -58,7 +58,7 @@ func TestOpenAPIMatchesRoutes(t *testing.T) {
 
 	e := setup(t)
 	code, body := apiCall(t, e, "", "GET", "/api/v1/openapi.json")
-	if code != 200 || !strings.Contains(body, `"x-backupzit-version"`) || !strings.Contains(body, `"/api/v1/runs/{id}/restore"`) {
+	if code != 200 || !strings.Contains(body, `"x-hcb-version"`) || !strings.Contains(body, `"/api/v1/runs/{id}/restore"`) {
 		t.Errorf("served spec: %d %.200s", code, body)
 	}
 }

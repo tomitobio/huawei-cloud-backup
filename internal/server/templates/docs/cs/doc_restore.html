@@ -75,24 +75,24 @@
 <h3 id="recovery-iso">ISO pro obnovu</h3>
 <p>Obnovy bare metal spouštějí počítač z ISO pro obnovu (na USB disku nebo připojeného k VM), viz <a href="/recovery">Obnovovací média</a>:</p>
 <ul>
-  <li><b>ISO pro obnovu Linuxu</b> — vydává se s každou verzí (<code>backupzit-recovery-linux.iso</code>); stránka Obnovovací média na něj odkazuje ze zdroje aktualizací.</li>
+  <li><b>ISO pro obnovu Linuxu</b> — vydává se s každou verzí (<code>hcb-recovery-linux.iso</code>); stránka Obnovovací média na něj odkazuje ze zdroje aktualizací.</li>
   <li id="winpe"><b>ISO pro obnovu Windows</b> — Windows PE se nesmí dále šířit, proto se sestaví jednou na libovolném PC s Windows 10/11 nebo Serverem:
     <ol>
       <li>Nainstalujte bezplatný <b>Windows ADK</b> (funkce <i>Deployment Tools</i>) a <b>doplněk Windows PE</b> od Microsoftu.</li>
-      <li>Stáhněte <code>build-winpe.ps1</code> z vydání (vedle balíčků agenta) a vezměte <code>backupzit-agent.exe</code> z <code>C:\Program Files\backupzit Agent</code> počítače s agentem.</li>
-      <li>V PowerShellu jako správce: <code>.\build-winpe.ps1 -AgentExe .\backupzit-agent.exe -Out .\backupzit-recovery.iso</code>. Přidejte <code>-DriverDir C:\Drivers</code> pro ovladače úložiště nebo sítě (např. VirtIO pro VM v Proxmoxu) a <code>-RecoveryJson .\recovery.json</code>, aby se připojil bez psaní.</li>
-      <li>Volitelně zkopírujte ISO do adresáře <code>/var/lib/backupzit/dist</code> konzole; pak se nabízí na stránce Obnovovací média.</li>
+      <li>Stáhněte <code>build-winpe.ps1</code> z vydání (vedle balíčků agenta) a vezměte <code>hcb-agent.exe</code> z <code>C:\Program Files\HCB Agent</code> počítače s agentem.</li>
+      <li>V PowerShellu jako správce: <code>.\build-winpe.ps1 -AgentExe .\hcb-agent.exe -Out .\HCB-recovery.iso</code>. Přidejte <code>-DriverDir C:\Drivers</code> pro ovladače úložiště nebo sítě (např. VirtIO pro VM v Proxmoxu) a <code>-RecoveryJson .\recovery.json</code>, aby se připojil bez psaní.</li>
+      <li>Volitelně zkopírujte ISO do adresáře <code>/var/lib/hcb/dist</code> konzole; pak se nabízí na stránce Obnovovací média.</li>
     </ol></li>
 </ul>
 <p>Procházení souborů v konzoli funguje pro zálohy na síťovém úložišti (SFTP, S3, SMB, Azure, zabezpečené úložiště); konzole je čte přímo. U záloh na místním disku agenta nebo na SFTP s klíčem SSH funguje z konzole i nadále obnova s volbou <i>Jen tyto cesty</i>; chcete-li se do nich podívat, použijte příkazový řádek.</p>
 
 <h2>Obnova bez konzole</h2>
 <p>Pokud přijdete o samotnou konzoli, každý počítač s nainstalovaným agentem může obnovovat přímo z úložiště pomocí <b>listu pro obnovu</b> daného cíle úložiště:</p>
-<pre>set BACKUPZIT_PASSWORD=&lt;recovery key&gt;
-set BACKUPZIT_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
-set BACKUPZIT_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
-backupzit-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
-backupzit-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
+<pre>set HCB_PASSWORD=&lt;recovery key&gt;
+set HCB_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
+set HCB_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
+hcb-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
+hcb-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
 <p><code>latest</code> je nejnovější záloha kterékoli úlohy daného počítače; chcete-li obnovit konkrétní úlohu, použijte ID snímku z <code>snapshots</code>. Viz <a href="/docs/cli">Referenční příručka příkazového řádku</a>.</p>
 
 <h2>Automatické testy obnovy</h2>

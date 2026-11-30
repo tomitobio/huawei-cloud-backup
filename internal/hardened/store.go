@@ -9,7 +9,7 @@
 //   - Deleting a file that is still retained only hides it (like an S3
 //     delete marker); it is really removed once its period ends. Hidden files
 //     can be read again with a point-in-time view or restored with
-//     "backupzit-repo undelete".
+//     "hcb-repo undelete".
 //
 // Clients (agents, the console) therefore cannot destroy backups, even when
 // an attacker controls them and their credentials.
@@ -39,7 +39,7 @@ var (
 	ErrInvalidName = errors.New("invalid file name")
 )
 
-const metaDir = ".backupzit"
+const metaDir = ".hcb"
 
 // Store keeps the files below a root directory.
 type Store struct {
@@ -486,7 +486,7 @@ func (s *Store) logSignature() string {
 }
 
 // reloadLogLocked picks up changes made by another process
-// ("backupzit-repo undelete" while the service runs).
+// ("hcb-repo undelete" while the service runs).
 func (s *Store) reloadLogLocked() {
 	if s.logSignature() != s.logSig {
 		_ = s.loadLogLocked()

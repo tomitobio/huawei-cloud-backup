@@ -168,7 +168,7 @@ func (s *Server) instantStorage(ctx context.Context, run Run) []string {
 		var out []string
 		if inv := h.Inv(); inv != nil {
 			for _, ds := range inv.Storage {
-				if !strings.HasPrefix(ds, "backupzit-") {
+				if !strings.HasPrefix(ds, "hcb-") {
 					out = append(out, ds)
 				}
 			}

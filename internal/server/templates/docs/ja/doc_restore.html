@@ -75,24 +75,24 @@
 <h3 id="recovery-iso">復旧 ISO</h3>
 <p>ベアメタル復元では、マシンを復旧 ISO（USB メモリーに書き込むか VM に接続）から起動します。<a href="/recovery">リカバリーメディア</a>を参照してください:</p>
 <ul>
-  <li><b>Linux 復旧 ISO</b> — 各リリースとともに公開されます（<code>backupzit-recovery-linux.iso</code>）。リカバリーメディア ページから、更新ソース上の ISO にリンクしています。</li>
+  <li><b>Linux 復旧 ISO</b> — 各リリースとともに公開されます（<code>hcb-recovery-linux.iso</code>）。リカバリーメディア ページから、更新ソース上の ISO にリンクしています。</li>
   <li id="winpe"><b>Windows 復旧 ISO</b> — Windows PE は再配布できないため、任意の Windows 10/11 または Server の PC で一度だけ作成します:
     <ol>
       <li>Microsoft の無料の <b>Windows ADK</b>（機能 <i>Deployment Tools</i>）と <b>Windows PE アドオン</b>をインストールします。</li>
-      <li>リリースから <code>build-winpe.ps1</code> をダウンロードし（エージェント パッケージの隣）、エージェントがインストールされたマシンの <code>C:\Program Files\backupzit Agent</code> から <code>backupzit-agent.exe</code> を取得します。</li>
-      <li>管理者の PowerShell で: <code>.\build-winpe.ps1 -AgentExe .\backupzit-agent.exe -Out .\backupzit-recovery.iso</code>。ストレージやネットワークのドライバー（例: Proxmox VM 用の VirtIO）には <code>-DriverDir C:\Drivers</code> を、入力なしで接続させるには <code>-RecoveryJson .\recovery.json</code> を追加します。</li>
-      <li>必要に応じて ISO をコンソールの <code>/var/lib/backupzit/dist</code> ディレクトリにコピーします。すると、リカバリーメディア ページで提供されます。</li>
+      <li>リリースから <code>build-winpe.ps1</code> をダウンロードし（エージェント パッケージの隣）、エージェントがインストールされたマシンの <code>C:\Program Files\HCB Agent</code> から <code>hcb-agent.exe</code> を取得します。</li>
+      <li>管理者の PowerShell で: <code>.\build-winpe.ps1 -AgentExe .\hcb-agent.exe -Out .\HCB-recovery.iso</code>。ストレージやネットワークのドライバー（例: Proxmox VM 用の VirtIO）には <code>-DriverDir C:\Drivers</code> を、入力なしで接続させるには <code>-RecoveryJson .\recovery.json</code> を追加します。</li>
+      <li>必要に応じて ISO をコンソールの <code>/var/lib/hcb/dist</code> ディレクトリにコピーします。すると、リカバリーメディア ページで提供されます。</li>
     </ol></li>
 </ul>
 <p>コンソールでのファイル参照は、ネットワーク ストレージ（SFTP、S3、SMB、Azure、強化リポジトリ）上のバックアップで動作します。コンソールが直接読み取ります。エージェントのローカル ディスク上や、SSH キーを使う SFTP 上のバックアップでも、<i>次のパスのみ</i> での復元はコンソールから行えます。中身を確認するには、コマンドラインを使ってください。</p>
 
 <h2>コンソールなしでの復元</h2>
 <p>コンソール自体が失われた場合でも、エージェントがインストールされた任意のマシンで、ストレージ ターゲットの<b>復旧シート</b>を使ってストレージから直接復元できます:</p>
-<pre>set BACKUPZIT_PASSWORD=&lt;recovery key&gt;
-set BACKUPZIT_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
-set BACKUPZIT_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
-backupzit-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
-backupzit-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
+<pre>set HCB_PASSWORD=&lt;recovery key&gt;
+set HCB_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
+set HCB_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
+hcb-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
+hcb-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
 <p><code>latest</code> はそのコンピューターのいずれかのジョブの最新バックアップです。特定のジョブを復元するには、<code>snapshots</code> で表示されるスナップショット ID を使います。<a href="/docs/cli">コマンドライン リファレンス</a>を参照してください。</p>
 
 <h2>自動復元テスト</h2>

@@ -14,7 +14,7 @@ var openAPISpec []byte
 
 // handleOpenAPI serves the specification without a token: it holds nothing
 // that the public documentation does not, and tools fetch it before they
-// have one. The console's version is added as info.x-backupzit-version.
+// have one. The console's version is added as info.x-hcb-version.
 func (s *Server) handleOpenAPI(w http.ResponseWriter, _ *http.Request) {
 	var doc map[string]any
 	if err := json.Unmarshal(openAPISpec, &doc); err != nil {
@@ -22,7 +22,7 @@ func (s *Server) handleOpenAPI(w http.ResponseWriter, _ *http.Request) {
 		return
 	}
 	if info, ok := doc["info"].(map[string]any); ok {
-		info["x-backupzit-version"] = s.Version
+		info["x-hcb-version"] = s.Version
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.Header().Set("Cache-Control", "no-cache")

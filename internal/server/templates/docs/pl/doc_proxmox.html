@@ -5,9 +5,9 @@
 <h2>Konfiguracja</h2>
 <ol>
   <li>Zainstaluj pakiet <b>Agent Linux — Debian / Ubuntu</b> z <a href="/agents">Agenci</a> na każdym węźle Proxmox (Proxmox VE 7, 8 i 9 bazują na Debianie):
-<pre>apt install ./backupzit-agent_*.deb
-backupzit-agent enroll --code "BZ1-..."
-systemctl enable --now backupzit-agent</pre></li>
+<pre>apt install ./hcb-agent_*.deb
+hcb-agent enroll --code "HCB1-..."
+systemctl enable --now hcb-agent</pre></li>
   <li>W ciągu minuty węzeł pojawia się na stronie Agenci z oznaczeniem <b>Proxmox VE · N guests</b>.</li>
   <li>W <a href="/jobs">Zadania kopii</a> wybierz tego agenta i <b>Maszyny wirtualne (Proxmox VE, Hyper-V, VMware)</b>. Następnie wybierz <b>Wszystkie VM (i kontenery) na hoście</b> (goście utworzeni później są dołączani automatycznie) albo zaznacz wybranych.</li>
 </ol>
@@ -16,7 +16,7 @@ systemctl enable --now backupzit-agent</pre></li>
 
 <h2>Jak kopiowany jest gość</h2>
 <ol>
-  <li>Tworzona jest tymczasowa migawka Proxmox (<code>backupzit_…</code>, widoczna w <i>Snapshots</i> przez kilka sekund do kilku minut). Gość działa dalej.</li>
+  <li>Tworzona jest tymczasowa migawka Proxmox (<code>hcb_…</code>, widoczna w <i>Snapshots</i> przez kilka sekund do kilku minut). Gość działa dalej.</li>
   <li>Jeśli w maszynie działa <b>agent gościa QEMU</b> (i jest włączony w opcjach maszyny), Proxmox zamraża systemy plików na czas migawki — kopia jest wtedy spójna aplikacyjnie. Bez niego kopia jest spójna awaryjnie, jak po zaniku zasilania. Zainstaluj <code>qemu-guest-agent</code> w maszynach Linux i narzędzia gościa VirtIO w maszynach Windows.</li>
   <li>Każdy dysk jest odczytywany z migawki w blokach po 1 MiB. Puste bloki nie są zapisywane, a bloki już obecne w repozytorium nie są wysyłane ponownie, więc po pierwszej kopii przesyłane są tylko zmienione dane.  Działające maszyny wirtualne z dyskami na LVM-thin, ZFS, Ceph RBD lub w plikach qcow2 mają też <b>śledzenie zmienionych bloków</b> (dirty bitmapy QEMU): od drugiej kopii odczytywane są tylko obszary zapisane od poprzedniej kopii, co trwa sekundy zamiast minut. Po zatrzymaniu, ponownym uruchomieniu lub przeniesieniu maszyny na inny węzeł albo po zmianie rozmiaru dysku następna kopia raz odczytuje jej dyski w całości; strona uruchomienia pokazuje, które dyski odczytano jako same zmienione bloki. To domyślny rozmiar bloku; zadanie może zamiast tego używać 256 lub 512 KiB (zobacz <a href="/docs/jobs#compression">Zadania</a>).</li>
   <li>Migawka jest usuwana. Konfiguracja gościa (procesor, pamięć, sieć, dyski) jest zapisywana razem z kopią.</li>
@@ -38,7 +38,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <ul>
   <li>Goście, nad którymi pracuje kopia lub przywracanie agenta, oraz goście, dla których Proxmox VE wykonuje operację (kopię vzdump, migrację), pozostają nietknięci.</li>
   <li>Blokada migawki (<code>lock: snapshot</code>) pozostawiona przez przerwane tworzenie jest usuwana razem z migawką; urządzenia Ceph RBD migawki są wcześniej odmapowywane (unmap).</li>
-  <li>Migawki <code>backupzit_…</code> starsze niż jeden dzień, o których agent nie ma wpisu (na przykład ze starszych wersji), także są usuwane. Twoje własne migawki nigdy nie są ruszane.</li>
+  <li>Migawki <code>hcb_…</code> starsze niż jeden dzień, o których agent nie ma wpisu (na przykład ze starszych wersji), także są usuwane. Twoje własne migawki nigdy nie są ruszane.</li>
   <li>Blokada kopii zapasowej jest usuwana tylko wtedy, gdy wpis pokazuje, że założył ją Huawei Cloud Backup. Blokada, której nie założył, jest zgłaszana wraz z poleceniem, które ją usuwa (<code>qm unlock</code>, <code>pct unlock</code>), ponieważ vzdump używa tej samej blokady.</li>
   <li>To, czego nie da się usunąć, pojawia się na pulpicie w sekcji <i>Wymaga uwagi</i> z przyciskiem <b>Usuń teraz</b> i jest zgłaszane jeden raz.</li>
 </ul>
@@ -68,11 +68,11 @@ systemctl enable --now backupzit-agent</pre></li>
 <h2>Natychmiastowe odzyskiwanie</h2>
 <p>Przywrócenie dużej maszyny trwa tyle, co skopiowanie jej dysków. Z opcją <b>Natychmiast, działając z kopii</b> w formularzu przywracania maszyna działa już po kilku sekundach, podczas gdy jej dyski wciąż są w kopii:</p>
 <ol>
-  <li>Agent udostępnia dyski maszyny tylko do odczytu z kopii (mały serwer NBD działający jako jednostka systemd <code>backupzit-instant-&lt;ID&gt;</code>) i tworzy nową maszynę z następnym wolnym ID, której dyski są nakładkami qcow2 w magazynie katalogowym <code>backupzit-instant</code> (<code>/var/lib/backupzit-instant</code>, dodawany automatycznie). Dane są odczytywane z kopii na żądanie; wszystko, co zapisuje maszyna, zostaje w nakładkach. Zmienne firmware (dysk EFI) i stan TPM są małe i są kopiowane.</li>
+  <li>Agent udostępnia dyski maszyny tylko do odczytu z kopii (mały serwer NBD działający jako jednostka systemd <code>hcb-instant-&lt;ID&gt;</code>) i tworzy nową maszynę z następnym wolnym ID, której dyski są nakładkami qcow2 w magazynie katalogowym <code>hcb-instant</code> (<code>/var/lib/hcb-instant</code>, dodawany automatycznie). Dane są odczytywane z kopii na żądanie; wszystko, co zapisuje maszyna, zostaje w nakładkach. Zmienne firmware (dysk EFI) i stan TPM są małe i są kopiowane.</li>
   <li>Maszyna startuje. Sprawdź ją — jak każda kopia dostaje nowe adresy MAC. Pulpit wymienia każdą maszynę, która wciąż działa z kopii.</li>
   <li>Na stronie uruchomienia wybierz <b>Zakończ</b>: dyski są przenoszone do wybranego magazynu, gdy maszyna działa (<code>qm disk move</code>), potem kopia przestaje być używana. Albo <b>Odrzuć</b>: maszyna jest zatrzymywana i usuwana wraz ze zmianami.</li>
 </ol>
-<p>Dopóki maszyna działa z kopii, przechowywanie nigdy jej nie usuwa. Maszyna jest tak szybka, jak pozwala magazyn kopii: najlepiej sprawdza się repozytorium na dysku lokalnym lub szybkim udziale sieciowym; odczyty przez SFTP lub S3 z daleka spowalniają ją, dopóki nie zostanie zakończona. Natychmiastowe odzyskiwanie dotyczy maszyn wirtualnych (nie kontenerów) i tworzy nową maszynę — przywrócenie w miejscu wykonuje się zwykłym przywracaniem. Dysku EFI nie da się przenieść, gdy maszyna działa; zostaje wtedy w <code>backupzit-instant</code> (zobacz komunikat uruchomienia) i można go przenieść po wyłączeniu maszyny: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
+<p>Dopóki maszyna działa z kopii, przechowywanie nigdy jej nie usuwa. Maszyna jest tak szybka, jak pozwala magazyn kopii: najlepiej sprawdza się repozytorium na dysku lokalnym lub szybkim udziale sieciowym; odczyty przez SFTP lub S3 z daleka spowalniają ją, dopóki nie zostanie zakończona. Natychmiastowe odzyskiwanie dotyczy maszyn wirtualnych (nie kontenerów) i tworzy nową maszynę — przywrócenie w miejscu wykonuje się zwykłym przywracaniem. Dysku EFI nie da się przenieść, gdy maszyna działa; zostaje wtedy w <code>hcb-instant</code> (zobacz komunikat uruchomienia) i można go przenieść po wyłączeniu maszyny: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
 
 <h2>Replikacja</h2>
 <p>Dla gości, którzy muszą wrócić w ciągu minut, zadanie maszyn może utrzymywać <b>repliki</b>: w <b>Zaawansowane</b> formularza zadania zaznacz <b>Utrzymuj repliki maszyn wirtualnych</b> i wybierz węzeł (dowolny węzeł z agentem Huawei Cloud Backup, także w innym klastrze) oraz magazyn. Po każdej kopii agent na tym węźle aktualizuje <b>zatrzymaną kopię</b> każdego gościa zadania:</p>
@@ -86,13 +86,13 @@ systemctl enable --now backupzit-agent</pre></li>
 </ul>
 
 <h2>Wiersz poleceń</h2>
-<pre>backupzit-agent pve list
-backupzit-agent pve backup  --repo ... [--vmid 100,200] [--exclude 300]
-backupzit-agent pve show    --repo ... latest
-backupzit-agent pve restore --repo ... --vmid 100 [--new-vmid -1|N] [--name copy] [--storage local-lvm] [--overwrite [--remove-first]] [--start] SNAPSHOT|latest
-backupzit-agent pve instant --repo ... --vmid 100 [--new-vmid N] [--name X] SNAPSHOT|latest
-backupzit-agent pve instant-finish --vmid 101 --storage local-lvm
-backupzit-agent pve instant-discard --vmid 101</pre>
+<pre>hcb-agent pve list
+hcb-agent pve backup  --repo ... [--vmid 100,200] [--exclude 300]
+hcb-agent pve show    --repo ... latest
+hcb-agent pve restore --repo ... --vmid 100 [--new-vmid -1|N] [--name copy] [--storage local-lvm] [--overwrite [--remove-first]] [--start] SNAPSHOT|latest
+hcb-agent pve instant --repo ... --vmid 100 [--new-vmid N] [--name X] SNAPSHOT|latest
+hcb-agent pve instant-finish --vmid 101 --storage local-lvm
+hcb-agent pve instant-discard --vmid 101</pre>
 <p>Opcje repozytorium są takie same jak dla wszystkich poleceń (zobacz <a href="/docs/cli">Wiersz poleceń — dokumentacja</a>). Wiersz poleceń działa bez konsoli, na przykład do przywrócenia całego węzła po awarii.</p>
 
 <h2>Klastry</h2>
@@ -104,10 +104,10 @@ backupzit-agent pve instant-discard --vmid 101</pre>
   <li><b>Pobierz</b> — jeden plik bez zmian, wiele plików lub folderów jako archiwum ZIP, wprost do przeglądarki;</li>
   <li><b>Przywróć na agencie</b> — skopiuj je do folderu na dowolnym agencie, np. z powrotem do maszyny (jeśli działa w niej agent Huawei Cloud Backup) albo na serwer plików.</li>
 </ul>
-<p>W wierszu poleceń: <code>backupzit-agent pve ls --vmid 100 latest /etc</code> i <code>backupzit-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> wybiera partycję lub wolumin logiczny (<code>pve ls</code> bez ścieżki je wymienia). Przeglądanie w konsoli wymaga kopii w magazynie sieciowym (SFTP, S3, SMB, Azure, utwardzone repozytorium).</p>
+<p>W wierszu poleceń: <code>hcb-agent pve ls --vmid 100 latest /etc</code> i <code>hcb-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> wybiera partycję lub wolumin logiczny (<code>pve ls</code> bez ścieżki je wymienia). Przeglądanie w konsoli wymaga kopii w magazynie sieciowym (SFTP, S3, SMB, Azure, utwardzone repozytorium).</p>
 <p>W przypadku kontenerów (LXC) na ZFS <b>Przeglądaj pliki</b> otwiera bezpośrednio ich pliki, jak w kopii plików; foldery <code>rootfs</code>, <code>mp0</code>, <code>mp1</code>… to woluminy kontenera. Pliki przywrócone na agenta zachowują właścicieli i uprawnienia. Przywraca się je do folderu, a nie do oryginalnej lokalizacji: ścieżki w kopii są ścieżkami wewnątrz kontenera, a nie na hoście. Dowiązanie symboliczne jest śledzone tylko wewnątrz swojego woluminu. Repliki kontenerów kopiowanych plik po pliku nie są jeszcze obsługiwane; zamiast tego je przywróć.</p>
 
-<h2 id="host">Kopia konfiguracji hosta</h2><p>Goście to tylko połowa węzła Proxmox: definicje magazynów, sieć, użytkownicy, zapora, certyfikaty i ustawienia każdej maszyny wirtualnej i kontenera są w jego konfiguracji. Wykonuj jej kopię zwykłym zadaniem plików na agencie węzła: w <a href="/jobs">Zadaniach kopii</a> wybierz agenta węzła i <b>Pliki i foldery</b>, a następnie kliknij <b>Wypełnij konfigurację hosta</b>. Wpisuje to ścieżki <code>/etc</code> (z <code>/etc/pve</code>, siecią i <code>/etc/hosts</code>), <code>/var/lib/pve-cluster</code> (baza konfiguracji <code>config.db</code>) i <code>/root</code>; uruchamiaj zadanie np. codziennie. Baza zmienia się podczas pracy węzła, dlatego agent najpierw tworzy jej spójną kopię, którą kopia zapasowa zawiera jako <code>/var/lib/backupzit/pve-config/config.db</code>; dodatkowe pakiety nie są potrzebne.</p><p>Odbudowa uszkodzonego węzła: zainstaluj tę samą wersję Proxmox VE z tą samą nazwą hosta i adresem, zainstaluj agenta, przywróć <code>/etc/network/interfaces</code> i <code>/etc/hosts</code> na miejsce, następnie zatrzymaj usługę klastra (<code>systemctl stop pve-cluster</code>), usuń <code>config.db-wal</code> i <code>config.db-shm</code> w <code>/var/lib/pve-cluster</code>, jeśli istnieją, przywróć spójną kopię z <code>/var/lib/backupzit/pve-config</code> do <code>/var/lib/pve-cluster</code> (<code>config.db</code> oraz <code>config.db-wal</code>, jeśli kopia go zawiera), uruchom usługę ponownie i przywróć gości. W klastrze dodaj ponownie zainstalowany węzeł z powrotem do klastra zamiast przywracać <code>config.db</code>.</p>
+<h2 id="host">Kopia konfiguracji hosta</h2><p>Goście to tylko połowa węzła Proxmox: definicje magazynów, sieć, użytkownicy, zapora, certyfikaty i ustawienia każdej maszyny wirtualnej i kontenera są w jego konfiguracji. Wykonuj jej kopię zwykłym zadaniem plików na agencie węzła: w <a href="/jobs">Zadaniach kopii</a> wybierz agenta węzła i <b>Pliki i foldery</b>, a następnie kliknij <b>Wypełnij konfigurację hosta</b>. Wpisuje to ścieżki <code>/etc</code> (z <code>/etc/pve</code>, siecią i <code>/etc/hosts</code>), <code>/var/lib/pve-cluster</code> (baza konfiguracji <code>config.db</code>) i <code>/root</code>; uruchamiaj zadanie np. codziennie. Baza zmienia się podczas pracy węzła, dlatego agent najpierw tworzy jej spójną kopię, którą kopia zapasowa zawiera jako <code>/var/lib/hcb/pve-config/config.db</code>; dodatkowe pakiety nie są potrzebne.</p><p>Odbudowa uszkodzonego węzła: zainstaluj tę samą wersję Proxmox VE z tą samą nazwą hosta i adresem, zainstaluj agenta, przywróć <code>/etc/network/interfaces</code> i <code>/etc/hosts</code> na miejsce, następnie zatrzymaj usługę klastra (<code>systemctl stop pve-cluster</code>), usuń <code>config.db-wal</code> i <code>config.db-shm</code> w <code>/var/lib/pve-cluster</code>, jeśli istnieją, przywróć spójną kopię z <code>/var/lib/hcb/pve-config</code> do <code>/var/lib/pve-cluster</code> (<code>config.db</code> oraz <code>config.db-wal</code>, jeśli kopia go zawiera), uruchom usługę ponownie i przywróć gości. W klastrze dodaj ponownie zainstalowany węzeł z powrotem do klastra zamiast przywracać <code>config.db</code>.</p>
 <h2>Jeszcze nieobsługiwane</h2>
 <ul>
   <li>Hosty XCP-ng. Hyper-V i VMware ESXi: zobacz <a href="/docs/hyperv">Hyper-V</a> i <a href="/docs/vmware">VMware ESXi</a>.</li>

@@ -15,20 +15,20 @@
 
 <h2>Registracija agenata</h2>
 <ol>
-  <li>Na stranici <a href="/agents">Agenti</a> kliknite <b>Napravi token za registraciju</b>. Konzola prikazuje <b>kod za registraciju</b> (<code>BZ1-…</code>), koji važi 7 dana i može da se koristi za bilo koliko mašina. Sadrži adresu konzole za agente (sa portom za agente, obično 8443, čak i kada je stranica otvorena na web portu 443), token i otisak sertifikata. Agenti od verzije 0.33.6 se registruju i kodovima koje su starije konzole napravile na web portu.</li>
+  <li>Na stranici <a href="/agents">Agenti</a> kliknite <b>Napravi token za registraciju</b>. Konzola prikazuje <b>kod za registraciju</b> (<code>HCB1-…</code>), koji važi 7 dana i može da se koristi za bilo koliko mašina. Sadrži adresu konzole za agente (sa portom za agente, obično 8443, čak i kada je stranica otvorena na web portu 443), token i otisak sertifikata. Agenti od verzije 0.33.6 se registruju i kodovima koje su starije konzole napravile na web portu.</li>
   <li>Windows: pokrenite MSI i nalepite kod kada ga instalacija zatraži. Linux: pokrenite prikazanu komandu. macOS: instalirajte paket, a zatim u Terminalu pokrenite prikazanu komandu (vidi <a href="/docs/macos#enroll">macOS agenti</a>).</li>
   <li>Mašina se pojavljuje u listi agenata za manje od minuta.</li>
 </ol>
 <p>Ako konzola nije dostupna tokom instalacije, agent čuva kod i pokušava ponovo dok ne uspe da se registruje. Nadogradnje zadržavaju registraciju i ne pitaju ponovo. Tiha instalacija sa <code>ENROLLCODE</code> na mašini koja je već registrovana zadržava registraciju kada je kod za istu konzolu (GPO ili RMM mogu bezbedno da je ponavljaju), a premešta mašinu kada je kod za drugu konzolu; prethodna registracija se čuva kao <code>agent.json.replaced-<i>datum</i></code> pored <code>agent.json</code>, pa vraćanje starog imena vraća mašinu na staru konzolu kao istog agenta.</p>
 <h3>Windows, tiha instalacija (GPO, Intune, RMM)</h3>
-<pre>msiexec /i backupzit-agent.msi /qn ENROLLCODE="BZ1-..."</pre>
-<p>Stariji oblik <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> i dalje radi. Tiha instalacija bez ovih svojstava postavlja servis, koji čeka dok ga ne registrujete komandom <code>backupzit-agent enroll --code "BZ1-..."</code> u administratorskom komandnom prozoru.</p>
+<pre>msiexec /i hcb-agent.msi /qn ENROLLCODE="HCB1-..."</pre>
+<p>Stariji oblik <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> i dalje radi. Tiha instalacija bez ovih svojstava postavlja servis, koji čeka dok ga ne registrujete komandom <code>hcb-agent enroll --code "HCB1-..."</code> u administratorskom komandnom prozoru.</p>
 <h3>Linux</h3>
-<pre>apt install ./backupzit-agent_*.deb        # ili: dnf install ./backupzit-agent-*.rpm
-backupzit-agent enroll --code "BZ1-..."
-systemctl enable --now backupzit-agent</pre>
+<pre>apt install ./hcb-agent_*.deb        # ili: dnf install ./hcb-agent-*.rpm
+hcb-agent enroll --code "HCB1-..."
+systemctl enable --now hcb-agent</pre>
 <h3 id="macos">macOS</h3>
-<pre>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent enroll --code "BZ1-..."</pre>
+<pre>sudo /Library/Huawei Cloud Backup/bin/hcb-agent enroll --code "HCB1-..."</pre>
 <p>Pokrenite je posle instalacije <code>.pkg</code> paketa. MDM umesto toga upisuje kod u <code>/Library/Application Support/Huawei Cloud Backup/enroll-code</code> pre instalacije paketa. Pun pristup disku (Full Disk Access) zatim mora da da korisnik Mac-a; vidi <a href="/docs/macos">macOS agenti</a>.</p>
 
 <h2>Instalacija agenata iz konzole</h2>
@@ -67,7 +67,7 @@ systemctl enable --now backupzit-agent</pre>
 </table>
 <p>Kliknite ikonu (ili otvorite <b>Huawei Cloud Backup Agent</b> iz Start menija) za prozor sa stanjem: stanje zaštite, napredak bekapa koji je u toku, poslednji i sledeći bekap, i svi poslovi bekapa tog računara sa dugmetom <b>Napravi bekap sada</b>. Desni klik otvara meni: <i>Napravi bekap sada</i> po poslu, <i>Otvori konzolu u pregledaču</i>, <i>Sakrij ovu ikonu</i> (do sledeće prijave; bekapi se nastavljaju). Prozoru je potreban Microsoft Edge WebView2, koji je deo Windowsa 10 i 11; na starijim sistemima ikona i meni rade, a <i>Otvori</i> prikazuje konzolu u pregledaču.</p>
 <p>Na Mac-u aplikacija u traci menija radi isto i proverava i dozvole koje macOS traži od korisnika (vidi <a href="/docs/macos#assistant">macOS agenti</a>).</p>
-<p>Korisnici ovako mogu da pokrenu bekap svog računara; poslovi, rasporedi i čuvanje se podešavaju samo u konzoli. Na bilo kom sistemu, <code>backupzit-agent status</code> (kao administrator ili root) ispisuje iste informacije.</p>
+<p>Korisnici ovako mogu da pokrenu bekap svog računara; poslovi, rasporedi i čuvanje se podešavaju samo u konzoli. Na bilo kom sistemu, <code>hcb-agent status</code> (kao administrator ili root) ispisuje iste informacije.</p>
 
 <h2 id="parallel">Više poslova istovremeno</h2>
 <p>Agent podrazumevano izvršava jedan posao u isto vreme; ostali čekaju u redu. U koloni <b>Poslova istovremeno</b> na stranici Agenti možete dozvoliti do 8 — korisno za agente koji backup-uju više stvari, na primer proxy agenta za ESXi, Proxmox, Microsoft 365 ili NAS deljene foldere. Dva izvršavanja istog posla nikad ne idu istovremeno, a ažuriranje agenta čeka da agent bude slobodan. Poslovi koji rade istovremeno dele procesor, diskove i mrežu mašine, pa broj povećavajte postepeno. Na Windowsu se VSS snapshot-i prave jedan za drugim. Traži agente 0.39.0 ili novije.</p>
@@ -79,7 +79,7 @@ systemctl enable --now backupzit-agent</pre>
   <li>preuzima odgovarajuću instalaciju sa konzole preko svoje zapamćene veze — MSI za Windows 10/11/2016+, MSI za <i>starije sisteme</i> za Windows 7/2008 R2/2012 R2, deb ili rpm paket na Linuxu, <code>.pkg</code> na Mac-u — i proverava je: od 0.56 instalacija mora da bude na listi instalacija agenta potpisanoj ključem izdanja Huawei Cloud Backup-a, a tu listu agent proverava ključem ugrađenim u sebe, pa se instalacija izmenjena na konzoli odbija,</li>
   <li>instalira je i restartuje se; nova verzija se pojavljuje u listi za nekoliko minuta. Registracija i sva podešavanja se zadržavaju.</li>
 </ol>
-<p>Konzola nudi najnovije instalacije iz svog foldera <code>dist</code>; serverski paket donosi instalacije agenata svoje verzije. Posle ažuriranja konzole u <a href="/settings/updates">Podešavanja → Ažuriranja</a>, agenti se ažuriraju automatski (to može da se isključi tamo). Ažuriranja iz konzole rade za agente od verzije 0.21; stariji agenti se jednom ažuriraju instaliranjem novijeg MSI-a / paketa preko starog (registracija se zadržava). Agenti 0.56 i noviji prihvataju ažuriranje samo od konzole 0.56 ili novije (njen paket nosi potpisanu listu) i nikad na stariju verziju od sopstvene. Log instalacije je u <code>C:\ProgramData\backupzit\updates</code>, <code>/var/lib/backupzit-agent/updates</code> ili, na Mac-u, <code>/Library/Application Support/Huawei Cloud Backup/updates</code>. Ažuriranje agenta na Mac-u čiji paket nije potpisan Apple Developer ID-jem oduzima mu pun pristup disku (vidi <a href="/docs/macos#unsigned">macOS agenti</a>).</p>
+<p>Konzola nudi najnovije instalacije iz svog foldera <code>dist</code>; serverski paket donosi instalacije agenata svoje verzije. Posle ažuriranja konzole u <a href="/settings/updates">Podešavanja → Ažuriranja</a>, agenti se ažuriraju automatski (to može da se isključi tamo). Ažuriranja iz konzole rade za agente od verzije 0.21; stariji agenti se jednom ažuriraju instaliranjem novijeg MSI-a / paketa preko starog (registracija se zadržava). Agenti 0.56 i noviji prihvataju ažuriranje samo od konzole 0.56 ili novije (njen paket nosi potpisanu listu) i nikad na stariju verziju od sopstvene. Log instalacije je u <code>C:\ProgramData\HCB\updates</code>, <code>/var/lib/hcb-agent/updates</code> ili, na Mac-u, <code>/Library/Application Support/Huawei Cloud Backup/updates</code>. Ažuriranje agenta na Mac-u čiji paket nije potpisan Apple Developer ID-jem oduzima mu pun pristup disku (vidi <a href="/docs/macos#unsigned">macOS agenti</a>).</p>
 
 <h2>Uklanjanje agenta</h2>
 <p><b>Ukloni</b> na stranici Agenti otvara stranicu sa dva izbora; uz uključeno <a href="/docs/users">odobrenje četiri oka</a> prvo mora da odobri drugi korisnik.</p><ul><li><b>Deinstaliraj agenta sa računara</b> (agenti na mreži, od verzije 0.42.7): agent se javi, sam se deinstalira i zatim se uklanja iz konzole sa svojim poslovima. Agent koji nije na mreži uklanja se samo iz konzole — deinstalirajte ga na računaru (vidi ispod).</li><li><b>Njegovi backup-i:</b> <i>zadrži sve</i> (podrazumevano — ostaju na storage-u i i dalje mogu da se vrate), <i>zadrži samo najnoviji backup svakog posla</i> (svaki backup je potpun, pa najnoviji vraća sve stanje sa svog datuma) ili <i>obriši sve</i>. Za brisanje treba upisati ime računara; konzola briše u pozadini i upisuje rezultat u <a href="/audit">audit log</a>. Nepromenljivi storage čuva zaključane podatke dok zaštita ne istekne; backup-i na disku samog računara i kopije poslova kopiranja se ne brišu. Agent koji pravi backup drugih sistema (Proxmox, VMware, Hyper-V, Microsoft 365, NAS) briše i njihove backup-e.</li></ul>
@@ -93,25 +93,25 @@ systemctl enable --now backupzit-agent</pre>
   <li><b>zadržava</b> bekape i vraćanja tog agenta, da se ništa ne bi izvršilo na pogrešnoj mašini (vraćanje na originalnu lokaciju bi inače moglo da prepiše kopiju umesto originala);</li>
   <li>jednom šalje email administratorima i upisuje <code>agent.duplicate</code> u audit log.</li>
 </ul>
-<p>Zaustavite kopiju ili — ako treba da ostane — registrujte je kao novu mašinu, na samoj kopiji: <code>backupzit-agent enroll --force --code "BZ1-..."</code> (kod sa stranice Agenti). Zadržana pokretanja počinju nekoliko minuta pošto ostane samo jedna mašina. Vraćanje Linux sistema opcijom <a href="/docs/linux-system">Vrati ceo sistem</a> već odjavljuje agenta u vraćenoj kopiji, a testovi vraćanja pokreću svoje virtuelne mašine bez mreže, pa ni jedno ni drugo ne izaziva ovo.</p>
+<p>Zaustavite kopiju ili — ako treba da ostane — registrujte je kao novu mašinu, na samoj kopiji: <code>hcb-agent enroll --force --code "HCB1-..."</code> (kod sa stranice Agenti). Zadržana pokretanja počinju nekoliko minuta pošto ostane samo jedna mašina. Vraćanje Linux sistema opcijom <a href="/docs/linux-system">Vrati ceo sistem</a> već odjavljuje agenta u vraćenoj kopiji, a testovi vraćanja pokreću svoje virtuelne mašine bez mreže, pa ni jedno ni drugo ne izaziva ovo.</p>
 
 <h2 id="new-address">Kada konzola dobije novu adresu</h2>
 <p>Agenti veruju konzoli po njenom sertifikatu, koji ostaje isti kada se promene IP adresa ili ime, ali se povezuju na adresu sa kojom su registrovani. Posle promene, na svakoj mašini sa agentom pokrenite (kao administrator / root):</p>
-<pre>backupzit-agent set-server https://192.168.1.20:8443</pre>
-<p>Komanda proverava da konzola na novoj adresi odgovara sa istim sertifikatom, čuva adresu, a agent je koristi posle restarta svog servisa (<code>systemctl restart backupzit-agent</code>, ili restart servisa <i>Huawei Cloud Backup Agent</i> na Windowsu). Ako od početka koristite DNS ime za konzolu, ovaj korak nije potreban.</p>
+<pre>hcb-agent set-server https://192.168.1.20:8443</pre>
+<p>Komanda proverava da konzola na novoj adresi odgovara sa istim sertifikatom, čuva adresu, a agent je koristi posle restarta svog servisa (<code>systemctl restart hcb-agent</code>, ili restart servisa <i>Huawei Cloud Backup Agent</i> na Windowsu). Ako od početka koristite DNS ime za konzolu, ovaj korak nije potreban.</p>
 
 <h2>Gde agent čuva svoja podešavanja</h2>
 <ul>
-  <li>Windows: <code>C:\ProgramData\backupzit\agent.json</code> (dostupno samo SYSTEM-u i administratorima).</li>
-  <li>Linux: <code>/etc/backupzit/agent.json</code> (samo root).</li>
+  <li>Windows: <code>C:\ProgramData\HCB\agent.json</code> (dostupno samo SYSTEM-u i administratorima).</li>
+  <li>Linux: <code>/etc/hcb/agent.json</code> (samo root).</li>
   <li>macOS: <code>/Library/Application Support/Huawei Cloud Backup/agent.json</code> (samo root).</li>
 </ul>
 <p>Fajl sadrži tajnu agenta. Ko god može da ga pročita, može da se predstavi kao taj agent, pa zadržite ove dozvole.</p>
 
 <h2>Log agenta</h2>
 <ul>
-  <li>Windows: <code>C:\ProgramData\backupzit\agent.log</code></li>
-  <li>Linux: <code>/var/log/backupzit/agent.log</code> i <code>journalctl -u backupzit-agent</code></li>
+  <li>Windows: <code>C:\ProgramData\HCB\agent.log</code></li>
+  <li>Linux: <code>/var/log/hcb/agent.log</code> i <code>journalctl -u hcb-agent</code></li>
   <li>macOS: <code>/Library/Logs/Huawei Cloud Backup/agent.log</code></li>
   <li>Sistemi za oporavak ispisuju log na svom ekranu.</li>
   <li>Log čuva do 4 fajla od 10 MB (<code>agent.log</code> i <code>agent.log.1</code> do <code>.3</code>); stariji zapisi se brišu.</li>
@@ -119,7 +119,7 @@ systemctl enable --now backupzit-agent</pre>
 </ul>
 
 <h2>Deinstalacija</h2>
-<p>Windows: <i>Settings → Apps → Huawei Cloud Backup Agent → Uninstall</i> (ili <code>msiexec /x</code>). Linux: <code>apt remove backupzit-agent</code> / <code>dnf remove backupzit-agent</code>. macOS: <code>sudo /Library/Huawei Cloud Backup/uninstall.sh</code> (vidi <a href="/docs/macos#update">macOS agenti</a>). Zatim uklonite agenta u konzoli. Bekapi ostaju na skladištu.</p>
-<p>Na Windowsu deinstalacija sklanja registraciju u stranu (<code>C:\ProgramData\backupzit\agent.json.removed-<i>datum</i></code>), pa ponovna instalacija agenta traži kod za registraciju. Ako instalacija pronađe registraciju ranije verzije, to i kaže: ostavite kod prazan da biste je zadržali, ili nalepite novi kod da biste računar ponovo registrovali (na primer na drugoj konzoli).</p>
+<p>Windows: <i>Settings → Apps → Huawei Cloud Backup Agent → Uninstall</i> (ili <code>msiexec /x</code>). Linux: <code>apt remove hcb-agent</code> / <code>dnf remove hcb-agent</code>. macOS: <code>sudo /Library/Huawei Cloud Backup/uninstall.sh</code> (vidi <a href="/docs/macos#update">macOS agenti</a>). Zatim uklonite agenta u konzoli. Bekapi ostaju na skladištu.</p>
+<p>Na Windowsu deinstalacija sklanja registraciju u stranu (<code>C:\ProgramData\HCB\agent.json.removed-<i>datum</i></code>), pa ponovna instalacija agenta traži kod za registraciju. Ako instalacija pronađe registraciju ranije verzije, to i kaže: ostavite kod prazan da biste je zadržali, ili nalepite novi kod da biste računar ponovo registrovali (na primer na drugoj konzoli).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

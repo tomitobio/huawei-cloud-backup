@@ -1,20 +1,20 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>命令行参考</h1>
-<p class="lead">代理也可以在命令行中独立工作——用于脚本、在没有控制台的情况下还原以及应急。不带参数运行 <code>backupzit-agent</code> 查看概览，运行 <code>backupzit-agent &lt;command&gt; -h</code> 查看某个命令的选项。</p>
+<p class="lead">代理也可以在命令行中独立工作——用于脚本、在没有控制台的情况下还原以及应急。不带参数运行 <code>hcb-agent</code> 查看概览，运行 <code>hcb-agent &lt;command&gt; -h</code> 查看某个命令的选项。</p>
 
 <h2>存储库和凭据</h2>
-<p>每个读取或写入备份的命令都接受 <code>--repo</code>（或 <code>BACKUPZIT_REPO</code>）；<code>list</code>、<code>status</code>、<code>enroll</code>、<code>service</code> 和 <code>disks</code> 不接受。机密信息最好使用环境变量。代理的存储库是 <code>&lt;存储位置&gt;/&lt;hostname&gt;_&lt;id&gt;</code>——请查看运行页面上的<b>存储库</b>字段，或恢复单。</p>
+<p>每个读取或写入备份的命令都接受 <code>--repo</code>（或 <code>HCB_REPO</code>）；<code>list</code>、<code>status</code>、<code>enroll</code>、<code>service</code> 和 <code>disks</code> 不接受。机密信息最好使用环境变量。代理的存储库是 <code>&lt;存储位置&gt;/&lt;hostname&gt;_&lt;id&gt;</code>——请查看运行页面上的<b>存储库</b>字段，或恢复单。</p>
 <table>
   <tr><th>位置</th><th>凭据</th></tr>
   <tr><td><code>D:\Backups\pc1</code>, <code>/mnt/backup/pc1</code></td><td>—</td></tr>
-  <tr><td><code>sftp://user@host:22/path</code></td><td><code>BACKUPZIT_SFTP_PASSWORD</code> 或 <code>--sftp-key file</code>；<code>--sftp-hostkey SHA256:…</code>（<code>BACKUPZIT_SFTP_HOSTKEY</code>）</td></tr>
-  <tr><td><code>s3://endpoint/bucket/prefix</code>（HTTP 用 <code>?tls=false</code>）</td><td><code>BACKUPZIT_S3_ACCESS_KEY</code>、<code>BACKUPZIT_S3_SECRET_KEY</code>、<code>--s3-region</code>；<code>--s3-lock-days N</code> 以 Object Lock 写入</td></tr>
-  <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>、<code>--smb-domain</code></td></tr>
-  <tr><td><code>azure://account/container/path</code>（主权云、Azure Stack、Azurite 用 <code>?endpoint=URL</code>）</td><td><code>BACKUPZIT_AZURE_KEY</code> 或 <code>BACKUPZIT_AZURE_SAS</code></td></tr>
-  <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>、<code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
-  <tr><td><code>usb://LABEL/path</code>（通配符：<code>usb://BZBACKUP*/Huawei Cloud Backup</code>）</td><td>—（使用带有该卷标的已连接磁盘）</td></tr>
+  <tr><td><code>sftp://user@host:22/path</code></td><td><code>HCB_SFTP_PASSWORD</code> 或 <code>--sftp-key file</code>；<code>--sftp-hostkey SHA256:…</code>（<code>HCB_SFTP_HOSTKEY</code>）</td></tr>
+  <tr><td><code>s3://endpoint/bucket/prefix</code>（HTTP 用 <code>?tls=false</code>）</td><td><code>HCB_S3_ACCESS_KEY</code>、<code>HCB_S3_SECRET_KEY</code>、<code>--s3-region</code>；<code>--s3-lock-days N</code> 以 Object Lock 写入</td></tr>
+  <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>HCB_SMB_PASSWORD</code>、<code>--smb-domain</code></td></tr>
+  <tr><td><code>azure://account/container/path</code>（主权云、Azure Stack、Azurite 用 <code>?endpoint=URL</code>）</td><td><code>HCB_AZURE_KEY</code> 或 <code>HCB_AZURE_SAS</code></td></tr>
+  <tr><td><code>hardened://host:8500/path</code></td><td><code>HCB_HARDENED_KEY</code>、<code>HCB_HARDENED_FINGERPRINT</code></td></tr>
+  <tr><td><code>usb://LABEL/path</code>（通配符：<code>usb://HCBBACKUP*/Huawei Cloud Backup</code>）</td><td>—（使用带有该卷标的已连接磁盘）</td></tr>
 </table>
-<p>加密的存储库需要在 <code>BACKUPZIT_PASSWORD</code>（或 <code>--password</code>）中提供恢复密钥。</p>
+<p>加密的存储库需要在 <code>HCB_PASSWORD</code>（或 <code>--password</code>）中提供恢复密钥。</p>
 <p><b>某一时刻的视图：</b>在启用 Object Lock 的 S3 和加固存储库上，<code>--as-of 2026-10-01T14:30</code>（或一个日期）会显示存储库在该时刻的样子——只读，用于在备份被删除或覆盖后进行恢复。</p>
 
 <h2>文件和文件夹</h2>
@@ -52,13 +52,13 @@
   <tr><td><code>prepare-hardware --disk N [--drivers DIR]</code></td><td>为不同硬件准备已还原的 Windows 磁盘（启动驱动程序、附加驱动程序、启动文件）——与还原选项相同，例如可从恢复 ISO 中再次执行。</td></tr>
 </table>
 
-<h2>VMware ESXi（任意代理作为代理服务器；密码在 <code>BACKUPZIT_VMWARE_PASSWORD</code> 中）</h2>
+<h2>VMware ESXi（任意代理作为代理服务器；密码在 <code>HCB_VMWARE_PASSWORD</code> 中）</h2>
 <table>
   <tr><th>命令</th><th>作用</th></tr>
   <tr><td><code>vmware list --host H [--user root]</code></td><td>显示主机的虚拟机、许可证模式、证书和 SSH 密钥指纹以及数据存储。</td></tr>
   <tr><td><code>vmware backup --host H [--vmid N,N]</code></td><td>从快照备份虚拟机（默认：全部）；启用 Changed Block Tracking 时只读取更改的块。</td></tr>
   <tr><td><code>vmware restore --host H --vmid N [--new] [--name X] [--datastore DS] [--overwrite] [--start] SNAPSHOT&#124;latest</code></td><td>就地还原虚拟机（默认），或使用 <code>--new</code> 作为新虚拟机还原。<code>--overwrite</code> 替换现有虚拟机的磁盘；旧磁盘会改名保留。参见 <a href="/docs/vmware">VMware ESXi</a>。</td></tr>
-  <tr><td><code>esxi-nfs-serve</code></td><td>通过 NFS 从 <code>/var/lib/backupzit/instant-esxi</code> 向 ESXi 主机提供即时虚拟机（Linux；由即时恢复作为 systemd 单元 <code>backupzit-esxi-nfs</code> 启动）。</td></tr>
+  <tr><td><code>esxi-nfs-serve</code></td><td>通过 NFS 从 <code>/var/lib/hcb/instant-esxi</code> 向 ESXi 主机提供即时虚拟机（Linux；由即时恢复作为 systemd 单元 <code>hcb-esxi-nfs</code> 启动）。</td></tr>
 </table>
 <p>用 <code>--thumbprint SHA256:…</code> 和 <code>--ssh-host-key SHA256:…</code> 固定主机（由 <code>vmware list</code> 显示）。</p>
 
@@ -110,52 +110,52 @@
 <h2>托管模式</h2>
 <table>
   <tr><th>命令</th><th>作用</th></tr>
-  <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>使用“Agent”页面上的注册码将代理连接到控制台（<code>--force</code> 替换现有注册）。旧形式 <code>--server URL --token T --fingerprint F</code> 仍然可用。</td></tr>
+  <tr><td><code>enroll --code HCB1-… [--force]</code></td><td>使用“Agent”页面上的注册码将代理连接到控制台（<code>--force</code> 替换现有注册）。旧形式 <code>--server URL --token T --fingerprint F</code> 仍然可用。</td></tr>
   <tr><td><code>set-server https://address:8443</code></td><td>将已注册的代理指向控制台的新地址（相同证书）；然后重启代理服务。参见 <a href="/docs/agents#new-address">Agent</a>。</td></tr>
   <tr><td><code>status</code></td><td>显示正在运行的代理在做什么及其备份作业（Windows 托盘图标显示相同内容）。在 Mac 上还会显示 <code>full disk access: granted</code> 或 <code>denied</code>，普通用户也可运行。</td></tr>
-  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>管理代理服务（安装程序会处理）。在 Mac 上，服务是 LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code>，程序是 <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>，它不在 <code>PATH</code> 中；参见 <a href="/docs/macos">macOS 代理</a>。</td></tr>
-  <tr><td><code>recovery</code></td><td>恢复模式，由恢复 ISO 自动启动；在任何 Linux 实时系统上：<code>sudo backupzit-agent recovery --server URL --token CODE</code>。</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>管理代理服务（安装程序会处理）。在 Mac 上，服务是 LaunchDaemon <code>/Library/LaunchDaemons/com.hcb.agent.plist</code>，程序是 <code>/Library/Huawei Cloud Backup/bin/hcb-agent</code>，它不在 <code>PATH</code> 中；参见 <a href="/docs/macos">macOS 代理</a>。</td></tr>
+  <tr><td><code>recovery</code></td><td>恢复模式，由恢复 ISO 自动启动；在任何 Linux 实时系统上：<code>sudo hcb-agent recovery --server URL --token CODE</code>。</td></tr>
   <tr><td><code>version</code></td><td>打印版本。</td></tr>
   <tr><td><code>forget</code></td><td>将注册搁置（重命名而非删除）；由卸载程序运行，因此新的安装会再次要求注册码。</td></tr>
 </table>
 
 <h3>示例</h3>
-<pre>set BACKUPZIT_PASSWORD=XXXX-XXXX-...
-set BACKUPZIT_S3_ACCESS_KEY=...
-set BACKUPZIT_S3_SECRET_KEY=...
-backupzit-agent snapshots --repo s3://s3.wasabisys.com/company-backups/backupzit/pc1_1a2b3c4d
-backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/pc1_1a2b3c4d --target D:\Restore --include C:\Users\ana\Documents latest
-backupzit-agent check --repo s3://... --read-data
+<pre>set HCB_PASSWORD=XXXX-XXXX-...
+set HCB_S3_ACCESS_KEY=...
+set HCB_S3_SECRET_KEY=...
+hcb-agent snapshots --repo s3://s3.wasabisys.com/company-backups/hcb/pc1_1a2b3c4d
+hcb-agent restore --repo s3://s3.wasabisys.com/company-backups/hcb/pc1_1a2b3c4d --target D:\Restore --include C:\Users\ana\Documents latest
+hcb-agent check --repo s3://... --read-data
 
-backupzit-agent disks
-backupzit-agent image-ls --repo usb://BZBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
-backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
+hcb-agent disks
+hcb-agent image-ls --repo usb://HCBBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
+hcb-agent snapshots --repo hardened://vault:8500/hcb/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
 
-<h2>加固存储库（<code>backupzit-repo</code>）</h2>
+<h2>加固存储库（<code>hcb-repo</code>）</h2>
 <table>
   <tr><th>命令</th><th>作用</th></tr>
-  <tr><td><code>backupzit-repo serve</code></td><td>运行服务（由 systemd 负责）。</td></tr>
-  <tr><td><code>backupzit-repo add-key NAME</code></td><td>创建访问密钥（只显示一次）。</td></tr>
-  <tr><td><code>backupzit-repo add-key NAME --path PATH --quota SIZE --daily SIZE --rate N</code></td><td>绑定到存储库一个路径并受限制的访问密钥（参见<a href="/docs/storage">存储目标</a>）。</td></tr>
-  <tr><td><code>backupzit-repo set-key NAME --quota SIZE</code></td><td>修改密钥的路径或限制；<code>none</code> 表示取消某项限制。</td></tr>
-  <tr><td><code>backupzit-repo keys</code> / <code>remove-key NAME</code></td><td>列出 / 吊销访问密钥。</td></tr>
-  <tr><td><code>backupzit-repo fingerprint</code></td><td>供控制台使用的证书指纹。</td></tr>
-  <tr><td><code>backupzit-repo status</code></td><td>已存储和隐藏（已删除、仍保留）的数据。</td></tr>
-  <tr><td><code>backupzit-repo undelete --since TIME</code></td><td>使自 TIME 以来删除的文件重新可见。</td></tr>
+  <tr><td><code>hcb-repo serve</code></td><td>运行服务（由 systemd 负责）。</td></tr>
+  <tr><td><code>hcb-repo add-key NAME</code></td><td>创建访问密钥（只显示一次）。</td></tr>
+  <tr><td><code>hcb-repo add-key NAME --path PATH --quota SIZE --daily SIZE --rate N</code></td><td>绑定到存储库一个路径并受限制的访问密钥（参见<a href="/docs/storage">存储目标</a>）。</td></tr>
+  <tr><td><code>hcb-repo set-key NAME --quota SIZE</code></td><td>修改密钥的路径或限制；<code>none</code> 表示取消某项限制。</td></tr>
+  <tr><td><code>hcb-repo keys</code> / <code>remove-key NAME</code></td><td>列出 / 吊销访问密钥。</td></tr>
+  <tr><td><code>hcb-repo fingerprint</code></td><td>供控制台使用的证书指纹。</td></tr>
+  <tr><td><code>hcb-repo status</code></td><td>已存储和隐藏（已删除、仍保留）的数据。</td></tr>
+  <tr><td><code>hcb-repo undelete --since TIME</code></td><td>使自 TIME 以来删除的文件重新可见。</td></tr>
 </table>
-<p>配置：<code>/etc/backupzit-repo/repo.env</code>，或以 <code>serve</code> 的选项形式设置相同内容：<code>BACKUPZIT_REPO_DATA</code> / <code>--data</code>（存储目录，默认 <code>/srv/backupzit</code>）、<code>BACKUPZIT_REPO_CONFIG</code> / <code>--config-dir</code>（密钥和证书，默认 <code>/etc/backupzit-repo</code>）、<code>BACKUPZIT_REPO_LISTEN</code> / <code>--listen</code>（默认 <code>:8500</code>）、<code>BACKUPZIT_REPO_LOCK_DAYS</code> / <code>--lock-days</code>（不可变天数，默认 30）和 <code>BACKUPZIT_REPO_TLS_HOSTS</code> / <code>--tls-hosts</code>（自签名证书的名称和地址）。密钥命令同样接受 <code>--data</code> 和 <code>--config-dir</code>。</p>
-<p id="cli-repo-metrics"><code>BACKUPZIT_REPO_METRICS_TOKEN</code> 会在 <code>/metrics</code> 上按访问密钥启用 Prometheus 指标（请求头 <code>Authorization: Bearer &lt;token&gt;</code>）。</p>
+<p>配置：<code>/etc/hcb-repo/repo.env</code>，或以 <code>serve</code> 的选项形式设置相同内容：<code>HCB_REPO_DATA</code> / <code>--data</code>（存储目录，默认 <code>/srv/hcb</code>）、<code>HCB_REPO_CONFIG</code> / <code>--config-dir</code>（密钥和证书，默认 <code>/etc/hcb-repo</code>）、<code>HCB_REPO_LISTEN</code> / <code>--listen</code>（默认 <code>:8500</code>）、<code>HCB_REPO_LOCK_DAYS</code> / <code>--lock-days</code>（不可变天数，默认 30）和 <code>HCB_REPO_TLS_HOSTS</code> / <code>--tls-hosts</code>（自签名证书的名称和地址）。密钥命令同样接受 <code>--data</code> 和 <code>--config-dir</code>。</p>
+<p id="cli-repo-metrics"><code>HCB_REPO_METRICS_TOKEN</code> 会在 <code>/metrics</code> 上按访问密钥启用 Prometheus 指标（请求头 <code>Authorization: Bearer &lt;token&gt;</code>）。</p>
 
-<h2>管理服务器（<code>backupzit-server</code>）</h2>
+<h2>管理服务器（<code>hcb-server</code>）</h2>
 <table>
   <tr><th>选项 / 环境变量</th><th>含义</th></tr>
-  <tr><td><code>--db</code> / <code>BACKUPZIT_DB</code></td><td>PostgreSQL 连接字符串（必需）。</td></tr>
-  <tr><td><code>--listen</code> / <code>BACKUPZIT_LISTEN</code></td><td>HTTPS 地址，默认 <code>:8443</code>。</td></tr>
-  <tr><td><code>--data-dir</code> / <code>BACKUPZIT_DATA_DIR</code></td><td>证书、<code>secrets.key</code>、代理下载（<code>dist/</code>）。</td></tr>
-  <tr><td><code>--public-url</code> / <code>BACKUPZIT_PUBLIC_URL</code></td><td>代理和电子邮件链接使用的 URL。</td></tr>
-  <tr><td><code>--tls-hosts</code> / <code>BACKUPZIT_TLS_HOSTS</code></td><td>自签名证书的附加名称/IP。</td></tr>
-  <tr><td><code>BACKUPZIT_ADMIN_PASSWORD</code></td><td>初始管理员密码（仅首次启动时）。</td></tr>
-  <tr><td><code>BACKUPZIT_SECRETS_KEY</code></td><td>机密密钥（base64），代替 <code>secrets.key</code> 文件。</td></tr>
+  <tr><td><code>--db</code> / <code>HCB_DB</code></td><td>PostgreSQL 连接字符串（必需）。</td></tr>
+  <tr><td><code>--listen</code> / <code>HCB_LISTEN</code></td><td>HTTPS 地址，默认 <code>:8443</code>。</td></tr>
+  <tr><td><code>--data-dir</code> / <code>HCB_DATA_DIR</code></td><td>证书、<code>secrets.key</code>、代理下载（<code>dist/</code>）。</td></tr>
+  <tr><td><code>--public-url</code> / <code>HCB_PUBLIC_URL</code></td><td>代理和电子邮件链接使用的 URL。</td></tr>
+  <tr><td><code>--tls-hosts</code> / <code>HCB_TLS_HOSTS</code></td><td>自签名证书的附加名称/IP。</td></tr>
+  <tr><td><code>HCB_ADMIN_PASSWORD</code></td><td>初始管理员密码（仅首次启动时）。</td></tr>
+  <tr><td><code>HCB_SECRETS_KEY</code></td><td>机密密钥（base64），代替 <code>secrets.key</code> 文件。</td></tr>
   <tr><td><code>--set-admin-password NEW</code></td><td>重置 <i>admin</i> 的密码（重新启用其本地管理员身份）并退出。</td></tr>
   <tr><td><code>--reset-two-factor USER</code></td><td>为丢失了验证器和恢复代码的用户关闭双重验证登录,注销其会话,写入审计日志后退出。</td></tr>
   <tr><td><code>--unblock-ip ADDRESS|all</code></td><td>解除某个地址或所有地址的登录封锁（暴力破解防护）并退出。</td></tr>
@@ -165,10 +165,10 @@ backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --
   <tr><td><code>--initial-password</code></td><td>打印 <i>admin</i> 自动生成的初始密码（仅当它仍在使用时）并退出。</td></tr>
   <tr><td><code>--restore-pre-upgrade FOLDER</code> / <code>list</code></td><td>容器镜像：加载更新前创建的控制台副本（数据目录中 <code>pre-upgrade</code> 下的一个文件夹）并退出；请使用创建该副本时所用版本的镜像运行。<code>list</code> 显示这些副本。</td></tr>
   <tr><td><code>--healthcheck</code></td><td>容器镜像：控制台有响应时以 0 退出（镜像的健康检查）。</td></tr>
-  <tr><td><code>--apply-update</code></td><td>安装在控制台中请求的更新；由 <code>backupzit-update</code> 服务以 root 身份运行，不要手动运行。</td></tr>
+  <tr><td><code>--apply-update</code></td><td>安装在控制台中请求的更新；由 <code>hcb-update</code> 服务以 root 身份运行，不要手动运行。</td></tr>
   <tr><td><code>--version</code></td><td>打印版本。</td></tr>
 </table>
-<pre>systemctl status backupzit-server
-journalctl -u backupzit-server -f</pre>
+<pre>systemctl status hcb-server
+journalctl -u hcb-server -f</pre>
 {{template "docpager" .}}
 </article></div>{{end}}

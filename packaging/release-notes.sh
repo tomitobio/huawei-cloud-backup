@@ -17,12 +17,12 @@ NOTES=${3:?notes file}
 cd "$(dirname "$0")/.."
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-gh release download "v$VERSION" --repo Max-Zit/backupzit --pattern manifest.json --pattern manifest.json.sig --dir "$TMP"
+gh release download "v$VERSION" --repo tomitobio/huawei-cloud-backup --pattern manifest.json --pattern manifest.json.sig --dir "$TMP"
 go run ./tools/release notes -key "$KEY" -dir "$TMP" -notes "$NOTES" -version "$VERSION"
-gh release upload "v$VERSION" --repo Max-Zit/backupzit --clobber "$TMP/manifest.json" "$TMP/manifest.json.sig"
-gh release edit "v$VERSION" --repo Max-Zit/backupzit --notes-file "$NOTES"
-if gh release view testing --repo Max-Zit/backupzit --json body --jq .body 2>/dev/null | grep -q "BackupZit $VERSION "; then
-    gh release upload testing --repo Max-Zit/backupzit --clobber "$TMP/manifest.json" "$TMP/manifest.json.sig"
+gh release upload "v$VERSION" --repo tomitobio/huawei-cloud-backup --clobber "$TMP/manifest.json" "$TMP/manifest.json.sig"
+gh release edit "v$VERSION" --repo tomitobio/huawei-cloud-backup --notes-file "$NOTES"
+if gh release view testing --repo tomitobio/huawei-cloud-backup --json body --jq .body 2>/dev/null | grep -q "Huawei Cloud Backup $VERSION "; then
+    gh release upload testing --repo tomitobio/huawei-cloud-backup --clobber "$TMP/manifest.json" "$TMP/manifest.json.sig"
     echo "testing channel updated too"
 fi
 echo "notes of v$VERSION updated"

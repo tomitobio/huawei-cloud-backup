@@ -18,7 +18,7 @@ import (
 	"github.com/tomitobio/huawei-cloud-backup/internal/imaging"
 )
 
-// recoveryConfig is read from \backupzit\recovery.json on any drive (the
+// recoveryConfig is read from \HCB\recovery.json on any drive (the
 // boot USB/ISO), so recovery media can connect without typing.
 type recoveryConfig struct {
 	Server      string `json:"server"`
@@ -30,12 +30,12 @@ func findRecoveryConfig() (recoveryConfig, string) {
 	var candidates []string
 	if runtime.GOOS == "windows" {
 		for d := 'C'; d <= 'Z'; d++ {
-			candidates = append(candidates, string(d)+`:\backupzit\recovery.json`)
+			candidates = append(candidates, string(d)+`:\HCB\recovery.json`)
 		}
 	} else {
 		// The Linux recovery ISO (live medium) and other mounted media.
-		for _, pat := range []string{"/run/live/medium/backupzit/recovery.json", "/mnt/*/backupzit/recovery.json",
-			"/media/*/backupzit/recovery.json", "/media/*/*/backupzit/recovery.json"} {
+		for _, pat := range []string{"/run/live/medium/hcb/recovery.json", "/mnt/*/hcb/recovery.json",
+			"/media/*/hcb/recovery.json", "/media/*/*/hcb/recovery.json"} {
 			m, _ := filepath.Glob(pat)
 			candidates = append(candidates, m...)
 		}

@@ -15,20 +15,20 @@
 
 <h2>Registrace agentů</h2>
 <ol>
-  <li>Na stránce <a href="/agents">Agenti</a> klikněte na <b>Vytvořit registrační token</b>. Konzole zobrazí <b>registrační kód</b> (<code>BZ1-…</code>), platný 7 dní a použitelný pro libovolný počet počítačů. Obsahuje adresu konzole pro agenty (s portem agentů, obvykle 8443, i když je stránka otevřená na webovém portu 443), token a otisk certifikátu. Agenti od 0.33.6 se registrují i kódy, které starší konzole vytvořily na webovém portu.</li>
+  <li>Na stránce <a href="/agents">Agenti</a> klikněte na <b>Vytvořit registrační token</b>. Konzole zobrazí <b>registrační kód</b> (<code>HCB1-…</code>), platný 7 dní a použitelný pro libovolný počet počítačů. Obsahuje adresu konzole pro agenty (s portem agentů, obvykle 8443, i když je stránka otevřená na webovém portu 443), token a otisk certifikátu. Agenti od 0.33.6 se registrují i kódy, které starší konzole vytvořily na webovém portu.</li>
   <li>Windows: spusťte MSI a vložte kód, když o něj instalátor požádá. Linux: spusťte zobrazený příkaz. macOS: nainstalujte balíček a pak spusťte zobrazený příkaz v Terminálu (viz <a href="/docs/macos#enroll">Agenti pro macOS</a>).</li>
   <li>Počítač se do minuty objeví v seznamu agentů.</li>
 </ol>
 <p>Pokud konzole během instalace není dostupná, agent si kód ponechá a zkouší to znovu, dokud se nezaregistruje. Upgrady registraci zachovávají a znovu se neptají. Tichá instalace s <code>ENROLLCODE</code> na již registrovaném počítači registraci zachová, když je kód pro stejnou konzoli (GPO nebo RMM ji mohou bezpečně opakovat), a přesune počítač, když je kód pro jinou konzoli; předchozí registrace se uchová jako <code>agent.json.replaced-<i>datum</i></code> vedle <code>agent.json</code>, takže jejím přejmenováním zpět se počítač vrátí ke staré konzoli jako tentýž agent.</p>
 <h3>Windows, tiše (GPO, Intune, RMM)</h3>
-<pre>msiexec /i backupzit-agent.msi /qn ENROLLCODE="BZ1-..."</pre>
-<p>Starší forma <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> stále funguje. Tichá instalace bez těchto vlastností nainstaluje službu, která čeká, dokud ji nezaregistrujete příkazem <code>backupzit-agent enroll --code "BZ1-..."</code> v příkazovém řádku správce.</p>
+<pre>msiexec /i hcb-agent.msi /qn ENROLLCODE="HCB1-..."</pre>
+<p>Starší forma <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> stále funguje. Tichá instalace bez těchto vlastností nainstaluje službu, která čeká, dokud ji nezaregistrujete příkazem <code>hcb-agent enroll --code "HCB1-..."</code> v příkazovém řádku správce.</p>
 <h3>Linux</h3>
-<pre>apt install ./backupzit-agent_*.deb        # or: dnf install ./backupzit-agent-*.rpm
-backupzit-agent enroll --code "BZ1-..."
-systemctl enable --now backupzit-agent</pre>
+<pre>apt install ./hcb-agent_*.deb        # or: dnf install ./hcb-agent-*.rpm
+hcb-agent enroll --code "HCB1-..."
+systemctl enable --now hcb-agent</pre>
 <h3 id="macos">macOS</h3>
-<pre>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent enroll --code "BZ1-..."</pre>
+<pre>sudo /Library/Huawei Cloud Backup/bin/hcb-agent enroll --code "HCB1-..."</pre>
 <p>Spusťte ho po instalaci <code>.pkg</code>. MDM místo toho zapíše kód do <code>/Library/Application Support/Huawei Cloud Backup/enroll-code</code> ještě před instalací balíčku. Plný přístup k disku pak musí udělit uživatel Macu; viz <a href="/docs/macos">Agenti pro macOS</a>.</p>
 
 <h2>Instalace agentů z konzole</h2>
@@ -67,7 +67,7 @@ systemctl enable --now backupzit-agent</pre>
 </table>
 <p>Klikněte na ikonu (nebo otevřete <b>Huawei Cloud Backup Agent</b> z nabídky Start) pro okno stavu: stav ochrany, průběh běžící zálohy, poslední a příští záloha a všechny úlohy zálohování počítače s tlačítkem <b>Zálohovat nyní</b>. Pravé tlačítko otevře nabídku: <i>Back up now</i> pro každou úlohu, <i>Open console in browser</i>, <i>Hide this icon</i> (do příštího přihlášení; zálohy pokračují). Okno potřebuje Microsoft Edge WebView2, který je součástí Windows 10 a 11; na starších systémech ikona a nabídka fungují a <i>Open</i> zobrazí konzoli v prohlížeči.</p>
 <p>Na Macu dělá totéž aplikace v řádku nabídek a navíc kontroluje oprávnění, o která macOS uživatele žádá (viz <a href="/docs/macos#assistant">Agenti pro macOS</a>).</p>
-<p>Uživatelé tak mohou spustit zálohu svého počítače; úlohy, plány a uchovávání se nastavují jen v konzoli. Na každém systému vypíše <code>backupzit-agent status</code> (jako správce nebo root) stejné informace.</p>
+<p>Uživatelé tak mohou spustit zálohu svého počítače; úlohy, plány a uchovávání se nastavují jen v konzoli. Na každém systému vypíše <code>hcb-agent status</code> (jako správce nebo root) stejné informace.</p>
 
 <h2 id="parallel">Více úloh současně</h2>
 <p>Agent ve výchozím stavu spouští jednu úlohu najednou; ostatní čekají ve frontě. Ve sloupci <b>Úloh současně</b> na stránce Agenti můžete povolit až 8 — užitečné pro agenty, kteří zálohují více věcí, například proxy agenta pro ESXi, Proxmox, Microsoft 365 nebo sdílené složky NAS. Dva běhy stejné úlohy nikdy neběží současně a aktualizace agenta čekají, až bude volný. Souběžné běhy sdílejí procesor, disky a síť počítače; zvyšujte počet postupně. Ve Windows se snímky VSS vytvářejí jeden po druhém. Vyžaduje agenty 0.39.0 nebo novější.</p>
@@ -79,7 +79,7 @@ systemctl enable --now backupzit-agent</pre>
   <li>stáhne odpovídající instalátor z konzole přes své připnuté spojení — MSI pro Windows 10/11/2016+, MSI <i>starší systémy</i> pro Windows 7/2008 R2/2012 R2, balíček deb nebo rpm v Linuxu, <code>.pkg</code> na Macu — a ověří ho: od 0.56 musí být instalátor v seznamu instalátorů agenta podepsaném klíčem vydání Huawei Cloud Backup, který agent ověří klíčem zabudovaným v sobě, takže instalátor změněný na konzoli odmítne,</li>
   <li>nainstaluje ho a restartuje se; nová verze se objeví v seznamu během několika minut. Registrace i všechna nastavení se zachovají.</li>
 </ol>
-<p>Konzole nabízí nejnovější instalátory ze svého adresáře <code>dist</code>; balíček serveru obsahuje instalátory agentů své vlastní verze. Po aktualizaci konzole v <a href="/settings/updates">Nastavení → Aktualizace</a> se agenti aktualizují automaticky (lze tam vypnout). Aktualizace z konzole fungují pro agenty od verze 0.21; starší agenti se jednou aktualizují instalací novějšího MSI / balíčku přes starý (registrace se zachová). Agenti 0.56 a novější přijmou aktualizaci jen od konzole 0.56 nebo novější (její balíček nese podepsaný seznam) a nikdy ne na starší verzi, než je jejich vlastní. Protokol instalátoru je v <code>C:\ProgramData\backupzit\updates</code>, <code>/var/lib/backupzit-agent/updates</code> nebo na Macu v <code>/Library/Application Support/Huawei Cloud Backup/updates</code>. Aktualizace agenta na Macu, jehož balíček není podepsaný identifikátorem Apple Developer ID, mu odebere plný přístup k disku (viz <a href="/docs/macos#unsigned">Agenti pro macOS</a>).</p>
+<p>Konzole nabízí nejnovější instalátory ze svého adresáře <code>dist</code>; balíček serveru obsahuje instalátory agentů své vlastní verze. Po aktualizaci konzole v <a href="/settings/updates">Nastavení → Aktualizace</a> se agenti aktualizují automaticky (lze tam vypnout). Aktualizace z konzole fungují pro agenty od verze 0.21; starší agenti se jednou aktualizují instalací novějšího MSI / balíčku přes starý (registrace se zachová). Agenti 0.56 a novější přijmou aktualizaci jen od konzole 0.56 nebo novější (její balíček nese podepsaný seznam) a nikdy ne na starší verzi, než je jejich vlastní. Protokol instalátoru je v <code>C:\ProgramData\HCB\updates</code>, <code>/var/lib/hcb-agent/updates</code> nebo na Macu v <code>/Library/Application Support/Huawei Cloud Backup/updates</code>. Aktualizace agenta na Macu, jehož balíček není podepsaný identifikátorem Apple Developer ID, mu odebere plný přístup k disku (viz <a href="/docs/macos#unsigned">Agenti pro macOS</a>).</p>
 
 <h2>Odebrání agenta</h2>
 <p><b>Odebrat</b> na stránce Agenti otevře stránku se dvěma volbami; se zapnutým <a href="/docs/users">schvalováním čtyř očí</a> musí nejprve schválit druhý uživatel.</p><ul><li><b>Odinstalovat agenta z počítače</b> (online agenti od verze 0.42.7): agent se ohlásí, sám se odinstaluje a poté se odebere z konzole i se svými úlohami. Offline agent se odebere jen z konzole — odinstalujte ho na počítači (viz níže).</li><li><b>Jeho zálohy:</b> <i>ponechat všechny</i> (výchozí — zůstanou na úložišti a lze je dál obnovit), <i>ponechat jen nejnovější zálohu každé úlohy</i> (každá záloha je úplná, takže nejnovější obnoví vše k svému datu) nebo <i>smazat všechny</i>. Pro smazání je nutné zadat název počítače; konzole maže na pozadí a zapíše výsledek do <a href="/audit">protokolu auditu</a>. Neměnné úložiště uchovává uzamčená data do vypršení zámku; zálohy na disku samotného počítače a kopie úloh kopírování se nemažou. Agent, který zálohuje jiné systémy (Proxmox, VMware, Hyper-V, Microsoft 365, NAS), vezme jejich zálohy s sebou.</li></ul>
@@ -93,25 +93,25 @@ systemctl enable --now backupzit-agent</pre>
   <li><b>pozdrží</b> zálohy a obnovy agenta, aby nic neběželo na špatném počítači (obnova na původní místo by jinak mohla přepsat kopii místo originálu);</li>
   <li>jednou pošle e-mail správcům a zapíše záznam <code>agent.duplicate</code> do protokolu auditu.</li>
 </ul>
-<p>Zastavte kopii nebo — pokud má zůstat — ji na kopii zaregistrujte jako nový počítač: <code>backupzit-agent enroll --force --code "BZ1-..."</code> (kód ze stránky Agenti). Pozdržené běhy se spustí pár minut poté, co zůstane jen jeden počítač. Obnova systému Linux pomocí <a href="/docs/linux-system">Obnovit celý systém</a> už v obnovené kopii agenta odregistruje a testy obnovy spouštějí své VM bez sítě, takže ani jedno to nezpůsobí.</p>
+<p>Zastavte kopii nebo — pokud má zůstat — ji na kopii zaregistrujte jako nový počítač: <code>hcb-agent enroll --force --code "HCB1-..."</code> (kód ze stránky Agenti). Pozdržené běhy se spustí pár minut poté, co zůstane jen jeden počítač. Obnova systému Linux pomocí <a href="/docs/linux-system">Obnovit celý systém</a> už v obnovené kopii agenta odregistruje a testy obnovy spouštějí své VM bez sítě, takže ani jedno to nezpůsobí.</p>
 
 <h2 id="new-address">Když konzole dostane novou adresu</h2>
 <p>Agenti důvěřují konzoli podle jejího certifikátu, který zůstává stejný i při změně IP adresy nebo názvu, ale připojují se k adrese, se kterou byli zaregistrováni. Po změně spusťte na každém počítači s agentem (jako správce / root):</p>
-<pre>backupzit-agent set-server https://192.168.1.20:8443</pre>
-<p>Příkaz ověří, že konzole na nové adrese odpovídá se stejným certifikátem, uloží ji a agent ji použije po restartu své služby (<code>systemctl restart backupzit-agent</code>, nebo ve Windows restartujte službu <i>Huawei Cloud Backup Agent</i>). Použití názvu DNS pro konzoli od začátku tento krok ušetří.</p>
+<pre>hcb-agent set-server https://192.168.1.20:8443</pre>
+<p>Příkaz ověří, že konzole na nové adrese odpovídá se stejným certifikátem, uloží ji a agent ji použije po restartu své služby (<code>systemctl restart hcb-agent</code>, nebo ve Windows restartujte službu <i>Huawei Cloud Backup Agent</i>). Použití názvu DNS pro konzoli od začátku tento krok ušetří.</p>
 
 <h2>Kde agent uchovává konfiguraci</h2>
 <ul>
-  <li>Windows: <code>C:\ProgramData\backupzit\agent.json</code> (přístupné jen pro SYSTEM a Administrators).</li>
-  <li>Linux: <code>/etc/backupzit/agent.json</code> (jen root).</li>
+  <li>Windows: <code>C:\ProgramData\HCB\agent.json</code> (přístupné jen pro SYSTEM a Administrators).</li>
+  <li>Linux: <code>/etc/hcb/agent.json</code> (jen root).</li>
   <li>macOS: <code>/Library/Application Support/Huawei Cloud Backup/agent.json</code> (jen root).</li>
 </ul>
 <p>Soubor obsahuje tajný údaj agenta. Kdo ho může číst, může vystupovat jako tento agent, proto tato oprávnění zachovejte.</p>
 
 <h2>Protokol agenta</h2>
 <ul>
-  <li>Windows: <code>C:\ProgramData\backupzit\agent.log</code></li>
-  <li>Linux: <code>/var/log/backupzit/agent.log</code> a <code>journalctl -u backupzit-agent</code></li>
+  <li>Windows: <code>C:\ProgramData\HCB\agent.log</code></li>
+  <li>Linux: <code>/var/log/hcb/agent.log</code> a <code>journalctl -u hcb-agent</code></li>
   <li>macOS: <code>/Library/Logs/Huawei Cloud Backup/agent.log</code></li>
   <li>Systémy pro obnovu vypisují protokol na obrazovku.</li>
   <li>Protokol uchovává až 4 soubory po 10 MB (<code>agent.log</code> a <code>agent.log.1</code> až <code>.3</code>); starší záznamy se mažou.</li>
@@ -119,7 +119,7 @@ systemctl enable --now backupzit-agent</pre>
 </ul>
 
 <h2>Odinstalace</h2>
-<p>Windows: <i>Nastavení → Aplikace → Huawei Cloud Backup Agent → Odinstalovat</i> (nebo <code>msiexec /x</code>). Linux: <code>apt remove backupzit-agent</code> / <code>dnf remove backupzit-agent</code>. macOS: <code>sudo /Library/Huawei Cloud Backup/uninstall.sh</code> (viz <a href="/docs/macos#update">Agenti pro macOS</a>). Pak agenta odeberte v konzoli. Zálohy zůstanou na úložišti.</p>
-<p>Ve Windows odinstalace odloží registraci stranou (<code>C:\ProgramData\backupzit\agent.json.removed-<i>datum</i></code>), takže nová instalace agenta požádá o registrační kód. Pokud instalátor najde registraci starší verze, oznámí to: nechte kód prázdný, chcete-li ji zachovat, nebo vložte nový kód a počítač znovu zaregistrujte (například u jiné konzole).</p>
+<p>Windows: <i>Nastavení → Aplikace → Huawei Cloud Backup Agent → Odinstalovat</i> (nebo <code>msiexec /x</code>). Linux: <code>apt remove hcb-agent</code> / <code>dnf remove hcb-agent</code>. macOS: <code>sudo /Library/Huawei Cloud Backup/uninstall.sh</code> (viz <a href="/docs/macos#update">Agenti pro macOS</a>). Pak agenta odeberte v konzoli. Zálohy zůstanou na úložišti.</p>
+<p>Ve Windows odinstalace odloží registraci stranou (<code>C:\ProgramData\HCB\agent.json.removed-<i>datum</i></code>), takže nová instalace agenta požádá o registrační kód. Pokud instalátor najde registraci starší verze, oznámí to: nechte kód prázdný, chcete-li ji zachovat, nebo vložte nový kód a počítač znovu zaregistrujte (například u jiné konzole).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

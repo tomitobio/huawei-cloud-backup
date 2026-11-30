@@ -1,21 +1,21 @@
 #!/bin/sh
-# Builds the BackupZit appliance as ready-made VM images on a Proxmox VE host:
+# Builds the Huawei Cloud Backup appliance as ready-made VM images on a Proxmox VE host:
 # installs the appliance ISO (IMAGE=1) into a temporary VM and converts its disk to
-#   backupzit-appliance-X.ova    VMware ESXi/Workstation, VirtualBox
-#   backupzit-appliance-X.qcow2  Proxmox VE, KVM
-#   backupzit-appliance-X.vhdx   Hyper-V (generation 1)
-#   ./build-images.sh backupzit-server_X_amd64.deb
+#   hcb-appliance-X.ova    VMware ESXi/Workstation, VirtualBox
+#   hcb-appliance-X.qcow2  Proxmox VE, KVM
+#   hcb-appliance-X.vhdx   Hyper-V (generation 1)
+#   ./build-images.sh hcb-server_X_amd64.deb
 # Environment: VMID (default 9400), STORAGE (local-lvm), BRIDGE (vmbr0), OUTDIR (.).
 set -eu
-DEB=$(readlink -f "${1:?usage: build-images.sh backupzit-server_X_amd64.deb}")
-VERSION=$(basename "$DEB" | sed -n 's/^backupzit-server_\([^_]*\)_.*/\1/p')
+DEB=$(readlink -f "${1:?usage: build-images.sh hcb-server_X_amd64.deb}")
+VERSION=$(basename "$DEB" | sed -n 's/^hcb-server_\([^_]*\)_.*/\1/p')
 HERE=$(cd "$(dirname "$0")" && pwd)
 VMID=${VMID:-9400}
 STORAGE=${STORAGE:-local-lvm}
 BRIDGE=${BRIDGE:-vmbr0}
 OUTDIR=$(readlink -f "${OUTDIR:-.}")
-NAME=backupzit-appliance-$VERSION
-ISO=/var/lib/vz/template/iso/backupzit-image-installer-$VERSION.iso
+NAME=hcb-appliance-$VERSION
+ISO=/var/lib/vz/template/iso/hcb-image-installer-$VERSION.iso
 DISK_GB=16
 
 cleanup() {
@@ -73,11 +73,11 @@ cat > "$NAME.ovf" <<OVF
     <Network ovf:name="VM Network"><Description>The network on which the console is reached</Description></Network>
   </NetworkSection>
   <VirtualSystem ovf:id="$NAME">
-    <Info>BackupZit backup appliance $VERSION</Info>
-    <Name>BackupZit</Name>
+    <Info>Huawei Cloud Backup backup appliance $VERSION</Info>
+    <Name>Huawei Cloud Backup</Name>
     <AnnotationSection>
       <Info>Description</Info>
-      <Annotation>BackupZit backup appliance $VERSION. The console's address and initial password are shown on the VM's screen after the first start.</Annotation>
+      <Annotation>Huawei Cloud Backup backup appliance $VERSION. The console's address and initial password are shown on the VM's screen after the first start.</Annotation>
     </AnnotationSection>
     <OperatingSystemSection ovf:id="96" vmw:osType="debian12_64Guest">
       <Info>Debian Linux (64-bit)</Info>
@@ -87,7 +87,7 @@ cat > "$NAME.ovf" <<OVF
       <System>
         <vssd:ElementName>Virtual Hardware Family</vssd:ElementName>
         <vssd:InstanceID>0</vssd:InstanceID>
-        <vssd:VirtualSystemIdentifier>BackupZit</vssd:VirtualSystemIdentifier>
+        <vssd:VirtualSystemIdentifier>Huawei Cloud Backup</vssd:VirtualSystemIdentifier>
         <vssd:VirtualSystemType>vmx-14</vssd:VirtualSystemType>
       </System>
       <Item>

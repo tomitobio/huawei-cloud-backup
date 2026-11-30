@@ -26,7 +26,7 @@
 <p>Onder <a href="/settings/ldap">Instellingen → LDAP / Active Directory</a>:</p>
 <ol>
   <li><b>Server</b>: <code>ldaps://dc1.example.local:636</code>. Gewoon <code>ldap://</code> wordt alleen met StartTLS geaccepteerd, zodat wachtwoorden nooit onversleuteld over het netwerk gaan.</li>
-  <li><b>Serviceaccount</b>: een normaal domeinaccount waarmee gebruikers en groepen worden opgezocht (leesrechten volstaan), bijv. <code>CN=svc-backupzit,OU=Service Accounts,DC=example,DC=local</code>.</li>
+  <li><b>Serviceaccount</b>: een normaal domeinaccount waarmee gebruikers en groepen worden opgezocht (leesrechten volstaan), bijv. <code>CN=svc-hcb,OU=Service Accounts,DC=example,DC=local</code>.</li>
   <li><b>Zoekbasis</b>: bijv. <code>DC=example,DC=local</code>.</li>
   <li><b>Gebruikersfilter</b>: Active Directory <code>(&amp;(objectClass=user)(sAMAccountName={username}))</code>, OpenLDAP <code>(&amp;(objectClass=inetOrgPerson)(uid={username}))</code>.</li>
   <li><b>Groepen → rollen</b>: de volledige DN van een groep voor elke rol die u wilt gebruiken, bijv. <code>CN=Huawei Cloud Backup Admins,OU=Groups,DC=example,DC=local</code>. De hoogste overeenkomende rol wint; gebruikers die in geen van de groepen zitten, kunnen zich niet aanmelden. Vink in Active Directory <i>geneste groepen</i> aan om leden van subgroepen mee te nemen.</li>

@@ -2,7 +2,7 @@
 // on macOS, controls jobs of the system domain with launchctl.
 //
 // The property list is generated here instead of by kardianos/service: that
-// library labels the job with the service name ("backupzit-agent", shared
+// library labels the job with the service name ("hcb-agent", shared
 // with Linux and Windows), only knows a few keys (no ThrottleInterval,
 // ExitTimeOut, Nice, LaunchOnlyOnce) and controls jobs with the legacy
 // "launchctl load/unload/list", which cannot see the system domain from a

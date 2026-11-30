@@ -28,15 +28,15 @@
 <p>Stellen Sie auf eine leere Festplatte eines Linux-Agenten wieder her, z. B. eine zweite Festplatte (<code>/dev/sdb</code>), oder auf die neue Maschine selbst (Bare Metal):</p>
 <ol>
   <li>Laden Sie unter <a href="/recovery">Wiederherstellung</a> das <b>Linux-Wiederherstellungs-ISO</b> herunter und erstellen Sie einen Wiederherstellungscode. Schreiben Sie das ISO auf einen USB-Stick (Rufus, balenaEtcher) oder hängen Sie es an eine VM. Es startet auf BIOS- und UEFI-Maschinen.</li>
-  <li>Starten Sie die Maschine davon. Das Wiederherstellungssystem startet den Agenten, der sich mit <code>backupzit/recovery.json</code> von einem anderen USB-Stick oder einer anderen Festplatte mit der Konsole verbindet oder nach Serveradresse und Wiederherstellungscode fragt.</li>
+  <li>Starten Sie die Maschine davon. Das Wiederherstellungssystem startet den Agenten, der sich mit <code>hcb/recovery.json</code> von einem anderen USB-Stick oder einer anderen Festplatte mit der Konsole verbindet oder nach Serveradresse und Wiederherstellungscode fragt.</li>
   <li>Die Maschine erscheint als <span class="badge">Wiederherstellung</span>-Agent. Wählen Sie im Lauf der Systemsicherung <b>Auf eine Festplatte</b>, diesen Agenten und seine Festplatte (meist <code>/dev/sda</code>, <code>/dev/nvme0n1</code> oder <code>/dev/vda</code>).</li>
 </ol>
-<p>Jedes Linux-Live-System funktioniert ebenfalls: Starten Sie dort den Agenten mit <code>sudo backupzit-agent recovery --server https://console:8443 --token CODE</code>; fehlende Werkzeuge (gdisk, LVM, mkfs) werden genannt. Aktivieren Sie <b>Andere Hardware</b>, wenn die Maschine nicht die ursprüngliche ist.</p>
+<p>Jedes Linux-Live-System funktioniert ebenfalls: Starten Sie dort den Agenten mit <code>sudo hcb-agent recovery --server https://console:8443 --token CODE</code>; fehlende Werkzeuge (gdisk, LVM, mkfs) werden genannt. Aktivieren Sie <b>Andere Hardware</b>, wenn die Maschine nicht die ursprüngliche ist.</p>
 <p>Das Ziel darf größer oder kleiner als die Originalfestplatte sein: Die letzte Partition wächst, um es zu füllen, oder schrumpft, solange ihre Daten passen. Dateisystem-UUIDs und Partitions-IDs bleiben gleich, sodass <code>/etc/fstab</code> und der Bootloader keine Änderungen brauchen. Bei UEFI-Systemen wird der Bootloader zusätzlich im Pfad für Wechselmedien <code>\EFI\BOOT\BOOTX64.EFI</code> installiert, den jede UEFI-Firmware ohne Booteintrag startet. RHEL-ähnliche Systeme (dracut) erhalten beim Umzug auf andere Hardware ein neues initramfs mit allen Treibern.</p>
 
 <h2>Befehlszeile</h2>
-<pre>backupzit-agent system-backup  --repo ... [--exclude PATTERN]
-backupzit-agent system-show    --repo ... latest
-backupzit-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
+<pre>hcb-agent system-backup  --repo ... [--exclude PATTERN]
+hcb-agent system-show    --repo ... latest
+hcb-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
 {{template "docpager" .}}
 </article></div>{{end}}

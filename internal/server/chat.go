@@ -279,7 +279,7 @@ func (s *Server) handleSettingsChat(w http.ResponseWriter, r *http.Request, _ st
 			l := notifyLanguage(es)
 			now := time.Now()
 			name := "Test"
-			test := Run{ID: 0, Kind: api.KindBackup, Status: api.StatusSuccess, Hostname: "backupzit", JobName: &name, StartedAt: &now, FinishedAt: &now,
+			test := Run{ID: 0, Kind: api.KindBackup, Status: api.StatusSuccess, Hostname: "hcb", JobName: &name, StartedAt: &now, FinishedAt: &now,
 				Message: l.T("This is a test message from Huawei Cloud Backup: the channel is configured correctly.")}
 			ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 			defer cancel()

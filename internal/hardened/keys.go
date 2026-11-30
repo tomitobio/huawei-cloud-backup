@@ -251,7 +251,7 @@ func (k *Keys) AddWithLimits(name string, lim Limits) (string, error) {
 	if _, err := rand.Read(b); err != nil {
 		return "", err
 	}
-	token := "bzr_" + strings.ToLower(base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(b))
+	token := "hcb_" + strings.ToLower(base32.StdEncoding.WithPadding(base32.NoPadding).EncodeToString(b))
 	h := sha256.Sum256([]byte(token))
 	f, err := os.OpenFile(k.path, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0o600)
 	if err != nil {

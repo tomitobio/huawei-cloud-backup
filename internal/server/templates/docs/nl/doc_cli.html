@@ -1,20 +1,20 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Opdrachtregelreferentie</h1>
-<p class="lead">De agent werkt ook zelfstandig vanaf de opdrachtregel: voor scripts, voor herstel zonder de console en voor noodgevallen. Voer <code>backupzit-agent</code> zonder argumenten uit voor een overzicht en <code>backupzit-agent &lt;command&gt; -h</code> voor de opties van een opdracht.</p>
+<p class="lead">De agent werkt ook zelfstandig vanaf de opdrachtregel: voor scripts, voor herstel zonder de console en voor noodgevallen. Voer <code>hcb-agent</code> zonder argumenten uit voor een overzicht en <code>hcb-agent &lt;command&gt; -h</code> voor de opties van een opdracht.</p>
 
 <h2>Repository en referenties</h2>
-<p>Elke opdracht die back-ups leest of schrijft, accepteert <code>--repo</code> (of <code>BACKUPZIT_REPO</code>); <code>list</code>, <code>status</code>, <code>enroll</code>, <code>service</code> en <code>disks</code> niet. Gebruik voor geheimen bij voorkeur omgevingsvariabelen. De repository van een agent is <code>&lt;opslaglocatie&gt;/&lt;hostname&gt;_&lt;id&gt;</code> — zie het veld <b>Repository</b> op de pagina van de uitvoering, of het herstelblad.</p>
+<p>Elke opdracht die back-ups leest of schrijft, accepteert <code>--repo</code> (of <code>HCB_REPO</code>); <code>list</code>, <code>status</code>, <code>enroll</code>, <code>service</code> en <code>disks</code> niet. Gebruik voor geheimen bij voorkeur omgevingsvariabelen. De repository van een agent is <code>&lt;opslaglocatie&gt;/&lt;hostname&gt;_&lt;id&gt;</code> — zie het veld <b>Repository</b> op de pagina van de uitvoering, of het herstelblad.</p>
 <table>
   <tr><th>Locatie</th><th>Referenties</th></tr>
   <tr><td><code>D:\Backups\pc1</code>, <code>/mnt/backup/pc1</code></td><td>—</td></tr>
-  <tr><td><code>sftp://user@host:22/path</code></td><td><code>BACKUPZIT_SFTP_PASSWORD</code> of <code>--sftp-key file</code>; <code>--sftp-hostkey SHA256:…</code> (<code>BACKUPZIT_SFTP_HOSTKEY</code>)</td></tr>
-  <tr><td><code>s3://endpoint/bucket/prefix</code> (<code>?tls=false</code> voor HTTP)</td><td><code>BACKUPZIT_S3_ACCESS_KEY</code>, <code>BACKUPZIT_S3_SECRET_KEY</code>, <code>--s3-region</code>; <code>--s3-lock-days N</code> schrijft met Object Lock</td></tr>
-  <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
-  <tr><td><code>azure://account/container/path</code> (<code>?endpoint=URL</code> voor soevereine clouds, Azure Stack, Azurite)</td><td><code>BACKUPZIT_AZURE_KEY</code> of <code>BACKUPZIT_AZURE_SAS</code></td></tr>
-  <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>, <code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
-  <tr><td><code>usb://LABEL/path</code> (jokertekens: <code>usb://BZBACKUP*/Huawei Cloud Backup</code>)</td><td>— (de aangesloten schijf met dat volumelabel wordt gebruikt)</td></tr>
+  <tr><td><code>sftp://user@host:22/path</code></td><td><code>HCB_SFTP_PASSWORD</code> of <code>--sftp-key file</code>; <code>--sftp-hostkey SHA256:…</code> (<code>HCB_SFTP_HOSTKEY</code>)</td></tr>
+  <tr><td><code>s3://endpoint/bucket/prefix</code> (<code>?tls=false</code> voor HTTP)</td><td><code>HCB_S3_ACCESS_KEY</code>, <code>HCB_S3_SECRET_KEY</code>, <code>--s3-region</code>; <code>--s3-lock-days N</code> schrijft met Object Lock</td></tr>
+  <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>HCB_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
+  <tr><td><code>azure://account/container/path</code> (<code>?endpoint=URL</code> voor soevereine clouds, Azure Stack, Azurite)</td><td><code>HCB_AZURE_KEY</code> of <code>HCB_AZURE_SAS</code></td></tr>
+  <tr><td><code>hardened://host:8500/path</code></td><td><code>HCB_HARDENED_KEY</code>, <code>HCB_HARDENED_FINGERPRINT</code></td></tr>
+  <tr><td><code>usb://LABEL/path</code> (jokertekens: <code>usb://HCBBACKUP*/Huawei Cloud Backup</code>)</td><td>— (de aangesloten schijf met dat volumelabel wordt gebruikt)</td></tr>
 </table>
-<p>Versleutelde repositories hebben de herstelsleutel nodig in <code>BACKUPZIT_PASSWORD</code> (of <code>--password</code>).</p>
+<p>Versleutelde repositories hebben de herstelsleutel nodig in <code>HCB_PASSWORD</code> (of <code>--password</code>).</p>
 <p><b>Weergave op een tijdstip:</b> op S3 met Object Lock en op een geharde repository toont <code>--as-of 2026-10-01T14:30</code> (of een datum) de repository zoals die op dat moment was — alleen-lezen, om te herstellen nadat back-ups zijn verwijderd of overschreven.</p>
 
 <h2>Bestanden en mappen</h2>
@@ -52,13 +52,13 @@
   <tr><td><code>prepare-hardware --disk N [--drivers DIR]</code></td><td>Bereidt een herstelde Windows-schijf voor op andere hardware (opstartstuurprogramma's, extra stuurprogramma's, opstartbestanden) — hetzelfde als de herstelfunctie, bijv. om het vanaf de herstel-ISO opnieuw te doen.</td></tr>
 </table>
 
-<h2>VMware ESXi (elke agent als proxy; wachtwoord in <code>BACKUPZIT_VMWARE_PASSWORD</code>)</h2>
+<h2>VMware ESXi (elke agent als proxy; wachtwoord in <code>HCB_VMWARE_PASSWORD</code>)</h2>
 <table>
   <tr><th>Opdracht</th><th>Wat het doet</th></tr>
   <tr><td><code>vmware list --host H [--user root]</code></td><td>Toont de VM's van de host, de licentiemodus, de vingerafdrukken van certificaat en SSH-sleutel, en de datastores.</td></tr>
   <tr><td><code>vmware backup --host H [--vmid N,N]</code></td><td>Maakt een back-up van VM's (standaard: alle) vanuit snapshots; met Changed Block Tracking worden alleen gewijzigde blokken gelezen.</td></tr>
   <tr><td><code>vmware restore --host H --vmid N [--new] [--name X] [--datastore DS] [--overwrite] [--start] SNAPSHOT&#124;latest</code></td><td>Herstelt een VM ter plaatse (standaard) of als nieuwe VM met <code>--new</code>. <code>--overwrite</code> vervangt de schijven van een bestaande VM; de oude blijven hernoemd bewaard. Zie <a href="/docs/vmware">VMware ESXi</a>.</td></tr>
-  <tr><td><code>esxi-nfs-serve</code></td><td>Biedt de directe VM's van ESXi-hosts via NFS aan vanuit <code>/var/lib/backupzit/instant-esxi</code> (Linux; gestart door direct herstel als systemd-unit <code>backupzit-esxi-nfs</code>).</td></tr>
+  <tr><td><code>esxi-nfs-serve</code></td><td>Biedt de directe VM's van ESXi-hosts via NFS aan vanuit <code>/var/lib/hcb/instant-esxi</code> (Linux; gestart door direct herstel als systemd-unit <code>hcb-esxi-nfs</code>).</td></tr>
 </table>
 <p>Pin de host met <code>--thumbprint SHA256:…</code> en <code>--ssh-host-key SHA256:…</code> (getoond door <code>vmware list</code>).</p>
 
@@ -110,52 +110,52 @@
 <h2>Beheerde modus</h2>
 <table>
   <tr><th>Opdracht</th><th>Wat het doet</th></tr>
-  <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>Verbindt de agent met een console met de registratiecode van de pagina Agents (<code>--force</code> vervangt een bestaande registratie). De oudere vorm <code>--server URL --token T --fingerprint F</code> werkt nog steeds.</td></tr>
+  <tr><td><code>enroll --code HCB1-… [--force]</code></td><td>Verbindt de agent met een console met de registratiecode van de pagina Agents (<code>--force</code> vervangt een bestaande registratie). De oudere vorm <code>--server URL --token T --fingerprint F</code> werkt nog steeds.</td></tr>
   <tr><td><code>set-server https://address:8443</code></td><td>Wijst een geregistreerde agent naar een nieuw adres van de console (zelfde certificaat); start daarna de agentservice opnieuw. Zie <a href="/docs/agents#new-address">Agents</a>.</td></tr>
   <tr><td><code>status</code></td><td>Toont wat de draaiende agent doet en zijn back-uptaken (het Windows-systeemvakpictogram toont hetzelfde). Op een Mac toont het ook <code>full disk access: granted</code> of <code>denied</code>, ook voor een gewone gebruiker.</td></tr>
-  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Beheert de agentservice (de installatieprogramma's doen dit). Op een Mac is de service de LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> en het programma <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>, dat niet in het <code>PATH</code> staat; zie <a href="/docs/macos">macOS-agents</a>.</td></tr>
-  <tr><td><code>recovery</code></td><td>Herstelmodus, automatisch gestart door de herstel-ISO's; op elk live Linux-systeem: <code>sudo backupzit-agent recovery --server URL --token CODE</code>.</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Beheert de agentservice (de installatieprogramma's doen dit). Op een Mac is de service de LaunchDaemon <code>/Library/LaunchDaemons/com.hcb.agent.plist</code> en het programma <code>/Library/Huawei Cloud Backup/bin/hcb-agent</code>, dat niet in het <code>PATH</code> staat; zie <a href="/docs/macos">macOS-agents</a>.</td></tr>
+  <tr><td><code>recovery</code></td><td>Herstelmodus, automatisch gestart door de herstel-ISO's; op elk live Linux-systeem: <code>sudo hcb-agent recovery --server URL --token CODE</code>.</td></tr>
   <tr><td><code>version</code></td><td>Toont de versie.</td></tr>
   <tr><td><code>forget</code></td><td>Zet de registratie opzij (hernoemd, niet verwijderd); de verwijderprogramma's voeren het uit, zodat een nieuwe installatie opnieuw om een registratiecode vraagt.</td></tr>
 </table>
 
 <h3>Voorbeelden</h3>
-<pre>set BACKUPZIT_PASSWORD=XXXX-XXXX-...
-set BACKUPZIT_S3_ACCESS_KEY=...
-set BACKUPZIT_S3_SECRET_KEY=...
-backupzit-agent snapshots --repo s3://s3.wasabisys.com/company-backups/backupzit/pc1_1a2b3c4d
-backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/pc1_1a2b3c4d --target D:\Restore --include C:\Users\ana\Documents latest
-backupzit-agent check --repo s3://... --read-data
+<pre>set HCB_PASSWORD=XXXX-XXXX-...
+set HCB_S3_ACCESS_KEY=...
+set HCB_S3_SECRET_KEY=...
+hcb-agent snapshots --repo s3://s3.wasabisys.com/company-backups/hcb/pc1_1a2b3c4d
+hcb-agent restore --repo s3://s3.wasabisys.com/company-backups/hcb/pc1_1a2b3c4d --target D:\Restore --include C:\Users\ana\Documents latest
+hcb-agent check --repo s3://... --read-data
 
-backupzit-agent disks
-backupzit-agent image-ls --repo usb://BZBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
-backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
+hcb-agent disks
+hcb-agent image-ls --repo usb://HCBBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
+hcb-agent snapshots --repo hardened://vault:8500/hcb/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
 
-<h2>Geharde repository (<code>backupzit-repo</code>)</h2>
+<h2>Geharde repository (<code>hcb-repo</code>)</h2>
 <table>
   <tr><th>Opdracht</th><th>Wat het doet</th></tr>
-  <tr><td><code>backupzit-repo serve</code></td><td>Draait de service (systemd doet dit).</td></tr>
-  <tr><td><code>backupzit-repo add-key NAME</code></td><td>Maakt een toegangssleutel (één keer getoond).</td></tr>
-  <tr><td><code>backupzit-repo add-key NAME --path PATH --quota SIZE --daily SIZE --rate N</code></td><td>Toegangssleutel, gebonden aan één repositorypad en beperkt (zie <a href="/docs/storage">Opslagdoelen</a>).</td></tr>
-  <tr><td><code>backupzit-repo set-key NAME --quota SIZE</code></td><td>Wijzigt het pad of de limieten van een sleutel; <code>none</code> verwijdert er een.</td></tr>
-  <tr><td><code>backupzit-repo keys</code> / <code>remove-key NAME</code></td><td>Toegangssleutels tonen / intrekken.</td></tr>
-  <tr><td><code>backupzit-repo fingerprint</code></td><td>Certificaatvingerafdruk voor de console.</td></tr>
-  <tr><td><code>backupzit-repo status</code></td><td>Opgeslagen en verborgen (verwijderde, nog bewaarde) gegevens.</td></tr>
-  <tr><td><code>backupzit-repo undelete --since TIME</code></td><td>Maakt bestanden die sinds TIME zijn verwijderd weer zichtbaar.</td></tr>
+  <tr><td><code>hcb-repo serve</code></td><td>Draait de service (systemd doet dit).</td></tr>
+  <tr><td><code>hcb-repo add-key NAME</code></td><td>Maakt een toegangssleutel (één keer getoond).</td></tr>
+  <tr><td><code>hcb-repo add-key NAME --path PATH --quota SIZE --daily SIZE --rate N</code></td><td>Toegangssleutel, gebonden aan één repositorypad en beperkt (zie <a href="/docs/storage">Opslagdoelen</a>).</td></tr>
+  <tr><td><code>hcb-repo set-key NAME --quota SIZE</code></td><td>Wijzigt het pad of de limieten van een sleutel; <code>none</code> verwijdert er een.</td></tr>
+  <tr><td><code>hcb-repo keys</code> / <code>remove-key NAME</code></td><td>Toegangssleutels tonen / intrekken.</td></tr>
+  <tr><td><code>hcb-repo fingerprint</code></td><td>Certificaatvingerafdruk voor de console.</td></tr>
+  <tr><td><code>hcb-repo status</code></td><td>Opgeslagen en verborgen (verwijderde, nog bewaarde) gegevens.</td></tr>
+  <tr><td><code>hcb-repo undelete --since TIME</code></td><td>Maakt bestanden die sinds TIME zijn verwijderd weer zichtbaar.</td></tr>
 </table>
-<p>Configuratie: <code>/etc/backupzit-repo/repo.env</code>, of hetzelfde als opties van <code>serve</code>: <code>BACKUPZIT_REPO_DATA</code> / <code>--data</code> (opslagmap, standaard <code>/srv/backupzit</code>), <code>BACKUPZIT_REPO_CONFIG</code> / <code>--config-dir</code> (sleutels en certificaat, standaard <code>/etc/backupzit-repo</code>), <code>BACKUPZIT_REPO_LISTEN</code> / <code>--listen</code> (standaard <code>:8500</code>), <code>BACKUPZIT_REPO_LOCK_DAYS</code> / <code>--lock-days</code> (onveranderlijkheid in dagen, standaard 30) en <code>BACKUPZIT_REPO_TLS_HOSTS</code> / <code>--tls-hosts</code> (namen en adressen voor het zelfondertekende certificaat). De sleutelcommando's accepteren ook <code>--data</code> en <code>--config-dir</code>.</p>
-<p id="cli-repo-metrics"><code>BACKUPZIT_REPO_METRICS_TOKEN</code> zet Prometheus-metrieken per toegangssleutel aan op <code>/metrics</code> (header <code>Authorization: Bearer &lt;token&gt;</code>).</p>
+<p>Configuratie: <code>/etc/hcb-repo/repo.env</code>, of hetzelfde als opties van <code>serve</code>: <code>HCB_REPO_DATA</code> / <code>--data</code> (opslagmap, standaard <code>/srv/hcb</code>), <code>HCB_REPO_CONFIG</code> / <code>--config-dir</code> (sleutels en certificaat, standaard <code>/etc/hcb-repo</code>), <code>HCB_REPO_LISTEN</code> / <code>--listen</code> (standaard <code>:8500</code>), <code>HCB_REPO_LOCK_DAYS</code> / <code>--lock-days</code> (onveranderlijkheid in dagen, standaard 30) en <code>HCB_REPO_TLS_HOSTS</code> / <code>--tls-hosts</code> (namen en adressen voor het zelfondertekende certificaat). De sleutelcommando's accepteren ook <code>--data</code> en <code>--config-dir</code>.</p>
+<p id="cli-repo-metrics"><code>HCB_REPO_METRICS_TOKEN</code> zet Prometheus-metrieken per toegangssleutel aan op <code>/metrics</code> (header <code>Authorization: Bearer &lt;token&gt;</code>).</p>
 
-<h2>Beheerserver (<code>backupzit-server</code>)</h2>
+<h2>Beheerserver (<code>hcb-server</code>)</h2>
 <table>
   <tr><th>Optie / omgeving</th><th>Betekenis</th></tr>
-  <tr><td><code>--db</code> / <code>BACKUPZIT_DB</code></td><td>PostgreSQL-verbindingsreeks (verplicht).</td></tr>
-  <tr><td><code>--listen</code> / <code>BACKUPZIT_LISTEN</code></td><td>HTTPS-adres, standaard <code>:8443</code>.</td></tr>
-  <tr><td><code>--data-dir</code> / <code>BACKUPZIT_DATA_DIR</code></td><td>Certificaat, <code>secrets.key</code>, agentdownloads (<code>dist/</code>).</td></tr>
-  <tr><td><code>--public-url</code> / <code>BACKUPZIT_PUBLIC_URL</code></td><td>URL die agents en e-maillinks gebruiken.</td></tr>
-  <tr><td><code>--tls-hosts</code> / <code>BACKUPZIT_TLS_HOSTS</code></td><td>Extra namen/IP's voor het zelfondertekende certificaat.</td></tr>
-  <tr><td><code>BACKUPZIT_ADMIN_PASSWORD</code></td><td>Initieel beheerderswachtwoord (alleen bij de eerste start).</td></tr>
-  <tr><td><code>BACKUPZIT_SECRETS_KEY</code></td><td>Geheimensleutel (base64) in plaats van het bestand <code>secrets.key</code>.</td></tr>
+  <tr><td><code>--db</code> / <code>HCB_DB</code></td><td>PostgreSQL-verbindingsreeks (verplicht).</td></tr>
+  <tr><td><code>--listen</code> / <code>HCB_LISTEN</code></td><td>HTTPS-adres, standaard <code>:8443</code>.</td></tr>
+  <tr><td><code>--data-dir</code> / <code>HCB_DATA_DIR</code></td><td>Certificaat, <code>secrets.key</code>, agentdownloads (<code>dist/</code>).</td></tr>
+  <tr><td><code>--public-url</code> / <code>HCB_PUBLIC_URL</code></td><td>URL die agents en e-maillinks gebruiken.</td></tr>
+  <tr><td><code>--tls-hosts</code> / <code>HCB_TLS_HOSTS</code></td><td>Extra namen/IP's voor het zelfondertekende certificaat.</td></tr>
+  <tr><td><code>HCB_ADMIN_PASSWORD</code></td><td>Initieel beheerderswachtwoord (alleen bij de eerste start).</td></tr>
+  <tr><td><code>HCB_SECRETS_KEY</code></td><td>Geheimensleutel (base64) in plaats van het bestand <code>secrets.key</code>.</td></tr>
   <tr><td><code>--set-admin-password NEW</code></td><td>Stelt het wachtwoord van <i>admin</i> opnieuw in (activeert hem weer als lokale beheerder) en stopt.</td></tr>
   <tr><td><code>--reset-two-factor USER</code></td><td>Schakelt het aanmelden in twee stappen uit voor een gebruiker die authenticator en herstelcodes kwijt is, meldt hem af, schrijft het in het auditlogboek en stopt.</td></tr>
   <tr><td><code>--unblock-ip ADDRESS|all</code></td><td>Heft de aanmeldblokkade van een adres, of van alle, op (bescherming tegen brute force) en stopt.</td></tr>
@@ -165,10 +165,10 @@ backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --
   <tr><td><code>--initial-password</code></td><td>Toont het gegenereerde eerste wachtwoord van <i>admin</i> zolang het nog in gebruik is, en stopt.</td></tr>
   <tr><td><code>--restore-pre-upgrade FOLDER</code> / <code>list</code></td><td>Containerimage: laadt de kopie van de console die vóór een update is gemaakt (een map in <code>pre-upgrade</code> van de gegevensmap) en stopt; voer het uit met het image van de versie waarvan de kopie is gemaakt. <code>list</code> toont de kopieën.</td></tr>
   <tr><td><code>--healthcheck</code></td><td>Containerimage: stopt met code 0 als de console antwoordt (de healthcheck van het image).</td></tr>
-  <tr><td><code>--apply-update</code></td><td>Installeert een update die in de console is aangevraagd; wordt door de service <code>backupzit-update</code> als root uitgevoerd, niet met de hand.</td></tr>
+  <tr><td><code>--apply-update</code></td><td>Installeert een update die in de console is aangevraagd; wordt door de service <code>hcb-update</code> als root uitgevoerd, niet met de hand.</td></tr>
   <tr><td><code>--version</code></td><td>Toont de versie.</td></tr>
 </table>
-<pre>systemctl status backupzit-server
-journalctl -u backupzit-server -f</pre>
+<pre>systemctl status hcb-server
+journalctl -u hcb-server -f</pre>
 {{template "docpager" .}}
 </article></div>{{end}}

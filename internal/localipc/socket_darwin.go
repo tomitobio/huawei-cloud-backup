@@ -14,7 +14,7 @@ import (
 
 // SocketPath is the agent's local socket. macOS has no /run; its runtime
 // folder is /var/run.
-var SocketPath = "/var/run/backupzit-agent.sock"
+var SocketPath = "/var/run/hcb-agent.sock"
 
 // staffGroup is the group of every local account a person signs in with
 // (and of no system daemon account): the macOS counterpart of the

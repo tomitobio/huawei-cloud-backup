@@ -14,9 +14,9 @@ import (
 func TestJobCommand(t *testing.T) {
 	a := &Agent{log: slog.Default()}
 	run := api.Run{ID: 7, JobName: "docs", CommandSeconds: 30}
-	echo, fail, slow := "echo stage=$BACKUPZIT_STAGE status=$BACKUPZIT_STATUS\necho 'quoted \"text\"'", "echo broken >&2\nexit 3", "sleep 5"
+	echo, fail, slow := "echo stage=$HCB_STAGE status=$HCB_STATUS\necho 'quoted \"text\"'", "echo broken >&2\nexit 3", "sleep 5"
 	if runtime.GOOS == "windows" {
-		echo, fail, slow = "echo stage=%BACKUPZIT_STAGE% status=%BACKUPZIT_STATUS%\necho 'quoted \"text\"'", "echo broken 1>&2\nexit /b 3", "ping -n 6 127.0.0.1 >nul"
+		echo, fail, slow = "echo stage=%HCB_STAGE% status=%HCB_STATUS%\necho 'quoted \"text\"'", "echo broken 1>&2\nexit /b 3", "ping -n 6 127.0.0.1 >nul"
 	}
 	out, err := a.jobCommand(context.Background(), run, "post", echo, "warning")
 	if err != nil || !strings.Contains(string(out), "stage=post status=warning") || !strings.Contains(string(out), `quoted "text"`) {

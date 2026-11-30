@@ -20,8 +20,8 @@ import (
 // HardenedPort is the default port of a hardened repository.
 const HardenedPort = "8500"
 
-// Hardened stores the repository on a backupzit hardened repository
-// (backupzit-repo): write-once, immutable storage on a Linux server.
+// Hardened stores the repository on a hcb hardened repository
+// (hcb-repo): write-once, immutable storage on a Linux server.
 //
 // Location: hardened://host[:port]/path. The access key and the pinned
 // certificate fingerprint come from Options.
@@ -41,7 +41,7 @@ func OpenHardened(ctx context.Context, u *url.URL, opts Options) (*Hardened, err
 		return nil, errors.New("hardened repository: access key is required")
 	}
 	if opts.HardenedFingerprint == "" {
-		return nil, errors.New("hardened repository: certificate fingerprint is required (shown by: backupzit-repo fingerprint)")
+		return nil, errors.New("hardened repository: certificate fingerprint is required (shown by: hcb-repo fingerprint)")
 	}
 	host := u.Host
 	if u.Port() == "" {

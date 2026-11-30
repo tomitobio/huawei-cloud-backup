@@ -144,7 +144,7 @@ func hardenedLocation(host, dir string) (string, error) {
 		return "", errors.New("hardened repository server (host or host:port) is required")
 	}
 	if dir == "" {
-		dir = "backupzit"
+		dir = "hcb"
 	}
 	if !hardenedPath.MatchString(dir) {
 		return "", errors.New("folder may contain only letters, digits, '.', '_', '-' and '/'")
@@ -210,7 +210,7 @@ var usbLabel = regexp.MustCompile(`^[A-Za-z0-9_*?-]{1,32}$`)
 func usbLocation(label, dir string) (string, error) {
 	label = strings.ToUpper(strings.TrimSpace(label))
 	if !usbLabel.MatchString(label) || strings.Trim(label, "*?") == "" {
-		return "", errors.New("enter the disks' volume label, e.g. BZBACKUP* for BZBACKUP1, BZBACKUP2 … (letters, digits, - and _; * and ? as wildcards)")
+		return "", errors.New("enter the disks' volume label, e.g. HCBBACKUP* for HCBBACKUP1, HCBBACKUP2 … (letters, digits, - and _; * and ? as wildcards)")
 	}
 	dir = strings.Trim(strings.ReplaceAll(strings.TrimSpace(dir), `\`, "/"), "/")
 	if dir == "" {

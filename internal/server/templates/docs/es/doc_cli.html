@@ -1,20 +1,20 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Referencia de la línea de comandos</h1>
-<p class="lead">El agente también funciona por sí solo desde la línea de comandos: para scripts, para restaurar sin la consola y para emergencias. Ejecute <code>backupzit-agent</code> sin argumentos para ver un resumen y <code>backupzit-agent &lt;command&gt; -h</code> para las opciones de un comando.</p>
+<p class="lead">El agente también funciona por sí solo desde la línea de comandos: para scripts, para restaurar sin la consola y para emergencias. Ejecute <code>hcb-agent</code> sin argumentos para ver un resumen y <code>hcb-agent &lt;command&gt; -h</code> para las opciones de un comando.</p>
 
 <h2>Repositorio y credenciales</h2>
-<p>Todos los comandos que leen o escriben copias aceptan <code>--repo</code> (o <code>BACKUPZIT_REPO</code>); <code>list</code>, <code>status</code>, <code>enroll</code>, <code>service</code> y <code>disks</code> no lo usan. Para los secretos, mejor use variables de entorno. El repositorio de un agente es <code>&lt;ubicación de almacenamiento&gt;/&lt;hostname&gt;_&lt;id&gt;</code>: vea el campo <b>Repositorio</b> en la página de la ejecución, o la hoja de recuperación.</p>
+<p>Todos los comandos que leen o escriben copias aceptan <code>--repo</code> (o <code>HCB_REPO</code>); <code>list</code>, <code>status</code>, <code>enroll</code>, <code>service</code> y <code>disks</code> no lo usan. Para los secretos, mejor use variables de entorno. El repositorio de un agente es <code>&lt;ubicación de almacenamiento&gt;/&lt;hostname&gt;_&lt;id&gt;</code>: vea el campo <b>Repositorio</b> en la página de la ejecución, o la hoja de recuperación.</p>
 <table>
   <tr><th>Ubicación</th><th>Credenciales</th></tr>
   <tr><td><code>D:\Backups\pc1</code>, <code>/mnt/backup/pc1</code></td><td>—</td></tr>
-  <tr><td><code>sftp://user@host:22/path</code></td><td><code>BACKUPZIT_SFTP_PASSWORD</code> o <code>--sftp-key file</code>; <code>--sftp-hostkey SHA256:…</code> (<code>BACKUPZIT_SFTP_HOSTKEY</code>)</td></tr>
-  <tr><td><code>s3://endpoint/bucket/prefix</code> (<code>?tls=false</code> para HTTP)</td><td><code>BACKUPZIT_S3_ACCESS_KEY</code>, <code>BACKUPZIT_S3_SECRET_KEY</code>, <code>--s3-region</code>; <code>--s3-lock-days N</code> escribe con Object Lock</td></tr>
-  <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
-  <tr><td><code>azure://account/container/path</code> (<code>?endpoint=URL</code> para nubes soberanas, Azure Stack, Azurite)</td><td><code>BACKUPZIT_AZURE_KEY</code> o <code>BACKUPZIT_AZURE_SAS</code></td></tr>
-  <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>, <code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
-  <tr><td><code>usb://LABEL/path</code> (comodines: <code>usb://BZBACKUP*/Huawei Cloud Backup</code>)</td><td>— (se usa el disco conectado con esa etiqueta de volumen)</td></tr>
+  <tr><td><code>sftp://user@host:22/path</code></td><td><code>HCB_SFTP_PASSWORD</code> o <code>--sftp-key file</code>; <code>--sftp-hostkey SHA256:…</code> (<code>HCB_SFTP_HOSTKEY</code>)</td></tr>
+  <tr><td><code>s3://endpoint/bucket/prefix</code> (<code>?tls=false</code> para HTTP)</td><td><code>HCB_S3_ACCESS_KEY</code>, <code>HCB_S3_SECRET_KEY</code>, <code>--s3-region</code>; <code>--s3-lock-days N</code> escribe con Object Lock</td></tr>
+  <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>HCB_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
+  <tr><td><code>azure://account/container/path</code> (<code>?endpoint=URL</code> para nubes soberanas, Azure Stack, Azurite)</td><td><code>HCB_AZURE_KEY</code> o <code>HCB_AZURE_SAS</code></td></tr>
+  <tr><td><code>hardened://host:8500/path</code></td><td><code>HCB_HARDENED_KEY</code>, <code>HCB_HARDENED_FINGERPRINT</code></td></tr>
+  <tr><td><code>usb://LABEL/path</code> (comodines: <code>usb://HCBBACKUP*/Huawei Cloud Backup</code>)</td><td>— (se usa el disco conectado con esa etiqueta de volumen)</td></tr>
 </table>
-<p>Los repositorios cifrados necesitan la clave de recuperación en <code>BACKUPZIT_PASSWORD</code> (o <code>--password</code>).</p>
+<p>Los repositorios cifrados necesitan la clave de recuperación en <code>HCB_PASSWORD</code> (o <code>--password</code>).</p>
 <p><b>Vista en un momento concreto:</b> en S3 con Object Lock y en un repositorio reforzado, <code>--as-of 2026-10-01T14:30</code> (o una fecha) muestra el repositorio tal como estaba en ese momento, en solo lectura, para recuperarse después de que se borraran o sobrescribieran copias.</p>
 
 <h2>Archivos y carpetas</h2>
@@ -52,13 +52,13 @@
   <tr><td><code>prepare-hardware --disk N [--drivers DIR]</code></td><td>Prepara un disco de Windows restaurado para hardware distinto (controladores de arranque, controladores adicionales, archivos de arranque), igual que la opción de restauración, p. ej. para repetirlo desde la ISO de recuperación.</td></tr>
 </table>
 
-<h2>VMware ESXi (cualquier agente como proxy; contraseña en <code>BACKUPZIT_VMWARE_PASSWORD</code>)</h2>
+<h2>VMware ESXi (cualquier agente como proxy; contraseña en <code>HCB_VMWARE_PASSWORD</code>)</h2>
 <table>
   <tr><th>Comando</th><th>Qué hace</th></tr>
   <tr><td><code>vmware list --host H [--user root]</code></td><td>Muestra las VM del host, el modo de licencia, las huellas del certificado y de la clave SSH, y los datastores.</td></tr>
   <tr><td><code>vmware backup --host H [--vmid N,N]</code></td><td>Copia VM (por defecto: todas) a partir de instantáneas; con el seguimiento de bloques cambiados solo se leen los bloques cambiados.</td></tr>
   <tr><td><code>vmware restore --host H --vmid N [--new] [--name X] [--datastore DS] [--overwrite] [--start] SNAPSHOT&#124;latest</code></td><td>Restaura una VM en el sitio (por defecto) o como VM nueva con <code>--new</code>. <code>--overwrite</code> sustituye los discos de una VM existente; los antiguos se conservan renombrados. Consulte <a href="/docs/vmware">VMware ESXi</a>.</td></tr>
-  <tr><td><code>esxi-nfs-serve</code></td><td>Sirve las VM instantáneas de los hosts ESXi por NFS desde <code>/var/lib/backupzit/instant-esxi</code> (Linux; la recuperación instantánea lo inicia como unidad systemd <code>backupzit-esxi-nfs</code>).</td></tr>
+  <tr><td><code>esxi-nfs-serve</code></td><td>Sirve las VM instantáneas de los hosts ESXi por NFS desde <code>/var/lib/hcb/instant-esxi</code> (Linux; la recuperación instantánea lo inicia como unidad systemd <code>hcb-esxi-nfs</code>).</td></tr>
 </table>
 <p>Fije el host con <code>--thumbprint SHA256:…</code> y <code>--ssh-host-key SHA256:…</code> (los muestra <code>vmware list</code>).</p>
 
@@ -110,52 +110,52 @@
 <h2>Modo gestionado</h2>
 <table>
   <tr><th>Comando</th><th>Qué hace</th></tr>
-  <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>Conecta el agente a una consola con el código de registro de la página Agentes (<code>--force</code> sustituye un registro existente). La forma antigua <code>--server URL --token T --fingerprint F</code> sigue funcionando.</td></tr>
+  <tr><td><code>enroll --code HCB1-… [--force]</code></td><td>Conecta el agente a una consola con el código de registro de la página Agentes (<code>--force</code> sustituye un registro existente). La forma antigua <code>--server URL --token T --fingerprint F</code> sigue funcionando.</td></tr>
   <tr><td><code>set-server https://address:8443</code></td><td>Apunta un agente registrado a una nueva dirección de la consola (mismo certificado); después reinicie el servicio del agente. Consulte <a href="/docs/agents#new-address">Agentes</a>.</td></tr>
   <tr><td><code>status</code></td><td>Muestra qué está haciendo el agente en ejecución y sus trabajos de copia (el icono de la bandeja de Windows muestra lo mismo). En un Mac también muestra <code>full disk access: granted</code> o <code>denied</code>, también para un usuario normal.</td></tr>
-  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Gestiona el servicio del agente (lo hacen los instaladores). En un Mac el servicio es el LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code> y el programa es <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>, que no está en el <code>PATH</code>; vea <a href="/docs/macos">Agentes macOS</a>.</td></tr>
-  <tr><td><code>recovery</code></td><td>Modo de recuperación, iniciado automáticamente por las ISO de recuperación; en cualquier sistema Linux en vivo: <code>sudo backupzit-agent recovery --server URL --token CODE</code>.</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Gestiona el servicio del agente (lo hacen los instaladores). En un Mac el servicio es el LaunchDaemon <code>/Library/LaunchDaemons/com.hcb.agent.plist</code> y el programa es <code>/Library/Huawei Cloud Backup/bin/hcb-agent</code>, que no está en el <code>PATH</code>; vea <a href="/docs/macos">Agentes macOS</a>.</td></tr>
+  <tr><td><code>recovery</code></td><td>Modo de recuperación, iniciado automáticamente por las ISO de recuperación; en cualquier sistema Linux en vivo: <code>sudo hcb-agent recovery --server URL --token CODE</code>.</td></tr>
   <tr><td><code>version</code></td><td>Muestra la versión.</td></tr>
   <tr><td><code>forget</code></td><td>Aparta el registro (lo renombra, no lo borra); lo ejecutan los desinstaladores, así que una nueva instalación vuelve a pedir un código de registro.</td></tr>
 </table>
 
 <h3>Ejemplos</h3>
-<pre>set BACKUPZIT_PASSWORD=XXXX-XXXX-...
-set BACKUPZIT_S3_ACCESS_KEY=...
-set BACKUPZIT_S3_SECRET_KEY=...
-backupzit-agent snapshots --repo s3://s3.wasabisys.com/company-backups/backupzit/pc1_1a2b3c4d
-backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/pc1_1a2b3c4d --target D:\Restore --include C:\Users\ana\Documents latest
-backupzit-agent check --repo s3://... --read-data
+<pre>set HCB_PASSWORD=XXXX-XXXX-...
+set HCB_S3_ACCESS_KEY=...
+set HCB_S3_SECRET_KEY=...
+hcb-agent snapshots --repo s3://s3.wasabisys.com/company-backups/hcb/pc1_1a2b3c4d
+hcb-agent restore --repo s3://s3.wasabisys.com/company-backups/hcb/pc1_1a2b3c4d --target D:\Restore --include C:\Users\ana\Documents latest
+hcb-agent check --repo s3://... --read-data
 
-backupzit-agent disks
-backupzit-agent image-ls --repo usb://BZBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
-backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
+hcb-agent disks
+hcb-agent image-ls --repo usb://HCBBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
+hcb-agent snapshots --repo hardened://vault:8500/hcb/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
 
-<h2>Repositorio reforzado (<code>backupzit-repo</code>)</h2>
+<h2>Repositorio reforzado (<code>hcb-repo</code>)</h2>
 <table>
   <tr><th>Comando</th><th>Qué hace</th></tr>
-  <tr><td><code>backupzit-repo serve</code></td><td>Ejecuta el servicio (lo hace systemd).</td></tr>
-  <tr><td><code>backupzit-repo add-key NAME</code></td><td>Crea una clave de acceso (se muestra una vez).</td></tr>
-  <tr><td><code>backupzit-repo add-key NAME --path PATH --quota SIZE --daily SIZE --rate N</code></td><td>Clave de acceso vinculada a una ruta del repositorio y limitada (consulte <a href="/docs/storage">Destinos de almacenamiento</a>).</td></tr>
-  <tr><td><code>backupzit-repo set-key NAME --quota SIZE</code></td><td>Cambia la ruta o los límites de una clave; <code>none</code> elimina uno.</td></tr>
-  <tr><td><code>backupzit-repo keys</code> / <code>remove-key NAME</code></td><td>Mostrar / revocar claves de acceso.</td></tr>
-  <tr><td><code>backupzit-repo fingerprint</code></td><td>Huella del certificado para la consola.</td></tr>
-  <tr><td><code>backupzit-repo status</code></td><td>Datos guardados y ocultos (borrados, aún conservados).</td></tr>
-  <tr><td><code>backupzit-repo undelete --since TIME</code></td><td>Vuelve a hacer visibles los archivos borrados desde TIME.</td></tr>
+  <tr><td><code>hcb-repo serve</code></td><td>Ejecuta el servicio (lo hace systemd).</td></tr>
+  <tr><td><code>hcb-repo add-key NAME</code></td><td>Crea una clave de acceso (se muestra una vez).</td></tr>
+  <tr><td><code>hcb-repo add-key NAME --path PATH --quota SIZE --daily SIZE --rate N</code></td><td>Clave de acceso vinculada a una ruta del repositorio y limitada (consulte <a href="/docs/storage">Destinos de almacenamiento</a>).</td></tr>
+  <tr><td><code>hcb-repo set-key NAME --quota SIZE</code></td><td>Cambia la ruta o los límites de una clave; <code>none</code> elimina uno.</td></tr>
+  <tr><td><code>hcb-repo keys</code> / <code>remove-key NAME</code></td><td>Mostrar / revocar claves de acceso.</td></tr>
+  <tr><td><code>hcb-repo fingerprint</code></td><td>Huella del certificado para la consola.</td></tr>
+  <tr><td><code>hcb-repo status</code></td><td>Datos guardados y ocultos (borrados, aún conservados).</td></tr>
+  <tr><td><code>hcb-repo undelete --since TIME</code></td><td>Vuelve a hacer visibles los archivos borrados desde TIME.</td></tr>
 </table>
-<p>Configuración: <code>/etc/backupzit-repo/repo.env</code>, o lo mismo como opciones de <code>serve</code>: <code>BACKUPZIT_REPO_DATA</code> / <code>--data</code> (directorio de almacenamiento, por defecto <code>/srv/backupzit</code>), <code>BACKUPZIT_REPO_CONFIG</code> / <code>--config-dir</code> (claves y certificado, por defecto <code>/etc/backupzit-repo</code>), <code>BACKUPZIT_REPO_LISTEN</code> / <code>--listen</code> (por defecto <code>:8500</code>), <code>BACKUPZIT_REPO_LOCK_DAYS</code> / <code>--lock-days</code> (inmutabilidad en días, por defecto 30) y <code>BACKUPZIT_REPO_TLS_HOSTS</code> / <code>--tls-hosts</code> (nombres y direcciones para el certificado autofirmado). Los comandos de claves también aceptan <code>--data</code> y <code>--config-dir</code>.</p>
-<p id="cli-repo-metrics"><code>BACKUPZIT_REPO_METRICS_TOKEN</code> activa métricas de Prometheus por clave de acceso en <code>/metrics</code> (cabecera <code>Authorization: Bearer &lt;token&gt;</code>).</p>
+<p>Configuración: <code>/etc/hcb-repo/repo.env</code>, o lo mismo como opciones de <code>serve</code>: <code>HCB_REPO_DATA</code> / <code>--data</code> (directorio de almacenamiento, por defecto <code>/srv/hcb</code>), <code>HCB_REPO_CONFIG</code> / <code>--config-dir</code> (claves y certificado, por defecto <code>/etc/hcb-repo</code>), <code>HCB_REPO_LISTEN</code> / <code>--listen</code> (por defecto <code>:8500</code>), <code>HCB_REPO_LOCK_DAYS</code> / <code>--lock-days</code> (inmutabilidad en días, por defecto 30) y <code>HCB_REPO_TLS_HOSTS</code> / <code>--tls-hosts</code> (nombres y direcciones para el certificado autofirmado). Los comandos de claves también aceptan <code>--data</code> y <code>--config-dir</code>.</p>
+<p id="cli-repo-metrics"><code>HCB_REPO_METRICS_TOKEN</code> activa métricas de Prometheus por clave de acceso en <code>/metrics</code> (cabecera <code>Authorization: Bearer &lt;token&gt;</code>).</p>
 
-<h2>Servidor de gestión (<code>backupzit-server</code>)</h2>
+<h2>Servidor de gestión (<code>hcb-server</code>)</h2>
 <table>
   <tr><th>Opción / entorno</th><th>Significado</th></tr>
-  <tr><td><code>--db</code> / <code>BACKUPZIT_DB</code></td><td>Cadena de conexión de PostgreSQL (obligatoria).</td></tr>
-  <tr><td><code>--listen</code> / <code>BACKUPZIT_LISTEN</code></td><td>Dirección HTTPS, por defecto <code>:8443</code>.</td></tr>
-  <tr><td><code>--data-dir</code> / <code>BACKUPZIT_DATA_DIR</code></td><td>Certificado, <code>secrets.key</code>, descargas de agentes (<code>dist/</code>).</td></tr>
-  <tr><td><code>--public-url</code> / <code>BACKUPZIT_PUBLIC_URL</code></td><td>URL que usan los agentes y los enlaces de los correos.</td></tr>
-  <tr><td><code>--tls-hosts</code> / <code>BACKUPZIT_TLS_HOSTS</code></td><td>Nombres/IP adicionales para el certificado autofirmado.</td></tr>
-  <tr><td><code>BACKUPZIT_ADMIN_PASSWORD</code></td><td>Contraseña inicial del administrador (solo en el primer arranque).</td></tr>
-  <tr><td><code>BACKUPZIT_SECRETS_KEY</code></td><td>Clave de secretos (base64) en lugar del archivo <code>secrets.key</code>.</td></tr>
+  <tr><td><code>--db</code> / <code>HCB_DB</code></td><td>Cadena de conexión de PostgreSQL (obligatoria).</td></tr>
+  <tr><td><code>--listen</code> / <code>HCB_LISTEN</code></td><td>Dirección HTTPS, por defecto <code>:8443</code>.</td></tr>
+  <tr><td><code>--data-dir</code> / <code>HCB_DATA_DIR</code></td><td>Certificado, <code>secrets.key</code>, descargas de agentes (<code>dist/</code>).</td></tr>
+  <tr><td><code>--public-url</code> / <code>HCB_PUBLIC_URL</code></td><td>URL que usan los agentes y los enlaces de los correos.</td></tr>
+  <tr><td><code>--tls-hosts</code> / <code>HCB_TLS_HOSTS</code></td><td>Nombres/IP adicionales para el certificado autofirmado.</td></tr>
+  <tr><td><code>HCB_ADMIN_PASSWORD</code></td><td>Contraseña inicial del administrador (solo en el primer arranque).</td></tr>
+  <tr><td><code>HCB_SECRETS_KEY</code></td><td>Clave de secretos (base64) en lugar del archivo <code>secrets.key</code>.</td></tr>
   <tr><td><code>--set-admin-password NEW</code></td><td>Restablece la contraseña de <i>admin</i> (lo vuelve a habilitar como administrador local) y termina.</td></tr>
   <tr><td><code>--reset-two-factor USER</code></td><td>Desactiva el inicio de sesión en dos pasos de un usuario que perdió el autenticador y los códigos de recuperación, cierra sus sesiones, lo anota en el registro de auditoría y termina.</td></tr>
   <tr><td><code>--unblock-ip ADDRESS|all</code></td><td>Levanta el bloqueo de inicio de sesión de una dirección, o de todas (protección contra fuerza bruta), y termina.</td></tr>
@@ -165,10 +165,10 @@ backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --
   <tr><td><code>--initial-password</code></td><td>Muestra la primera contraseña generada de <i>admin</i> mientras siga en uso, y termina.</td></tr>
   <tr><td><code>--restore-pre-upgrade FOLDER</code> / <code>list</code></td><td>Imagen de contenedor: carga la copia de la consola hecha antes de una actualización (una carpeta en <code>pre-upgrade</code> del directorio de datos) y termina; ejecútela con la imagen de la versión con la que se hizo la copia. <code>list</code> muestra las copias.</td></tr>
   <tr><td><code>--healthcheck</code></td><td>Imagen de contenedor: termina con 0 cuando la consola responde (la comprobación de estado de la imagen).</td></tr>
-  <tr><td><code>--apply-update</code></td><td>Instala una actualización solicitada en la consola; la ejecuta el servicio <code>backupzit-update</code> como root, no a mano.</td></tr>
+  <tr><td><code>--apply-update</code></td><td>Instala una actualización solicitada en la consola; la ejecuta el servicio <code>hcb-update</code> como root, no a mano.</td></tr>
   <tr><td><code>--version</code></td><td>Muestra la versión.</td></tr>
 </table>
-<pre>systemctl status backupzit-server
-journalctl -u backupzit-server -f</pre>
+<pre>systemctl status hcb-server
+journalctl -u hcb-server -f</pre>
 {{template "docpager" .}}
 </article></div>{{end}}

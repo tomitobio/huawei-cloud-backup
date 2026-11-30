@@ -26,7 +26,7 @@ const NetworkFile = "/etc/systemd/network/50-dhcp.network"
 // ApplianceMarker exists on the Huawei Cloud Backup appliance (written by its first
 // start). Network settings are only offered there: on other servers they
 // belong to the administrator of that server.
-const ApplianceMarker = "/var/lib/backupzit/.appliance-ready"
+const ApplianceMarker = "/var/lib/hcb/.appliance-ready"
 
 // Config is the wanted network configuration.
 type Config struct {
@@ -254,7 +254,7 @@ func (s *System) Apply(ctx context.Context, c Config, check bool) error {
 	}
 	if c.DHCP {
 		// DNS servers of the lease (or of the settings) into resolv.conf;
-		// later lease changes are followed by backupzit-dns.path.
+		// later lease changes are followed by hcb-dns.path.
 		_, _ = s.Run(ctx, DNSSync, "dns")
 	}
 	if !check || c.DHCP || c.Gateway == "" {
@@ -281,7 +281,7 @@ func (s *System) Apply(ctx context.Context, c Config, check bool) error {
 }
 
 // DNSSync writes the DNS servers of the DHCP lease on the appliance.
-const DNSSync = "/usr/local/sbin/backupzit-appliance-boot"
+const DNSSync = "/usr/local/sbin/hcb-appliance-boot"
 
 // writeResolv sets the DNS servers, unless systemd-resolved manages
 // /etc/resolv.conf (it then takes them from the network file).

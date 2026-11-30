@@ -9,8 +9,8 @@
   <tr><td><b>Compatibile S3</b></td><td>Copie esterne / cloud: AWS S3, Wasabi, Backblaze B2, MinIO, Ceph, Google Cloud Storage</td><td>Supporta l'immutabilità con Object Lock.</td></tr>
   <tr><td><b>Azure Blob Storage</b></td><td>Copie esterne per aziende orientate a Microsoft</td><td>Chiave dell'account o token SAS; immutabilità tramite i criteri di immutabilità a livello di versione di Azure.</td></tr>
   <tr><td><b>Condivisione SMB</b></td><td>File server Windows, NAS Synology/QNAP</td><td>SMB 2/3; gli agenti accedono da soli, non serve mappare unità.</td></tr>
-  <tr><td><b>Repository protetto</b></td><td>Archiviazione locale a prova di ransomware</td><td>Un server Linux con <code>backupzit-repo</code>; i backup non possono essere eliminati prima della fine del loro periodo di immutabilità.</td></tr>
-  <tr><td><b>Dischi USB a rotazione</b></td><td>Copie offline per piccoli uffici: due o più dischi scambiati ogni settimana</td><td>Trovati tramite l'etichetta del volume (BZBACKUP1, BZBACKUP2 …), non la lettera di unità.</td></tr>
+  <tr><td><b>Repository protetto</b></td><td>Archiviazione locale a prova di ransomware</td><td>Un server Linux con <code>hcb-repo</code>; i backup non possono essere eliminati prima della fine del loro periodo di immutabilità.</td></tr>
+  <tr><td><b>Dischi USB a rotazione</b></td><td>Copie offline per piccoli uffici: due o più dischi scambiati ogni settimana</td><td>Trovati tramite l'etichetta del volume (HCBBACKUP1, HCBBACKUP2 …), non la lettera di unità.</td></tr>
   <tr><td><b>Percorso locale / montato</b></td><td>Un disco USB, un secondo disco o un volume NFS/iSCSI montato sull'agente</td><td>Percorso come lo vede l'agente, ad es. <code>E:\Backups</code> o <code>/mnt/backup</code>. Sotto quella cartella l'agente usa solo cartelle e file reali: i collegamenti che portano fuori, i collegamenti a cartelle, le giunzioni e i punti di montaggio al suo interno vengono ignorati (0.59).</td></tr>
 </table>
 <div class="callout tip"><p><b>Regola 3-2-1:</b> conservate 3 copie dei dati, su 2 supporti diversi, di cui 1 fuori sede — ad esempio un job verso un NAS locale e un altro verso S3 o un repository protetto in un altro edificio.</p></div>
@@ -51,14 +51,14 @@
 <h2>Dischi USB a rotazione</h2>
 <p>Dischi scollegati e portati fuori sede sono la protezione più semplice contro ransomware, incendi e furti per i piccoli uffici. Huawei Cloud Backup trova il disco tramite la sua <b>etichetta di volume</b>, qualunque sia la lettera di unità assegnata da Windows:</p>
 <ol>
-  <li>Formattate due o più dischi in NTFS (Linux: ext4) e chiamateli <code>BZBACKUP1</code>, <code>BZBACKUP2</code>, … (Windows: clic destro sull'unità → Proprietà → nome).</li>
-  <li>Aggiungete una destinazione di archiviazione di tipo <i>Dischi USB / rimovibili a rotazione</i> con l'etichetta <code>BZBACKUP*</code>.</li>
+  <li>Formattate due o più dischi in NTFS (Linux: ext4) e chiamateli <code>HCBBACKUP1</code>, <code>HCBBACKUP2</code>, … (Windows: clic destro sull'unità → Proprietà → nome).</li>
+  <li>Aggiungete una destinazione di archiviazione di tipo <i>Dischi USB / rimovibili a rotazione</i> con l'etichetta <code>HCBBACKUP*</code>.</li>
   <li>Create un job di backup verso di essa — o meglio un job di <b>copia di backup</b> che copia un job su NAS o cloud sul disco.</li>
   <li>Scambiate i dischi regolarmente (ad es. ogni settimana) e conservate quello scollegato in un luogo sicuro.</li>
 </ol>
 <ul>
   <li>Ogni disco contiene un backup completo e indipendente con la propria conservazione; tutti i dischi sono cifrati con la chiave di ripristino della destinazione.</li>
-  <li>L'esecuzione mostra quale disco è stato usato (<i>Disco BZBACKUP2</i>). Un ripristino chiede esattamente quel disco e vi dice quale è collegato.</li>
+  <li>L'esecuzione mostra quale disco è stato usato (<i>Disco HCBBACKUP2</i>). Un ripristino chiede esattamente quel disco e vi dice quale è collegato.</li>
   <li>Se non è collegato alcun disco, l'esecuzione fallisce con un messaggio chiaro e un avviso — un promemoria per ricollegare il disco.</li>
   <li>Collegate un solo disco alla volta.</li>
 </ul>
@@ -68,14 +68,14 @@
 <p id="smb-replacement">L’account SMB deve poter sostituire i file esistenti del repository rinominando un file temporaneo, oltre a creare, leggere ed eliminare file. In questo modo gli aggiornamenti dei blocchi sono visibili atomicamente. Se la sostituzione non riesce, viene segnalato un errore di scrittura e il file precedente viene conservato. Se un blocco del repository non può essere letto, la manutenzione si interrompe invece di considerarlo assente.</p>
 
 <h2>Repository protetto</h2>
-<p>Installate il pacchetto <code>backupzit-repo</code> su un server Linux dedicato, poi su quel server:</p>
-<pre>backupzit-repo add-key office-console     # shows the access key once
-backupzit-repo fingerprint                # certificate fingerprint</pre>
-<p>Inserite nella console l'indirizzo del server, la chiave di accesso e l'impronta. Il periodo di immutabilità si configura sul server del repository (<code>/etc/backupzit-repo/repo.env</code>) e non può essere modificato dalla console né dagli agenti. Dettagli in <a href="/docs/ransomware">Protezione dal ransomware</a>.</p>
+<p>Installate il pacchetto <code>hcb-repo</code> su un server Linux dedicato, poi su quel server:</p>
+<pre>hcb-repo add-key office-console     # shows the access key once
+hcb-repo fingerprint                # certificate fingerprint</pre>
+<p>Inserite nella console l'indirizzo del server, la chiave di accesso e l'impronta. Il periodo di immutabilità si configura sul server del repository (<code>/etc/hcb-repo/repo.env</code>) e non può essere modificato dalla console né dagli agenti. Dettagli in <a href="/docs/ransomware">Protezione dal ransomware</a>.</p>
 <p id="hardened-key-limits">Una chiave di accesso può essere legata a un percorso del repository e limitata. Dare a ogni computer la propria destinazione di archiviazione e la propria chiave, così un computer compromesso raggiunge solo i propri backup:</p>
-<pre>backupzit-repo add-key pc-anna --path office/pc-anna --quota 500G --daily 100G --rate 600
-backupzit-repo set-key pc-anna --quota 1T     # cambia un limite; none lo rimuove
-backupzit-repo keys                           # chiavi e relativi limiti</pre>
+<pre>hcb-repo add-key pc-anna --path office/pc-anna --quota 500G --daily 100G --rate 600
+hcb-repo set-key pc-anna --quota 1T     # cambia un limite; none lo rimuove
+hcb-repo keys                           # chiavi e relativi limiti</pre>
 <p id="hardened-key-limits-2">Con <code>--path</code>, per la chiave non esiste nulla al di fuori di <code>hardened://server/office/pc-anna</code>. <code>--quota</code> limita i dati archiviati sotto il percorso (i file eliminati contano finché sono conservati), <code>--daily</code> i nuovi dati al giorno (UTC), <code>--rate</code> le richieste di scrittura al minuto. Un limite rifiuta solo i nuovi caricamenti, e il backup fallisce con un messaggio; non elimina né accorcia mai nulla, e lettura e ripristino non sono mai limitati. Senza opzioni una chiave non ha limiti, così un primo backup di grandi dimensioni non viene bloccato per errore.</p>
 
 <h2>Cifratura e chiave di ripristino</h2>

@@ -11,7 +11,7 @@ import (
 func TestPVEConfigCopy(t *testing.T) {
 	dir := t.TempDir()
 	db := filepath.ToSlash(filepath.Join(dir, "pve-cluster", "config.db"))
-	cp := filepath.ToSlash(filepath.Join(dir, "backupzit", "pve-config"))
+	cp := filepath.ToSlash(filepath.Join(dir, "hcb", "pve-config"))
 	oldDB, oldDir, oldOS := pveConfigDB, pveConfigCopyDir, pveHostOS
 	pveConfigDB, pveConfigCopyDir, pveHostOS = db, cp, true
 	t.Cleanup(func() { pveConfigDB, pveConfigCopyDir, pveHostOS = oldDB, oldDir, oldOS })

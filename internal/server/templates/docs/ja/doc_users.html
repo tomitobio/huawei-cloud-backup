@@ -26,7 +26,7 @@
 <p><a href="/settings/ldap">設定 → LDAP / Active Directory</a> で設定します:</p>
 <ol>
   <li><b>サーバー</b>: <code>ldaps://dc1.example.local:636</code>。プレーンな <code>ldap://</code> は StartTLS 付きでのみ受け付けるため、パスワードが暗号化されずに送られることはありません。</li>
-  <li><b>サービス アカウント</b>: ユーザーとグループの検索に使う通常のドメイン アカウント（読み取り権限で十分）。例: <code>CN=svc-backupzit,OU=Service Accounts,DC=example,DC=local</code>。</li>
+  <li><b>サービス アカウント</b>: ユーザーとグループの検索に使う通常のドメイン アカウント（読み取り権限で十分）。例: <code>CN=svc-hcb,OU=Service Accounts,DC=example,DC=local</code>。</li>
   <li><b>検索ベース</b>: 例: <code>DC=example,DC=local</code>。</li>
   <li><b>ユーザーフィルター</b>: Active Directory は <code>(&amp;(objectClass=user)(sAMAccountName={username}))</code>、OpenLDAP は <code>(&amp;(objectClass=inetOrgPerson)(uid={username}))</code>。</li>
   <li><b>グループ → ロール</b>: 使用するロールごとにグループの完全な DN を指定します。例: <code>CN=Huawei Cloud Backup Admins,OU=Groups,DC=example,DC=local</code>。一致する最も高いロールが適用されます。どのグループにも属さないユーザーはサインインできません。サブグループのメンバーも含めるには、Active Directory で <i>入れ子のグループ</i> をオンにします。</li>

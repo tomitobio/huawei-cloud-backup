@@ -1,16 +1,16 @@
 <#
-  Builds the BackupZit recovery ISO (Windows PE with the agent started in
+  Builds the Huawei Cloud Backup recovery ISO (Windows PE with the agent started in
   recovery mode). Run elevated on a Windows machine with the Windows ADK
   (Deployment Tools) and the Windows PE add-on installed.
 
-    .\build-winpe.ps1 -AgentExe .\backupzit-agent.exe -Out .\backupzit-recovery.iso [-RecoveryJson .\recovery.json]
+    .\build-winpe.ps1 -AgentExe .\hcb-agent.exe -Out .\HCB-recovery.iso [-RecoveryJson .\recovery.json]
 
-  With -RecoveryJson the file is placed in \backupzit\ on the ISO so the
+  With -RecoveryJson the file is placed in \HCB\ on the ISO so the
   recovery environment connects to the server without typing.
 
   With -DriverDir the drivers (INF folders) are added to Windows PE, so it
   sees disks and network cards that need them (e.g. VirtIO in Proxmox/KVM
-  VMs), and are copied to X:\BackupZit\drivers, from where a restore "to
+  VMs), and are copied to X:\Huawei Cloud Backup\drivers, from where a restore "to
   different hardware" adds them to the restored Windows.
 #>
 param(
@@ -18,7 +18,7 @@ param(
     [Parameter(Mandatory = $true)][string]$Out,
     [string]$RecoveryJson = "",
     [string]$DriverDir = "",
-    [string]$WorkDir = "$env:TEMP\backupzit-winpe"
+    [string]$WorkDir = "$env:TEMP\HCB-winpe"
 )
 $ErrorActionPreference = "Stop"
 
@@ -43,24 +43,24 @@ $mount = Join-Path $WorkDir "mount"
 & dism.exe /Mount-Image /ImageFile:"$WorkDir\media\sources\boot.wim" /Index:1 /MountDir:"$mount"
 if ($LASTEXITCODE -ne 0) { throw "mount boot.wim failed" }
 try {
-    Copy-Item $AgentExe (Join-Path $mount "Windows\System32\backupzit-agent.exe")
+    Copy-Item $AgentExe (Join-Path $mount "Windows\System32\hcb-agent.exe")
     if ($DriverDir) {
         & dism.exe /Image:"$mount" /Add-Driver /Driver:"$DriverDir" /Recurse
         if ($LASTEXITCODE -ne 0) { throw "adding drivers to Windows PE failed" }
-        $drv = Join-Path $mount "BackupZit\drivers"
+        $drv = Join-Path $mount "Huawei Cloud Backup\drivers"
         New-Item -ItemType Directory -Force $drv | Out-Null
         Copy-Item -Recurse -Force (Join-Path $DriverDir "*") $drv
     }
     $startnet = @"
 @echo off
 wpeinit
-title BackupZit recovery
+title Huawei Cloud Backup recovery
 color 1F
 echo Starting network...
 wpeutil WaitForNetwork >nul 2>&1
-backupzit-agent.exe recovery
+hcb-agent.exe recovery
 echo.
-echo The recovery agent has stopped. Type "backupzit-agent recovery" to start it again,
+echo The recovery agent has stopped. Type "hcb-agent recovery" to start it again,
 echo or "wpeutil reboot" to restart the computer.
 "@
     Set-Content -Path (Join-Path $mount "Windows\System32\startnet.cmd") -Value $startnet -Encoding ASCII
@@ -73,7 +73,7 @@ catch {
 }
 
 if ($RecoveryJson) {
-    $dst = Join-Path $WorkDir "media\backupzit"
+    $dst = Join-Path $WorkDir "media\HCB"
     New-Item -ItemType Directory -Force $dst | Out-Null
     Copy-Item $RecoveryJson (Join-Path $dst "recovery.json")
 }

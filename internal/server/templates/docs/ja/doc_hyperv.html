@@ -18,7 +18,7 @@
 
 <h2>VM のバックアップ方法</h2>
 <ol>
-  <li>一時的な <b>回復チェックポイント</b>（<code>backupzit_…</code>）を作成します。これは Hyper-V がバックアップ アプリケーション向けに用意しているチェックポイントの種類です。Hyper-V はゲストに準備を求めます:
+  <li>一時的な <b>回復チェックポイント</b>（<code>hcb_…</code>）を作成します。これは Hyper-V がバックアップ アプリケーション向けに用意しているチェックポイントの種類です。Hyper-V はゲストに準備を求めます:
     <ul>
       <li>Windows ゲストは VSS を通じてアプリケーションのバッファーをフラッシュします。</li>
       <li>Linux ゲストは、Hyper-V デーモン（<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>）がインストールされていればファイル システムをフリーズします。</li>
@@ -57,12 +57,12 @@
   <li>ディスクを復元したものと入れ替える。</li>
 </ul>
 <p>VM の ID、ネットワーク アダプター、MAC アドレスは保持されるため、ジョブ、監視、ゲストのネットワークはそのまま動作します。</p>
-<p id="restore-staging">元の VM の停止やチェックポイントのマージ前に、Huawei Cloud Backup は選択したディスクフォルダー（既定では元のディスクのフォルダー）の一意な <code>backupzit-restore-*</code> サブフォルダーにすべてのディスクを再構築します。準備が失敗しても VM は変更されません。古いディスクファイルのパスは変わりません。復元した VM を確認してから削除してください。切り替え開始後のエラーでは手動復旧が必要な場合があります。再構築したディスクは保持され、そのフォルダーがエラーに表示されます。VM 設定やチェックポイントは自動的に元に戻りません。</p>
+<p id="restore-staging">元の VM の停止やチェックポイントのマージ前に、Huawei Cloud Backup は選択したディスクフォルダー（既定では元のディスクのフォルダー）の一意な <code>hcb-restore-*</code> サブフォルダーにすべてのディスクを再構築します。準備が失敗しても VM は変更されません。古いディスクファイルのパスは変わりません。復元した VM を確認してから削除してください。切り替え開始後のエラーでは手動復旧が必要な場合があります。再構築したディスクは保持され、そのフォルダーがエラーに表示されます。VM 設定やチェックポイントは自動的に元に戻りません。</p>
 <p>元の VM が存在しない場合は、新しい Hyper-V ID で作成し直されます。</p>
 
 <h3>オプション</h3>
 <ul>
-  <li><b>仮想ディスクのフォルダー</b>: ホストの既定のフォルダー、または VM ディスクを置く任意のフォルダー。元の場所への復元では、新しいディスクは新しい <code>backupzit-restore-…</code> サブフォルダーに置かれ、古いディスクは元の場所に残ります。0.59 以降、ディスクはシステム、管理者、Hyper-V Administrators だけが変更できるフォルダーに置かれ (SMB 共有ではその共有のアクセス許可を保ちます)、復元中は途中のフォルダーの名前変更や置き換えはできません。途中のリンクは、<code>C:\ClusterStorage\Volume1</code> のようにシステムのものである場合だけたどります。VM の名前のフォルダーがすでにあり、ほかのユーザーが変更できる場合は、その中の新しい <code>backupzit-restore-…</code> フォルダーにディスクを置きます。</li>
+  <li><b>仮想ディスクのフォルダー</b>: ホストの既定のフォルダー、または VM ディスクを置く任意のフォルダー。元の場所への復元では、新しいディスクは新しい <code>hcb-restore-…</code> サブフォルダーに置かれ、古いディスクは元の場所に残ります。0.59 以降、ディスクはシステム、管理者、Hyper-V Administrators だけが変更できるフォルダーに置かれ (SMB 共有ではその共有のアクセス許可を保ちます)、復元中は途中のフォルダーの名前変更や置き換えはできません。途中のリンクは、<code>C:\ClusterStorage\Volume1</code> のようにシステムのものである場合だけたどります。VM の名前のフォルダーがすでにあり、ほかのユーザーが変更できる場合は、その中の新しい <code>hcb-restore-…</code> フォルダーにディスクを置きます。</li>
   <li><b>復元後に VM を起動</b>。</li>
 </ul>
 
@@ -109,9 +109,9 @@
 <h2>コマンドライン</h2>
 <p>Hyper-V ホストで管理者として実行します:</p>
 <p id="cli-restore-lock">コマンドラインからの Hyper-V 復元は、スナップショットを選択する前にリポジトリの共有ロックを取得し、復元が終了するまで保持します。競合する排他メンテナンスの終了を待ち、ロックを取得できない場合は VM を変更せずにエラーで終了します。</p>
-<pre>backupzit-agent hyperv list
-backupzit-agent hyperv backup  --repo ... [--vmid N,N]
-backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<pre>hcb-agent hyperv list
+hcb-agent hyperv backup  --repo ... [--vmid N,N]
+hcb-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
   <li><code>--vmid</code> は <code>hyperv list</code> が表示する番号です。Huawei Cloud Backup は VM の GUID から算出します。</li>
   <li><code>--new</code> を付けない場合、VM は元の場所に復元されます。</li>

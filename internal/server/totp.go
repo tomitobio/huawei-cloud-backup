@@ -127,7 +127,7 @@ func (s *Store) setPendingSecret(ctx context.Context, userID int64, secret strin
 
 func hashCode(c string) string {
 	c = strings.ToUpper(strings.ReplaceAll(strings.TrimSpace(c), "-", ""))
-	h := sha256.Sum256([]byte("backupzit-recovery-code:" + c))
+	h := sha256.Sum256([]byte("hcb-recovery-code:" + c))
 	return hex.EncodeToString(h[:])
 }
 

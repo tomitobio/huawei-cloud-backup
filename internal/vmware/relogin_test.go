@@ -68,7 +68,7 @@ func TestSignInAgainAfterTheSessionEnded(t *testing.T) {
 
 	// The backup snapshot is removed although the session ended while the
 	// disks were read.
-	tk, err := object.NewVirtualMachine(admin.Client, vm.Ref).CreateSnapshot(ctx, "backupzit_1700000001", "", false, false)
+	tk, err := object.NewVirtualMachine(admin.Client, vm.Ref).CreateSnapshot(ctx, "hcb_1700000001", "", false, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76,7 +76,7 @@ func TestSignInAgainAfterTheSessionEnded(t *testing.T) {
 		t.Fatal(err)
 	}
 	end()
-	if _, err := c.removeSnapshotVerified(ctx, vm, "backupzit_1700000001", nil); err != nil {
+	if _, err := c.removeSnapshotVerified(ctx, vm, "hcb_1700000001", nil); err != nil {
 		t.Fatalf("remove after the session ended: %v", err)
 	}
 	if own, err := c.hasSnapshots(ctx, vm.Ref); err != nil || own {

@@ -1,13 +1,13 @@
 #!/bin/sh
-# Builds the BackupZit Linux recovery ISO: a small Debian 12 live system
+# Builds the Huawei Cloud Backup Linux recovery ISO: a small Debian 12 live system
 # (BIOS and UEFI, CD or USB) that starts the agent in recovery mode, with the
 # tools a Linux system restore needs (gdisk, LVM, ext4/XFS/FAT tools).
 #
-#   sudo ./build-iso.sh <version> <path/to/backupzit-agent (linux/amd64)>
+#   sudo ./build-iso.sh <version> <path/to/hcb-agent (linux/amd64)>
 #
 # Runs on Debian 12 (or a Proxmox VE node) with live-build installed:
 #   apt install live-build
-# Output: backupzit-recovery-linux-<version>.iso in the current directory.
+# Output: hcb-recovery-linux-<version>.iso in the current directory.
 set -eu
 # live-build bind-mounts /proc, /sys and /dev into its chroot and unmounts
 # them again. The host's mounts are shared (systemd), so that would also
@@ -19,7 +19,7 @@ fi
 VERSION=${1:?usage: build-iso.sh <version> <agent binary>}
 AGENT=${2:?usage: build-iso.sh <version> <agent binary>}
 OUT=$(pwd)
-WORK=${WORK:-/var/tmp/backupzit-live}
+WORK=${WORK:-/var/tmp/hcb-live}
 SRC=$(cd "$(dirname "$0")" && pwd)
 
 rm -rf "$WORK" && mkdir -p "$WORK" && cd "$WORK"
@@ -30,10 +30,10 @@ lb config \
     --binary-images iso-hybrid \
     --apt-recommends false \
     --memtest none \
-    --iso-volume "BACKUPZIT_RECOVERY" \
-    --iso-application "BackupZit recovery" \
+    --iso-volume "HCB_RECOVERY" \
+    --iso-application "Huawei Cloud Backup recovery" \
     --iso-publisher "MaxZit" \
-    --bootappend-live "boot=live components quiet hostname=backupzit-recovery username=root"
+    --bootappend-live "boot=live components quiet hostname=hcb-recovery username=root"
 
 # Boot the live system automatically after 5 seconds (BIOS and UEFI menus).
 mkdir -p config/bootloaders
@@ -43,7 +43,7 @@ printf "
 set timeout=5
 " >> config/bootloaders/grub-pc/config.cfg
 
-cat > config/package-lists/backupzit.list.chroot <<'PKGS'
+cat > config/package-lists/hcb.list.chroot <<'PKGS'
 live-boot
 live-config
 live-config-systemd
@@ -70,26 +70,26 @@ PKGS
 
 mkdir -p config/includes.chroot/usr/local/bin config/includes.chroot/etc/systemd/network \
          config/includes.chroot/etc/systemd/system/getty@tty1.service.d config/includes.chroot/etc/profile.d config/hooks/live
-install -m 0755 "$AGENT" config/includes.chroot/usr/local/bin/backupzit-agent
+install -m 0755 "$AGENT" config/includes.chroot/usr/local/bin/hcb-agent
 install -m 0755 "$SRC/bz-recovery-start" config/includes.chroot/usr/local/bin/bz-recovery-start
 # Where to get the source code of the GPL software, in the live system and on
 # the ISO (the hook below lists the exact Debian packages).
 SOURCES="$SRC/../appliance/SOURCE-CODE.txt"
 [ -f "$SOURCES" ] || SOURCES="$SRC/SOURCE-CODE.txt"
-mkdir -p config/includes.chroot/usr/share/doc/backupzit config/includes.binary
-install -m 0644 "$SOURCES" config/includes.chroot/usr/share/doc/backupzit/SOURCE-CODE.txt
+mkdir -p config/includes.chroot/usr/share/doc/hcb config/includes.binary
+install -m 0644 "$SOURCES" config/includes.chroot/usr/share/doc/hcb/SOURCE-CODE.txt
 install -m 0644 "$SOURCES" config/includes.binary/SOURCE-CODE.txt
 # The agent's license (AGPLv3) and the licenses of what it contains ship
 # with it, in the live system and on the ISO: from the repository, or from
 # the agent package the binary was taken from (its LICENSE is "copyright").
 LIC="" TPL=""
-for d in "$SRC/../.." "$(dirname "$AGENT")/../share/doc/backupzit-agent"; do
+for d in "$SRC/../.." "$(dirname "$AGENT")/../share/doc/hcb-agent"; do
     for l in "$d/LICENSE" "$d/copyright"; do
         if [ -z "$LIC" ] && [ -f "$l" ] && [ -f "$d/THIRD_PARTY_LICENSES.txt" ]; then LIC="$l" TPL="$d/THIRD_PARTY_LICENSES.txt"; fi
     done
 done
 [ -n "$LIC" ] || { echo "LICENSE and THIRD_PARTY_LICENSES.txt not found (in the repository or the extracted agent package)" >&2; exit 1; }
-for dst in config/includes.chroot/usr/share/doc/backupzit config/includes.binary; do
+for dst in config/includes.chroot/usr/share/doc/hcb config/includes.binary; do
     install -m 0644 "$LIC" "$dst/LICENSE.txt"
     install -m 0644 "$TPL" "$dst/THIRD_PARTY_LICENSES.txt"
 done
@@ -105,22 +105,22 @@ cat > config/includes.chroot/etc/systemd/system/getty@tty1.service.d/autologin.c
 ExecStart=
 ExecStart=-/sbin/agetty --autologin root --noclear %I $TERM
 GETTY
-cat > config/includes.chroot/etc/profile.d/zz-backupzit.sh <<'PROFILE'
+cat > config/includes.chroot/etc/profile.d/zz-hcb.sh <<'PROFILE'
 # Start the recovery agent on the first console.
 if [ "$(tty)" = /dev/tty1 ] && [ -z "${BZ_STARTED:-}" ]; then
     export BZ_STARTED=1
     /usr/local/bin/bz-recovery-start
 fi
 PROFILE
-cat > config/hooks/live/0100-backupzit.hook.chroot <<'HOOK'
+cat > config/hooks/live/0100-hcb.hook.chroot <<'HOOK'
 #!/bin/sh
 set -e
 systemctl enable systemd-networkd
-echo "BackupZit recovery @VERSION@" > /etc/backupzit-recovery
-dpkg-query -W -f '${Package} ${Version}\n' > /usr/share/doc/backupzit/debian-packages.txt
+echo "Huawei Cloud Backup recovery @VERSION@" > /etc/hcb-recovery
+dpkg-query -W -f '${Package} ${Version}\n' > /usr/share/doc/hcb/debian-packages.txt
 HOOK
-sed -i "s/@VERSION@/$VERSION/" config/hooks/live/0100-backupzit.hook.chroot
+sed -i "s/@VERSION@/$VERSION/" config/hooks/live/0100-hcb.hook.chroot
 
 lb build
-mv live-image-amd64.hybrid.iso "$OUT/backupzit-recovery-linux-$VERSION.iso"
-echo "built $OUT/backupzit-recovery-linux-$VERSION.iso"
+mv live-image-amd64.hybrid.iso "$OUT/hcb-recovery-linux-$VERSION.iso"
+echo "built $OUT/hcb-recovery-linux-$VERSION.iso"

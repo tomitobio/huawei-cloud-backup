@@ -548,12 +548,12 @@ func (y *system) cleanLeftovers(ctx context.Context, items []leftover.Item, log 
 // mountDirPrefix starts the name of every private folder this package
 // makes; mountSubdir is the mount point inside it.
 const (
-	mountDirPrefix = "backupzit-apfs-"
+	mountDirPrefix = "hcb-apfs-"
 	mountSubdir    = "snapshot"
 )
 
 // ownMountDir tells whether dir, read back from the ledger, is a mount
-// point this package made: an absolute, clean path to backupzit-apfs-*/
+// point this package made: an absolute, clean path to hcb-apfs-*/
 // snapshot.
 func ownMountDir(dir string) bool {
 	return filepath.IsAbs(dir) && filepath.Clean(dir) == dir && filepath.Base(dir) == mountSubdir &&

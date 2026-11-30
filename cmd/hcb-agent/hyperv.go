@@ -15,7 +15,7 @@ import (
 // cmdHyperV handles: hyperv list|backup|restore (agent on a Hyper-V host).
 func cmdHyperV(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: backupzit-agent hyperv list|backup|restore [options]")
+		return errors.New("usage: hcb-agent hyperv list|backup|restore [options]")
 	}
 	if !hyperv.Available() {
 		return errors.New("this machine is not a Hyper-V host (vmms service not found)")
@@ -98,7 +98,7 @@ func cmdHyperV(ctx context.Context, args []string) error {
 		start := fs.Bool("start", false, "start the VM after the restore")
 		_ = fs.Parse(args[1:])
 		if fs.NArg() != 1 || *vmid == 0 {
-			return errors.New("usage: backupzit-agent hyperv restore [options] --vmid N <snapshot-id|latest>")
+			return errors.New("usage: hcb-agent hyperv restore [options] --vmid N <snapshot-id|latest>")
 		}
 		r, err := rf.open(ctx)
 		if err != nil {

@@ -27,7 +27,7 @@ func cmdNBDServe(ctx context.Context, args []string) error {
 	socket := fs.String("socket", "", "unix socket to listen on")
 	_ = fs.Parse(args)
 	if *vmid == 0 || *socket == "" {
-		return errors.New("usage: backupzit-agent nbd-serve --repo R --snapshot ID --vmid N --socket PATH")
+		return errors.New("usage: hcb-agent nbd-serve --repo R --snapshot ID --vmid N --socket PATH")
 	}
 	r, err := rf.open(ctx)
 	if err != nil {
@@ -85,7 +85,7 @@ func cmdPVEInstant(ctx context.Context, sub string, args []string) error {
 		start := fs.Bool("start", true, "start the VM")
 		_ = fs.Parse(args)
 		if fs.NArg() != 1 || *vmid == 0 {
-			return errors.New("usage: backupzit-agent pve instant --repo R --vmid N [--new-vmid N] [--name X] SNAPSHOT|latest")
+			return errors.New("usage: hcb-agent pve instant --repo R --vmid N [--new-vmid N] [--name X] SNAPSHOT|latest")
 		}
 		r, err := rf.open(ctx)
 		if err != nil {
@@ -126,7 +126,7 @@ func cmdPVEInstant(ctx context.Context, sub string, args []string) error {
 		for _, n := range res.Notes {
 			fmt.Println("  note:", n)
 		}
-		fmt.Printf("finish with: backupzit-agent pve instant-finish --vmid %d --storage <storage>\n", res.VMID)
+		fmt.Printf("finish with: hcb-agent pve instant-finish --vmid %d --storage <storage>\n", res.VMID)
 		return nil
 	case "instant-finish":
 		fs := flag.NewFlagSet("pve instant-finish", flag.ExitOnError)
@@ -134,7 +134,7 @@ func cmdPVEInstant(ctx context.Context, sub string, args []string) error {
 		storage := fs.String("storage", "", "storage for the disks")
 		_ = fs.Parse(args)
 		if *vmid == 0 || *storage == "" {
-			return errors.New("usage: backupzit-agent pve instant-finish --vmid N --storage S")
+			return errors.New("usage: hcb-agent pve instant-finish --vmid N --storage S")
 		}
 		notes, err := pve.InstantFinish(ctx, *vmid, *storage, func(msg string, kv ...any) { fmt.Println(append([]any{" ", msg}, kv...)...) })
 		for _, n := range notes {
@@ -150,7 +150,7 @@ func cmdPVEInstant(ctx context.Context, sub string, args []string) error {
 		vmid := fs.Int("vmid", 0, "instant VM")
 		_ = fs.Parse(args)
 		if *vmid == 0 {
-			return errors.New("usage: backupzit-agent pve instant-discard --vmid N")
+			return errors.New("usage: hcb-agent pve instant-discard --vmid N")
 		}
 		if err := pve.InstantDiscard(ctx, *vmid); err != nil {
 			return err

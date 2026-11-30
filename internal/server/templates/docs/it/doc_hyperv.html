@@ -18,7 +18,7 @@
 
 <h2>Come viene salvata una VM</h2>
 <ol>
-  <li>Viene creato un <b>checkpoint di ripristino</b> temporaneo (<code>backupzit_…</code>). È il tipo di checkpoint che Hyper-V fornisce alle applicazioni di backup. Hyper-V chiede al guest di prepararsi:
+  <li>Viene creato un <b>checkpoint di ripristino</b> temporaneo (<code>hcb_…</code>). È il tipo di checkpoint che Hyper-V fornisce alle applicazioni di backup. Hyper-V chiede al guest di prepararsi:
     <ul>
       <li>I guest Windows svuotano i buffer delle applicazioni tramite VSS.</li>
       <li>I guest Linux congelano i file system, se sono installati i daemon Hyper-V (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
@@ -57,12 +57,12 @@
   <li>sostituisce i suoi dischi con quelli ripristinati.</li>
 </ul>
 <p>La VM mantiene ID, schede di rete e indirizzi MAC, quindi job, monitoraggio e rete del guest continuano a funzionare.</p>
-<p id="restore-staging">Prima di arrestare la VM originale o unire i suoi checkpoint, Huawei Cloud Backup ricostruisce tutti i dischi in una sottocartella univoca <code>backupzit-restore-*</code> della cartella scelta (quella originale dei dischi per impostazione predefinita). Gli errori di preparazione lasciano la VM invariata. I vecchi dischi mantengono i percorsi; eliminarli solo dopo aver verificato la VM ripristinata. Un errore dopo l’inizio della sostituzione può richiedere il recupero manuale: i dischi ricostruiti vengono conservati, l’errore indica la cartella e impostazioni e checkpoint non vengono ripristinati automaticamente.</p>
+<p id="restore-staging">Prima di arrestare la VM originale o unire i suoi checkpoint, Huawei Cloud Backup ricostruisce tutti i dischi in una sottocartella univoca <code>hcb-restore-*</code> della cartella scelta (quella originale dei dischi per impostazione predefinita). Gli errori di preparazione lasciano la VM invariata. I vecchi dischi mantengono i percorsi; eliminarli solo dopo aver verificato la VM ripristinata. Un errore dopo l’inizio della sostituzione può richiedere il recupero manuale: i dischi ricostruiti vengono conservati, l’errore indica la cartella e impostazioni e checkpoint non vengono ripristinati automaticamente.</p>
 <p>Se la VM originale non esiste più, viene ricreata, con un nuovo ID Hyper-V.</p>
 
 <h3>Opzioni</h3>
 <ul>
-  <li><b>Cartella per i dischi virtuali</b>: la cartella predefinita dell'host o qualsiasi cartella che contenga dischi di VM. Un ripristino sul posto mette i nuovi dischi in una nuova sottocartella <code>backupzit-restore-…</code> e lascia quelli vecchi dove si trovavano. Dalla 0.59 i dischi vanno in una cartella che possono modificare solo il sistema, gli amministratori e gli amministratori di Hyper-V (su una condivisione SMB mantiene le autorizzazioni della condivisione), e nessuna cartella del percorso può essere rinominata o sostituita durante il ripristino; un collegamento sul percorso viene seguito solo se appartiene al sistema, come <code>C:\ClusterStorage\Volume1</code>. Se esiste già una cartella con il nome della VM che altri utenti possono modificare, i dischi vanno in una nuova cartella <code>backupzit-restore-…</code> al suo interno.</li>
+  <li><b>Cartella per i dischi virtuali</b>: la cartella predefinita dell'host o qualsiasi cartella che contenga dischi di VM. Un ripristino sul posto mette i nuovi dischi in una nuova sottocartella <code>hcb-restore-…</code> e lascia quelli vecchi dove si trovavano. Dalla 0.59 i dischi vanno in una cartella che possono modificare solo il sistema, gli amministratori e gli amministratori di Hyper-V (su una condivisione SMB mantiene le autorizzazioni della condivisione), e nessuna cartella del percorso può essere rinominata o sostituita durante il ripristino; un collegamento sul percorso viene seguito solo se appartiene al sistema, come <code>C:\ClusterStorage\Volume1</code>. Se esiste già una cartella con il nome della VM che altri utenti possono modificare, i dischi vanno in una nuova cartella <code>hcb-restore-…</code> al suo interno.</li>
   <li><b>Avvia la VM dopo il ripristino</b>.</li>
 </ul>
 
@@ -109,9 +109,9 @@
 <h2>Riga di comando</h2>
 <p>Esegui questi comandi sull'host Hyper-V, come amministratore:</p>
 <p id="cli-restore-lock">Il ripristino Hyper-V dalla riga di comando acquisisce un blocco condiviso del repository prima di selezionare lo snapshot e lo mantiene fino alla fine del ripristino. Attende il completamento della manutenzione con blocco esclusivo; se non riesce ad acquisire il blocco, termina con un errore senza modificare la VM.</p>
-<pre>backupzit-agent hyperv list
-backupzit-agent hyperv backup  --repo ... [--vmid N,N]
-backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<pre>hcb-agent hyperv list
+hcb-agent hyperv backup  --repo ... [--vmid N,N]
+hcb-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
   <li><code>--vmid</code> è il numero mostrato da <code>hyperv list</code>. Huawei Cloud Backup lo ricava dal GUID della VM.</li>
   <li>Senza <code>--new</code>, la VM viene ripristinata sul posto.</li>

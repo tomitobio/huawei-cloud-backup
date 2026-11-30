@@ -88,16 +88,16 @@ func TestNASJob(t *testing.T) {
 	}
 }
 
-// With a real SMB share (BACKUPZIT_TEST_SMB=smb://user@host/share and
-// BACKUPZIT_TEST_SMB_PASSWORD) the agent backs up a folder of the share and
+// With a real SMB share (HCB_TEST_SMB=smb://user@host/share and
+// HCB_TEST_SMB_PASSWORD) the agent backs up a folder of the share and
 // restores it into a local folder.
 func TestNASJobSMBLive(t *testing.T) {
-	loc := os.Getenv("BACKUPZIT_TEST_SMB")
+	loc := os.Getenv("HCB_TEST_SMB")
 	if loc == "" {
-		t.Skip("BACKUPZIT_TEST_SMB not set")
+		t.Skip("HCB_TEST_SMB not set")
 	}
 	u, _ := url.Parse(loc)
-	pw := os.Getenv("BACKUPZIT_TEST_SMB_PASSWORD")
+	pw := os.Getenv("HCB_TEST_SMB_PASSWORD")
 	// Put a test folder on the share.
 	be, err := backend.Open(context.Background(), loc, backend.Options{SMBPassword: pw})
 	if err != nil {

@@ -26,7 +26,7 @@
 <p>W <a href="/settings/ldap">Ustawienia → LDAP / Active Directory</a>:</p>
 <ol>
   <li><b>Serwer</b>: <code>ldaps://dc1.example.local:636</code>. Zwykłe <code>ldap://</code> jest akceptowane tylko ze StartTLS, więc hasła nigdy nie są przesyłane bez szyfrowania.</li>
-  <li><b>Konto usługi</b>: zwykłe konto domenowe do wyszukiwania użytkowników i grup (wystarczy prawo odczytu), np. <code>CN=svc-backupzit,OU=Service Accounts,DC=example,DC=local</code>.</li>
+  <li><b>Konto usługi</b>: zwykłe konto domenowe do wyszukiwania użytkowników i grup (wystarczy prawo odczytu), np. <code>CN=svc-hcb,OU=Service Accounts,DC=example,DC=local</code>.</li>
   <li><b>Baza wyszukiwania</b>: np. <code>DC=example,DC=local</code>.</li>
   <li><b>Filtr użytkowników</b>: Active Directory <code>(&amp;(objectClass=user)(sAMAccountName={username}))</code>, OpenLDAP <code>(&amp;(objectClass=inetOrgPerson)(uid={username}))</code>.</li>
   <li><b>Grupy → role</b>: pełny DN grupy dla każdej roli, której chcesz używać, np. <code>CN=Huawei Cloud Backup Admins,OU=Groups,DC=example,DC=local</code>. Wygrywa najwyższa pasująca rola; użytkownicy spoza wszystkich grup nie mogą się zalogować. W Active Directory zaznacz <i>grupy zagnieżdżone</i>, aby uwzględnić członków podgrup.</li>

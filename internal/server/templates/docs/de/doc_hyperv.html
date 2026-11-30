@@ -18,7 +18,7 @@
 
 <h2>Wie eine VM gesichert wird</h2>
 <ol>
-  <li>Ein temporärer <b>Wiederherstellungsprüfpunkt</b> (recovery checkpoint, <code>backupzit_…</code>) wird erstellt. Das ist der Prüfpunkttyp, den Hyper-V für Sicherungsanwendungen bereitstellt. Hyper-V bittet den Gast, sich darauf vorzubereiten:
+  <li>Ein temporärer <b>Wiederherstellungsprüfpunkt</b> (recovery checkpoint, <code>hcb_…</code>) wird erstellt. Das ist der Prüfpunkttyp, den Hyper-V für Sicherungsanwendungen bereitstellt. Hyper-V bittet den Gast, sich darauf vorzubereiten:
     <ul>
       <li>Windows-Gäste leeren ihre Anwendungspuffer über VSS.</li>
       <li>Linux-Gäste frieren ihre Dateisysteme ein, wenn die Hyper-V-Daemons installiert sind (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
@@ -57,12 +57,12 @@
   <li>tauscht ihre Festplatten gegen die wiederhergestellten.</li>
 </ul>
 <p>Die VM behält ihre ID, Netzwerkadapter und MAC-Adressen, sodass Aufträge, Überwachung und das Netzwerk des Gasts weiter funktionieren.</p>
-<p id="restore-staging">Vor dem Stoppen der ursprünglichen VM oder dem Zusammenführen ihrer Prüfpunkte stellt Huawei Cloud Backup alle Datenträger in einem eindeutigen Unterordner <code>backupzit-restore-*</code> des gewählten Datenträgerordners wieder her (standardmäßig des ursprünglichen Ordners). Fehler bei der Vorbereitung lassen die VM unverändert. Alte Datenträger behalten ihre Pfade; löschen Sie sie erst nach Prüfung der wiederhergestellten VM. Fehler nach Beginn der Umschaltung können manuelle Wiederherstellung erfordern: Neue Datenträger bleiben erhalten, ihr Ordner steht in der Fehlermeldung, und Einstellungen sowie Prüfpunkte werden nicht automatisch zurückgesetzt.</p>
+<p id="restore-staging">Vor dem Stoppen der ursprünglichen VM oder dem Zusammenführen ihrer Prüfpunkte stellt Huawei Cloud Backup alle Datenträger in einem eindeutigen Unterordner <code>hcb-restore-*</code> des gewählten Datenträgerordners wieder her (standardmäßig des ursprünglichen Ordners). Fehler bei der Vorbereitung lassen die VM unverändert. Alte Datenträger behalten ihre Pfade; löschen Sie sie erst nach Prüfung der wiederhergestellten VM. Fehler nach Beginn der Umschaltung können manuelle Wiederherstellung erfordern: Neue Datenträger bleiben erhalten, ihr Ordner steht in der Fehlermeldung, und Einstellungen sowie Prüfpunkte werden nicht automatisch zurückgesetzt.</p>
 <p>Existiert die Original-VM nicht mehr, wird sie neu erstellt, mit einer neuen Hyper-V-ID.</p>
 
 <h3>Optionen</h3>
 <ul>
-  <li><b>Ordner für die virtuellen Festplatten</b>: der Standardordner des Hosts oder ein beliebiger Ordner mit VM-Festplatten. Eine Wiederherstellung an Ort und Stelle legt die neuen Festplatten in einen neuen Unterordner <code>backupzit-restore-…</code> und lässt die alten, wo sie waren. Seit 0.59 kommen die Datenträger in einen Ordner, den nur das System, Administratoren und Hyper-V-Administratoren ändern dürfen (auf einer SMB-Freigabe behält er die Berechtigungen der Freigabe), und kein Ordner auf dem Weg kann während der Wiederherstellung umbenannt oder ersetzt werden; einer Verknüpfung auf dem Weg wird nur gefolgt, wenn sie dem System gehört, etwa <code>C:\ClusterStorage\Volume1</code>. Gibt es schon einen Ordner mit dem Namen der VM, den andere Benutzer ändern dürfen, kommen die Datenträger in einen neuen Ordner <code>backupzit-restore-…</code> darin.</li>
+  <li><b>Ordner für die virtuellen Festplatten</b>: der Standardordner des Hosts oder ein beliebiger Ordner mit VM-Festplatten. Eine Wiederherstellung an Ort und Stelle legt die neuen Festplatten in einen neuen Unterordner <code>hcb-restore-…</code> und lässt die alten, wo sie waren. Seit 0.59 kommen die Datenträger in einen Ordner, den nur das System, Administratoren und Hyper-V-Administratoren ändern dürfen (auf einer SMB-Freigabe behält er die Berechtigungen der Freigabe), und kein Ordner auf dem Weg kann während der Wiederherstellung umbenannt oder ersetzt werden; einer Verknüpfung auf dem Weg wird nur gefolgt, wenn sie dem System gehört, etwa <code>C:\ClusterStorage\Volume1</code>. Gibt es schon einen Ordner mit dem Namen der VM, den andere Benutzer ändern dürfen, kommen die Datenträger in einen neuen Ordner <code>hcb-restore-…</code> darin.</li>
   <li><b>VM nach der Wiederherstellung starten</b>.</li>
 </ul>
 
@@ -109,9 +109,9 @@
 <h2>Befehlszeile</h2>
 <p>Führen Sie dies auf dem Hyper-V-Host als Administrator aus:</p>
 <p id="cli-restore-lock">Die Hyper-V-Wiederherstellung über die Befehlszeile erwirbt vor der Auswahl des Snapshots eine gemeinsame Repository-Sperre und hält sie bis zum Ende der Wiederherstellung. Sie wartet auf kollidierende Wartungsarbeiten mit exklusiver Sperre. Kann die Sperre nicht erworben werden, schlägt sie fehl, ohne die VM zu verändern.</p>
-<pre>backupzit-agent hyperv list
-backupzit-agent hyperv backup  --repo ... [--vmid N,N]
-backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<pre>hcb-agent hyperv list
+hcb-agent hyperv backup  --repo ... [--vmid N,N]
+hcb-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
   <li><code>--vmid</code> ist die von <code>hyperv list</code> angezeigte Nummer. Huawei Cloud Backup leitet sie aus der GUID der VM ab.</li>
   <li>Ohne <code>--new</code> wird die VM an Ort und Stelle wiederhergestellt.</li>

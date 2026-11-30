@@ -4,7 +4,7 @@
 // shapes on transparency that macOS tints for the light or dark menu bar,
 // so the state is told by the symbol in the ring, not by colour.
 //
-//	cd cmd/backupzit-tray/icons && go run gen_template_icons.go
+//	cd cmd/hcb-tray/icons && go run gen_template_icons.go
 package main
 
 import (

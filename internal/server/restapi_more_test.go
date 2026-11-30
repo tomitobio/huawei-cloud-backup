@@ -61,9 +61,9 @@ func TestAPIMore(t *testing.T) {
 
 	// Metrics in the Prometheus text format.
 	code, body := apiCall(t, e, view, "GET", "/api/v1/metrics")
-	if code != 200 || !strings.Contains(body, `backupzit_agents{state="online"} 1`) ||
-		!strings.Contains(body, fmt.Sprintf(`backupzit_job_last_status{job_id="%d",job="docs \"main\"",kind="files",agent=`, jobID)) ||
-		!strings.Contains(body, "backupzit_job_last_success_timestamp_seconds{") || strings.Contains(body, "null") {
+	if code != 200 || !strings.Contains(body, `hcb_agents{state="online"} 1`) ||
+		!strings.Contains(body, fmt.Sprintf(`hcb_job_last_status{job_id="%d",job="docs \"main\"",kind="files",agent=`, jobID)) ||
+		!strings.Contains(body, "hcb_job_last_success_timestamp_seconds{") || strings.Contains(body, "null") {
 		t.Errorf("metrics: %d\n%s", code, body)
 	}
 	if code, _ := apiCall(t, e, "bzt_wrong", "GET", "/api/v1/metrics"); code != 401 {

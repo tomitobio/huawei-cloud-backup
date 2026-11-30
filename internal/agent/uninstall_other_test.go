@@ -10,10 +10,10 @@ import (
 func TestUninstallScript(t *testing.T) {
 	all := func(string) bool { return true }
 	none := func(string) bool { return false }
-	if s := uninstallScript(all, all); !strings.Contains(s, "dpkg -r backupzit-agent") {
+	if s := uninstallScript(all, all); !strings.Contains(s, "dpkg -r hcb-agent") {
 		t.Errorf("deb: %q", s)
 	}
-	if s := uninstallScript(func(n string) bool { return n == "rpm" }, none); !strings.Contains(s, "rpm -e backupzit-agent") {
+	if s := uninstallScript(func(n string) bool { return n == "rpm" }, none); !strings.Contains(s, "rpm -e hcb-agent") {
 		t.Errorf("rpm: %q", s)
 	}
 	if s := uninstallScript(none, none); s != "" {

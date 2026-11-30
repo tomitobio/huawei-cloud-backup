@@ -1,6 +1,6 @@
 package main
 
-// The text menu on the appliance's screen ("backupzit-server --setup", run
+// The text menu on the appliance's screen ("hcb-server --setup", run
 // as root): network settings, server name, the web console's admin
 // password, sign-in blocks, restart, reboot and shut down. It starts by
 // itself when bzadmin signs in on the local screen.
@@ -22,7 +22,7 @@ import (
 	"github.com/tomitobio/huawei-cloud-backup/internal/server"
 )
 
-const serverEnv = "/etc/backupzit/server.env"
+const serverEnv = "/etc/hcb/server.env"
 
 type setupMenu struct {
 	in  *bufio.Reader
@@ -31,7 +31,7 @@ type setupMenu struct {
 
 func runSetup(ctx context.Context) error {
 	if os.Geteuid() != 0 {
-		return errors.New("the setup menu needs root: sudo backupzit-server --setup")
+		return errors.New("the setup menu needs root: sudo hcb-server --setup")
 	}
 	m := &setupMenu{in: bufio.NewReader(os.Stdin), sys: netcfg.Default}
 	for {
@@ -45,7 +45,7 @@ func runSetup(ctx context.Context) error {
   7) Reboot the server
   8) Shut down the server
   9) Time zone
-  0) Command line (open this menu again with: sudo backupzit-server --setup)
+  0) Command line (open this menu again with: sudo hcb-server --setup)
 
 `)
 		switch m.ask("Choose", "") {
@@ -60,7 +60,7 @@ func runSetup(ctx context.Context) error {
 		case "5":
 			m.unblock(ctx)
 		case "6":
-			m.run(ctx, "Restarting the web console", "systemctl", "restart", "backupzit-server")
+			m.run(ctx, "Restarting the web console", "systemctl", "restart", "hcb-server")
 		case "7":
 			if m.yes("Reboot the server now? Running backups are interrupted") {
 				return exec.CommandContext(ctx, "systemctl", "reboot").Run()
@@ -101,7 +101,7 @@ func (m *setupMenu) header(ctx context.Context) {
 		fmt.Println("  SSH:          off")
 	}
 	fmt.Printf("  Time:         %s (%s)\n", time.Now().Format("2006-01-02 15:04"), m.sys.TimeZone())
-	state, _ := exec.CommandContext(ctx, "systemctl", "is-active", "backupzit-server").Output()
+	state, _ := exec.CommandContext(ctx, "systemctl", "is-active", "hcb-server").Output()
 	fmt.Printf("  Service:      %s\n\n", strings.TrimSpace(string(state)))
 }
 
@@ -224,10 +224,10 @@ func (m *setupMenu) store(ctx context.Context) (*server.Store, func(), error) {
 			env[k] = strings.Trim(v, `"'`)
 		}
 	}
-	if env["BACKUPZIT_DB"] == "" {
-		return nil, nil, errors.New("BACKUPZIT_DB is not set in " + serverEnv)
+	if env["HCB_DB"] == "" {
+		return nil, nil, errors.New("HCB_DB is not set in " + serverEnv)
 	}
-	pool, err := server.OpenDB(ctx, env["BACKUPZIT_DB"])
+	pool, err := server.OpenDB(ctx, env["HCB_DB"])
 	if err != nil {
 		return nil, nil, err
 	}
@@ -262,8 +262,8 @@ func (m *setupMenu) password(ctx context.Context) {
 			fmt.Println("\n  Failed: " + err.Error())
 		} else {
 			// The screen no longer shows the generated initial password.
-			_ = os.Remove("/var/lib/backupzit/initial-admin-password.txt")
-			_ = exec.CommandContext(ctx, "/usr/local/sbin/backupzit-appliance-boot", "issue").Run()
+			_ = os.Remove("/var/lib/hcb/initial-admin-password.txt")
+			_ = exec.CommandContext(ctx, "/usr/local/sbin/hcb-appliance-boot", "issue").Run()
 			fmt.Println("\n  The password of \"admin\" was changed and sign-in blocks were lifted.")
 		}
 	}

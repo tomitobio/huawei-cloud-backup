@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- The menu bar app of the BackupZit agent (cmd/backupzit-tray).
+<!-- The menu bar app of the Huawei Cloud Backup agent (cmd/hcb-tray).
      build-pkg.sh fills in the versions. LSUIElement keeps it
      out of the Dock and the app switcher: it lives in the menu bar only. -->
 <plist version="1.0">
 <dict>
 	<key>CFBundleIdentifier</key>
-	<string>com.backupzit.tray</string>
+	<string>com.hcb.tray</string>
 	<key>CFBundleName</key>
-	<string>BackupZit</string>
+	<string>Huawei Cloud Backup</string>
 	<key>CFBundleDisplayName</key>
-	<string>BackupZit</string>
+	<string>Huawei Cloud Backup</string>
 	<key>CFBundleExecutable</key>
-	<string>backupzit-tray</string>
+	<string>hcb-tray</string>
 	<key>CFBundleIconFile</key>
-	<string>BackupZit</string>
+	<string>Huawei Cloud Backup</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleInfoDictionaryVersion</key>
@@ -24,7 +24,7 @@
 	<key>CFBundleVersion</key>
 	<string>@PKG_VERSION@</string>
 	<key>CFBundleGetInfoString</key>
-	<string>BackupZit Agent @VERSION@</string>
+	<string>Huawei Cloud Backup Agent @VERSION@</string>
 	<key>NSHumanReadableCopyright</key>
 	<string>MaxZit</string>
 	<key>LSMinimumSystemVersion</key>

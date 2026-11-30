@@ -27,19 +27,19 @@ func StartInstantServer(ctx context.Context, rs api.Repository, snapshotID strin
 		return err
 	}
 	env := map[string]string{
-		"BACKUPZIT_REPO": rs.URL, "BACKUPZIT_PASSWORD": rs.Password,
-		"BACKUPZIT_SFTP_PASSWORD": rs.SFTPPassword, "BACKUPZIT_SFTP_HOSTKEY": rs.SFTPHostKey,
-		"BACKUPZIT_S3_ACCESS_KEY": rs.S3AccessKey, "BACKUPZIT_S3_SECRET_KEY": rs.S3SecretKey, "BACKUPZIT_S3_REGION": rs.S3Region,
-		"BACKUPZIT_SMB_PASSWORD": rs.SMBPassword, "BACKUPZIT_SMB_DOMAIN": rs.SMBDomain,
-		"BACKUPZIT_HARDENED_KEY": rs.HardenedKey, "BACKUPZIT_HARDENED_FINGERPRINT": rs.HardenedFingerprint,
-		"BACKUPZIT_AZURE_KEY": rs.AzureKey, "BACKUPZIT_AZURE_SAS": rs.AzureSAS,
+		"HCB_REPO": rs.URL, "HCB_PASSWORD": rs.Password,
+		"HCB_SFTP_PASSWORD": rs.SFTPPassword, "HCB_SFTP_HOSTKEY": rs.SFTPHostKey,
+		"HCB_S3_ACCESS_KEY": rs.S3AccessKey, "HCB_S3_SECRET_KEY": rs.S3SecretKey, "HCB_S3_REGION": rs.S3Region,
+		"HCB_SMB_PASSWORD": rs.SMBPassword, "HCB_SMB_DOMAIN": rs.SMBDomain,
+		"HCB_HARDENED_KEY": rs.HardenedKey, "HCB_HARDENED_FINGERPRINT": rs.HardenedFingerprint,
+		"HCB_AZURE_KEY": rs.AzureKey, "HCB_AZURE_SAS": rs.AzureSAS,
 	}
 	if rs.SFTPKey != "" {
 		kf := filepath.Join(pve.InstantRunDir, fmt.Sprintf("%d.key", vmid))
 		if err := os.WriteFile(kf, []byte(rs.SFTPKey), 0o600); err != nil {
 			return err
 		}
-		env["BACKUPZIT_SFTP_KEY"] = kf
+		env["HCB_SFTP_KEY"] = kf
 	}
 	var b strings.Builder
 	for k, v := range env {

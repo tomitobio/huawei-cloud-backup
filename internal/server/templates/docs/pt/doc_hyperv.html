@@ -18,7 +18,7 @@
 
 <h2>Como uma VM é copiada</h2>
 <ol>
-  <li>Um <b>ponto de verificação de recuperação</b> temporário (<code>backupzit_…</code>) é criado. É o tipo de ponto de verificação que o Hyper-V oferece a aplicativos de backup. O Hyper-V pede ao convidado que se prepare:
+  <li>Um <b>ponto de verificação de recuperação</b> temporário (<code>hcb_…</code>) é criado. É o tipo de ponto de verificação que o Hyper-V oferece a aplicativos de backup. O Hyper-V pede ao convidado que se prepare:
     <ul>
       <li>Convidados Windows descarregam os buffers de seus aplicativos via VSS.</li>
       <li>Convidados Linux congelam seus sistemas de arquivos, se os daemons do Hyper-V estiverem instalados (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
@@ -57,12 +57,12 @@
   <li>troca seus discos pelos restaurados.</li>
 </ul>
 <p>A VM mantém seu ID, adaptadores de rede e endereços MAC, então tarefas, monitoramento e a rede do convidado continuam funcionando.</p>
-<p id="restore-staging">Antes de parar a VM original ou unir os seus pontos de verificação, o Huawei Cloud Backup reconstrói todos os discos numa subpasta única <code>backupzit-restore-*</code> da pasta escolhida (a original dos discos por predefinição). As falhas de preparação deixam a VM inalterada. Os discos antigos mantêm os caminhos; elimine-os apenas após verificar a VM restaurada. Um erro após o início da substituição pode exigir recuperação manual: os discos reconstruídos são mantidos, o erro indica a pasta e as definições e os pontos de verificação não são repostos automaticamente.</p>
+<p id="restore-staging">Antes de parar a VM original ou unir os seus pontos de verificação, o Huawei Cloud Backup reconstrói todos os discos numa subpasta única <code>hcb-restore-*</code> da pasta escolhida (a original dos discos por predefinição). As falhas de preparação deixam a VM inalterada. Os discos antigos mantêm os caminhos; elimine-os apenas após verificar a VM restaurada. Um erro após o início da substituição pode exigir recuperação manual: os discos reconstruídos são mantidos, o erro indica a pasta e as definições e os pontos de verificação não são repostos automaticamente.</p>
 <p>Se a VM original não existir mais, ela é criada de novo, com um novo ID do Hyper-V.</p>
 
 <h3>Opções</h3>
 <ul>
-  <li><b>Pasta para os discos virtuais</b>: a pasta padrão do host ou qualquer pasta que contenha discos de VM. Uma restauração no local coloca os novos discos em uma nova subpasta <code>backupzit-restore-…</code> e deixa os antigos onde estavam. Desde a 0.59 os discos vão para uma pasta que só o sistema, os administradores e os administradores do Hyper-V podem alterar (em um compartilhamento SMB ela mantém as permissões do compartilhamento), e nenhuma pasta do caminho pode ser renomeada ou substituída durante a restauração; um link no caminho só é seguido se pertencer ao sistema, como <code>C:\ClusterStorage\Volume1</code>. Se já existir uma pasta com o nome da VM que outros usuários podem alterar, os discos vão para uma nova pasta <code>backupzit-restore-…</code> dentro dela.</li>
+  <li><b>Pasta para os discos virtuais</b>: a pasta padrão do host ou qualquer pasta que contenha discos de VM. Uma restauração no local coloca os novos discos em uma nova subpasta <code>hcb-restore-…</code> e deixa os antigos onde estavam. Desde a 0.59 os discos vão para uma pasta que só o sistema, os administradores e os administradores do Hyper-V podem alterar (em um compartilhamento SMB ela mantém as permissões do compartilhamento), e nenhuma pasta do caminho pode ser renomeada ou substituída durante a restauração; um link no caminho só é seguido se pertencer ao sistema, como <code>C:\ClusterStorage\Volume1</code>. Se já existir uma pasta com o nome da VM que outros usuários podem alterar, os discos vão para uma nova pasta <code>hcb-restore-…</code> dentro dela.</li>
   <li><b>Iniciar a VM após a restauração</b>.</li>
 </ul>
 
@@ -109,9 +109,9 @@
 <h2>Linha de comando</h2>
 <p>Execute no host Hyper-V, como administrador:</p>
 <p id="cli-restore-lock">A restauração Hyper-V pela linha de comandos adquire um bloqueio partilhado do repositório antes de selecionar o instantâneo e mantém-no até ao fim da restauração. Aguarda a conclusão da manutenção com bloqueio exclusivo; se não conseguir adquirir o bloqueio, termina com erro sem modificar a VM.</p>
-<pre>backupzit-agent hyperv list
-backupzit-agent hyperv backup  --repo ... [--vmid N,N]
-backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<pre>hcb-agent hyperv list
+hcb-agent hyperv backup  --repo ... [--vmid N,N]
+hcb-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
   <li><code>--vmid</code> é o número mostrado por <code>hyperv list</code>. O Huawei Cloud Backup o deriva do GUID da VM.</li>
   <li>Sem <code>--new</code>, a VM é restaurada no local.</li>

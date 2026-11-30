@@ -20,30 +20,30 @@
 </table>
 
 <h2>下载</h2>
-<p>所有版本都在 <a href="https://github.com/Max-Zit/backupzit/releases" target="_blank" rel="noopener">github.com/Max-Zit/backupzit/releases</a>。以下链接始终指向最新版本：</p>
+<p>所有版本都在 <a href="https://github.com/tomitobio/huawei-cloud-backup/releases" target="_blank" rel="noopener">github.com/tomitobio/huawei-cloud-backup/releases</a>。以下链接始终指向最新版本：</p>
 <table>
   <tr><th>文件</th><th>内容</th></tr>
-  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/backupzit-appliance.ova">backupzit-appliance.ova</a></td><td>适用于 VMware ESXi、Workstation、VirtualBox 的虚拟机映像</td></tr>
-  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/backupzit-appliance.qcow2">backupzit-appliance.qcow2</a></td><td>适用于 Proxmox VE 和 KVM 的虚拟机映像</td></tr>
-  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/backupzit-appliance-vhdx.zip">backupzit-appliance-vhdx.zip</a></td><td>适用于 Hyper-V 的虚拟机映像（解压；第 1 代）</td></tr>
-  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/backupzit-appliance.iso">backupzit-appliance.iso</a></td><td>设备安装 ISO</td></tr>
-  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh">install.sh</a></td><td>用于现有 Linux 服务器的安装脚本</td></tr>
-  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/SHA256SUMS">SHA256SUMS</a></td><td>映像和 ISO 的校验和</td></tr>
+  <tr><td><a href="https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/hcb-appliance.ova">hcb-appliance.ova</a></td><td>适用于 VMware ESXi、Workstation、VirtualBox 的虚拟机映像</td></tr>
+  <tr><td><a href="https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/hcb-appliance.qcow2">hcb-appliance.qcow2</a></td><td>适用于 Proxmox VE 和 KVM 的虚拟机映像</td></tr>
+  <tr><td><a href="https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/hcb-appliance-vhdx.zip">hcb-appliance-vhdx.zip</a></td><td>适用于 Hyper-V 的虚拟机映像（解压；第 1 代）</td></tr>
+  <tr><td><a href="https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/hcb-appliance.iso">hcb-appliance.iso</a></td><td>设备安装 ISO</td></tr>
+  <tr><td><a href="https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/install.sh">install.sh</a></td><td>用于现有 Linux 服务器的安装脚本</td></tr>
+  <tr><td><a href="https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/SHA256SUMS">SHA256SUMS</a></td><td>映像和 ISO 的校验和</td></tr>
 </table>
-<p>软件包（<code>backupzit-server_X_amd64.deb</code>、<code>backupzit-server-X.x86_64.rpm</code>、代理）列在发布页面上。每个映像约 1.5 GB。使用 <code>sha256sum -c SHA256SUMS --ignore-missing</code>（Linux）或 <code>Get-FileHash file -Algorithm SHA256</code>（Windows）校验下载文件。</p>
+<p>软件包（<code>hcb-server_X_amd64.deb</code>、<code>hcb-server-X.x86_64.rpm</code>、代理）列在发布页面上。每个映像约 1.5 GB。使用 <code>sha256sum -c SHA256SUMS --ignore-missing</code>（Linux）或 <code>Get-FileHash file -Algorithm SHA256</code>（Windows）校验下载文件。</p>
 <p>要确认校验和本身来自 Huawei Cloud Backup，请先用发布密钥验证签名 <code>SHA256SUMS.sig</code>（OpenSSL 3）；<code>release-files.sha256</code> 和 <code>release-files.sha256.sig</code> 对 <code>install.sh</code>、<code>build-winpe.ps1</code> 和恢复 ISO 起同样的作用。</p>
-<pre>printf -- '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA+ad/LUTVtGXwVv4qyca7QgmSErAbXTFmje1iWyFlmGo=\n-----END PUBLIC KEY-----\n' &gt; backupzit-release.pem
+<pre>printf -- '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA+ad/LUTVtGXwVv4qyca7QgmSErAbXTFmje1iWyFlmGo=\n-----END PUBLIC KEY-----\n' &gt; hcb-release.pem
 base64 -d SHA256SUMS.sig &gt; SHA256SUMS.sig.bin
-openssl pkeyutl -verify -pubin -inkey backupzit-release.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
+openssl pkeyutl -verify -pubin -inkey hcb-release.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
 sha256sum -c SHA256SUMS --ignore-missing</pre>
 
 <h2>1. 现成的虚拟机映像</h2>
 <p>一个现成的设备（Debian、PostgreSQL、控制台、自动安全更新），不到一分钟即可启动，无需互联网访问：</p>
 <table>
   <tr><th>虚拟化平台</th><th>方法</th></tr>
-  <tr><td>VMware ESXi</td><td>Host Client：<i>Create / Register VM → Deploy a virtual machine from an OVF or OVA file</i>，选择 <code>backupzit-appliance.ova</code>。vSphere：<i>Deploy OVF Template</i>。Workstation 和 VirtualBox：<i>File → Open / Import</i>。</td></tr>
-  <tr><td>Proxmox VE</td><td>将 <code>backupzit-appliance.qcow2</code> 复制到节点，创建一台不带磁盘的虚拟机（2 个 vCPU、2–4 GB 内存、VirtIO 网络），然后<br><code>qm importdisk &lt;vmid&gt; backupzit-appliance.qcow2 local-lvm</code><br>将导入的磁盘作为 SCSI 挂载，设为启动盘，并启用 QEMU 客户机代理。</td></tr>
-  <tr><td>Hyper-V</td><td>解压 <code>backupzit-appliance-vhdx.zip</code>，然后<i>新建 → 虚拟机</i>，<b>第 1 代</b>，2–4 GB 内存，<i>使用现有虚拟硬盘</i>：该 VHDX。</td></tr>
+  <tr><td>VMware ESXi</td><td>Host Client：<i>Create / Register VM → Deploy a virtual machine from an OVF or OVA file</i>，选择 <code>hcb-appliance.ova</code>。vSphere：<i>Deploy OVF Template</i>。Workstation 和 VirtualBox：<i>File → Open / Import</i>。</td></tr>
+  <tr><td>Proxmox VE</td><td>将 <code>hcb-appliance.qcow2</code> 复制到节点，创建一台不带磁盘的虚拟机（2 个 vCPU、2–4 GB 内存、VirtIO 网络），然后<br><code>qm importdisk &lt;vmid&gt; hcb-appliance.qcow2 local-lvm</code><br>将导入的磁盘作为 SCSI 挂载，设为启动盘，并启用 QEMU 客户机代理。</td></tr>
+  <tr><td>Hyper-V</td><td>解压 <code>hcb-appliance-vhdx.zip</code>，然后<i>新建 → 虚拟机</i>，<b>第 1 代</b>，2–4 GB 内存，<i>使用现有虚拟硬盘</i>：该 VHDX。</td></tr>
 </table>
 <p>启动虚拟机。其屏幕会显示 Web 控制台的地址和 <b>admin</b> 的初始密码（参见<a href="#first">首次登录</a>）。为虚拟机分配 2 个 vCPU 和 2–4 GB 内存；16 GB 磁盘可随时扩大——设备会在下次启动时使用新空间（根文件系统可在线扩展）。首次启动时，每个副本都会创建自己的 SSH 密钥、数据库密码和机密密钥，因此同一映像可以部署多次。网络适配器通过 DHCP 获取地址。</p>
 
@@ -51,14 +51,14 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
 <p><b>设备 ISO</b> 会不经询问地安装所有内容：Debian、PostgreSQL、控制台和自动安全更新。</p>
 <ol>
   <li>创建一台虚拟机（或使用服务器），配置 2 个 vCPU、2–4 GB 内存和 16 GB 或更大的磁盘。使用 VirtIO 或虚拟化平台的默认设备，BIOS 或 UEFI 均可。</li>
-  <li>从 <code>backupzit-appliance.iso</code> 启动。5 秒后安装会自动开始，<b>清除第一块磁盘</b>并进行安装。它会下载操作系统软件包，因此安装期间服务器需要访问互联网。整个过程约需 10–20 分钟，之后服务器会重新启动。</li>
+  <li>从 <code>hcb-appliance.iso</code> 启动。5 秒后安装会自动开始，<b>清除第一块磁盘</b>并进行安装。它会下载操作系统软件包，因此安装期间服务器需要访问互联网。整个过程约需 10–20 分钟，之后服务器会重新启动。</li>
   <li>服务器屏幕会显示 Web 控制台的地址和 <b>admin</b> 的初始密码。打开该地址，登录并更改密码。</li>
 </ol>
 <h3>设备（映像或 ISO）</h3>
 <p>设备有两个独立的帐户：</p>
 <ul>
   <li>Web 控制台（<code>https://&lt;address&gt;:8443</code>）中的 <b>admin</b>，用于日常工作。其初始密码在首次启动后显示在服务器屏幕上；请在<b>我的帐户</b>中更改。</li>
-  <li>服务器本身上的 <b>bzadmin</b>（虚拟化平台控制台中的屏幕或 SSH），初始密码显示在服务器屏幕上（自 0.56 起每台设备随机生成；此前为 <code>backupzit</code>）。首次登录时必须更改；该用户可以使用 <code>sudo</code>。root 无法登录。</li>
+  <li>服务器本身上的 <b>bzadmin</b>（虚拟化平台控制台中的屏幕或 SSH），初始密码显示在服务器屏幕上（自 0.56 起每台设备随机生成；此前为 <code>hcb</code>）。首次登录时必须更改；该用户可以使用 <code>sudo</code>。root 无法登录。</li>
 </ul>
 <p>Huawei Cloud Backup 和操作系统的更新从控制台管理（见下文）。已包含 VMware Tools 和 QEMU 客户机代理，因此虚拟化平台会显示设备的地址。</p>
 <h3 id="setup-menu">服务器屏幕上的设置菜单</h3>
@@ -72,16 +72,16 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <tr><td>5 Lift sign-in blocks and web console limits</td><td>当过多失败的登录封锁了某个地址，或 Web 控制台被限制为您已无法使用的地址时（参见 <a href="/docs/security#web-access">安全</a>）。</td></tr>
   <tr><td>6–8</td><td>重启 Web 控制台、重启或关闭服务器。</td></tr>
   <tr><td>9 Time zone</td><td>设备以 UTC 启动。设置您的时区，例如 <code>Europe/Belgrade</code>：控制台会以该时区显示所有时间、运行计划并读取还原点（包括数据库还原的时间点）。控制台会重启以应用该设置。</td></tr>
-  <tr><td>0 Command line</td><td>退出菜单。可使用 <code>sudo backupzit-server --setup</code> 再次打开（也可通过 SSH）。</td></tr>
+  <tr><td>0 Command line</td><td>退出菜单。可使用 <code>sudo hcb-server --setup</code> 再次打开（也可通过 SSH）。</td></tr>
 </table>
 <p>相同的网络、服务器名称、SSH 和时区设置也位于 Web 控制台的<b>设置 → 网络</b>下（仅管理员）。在那里，如果静态地址的网关在半分钟内没有响应，设置会自动撤销，因此输入错误不会使设备断网；如果仍无法访问控制台，请使用服务器屏幕上的菜单，即使关闭了 SSH 也能使用。</p>
-<p>代理记住的是控制台的证书，而不是其地址。如果代理通过 IP 地址访问控制台且地址发生变化，请使用 <code>backupzit-agent set-server</code> 将其指向新地址（参见 <a href="/docs/agents#new-address">Agent</a>），或从一开始就使用 DNS 名称。使用 DHCP 时，请在 DHCP 服务器中为设备保留地址，使其不会变化。</p>
+<p>代理记住的是控制台的证书，而不是其地址。如果代理通过 IP 地址访问控制台且地址发生变化，请使用 <code>hcb-agent set-server</code> 将其指向新地址（参见 <a href="/docs/agents#new-address">Agent</a>），或从一开始就使用 DNS 名称。使用 DHCP 时，请在 DHCP 服务器中为设备保留地址，使其不会变化。</p>
 <p>设备的 SSH 服务器仅提供 AES-GCM/CTR 加密算法和 SHA-2 MAC（不提供漏洞扫描器报告为弱的 chacha20-poly1305 和 64 位 MAC）。 它不允许通过设备建立隧道（端口、代理或 X11 转发），每个连接最多尝试三次密码。</p>
 
 <h2>3. 安装脚本</h2>
 <p>在运行 <b>Debian 12+、Ubuntu 22.04+、AlmaLinux 或 Rocky Linux 9+</b>（x86-64）的现有服务器上，以 root 身份运行：</p>
-<pre>curl -fsSL https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh | sudo sh</pre>
-<p>脚本会安装 PostgreSQL，下载最新版本，使用 Huawei Cloud Backup 发布密钥<b>检查其签名</b>以及软件包校验和，安装控制台，使用随机密码创建数据库，写入 <code>/etc/backupzit/server.env</code>，开启自动安全更新，如果 firewalld 或 ufw 处于活动状态则在其中开放 8443 端口，启动控制台并打印其地址和初始 admin 密码。选项（位于 <code>sh -s --</code> 之后）：</p>
+<pre>curl -fsSL https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/install.sh | sudo sh</pre>
+<p>脚本会安装 PostgreSQL，下载最新版本，使用 Huawei Cloud Backup 发布密钥<b>检查其签名</b>以及软件包校验和，安装控制台，使用随机密码创建数据库，写入 <code>/etc/hcb/server.env</code>，开启自动安全更新，如果 firewalld 或 ufw 处于活动状态则在其中开放 8443 端口，启动控制台并打印其地址和初始 admin 密码。选项（位于 <code>sh -s --</code> 之后）：</p>
 <table>
   <tr><th>选项</th><th>效果</th></tr>
   <tr><td><code>--version 0.32.0</code></td><td>安装此版本而非最新版本</td></tr>
@@ -94,33 +94,33 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
 <h2>4. 手动安装软件包</h2>
 <h3>Debian / Ubuntu</h3>
 <pre>apt install postgresql
-apt install ./backupzit-server_*.deb</pre>
+apt install ./hcb-server_*.deb</pre>
 <h3>AlmaLinux / Rocky Linux</h3>
 <pre>dnf install postgresql-server &amp;&amp; postgresql-setup --initdb &amp;&amp; systemctl enable --now postgresql
-dnf install ./backupzit-server-*.rpm</pre>
+dnf install ./hcb-server-*.rpm</pre>
 <p>在 AlmaLinux 和 Rocky Linux 上，将 <code>/var/lib/pgsql/data/pg_hba.conf</code> 中 127.0.0.1 和 ::1 行的 <code>ident</code> 改为 <code>scram-sha-256</code> 并重启 PostgreSQL，以便控制台可以使用密码登录。</p>
 
 <h3>创建数据库</h3>
-<pre>sudo -u postgres psql -c "SET password_encryption = 'scram-sha-256'; CREATE USER backupzit WITH PASSWORD 'choose-a-strong-password'"
-sudo -u postgres psql -c "CREATE DATABASE backupzit OWNER backupzit"</pre>
-<p>将连接字符串写入 <code>/etc/backupzit/server.env</code>：</p>
-<pre>BACKUPZIT_DB=postgres://backupzit:choose-a-strong-password@localhost:5432/backupzit?sslmode=disable
-BACKUPZIT_PUBLIC_URL=https://backup.example.local:8443
-BACKUPZIT_TLS_HOSTS=backup.example.local,10.0.0.10</pre>
-<pre>systemctl start backupzit-server</pre>
+<pre>sudo -u postgres psql -c "SET password_encryption = 'scram-sha-256'; CREATE USER hcb WITH PASSWORD 'choose-a-strong-password'"
+sudo -u postgres psql -c "CREATE DATABASE hcb OWNER hcb"</pre>
+<p>将连接字符串写入 <code>/etc/hcb/server.env</code>：</p>
+<pre>HCB_DB=postgres://hcb:choose-a-strong-password@localhost:5432/hcb?sslmode=disable
+HCB_PUBLIC_URL=https://backup.example.local:8443
+HCB_TLS_HOSTS=backup.example.local,10.0.0.10</pre>
+<pre>systemctl start hcb-server</pre>
 
 <h2 id="docker">5. Docker</h2>
-<p>控制台也提供容器镜像 <code>ghcr.io/max-zit/backupzit</code>，由与其他方式相同的已签名服务器软件包构建，并通过 Docker Compose 与 PostgreSQL 一起运行。将 <a href="https://github.com/Max-Zit/backupzit/tree/main/packaging/docker">docker-compose.yml 和 .env.example</a> 下载到一个文件夹，把 <code>.env.example</code> 复制为 <code>.env</code>，设置数据库密码（字母和数字）和控制台地址，然后：</p>
+<p>控制台也提供容器镜像 <code>ghcr.io/max-zit/hcb</code>，由与其他方式相同的已签名服务器软件包构建，并通过 Docker Compose 与 PostgreSQL 一起运行。将 <a href="https://github.com/tomitobio/huawei-cloud-backup/tree/main/packaging/docker">docker-compose.yml 和 .env.example</a> 下载到一个文件夹，把 <code>.env.example</code> 复制为 <code>.env</code>，设置数据库密码（字母和数字）和控制台地址，然后：</p>
 <pre>docker compose up -d
-docker compose exec backupzit backupzit-server --initial-password</pre>
+docker compose exec hcb hcb-server --initial-password</pre>
 <p>打开 <code>https://&lt;主机&gt;:8443</code>，使用该密码以 <code>admin</code> 登录。数据库和控制台数据（密钥、证书、代理安装程序）位于卷 <code>db</code> 和 <code>data</code> 中；请备份两者，或使用 <a href="#console-backup">控制台备份</a>。代理照常安装在计算机上，并连接到主机的 8443 端口。若使用本地磁盘作为存储目标，请将主机文件夹挂载到容器中（见文件中的注释），并使用容器内的路径。</p>
-<p><b>更新：</b>控制台会检查新版本，并在 设置 → 更新 下显示，附带在该文件所在文件夹中运行的命令：<code>docker compose pull</code> 和 <code>docker compose up -d</code>（标签 <code>latest</code> 跟随正式版本，<code>testing</code> 跟随候选版本；在 <code>.env</code> 中设置 <code>BACKUPZIT_TAG</code> 可固定在某一版本）。新版本修改数据库之前，会在数据卷的 <code>pre-upgrade</code> 中保留控制台副本（最近三个）。如需回退：将 <code>BACKUPZIT_TAG</code> 设为上一版本，使用副本文件夹运行 <code>docker compose run --rm backupzit --restore-pre-upgrade &lt;文件夹&gt;</code>，然后运行 <code>docker compose up -d</code>。代理仍照常从控制台更新。在容器中不显示设备的设置（网络、操作系统更新、SSH）：这些属于 Docker 主机。</p>
-<p id="docker-logs"><b>日志：</b><code>docker compose logs -f backupzit</code> 显示控制台的日志。同一日志以 <code>logs/server.log</code> 保存在数据卷中，并包含在 <a href="/settings/diagnostics">设置 → 诊断</a> 下的下载内容中。该镜像不含 shell；<code>docker compose run --rm backupzit --restore-pre-upgrade list</code> 显示更新前创建的副本，最新的在前。</p>
+<p><b>更新：</b>控制台会检查新版本，并在 设置 → 更新 下显示，附带在该文件所在文件夹中运行的命令：<code>docker compose pull</code> 和 <code>docker compose up -d</code>（标签 <code>latest</code> 跟随正式版本，<code>testing</code> 跟随候选版本；在 <code>.env</code> 中设置 <code>HCB_TAG</code> 可固定在某一版本）。新版本修改数据库之前，会在数据卷的 <code>pre-upgrade</code> 中保留控制台副本（最近三个）。如需回退：将 <code>HCB_TAG</code> 设为上一版本，使用副本文件夹运行 <code>docker compose run --rm hcb --restore-pre-upgrade &lt;文件夹&gt;</code>，然后运行 <code>docker compose up -d</code>。代理仍照常从控制台更新。在容器中不显示设备的设置（网络、操作系统更新、SSH）：这些属于 Docker 主机。</p>
+<p id="docker-logs"><b>日志：</b><code>docker compose logs -f hcb</code> 显示控制台的日志。同一日志以 <code>logs/server.log</code> 保存在数据卷中，并包含在 <a href="/settings/diagnostics">设置 → 诊断</a> 下的下载内容中。该镜像不含 shell；<code>docker compose run --rm hcb --restore-pre-upgrade list</code> 显示更新前创建的副本，最新的在前。</p>
 
 <h2 id="first">首次登录</h2>
-<p>打开 <code>https://&lt;server&gt;:8443</code>。初始管理员是 <b>admin</b>；密码位于 <code>/var/lib/backupzit/initial-admin-password.txt</code>（或在首次启动前设置 <code>BACKUPZIT_ADMIN_PASSWORD</code>）。登录后请更改密码。在服务器上重置忘记的密码：</p>
-<pre>set -a; . /etc/backupzit/server.env; set +a
-backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
+<p>打开 <code>https://&lt;server&gt;:8443</code>。初始管理员是 <b>admin</b>；密码位于 <code>/var/lib/hcb/initial-admin-password.txt</code>（或在首次启动前设置 <code>HCB_ADMIN_PASSWORD</code>）。登录后请更改密码。在服务器上重置忘记的密码：</p>
+<pre>set -a; . /etc/hcb/server.env; set +a
+hcb-server --set-admin-password 'NEW-PASSWORD'</pre>
 
 <h2>证书</h2>
 <p>首次启动时，控制台会创建一个自签名证书。浏览器会对此警告一次；代理完全不依赖证书颁发机构——它们在注册时会<b>固定 <a href="/agents">Agent</a> 页面上显示的证书指纹</b>。这样即使在不可信的网络中，代理也能防范伪造的服务器。</p>
@@ -138,7 +138,7 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
     请先使用<i>使用 Let's Encrypt 测试系统</i>试用设置。浏览器不信任其证书，但它没有速率限制。</li>
   <li><b>提供 80 端口服务</b>会将 <code>http://</code> 重定向到 <code>https://</code>。</li>
 </ul>
-<p>DNS 名称必须指向控制台的 IP 地址，通常通过内部 DNS 中的 A 记录实现。证书文件保存在 <code>/var/lib/backupzit/web</code> 中，密钥只有该服务可以读取。在 Linux 上，该服务可以使用 80 和 443 端口（<code>CAP_NET_BIND_SERVICE</code>）；如果浏览器从其他网络连接，请在防火墙中开放这些端口。</p>
+<p>DNS 名称必须指向控制台的 IP 地址，通常通过内部 DNS 中的 A 记录实现。证书文件保存在 <code>/var/lib/hcb/web</code> 中，密钥只有该服务可以读取。在 Linux 上，该服务可以使用 80 和 443 端口（<code>CAP_NET_BIND_SERVICE</code>）；如果浏览器从其他网络连接，请在防火墙中开放这些端口。</p>
 
 <h2>防火墙</h2>
 <table>
@@ -161,19 +161,19 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
 <p>控制台还会自行连接存储，以便您浏览磁盘映像和虚拟机备份中的文件（并下载），因此它需要与代理相同的存储访问权限。</p>
 
 <h2>更新 Huawei Cloud Backup</h2>
-<p>默认情况下，控制台从 GitHub 上的 Huawei Cloud Backup 官方发布获取更新（<code>https://github.com/Max-Zit/backupzit/releases</code>）。在 <a href="/settings/updates">设置 → 更新</a> 下，您可以改为输入另一个<b>更新源</b>——您自己的 HTTPS 镜像或服务器上的文件夹。无论来源如何，每个版本都必须带有有效的 Huawei Cloud Backup 签名。控制台每天检查新版本，有可用版本时会向管理员发送电子邮件。要安装它，请点击<b>安装</b>：</p>
-<p><b>候选版本：</b>每个版本都会先作为<i>预发布版</i>发布并测试，之后才以相同的文件成为正式版本。更新源 <code>https://github.com/Max-Zit/backupzit/releases/download/testing</code> 始终包含最新的候选版本——请仅在测试控制台上使用，因为候选版本仍可能被修正后的版本替换。使用默认更新源的控制台只会获得已批准的版本。</p>
+<p>默认情况下，控制台从 GitHub 上的 Huawei Cloud Backup 官方发布获取更新（<code>https://github.com/tomitobio/huawei-cloud-backup/releases</code>）。在 <a href="/settings/updates">设置 → 更新</a> 下，您可以改为输入另一个<b>更新源</b>——您自己的 HTTPS 镜像或服务器上的文件夹。无论来源如何，每个版本都必须带有有效的 Huawei Cloud Backup 签名。控制台每天检查新版本，有可用版本时会向管理员发送电子邮件。要安装它，请点击<b>安装</b>：</p>
+<p><b>候选版本：</b>每个版本都会先作为<i>预发布版</i>发布并测试，之后才以相同的文件成为正式版本。更新源 <code>https://github.com/tomitobio/huawei-cloud-backup/releases/download/testing</code> 始终包含最新的候选版本——请仅在测试控制台上使用，因为候选版本仍可能被修正后的版本替换。使用默认更新源的控制台只会获得已批准的版本。</p>
 <ol>
   <li>控制台检查版本签名和软件包校验和；有备份或还原正在运行时，控制台会拒绝开始更新，请在它们完成后再安装。</li>
-  <li>系统服务（<code>backupzit-update</code>，以 root 身份运行）使用 Huawei Cloud Backup 内置的发布密钥再次检查签名。即使控制台被入侵，也无法让其他软件包被安装。</li>
+  <li>系统服务（<code>hcb-update</code>，以 root 身份运行）使用 Huawei Cloud Backup 内置的发布密钥再次检查签名。即使控制台被入侵，也无法让其他软件包被安装。</li>
   <li>它会备份数据库（<code>pg_dump</code>），保留当前程序，安装软件包并重启控制台。</li>
   <li>如果新版本在两分钟内没有响应，会自动恢复之前的程序和原先状态的数据库。结果连同启动失败的日志会显示在更新页面上，记录在审计日志中并通过电子邮件发送。</li>
   <li>更新成功后，代理也会随之更新：每个代理在空闲时安装新版本。如果您希望自行更新代理，可在同一页面上关闭此功能。</li>
 </ol>
-<p>控制台会有大约一分钟不可用。最近三次更新的数据库备份和之前的程序保存在 <code>/var/lib/backupzit-update</code> 中。</p>
+<p>控制台会有大约一分钟不可用。最近三次更新的数据库备份和之前的程序保存在 <code>/var/lib/hcb-update</code> 中。</p>
 <p id="update-banner"><b>控制台中的通知：</b>可以安装更新的用户（管理员）还会在每个页面顶部看到新版本，并带有 <i>安装</i>（打开此“设置 → 更新”页面）和 <i>发行说明</i>。<b>×</b> 会为该用户在所有浏览器中隐藏通知五天；更新的版本发布时会立即再次显示。其他角色看不到该通知。在 Docker 控制台中，通知改为指向拉取新镜像的命令。</p>
 <p><b>无互联网访问时：</b>在另一台计算机上下载版本文件（<code>manifest.json</code>、<code>manifest.json.sig</code> 和服务器软件包）。然后在<i>从文件安装更新</i>下上传它们，或将其复制到服务器上的文件夹并将该文件夹用作更新源。</p>
-<p>您仍然可以使用软件包管理器更新（<code>apt install ./backupzit-server_….deb</code>）；新版本启动时会迁移数据库。</p>
+<p>您仍然可以使用软件包管理器更新（<code>apt install ./hcb-server_….deb</code>）；新版本启动时会迁移数据库。</p>
 
 <h2>操作系统更新</h2>
 <p>同一页面（<a href="/settings/updates#os">设置 → 更新</a>）显示控制台服务器的操作系统：有多少可用更新、其中多少是安全修复、是否需要重启以及自动安全更新是否开启。状态每天刷新一次，也可以点击<i>立即检查</i>。您可以：</p>
@@ -185,7 +185,7 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
 <p>这些任务通过与控制台更新相同的 root 服务运行。它们会记录在审计日志中，最后一个任务的输出会显示在页面上。</p>
 
 <h2 id="console-backup">备份控制台本身</h2>
-<p>借助恢复单，存储上的备份在没有控制台的情况下仍然可读。若要在服务器丢失后也能恢复控制台本身，请开启 <a href="/settings/console">设置 → 控制台备份</a>。其中包括作业、计划、代理、用户、设置、运行历史和存储的凭据。之后控制台每天将自身备份到网络存储目标的 <code>backupzit-console</code> 文件夹中。</p>
+<p>借助恢复单，存储上的备份在没有控制台的情况下仍然可读。若要在服务器丢失后也能恢复控制台本身，请开启 <a href="/settings/console">设置 → 控制台备份</a>。其中包括作业、计划、代理、用户、设置、运行历史和存储的凭据。之后控制台每天将自身备份到网络存储目标的 <code>hcb-console</code> 文件夹中。</p>
 <p>控制台备份包含：</p>
 <ul>
   <li>整个数据库，按表逐个导出，因此不需要特定版本的 <code>pg_dump</code>；</li>
@@ -193,17 +193,17 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
   <li>代理所固定的控制台证书。</li>
 </ul>
 <p>它使用目标的恢复密钥加密并进行重复数据删除。保留最新的备份：默认 14 个。</p>
-<p id="console-backup-page">在该页面上选择<i>存储目标</i>（仅限网络存储：SFTP、S3、SMB、Azure 或加固存储库；备份存放在其中的 <code>backupzit-console</code> 文件夹），每日备份的整点时间（<i>时间</i>，按控制台时间）以及要<i>保留</i>的备份数量。<i>立即备份</i> 会马上创建一个备份。页面会显示最近一次备份及其大小，以及还原时所需的存储库地址。</p>
+<p id="console-backup-page">在该页面上选择<i>存储目标</i>（仅限网络存储：SFTP、S3、SMB、Azure 或加固存储库；备份存放在其中的 <code>hcb-console</code> 文件夹），每日备份的整点时间（<i>时间</i>，按控制台时间）以及要<i>保留</i>的备份数量。<i>立即备份</i> 会马上创建一个备份。页面会显示最近一次备份及其大小，以及还原时所需的存储库地址。</p>
 <h3>还原控制台</h3>
 <ol>
   <li>安装相同或更新版本的新控制台，例如从设备 ISO 安装。</li>
   <li>在新服务器上以 root 身份运行以下命令。凭据来自存储目标的恢复单，存储库地址显示在控制台备份页面上。
-<pre>systemctl stop backupzit-server
-set -a; . /etc/backupzit/server.env; set +a
-export BACKUPZIT_PASSWORD='&lt;recovery key&gt;'
-export BACKUPZIT_SFTP_PASSWORD='…' BACKUPZIT_SFTP_HOSTKEY='SHA256:…'   # or BACKUPZIT_S3_ACCESS_KEY/_SECRET_KEY, _SMB_PASSWORD, _AZURE_KEY, _HARDENED_KEY/_FINGERPRINT
-backupzit-server --restore-console --repo 'sftp://backup@nas:22/backups/backupzit-console'
-systemctl start backupzit-server</pre></li>
+<pre>systemctl stop hcb-server
+set -a; . /etc/hcb/server.env; set +a
+export HCB_PASSWORD='&lt;recovery key&gt;'
+export HCB_SFTP_PASSWORD='…' HCB_SFTP_HOSTKEY='SHA256:…'   # or HCB_S3_ACCESS_KEY/_SECRET_KEY, _SMB_PASSWORD, _AZURE_KEY, _HARDENED_KEY/_FINGERPRINT
+hcb-server --restore-console --repo 'sftp://backup@nas:22/backups/hcb-console'
+systemctl start hcb-server</pre></li>
   <li>为新服务器分配旧服务器的 IP 地址或 DNS 名称。代理信任还原后的证书，并会自动重新连接。</li>
 </ol>
 <p>还原会用备份中的数据库替换新控制台的数据库，并将其升级到已安装的版本。<code>--snapshot ID</code> 会还原较旧的备份而不是最新的备份。</p>

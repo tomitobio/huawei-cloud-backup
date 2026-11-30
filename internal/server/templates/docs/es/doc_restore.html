@@ -75,24 +75,24 @@
 <h3 id="recovery-iso">ISO de recuperación</h3>
 <p>Las restauraciones bare metal arrancan el equipo desde una ISO de recuperación (en una memoria USB o conectada a una VM); consulte <a href="/recovery">Medios de recuperación</a>:</p>
 <ul>
-  <li><b>ISO de recuperación de Linux</b>: se publica con cada versión (<code>backupzit-recovery-linux.iso</code>); la página Medios de recuperación la enlaza desde el origen de actualizaciones.</li>
+  <li><b>ISO de recuperación de Linux</b>: se publica con cada versión (<code>hcb-recovery-linux.iso</code>); la página Medios de recuperación la enlaza desde el origen de actualizaciones.</li>
   <li id="winpe"><b>ISO de recuperación de Windows</b>: Windows PE no se puede redistribuir, así que se genera una vez en cualquier PC con Windows 10/11 o Server:
     <ol>
       <li>Instale el <b>Windows ADK</b> gratuito (característica <i>Deployment Tools</i>) y el <b>complemento Windows PE</b> de Microsoft.</li>
-      <li>Descargue <code>build-winpe.ps1</code> de la versión (junto a los paquetes de agente) y tome <code>backupzit-agent.exe</code> de <code>C:\Program Files\backupzit Agent</code> de un equipo con el agente.</li>
-      <li>En un PowerShell de administrador: <code>.\build-winpe.ps1 -AgentExe .\backupzit-agent.exe -Out .\backupzit-recovery.iso</code>. Añada <code>-DriverDir C:\Drivers</code> para controladores de almacenamiento o de red (p. ej. VirtIO para VM de Proxmox) y <code>-RecoveryJson .\recovery.json</code> para que se conecte sin escribir nada.</li>
-      <li>Opcionalmente copie la ISO en el directorio <code>/var/lib/backupzit/dist</code> de la consola; entonces se ofrece en la página Medios de recuperación.</li>
+      <li>Descargue <code>build-winpe.ps1</code> de la versión (junto a los paquetes de agente) y tome <code>hcb-agent.exe</code> de <code>C:\Program Files\HCB Agent</code> de un equipo con el agente.</li>
+      <li>En un PowerShell de administrador: <code>.\build-winpe.ps1 -AgentExe .\hcb-agent.exe -Out .\HCB-recovery.iso</code>. Añada <code>-DriverDir C:\Drivers</code> para controladores de almacenamiento o de red (p. ej. VirtIO para VM de Proxmox) y <code>-RecoveryJson .\recovery.json</code> para que se conecte sin escribir nada.</li>
+      <li>Opcionalmente copie la ISO en el directorio <code>/var/lib/hcb/dist</code> de la consola; entonces se ofrece en la página Medios de recuperación.</li>
     </ol></li>
 </ul>
 <p>Explorar archivos en la consola funciona con copias en almacenamiento de red (SFTP, S3, SMB, Azure, repositorio reforzado); la consola las lee directamente. Para copias en un disco local de un agente, o en SFTP con una clave SSH, una restauración con <i>Solo estas rutas</i> sigue funcionando desde la consola; para ver su contenido, use la línea de comandos.</p>
 
 <h2>Restaurar sin la consola</h2>
 <p>Si se pierde la propia consola, cualquier equipo con el agente instalado puede restaurar directamente desde el almacenamiento con la <b>hoja de recuperación</b> del destino de almacenamiento:</p>
-<pre>set BACKUPZIT_PASSWORD=&lt;recovery key&gt;
-set BACKUPZIT_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
-set BACKUPZIT_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
-backupzit-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
-backupzit-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
+<pre>set HCB_PASSWORD=&lt;recovery key&gt;
+set HCB_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
+set HCB_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
+hcb-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
+hcb-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
 <p><code>latest</code> es la copia más reciente de cualquier trabajo de ese equipo; para restaurar un trabajo concreto, use un ID de instantánea de <code>snapshots</code>. Consulte <a href="/docs/cli">Referencia de la línea de comandos</a>.</p>
 
 <h2>Pruebas de restauración automáticas</h2>

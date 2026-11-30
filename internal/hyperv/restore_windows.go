@@ -493,5 +493,5 @@ func stagingFolder(p *fsutil.Pinned, private bool) (*fsutil.Pinned, error) {
 	if _, err := rand.Read(b[:]); err != nil {
 		return nil, err
 	}
-	return p.CreatePrivate("backupzit-restore-"+hex.EncodeToString(b[:]), private)
+	return p.CreatePrivate("hcb-restore-"+hex.EncodeToString(b[:]), private)
 }

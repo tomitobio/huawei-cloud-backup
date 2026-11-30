@@ -30,7 +30,7 @@ vmgenid: ec511402-8209-41e2-a98a-f6812a0942a4
 scsi0: local-lvm:vm-100-disk-0,size=4G
 snaptime: 1790000000
 
-[backupzit_1790000001]
+[hcb_1790000001]
 snaptime: 1790000001
 `
 
@@ -49,7 +49,7 @@ func TestConfigDisks(t *testing.T) {
 	if len(skipped) != 2 || !strings.Contains(skipped[0], "backup=0") || !strings.Contains(skipped[1], "device") {
 		t.Fatalf("skipped = %q", skipped)
 	}
-	if n := snapshotNames(qemuConf); len(n) != 2 || n[1] != "backupzit_1790000001" {
+	if n := snapshotNames(qemuConf); len(n) != 2 || n[1] != "hcb_1790000001" {
 		t.Fatalf("snapshots = %v", n)
 	}
 	clean := cleanConfig(qemuConf)
@@ -152,7 +152,7 @@ func TestInventorySkipsInstantStorage(t *testing.T) {
 	cfg := "dir: local\n\tpath /var/lib/vz\n\tcontent iso,images,rootdir\n\n" +
 		"lvmthin: local-lvm\n\tthinpool data\n\tvgname pve\n\tcontent rootdir,images\n\n" +
 		"zfspool: local-zfs\n\tpool rpool/data\n\tcontent rootdir\n\n" +
-		"dir: " + InstantStorage + "\n\tpath /var/lib/backupzit-instant\n\tcontent images\n"
+		"dir: " + InstantStorage + "\n\tpath /var/lib/hcb-instant\n\tcontent images\n"
 	if err := os.WriteFile(filepath.Join(ConfigDir, "storage.cfg"), []byte(cfg), 0o600); err != nil {
 		t.Fatal(err)
 	}

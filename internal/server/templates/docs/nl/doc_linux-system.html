@@ -28,15 +28,15 @@
 <p>Herstel naar een lege schijf van een Linux-agent, bijv. een tweede schijf (<code>/dev/sdb</code>), of naar de nieuwe machine zelf (bare metal):</p>
 <ol>
   <li>Download onder <a href="/recovery">Herstel</a> de <b>Linux-herstel-ISO</b> en maak een herstelcode aan. Schrijf de ISO naar een USB-stick (Rufus, balenaEtcher) of koppel hem aan een VM. Hij start op BIOS- en UEFI-machines.</li>
-  <li>Start de machine ervan op. Het herstelsysteem start de agent, die verbinding maakt met de console via <code>backupzit/recovery.json</code> op een andere USB-stick of schijf, of om het serveradres en de herstelcode vraagt.</li>
+  <li>Start de machine ervan op. Het herstelsysteem start de agent, die verbinding maakt met de console via <code>hcb/recovery.json</code> op een andere USB-stick of schijf, of om het serveradres en de herstelcode vraagt.</li>
   <li>De machine verschijnt als <span class="badge">herstel</span>-agent. Kies in de run van de systeemback-up <b>Op een schijf</b>, die agent en zijn schijf (meestal <code>/dev/sda</code>, <code>/dev/nvme0n1</code> of <code>/dev/vda</code>).</li>
 </ol>
-<p>Elk Linux-livesysteem werkt ook: start daar de agent met <code>sudo backupzit-agent recovery --server https://console:8443 --token CODE</code>; ontbrekende tools (gdisk, LVM, mkfs) worden genoemd. Vink <b>Andere hardware</b> aan als de machine niet de originele is.</p>
+<p>Elk Linux-livesysteem werkt ook: start daar de agent met <code>sudo hcb-agent recovery --server https://console:8443 --token CODE</code>; ontbrekende tools (gdisk, LVM, mkfs) worden genoemd. Vink <b>Andere hardware</b> aan als de machine niet de originele is.</p>
 <p>Het doel mag groter of kleiner zijn dan de originele schijf: de laatste partitie groeit mee om hem te vullen, of krimpt zolang de gegevens passen. Bestandssysteem-UUID's en partitie-ID's blijven gelijk, dus <code>/etc/fstab</code> en de bootloader hoeven niet te worden aangepast. Op UEFI-systemen wordt de bootloader ook op het pad voor verwisselbare media <code>\EFI\BOOT\BOOTX64.EFI</code> geïnstalleerd, dat elke UEFI-firmware zonder opstartvermelding start. RHEL-achtige systemen (dracut) krijgen bij verhuizing naar andere hardware een nieuwe initramfs met alle drivers.</p>
 
 <h2>Opdrachtregel</h2>
-<pre>backupzit-agent system-backup  --repo ... [--exclude PATTERN]
-backupzit-agent system-show    --repo ... latest
-backupzit-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
+<pre>hcb-agent system-backup  --repo ... [--exclude PATTERN]
+hcb-agent system-show    --repo ... latest
+hcb-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
 {{template "docpager" .}}
 </article></div>{{end}}

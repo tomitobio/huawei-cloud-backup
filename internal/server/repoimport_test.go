@@ -126,7 +126,7 @@ func TestTargetScanImport(t *testing.T) {
 		t.Fatalf("repeated import: %d runs", n)
 	}
 	// Names that are not folders are refused.
-	x.admin.do("POST", fmt.Sprintf("/targets/%d/import", tg.ID), url.Values{"dir": {"../x", "backupzit-console"}})
+	x.admin.do("POST", fmt.Sprintf("/targets/%d/import", tg.ID), url.Values{"dir": {"../x", "hcb-console"}})
 	if after, _ := x.e.store.ListRuns(ctx, server.RunFilter{Limit: 500}); len(after) != len(runs) {
 		t.Fatal("invalid folder imported")
 	}

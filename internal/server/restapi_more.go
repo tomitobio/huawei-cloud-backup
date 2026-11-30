@@ -211,26 +211,26 @@ func (s *Server) metricsText(ctx context.Context, now time.Time) (string, error)
 	metric := func(name, help, typ string) {
 		fmt.Fprintf(&b, "# HELP %s %s\n# TYPE %s %s\n", name, help, name, typ)
 	}
-	metric("backupzit_info", "Version of the console.", "gauge")
-	fmt.Fprintf(&b, "backupzit_info{version=%q} 1\n", s.Version)
-	metric("backupzit_agents", "Agents by state.", "gauge")
-	fmt.Fprintf(&b, "backupzit_agents{state=\"online\"} %d\nbackupzit_agents{state=\"offline\"} %d\n", sum.AgentsOnline, sum.Agents-sum.AgentsOnline)
-	metric("backupzit_runs_active", "Runs queued or running.", "gauge")
-	fmt.Fprintf(&b, "backupzit_runs_active %d\n", sum.Running)
-	metric("backupzit_runs_24h", "Runs of the last 24 hours by result.", "gauge")
-	fmt.Fprintf(&b, "backupzit_runs_24h{status=\"failed\"} %d\nbackupzit_runs_24h{status=\"warning\"} %d\nbackupzit_runs_24h{status=\"all\"} %d\n", sum.Failed24h, sum.Warning24h, sum.Runs24h)
-	metric("backupzit_suspicious_backups", "Suspicious backups (possible ransomware) not reviewed yet.", "gauge")
-	fmt.Fprintf(&b, "backupzit_suspicious_backups %d\n", sum.Suspicious)
+	metric("hcb_info", "Version of the console.", "gauge")
+	fmt.Fprintf(&b, "hcb_info{version=%q} 1\n", s.Version)
+	metric("hcb_agents", "Agents by state.", "gauge")
+	fmt.Fprintf(&b, "hcb_agents{state=\"online\"} %d\nhcb_agents{state=\"offline\"} %d\n", sum.AgentsOnline, sum.Agents-sum.AgentsOnline)
+	metric("hcb_runs_active", "Runs queued or running.", "gauge")
+	fmt.Fprintf(&b, "hcb_runs_active %d\n", sum.Running)
+	metric("hcb_runs_24h", "Runs of the last 24 hours by result.", "gauge")
+	fmt.Fprintf(&b, "hcb_runs_24h{status=\"failed\"} %d\nhcb_runs_24h{status=\"warning\"} %d\nhcb_runs_24h{status=\"all\"} %d\n", sum.Failed24h, sum.Warning24h, sum.Runs24h)
+	metric("hcb_suspicious_backups", "Suspicious backups (possible ransomware) not reviewed yet.", "gauge")
+	fmt.Fprintf(&b, "hcb_suspicious_backups %d\n", sum.Suspicious)
 
 	sort.Slice(agents, func(i, j int) bool { return agents[i].ID < agents[j].ID })
-	metric("backupzit_agent_online", "1 if the agent polled the console recently.", "gauge")
+	metric("hcb_agent_online", "1 if the agent polled the console recently.", "gauge")
 	for _, a := range agents {
-		fmt.Fprintf(&b, "backupzit_agent_online{agent_id=\"%d\",agent=%q,version=%q} %d\n", a.ID, a.Hostname, a.Version, boolInt(a.Online()))
+		fmt.Fprintf(&b, "hcb_agent_online{agent_id=\"%d\",agent=%q,version=%q} %d\n", a.ID, a.Hostname, a.Version, boolInt(a.Online()))
 	}
-	metric("backupzit_agent_last_seen_timestamp_seconds", "When the agent last polled the console.", "gauge")
+	metric("hcb_agent_last_seen_timestamp_seconds", "When the agent last polled the console.", "gauge")
 	for _, a := range agents {
 		if a.LastSeen != nil {
-			fmt.Fprintf(&b, "backupzit_agent_last_seen_timestamp_seconds{agent_id=\"%d\",agent=%q} %d\n", a.ID, a.Hostname, a.LastSeen.Unix())
+			fmt.Fprintf(&b, "hcb_agent_last_seen_timestamp_seconds{agent_id=\"%d\",agent=%q} %d\n", a.ID, a.Hostname, a.LastSeen.Unix())
 		}
 	}
 
@@ -238,39 +238,39 @@ func (s *Server) metricsText(ctx context.Context, now time.Time) (string, error)
 	labels := func(j Job) string {
 		return fmt.Sprintf("job_id=\"%d\",job=%q,kind=%q,agent=%q", j.ID, j.Name, j.Kind, j.Hostname)
 	}
-	metric("backupzit_job_enabled", "1 if the job runs on its schedule.", "gauge")
+	metric("hcb_job_enabled", "1 if the job runs on its schedule.", "gauge")
 	for _, j := range jobs {
-		fmt.Fprintf(&b, "backupzit_job_enabled{%s} %d\n", labels(j), boolInt(j.Enabled))
+		fmt.Fprintf(&b, "hcb_job_enabled{%s} %d\n", labels(j), boolInt(j.Enabled))
 	}
-	metric("backupzit_job_last_status", "Result of the job's last finished run: 0 success, 1 warning, 2 failed.", "gauge")
+	metric("hcb_job_last_status", "Result of the job's last finished run: 0 success, 1 warning, 2 failed.", "gauge")
 	for _, j := range jobs {
 		if v, ok := status[deref(j.LastStatus)]; ok {
-			fmt.Fprintf(&b, "backupzit_job_last_status{%s} %d\n", labels(j), v)
+			fmt.Fprintf(&b, "hcb_job_last_status{%s} %d\n", labels(j), v)
 		}
 	}
-	metric("backupzit_job_last_success_timestamp_seconds", "When the job last finished a backup with success or warnings.", "gauge")
+	metric("hcb_job_last_success_timestamp_seconds", "When the job last finished a backup with success or warnings.", "gauge")
 	for _, j := range jobs {
 		if t, ok := good[j.ID]; ok {
-			fmt.Fprintf(&b, "backupzit_job_last_success_timestamp_seconds{%s} %d\n", labels(j), t.Unix())
+			fmt.Fprintf(&b, "hcb_job_last_success_timestamp_seconds{%s} %d\n", labels(j), t.Unix())
 		}
 	}
 	cov, _ := s.store.jobCoverage(ctx)
-	metric("backupzit_job_rpo_met", "1 if the job's newest good backup is within its RPO, 0 if not (jobs with an RPO).", "gauge")
+	metric("hcb_job_rpo_met", "1 if the job's newest good backup is within its RPO, 0 if not (jobs with an RPO).", "gauge")
 	for _, j := range jobs {
 		if st := rpoState(j, cov[j.ID], now); st.Hours > 0 && j.Enabled {
-			fmt.Fprintf(&b, "backupzit_job_rpo_met{%s,rpo_hours=\"%d\"} %d\n", labels(j), st.Hours, boolInt(!st.Missed))
+			fmt.Fprintf(&b, "hcb_job_rpo_met{%s,rpo_hours=\"%d\"} %d\n", labels(j), st.Hours, boolInt(!st.Missed))
 		}
 	}
-	metric("backupzit_storage_used_bytes", "Space the repositories take on a storage target.", "gauge")
+	metric("hcb_storage_used_bytes", "Space the repositories take on a storage target.", "gauge")
 	for _, t := range targets {
 		if u := usage[t.ID]; u != nil {
-			fmt.Fprintf(&b, "backupzit_storage_used_bytes{target_id=\"%d\",target=%q} %d\n", t.ID, t.Name, u.Used)
+			fmt.Fprintf(&b, "hcb_storage_used_bytes{target_id=\"%d\",target=%q} %d\n", t.ID, t.Name, u.Used)
 		}
 	}
-	metric("backupzit_storage_free_bytes", "Free space on a storage target, when it reports it.", "gauge")
+	metric("hcb_storage_free_bytes", "Free space on a storage target, when it reports it.", "gauge")
 	for _, t := range targets {
 		if u := usage[t.ID]; u != nil && u.Total > 0 {
-			fmt.Fprintf(&b, "backupzit_storage_free_bytes{target_id=\"%d\",target=%q} %d\n", t.ID, t.Name, u.Free)
+			fmt.Fprintf(&b, "hcb_storage_free_bytes{target_id=\"%d\",target=%q} %d\n", t.ID, t.Name, u.Free)
 		}
 	}
 	return b.String(), nil

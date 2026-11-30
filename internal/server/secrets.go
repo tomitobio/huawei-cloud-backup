@@ -44,7 +44,7 @@ func newSecretBox(key []byte) (*secretBox, error) {
 	if err != nil {
 		return nil, err
 	}
-	h := sha256.Sum256(append([]byte("backupzit-secrets-id:"), key...))
+	h := sha256.Sum256(append([]byte("hcb-secrets-id:"), key...))
 	return &secretBox{aead: aead, id: base64.RawURLEncoding.EncodeToString(h[:6])}, nil
 }
 
@@ -83,12 +83,12 @@ func (b *secretBox) open(context, stored string) (string, error) {
 }
 
 // LoadOrCreateSecretKey reads <dir>/secrets.key, creating a random key on
-// first start. BACKUPZIT_SECRETS_KEY (base64) overrides the file.
+// first start. HCB_SECRETS_KEY (base64) overrides the file.
 func LoadOrCreateSecretKey(dir string) ([]byte, bool, error) {
-	if v := os.Getenv("BACKUPZIT_SECRETS_KEY"); v != "" {
+	if v := os.Getenv("HCB_SECRETS_KEY"); v != "" {
 		k, err := base64.StdEncoding.DecodeString(strings.TrimSpace(v))
 		if err != nil || len(k) != 32 {
-			return nil, false, errors.New("BACKUPZIT_SECRETS_KEY must be 32 bytes, base64 encoded")
+			return nil, false, errors.New("HCB_SECRETS_KEY must be 32 bytes, base64 encoded")
 		}
 		return k, false, nil
 	}
@@ -122,7 +122,7 @@ func (s *Store) UseSecretKey(key []byte) error {
 	}
 	s.box = b
 	m := hmac.New(sha256.New, key)
-	m.Write([]byte("backupzit audit chain"))
+	m.Write([]byte("hcb audit chain"))
 	s.auditKey = m.Sum(nil)
 	return nil
 }

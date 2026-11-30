@@ -33,29 +33,29 @@
 <p id="lock-retained">Dopo ogni backup l’agente prolunga il blocco di tutti i dati che la conservazione del job mantiene ancora, non solo di quelli che il nuovo backup riutilizza: un backup mensile conservato per un anno resta bloccato per quell’anno. Vale per S3 Object Lock e per il repository protetto. Se si accorcia la conservazione per liberare spazio, lo spazio torna disponibile solo alla fine dei blocchi esistenti, fino a un periodo di blocco e mezzo dopo. Se l’archiviazione non risponde per alcuni file nemmeno dopo i nuovi tentativi, questi mantengono il blocco attuale, l’esecuzione avvisa con il loro numero e il backup successivo riprova; tutti gli altri file vengono comunque prolungati.</p>
 
 <h2>Repository protetto</h2>
-<p>Un server Linux dedicato che esegue <code>backupzit-repo</code>:</p>
+<p>Un server Linux dedicato che esegue <code>hcb-repo</code>:</p>
 <ul>
   <li>Agenti e console possono solo <b>aggiungere</b> file; i file esistenti non vengono mai sovrascritti.</li>
   <li>Ogni file riceve l'attributo <code>chattr +i</code> per il periodo impostato su quel server. Nemmeno root può eliminarlo senza prima rimuovere il flag.</li>
   <li>Le cancellazioni dai client si limitano a <b>nascondere</b> i file fino alla fine del loro periodo.</li>
   <li>Il servizio gira come utente non privilegiato; il suo unico privilegio è impostare il flag di immutabilità.</li>
 </ul>
-<pre>apt install ./backupzit-repo_*.deb
-vi /etc/backupzit-repo/repo.env        # BACKUPZIT_REPO_LOCK_DAYS=30
-systemctl start backupzit-repo
-backupzit-repo add-key office-console
-backupzit-repo fingerprint</pre>
+<pre>apt install ./hcb-repo_*.deb
+vi /etc/hcb-repo/repo.env        # HCB_REPO_LOCK_DAYS=30
+systemctl start hcb-repo
+hcb-repo add-key office-console
+hcb-repo fingerprint</pre>
 <div class="callout warn"><p>Dopo la configurazione <b>disattiva SSH e ogni altro accesso remoto</b> sul server del repository e proteggi l'accesso alla sua console locale / iDRAC / iLO / hypervisor. La protezione è forte quanto l'account root di quella macchina.</p></div>
 <p id="hardened-keys-limit">Legare ogni chiave di accesso a un percorso del repository e limitarla (vedere <a href="/docs/storage">Destinazioni di archiviazione</a>), così un computer compromesso non può né leggere né riempire i backup di altri computer.</p>
-<p id="hardened-metrics">Per il monitoraggio impostare <code>BACKUPZIT_REPO_METRICS_TOKEN</code> in <code>repo.env</code>. Il server offre allora metriche Prometheus per chiave di accesso su <code>https://&lt;server&gt;:8500/metrics</code> (intestazione <code>Authorization: Bearer &lt;token&gt;</code>): nuovi file e byte, nuovi byte di oggi, eliminazioni, richieste di conservazione, richieste rifiutate per motivo (path, quota, daily, rate) e spazio utilizzato. Questi numeri provengono dal server, quindi un computer compromesso non può falsificarli: impostare un avviso, ad esempio, su un salto improvviso di eliminazioni o di nuovi dati.</p>
+<p id="hardened-metrics">Per il monitoraggio impostare <code>HCB_REPO_METRICS_TOKEN</code> in <code>repo.env</code>. Il server offre allora metriche Prometheus per chiave di accesso su <code>https://&lt;server&gt;:8500/metrics</code> (intestazione <code>Authorization: Bearer &lt;token&gt;</code>): nuovi file e byte, nuovi byte di oggi, eliminazioni, richieste di conservazione, richieste rifiutate per motivo (path, quota, daily, rate) e spazio utilizzato. Questi numeri provengono dal server, quindi un computer compromesso non può falsificarli: impostare un avviso, ad esempio, su un salto improvviso di eliminazioni o di nuovi dati.</p>
 
 <h2>Ripristino dopo un attacco</h2>
 <p>Se un aggressore ha eliminato o sovrascritto dei backup, leggi l'archiviazione <b>com'era prima dell'attacco</b> — è in sola lettura e non modifica nulla:</p>
-<pre>backupzit-agent snapshots --repo &lt;repository&gt; --as-of 2026-10-01T14:30
-backupzit-agent restore   --repo &lt;repository&gt; --as-of 2026-10-01T14:30 --target D:\Restore latest</pre>
+<pre>hcb-agent snapshots --repo &lt;repository&gt; --as-of 2026-10-01T14:30
+hcb-agent restore   --repo &lt;repository&gt; --as-of 2026-10-01T14:30 --target D:\Restore latest</pre>
 <p>Su un repository protetto l'amministratore può anche far riapparire i file nascosti, così i backup proseguono normalmente:</p>
-<pre>backupzit-repo status
-backupzit-repo undelete --since 2026-10-01T14:00</pre>
+<pre>hcb-repo status
+hcb-repo undelete --since 2026-10-01T14:00</pre>
 
 <h2>Raccomandazioni</h2>
 <ul>

@@ -9,8 +9,12 @@ import (
 
 // An enrollment code carries everything an agent needs to join a console —
 // server URL, enrollment token and the pinned certificate fingerprint — in
-// one string that can be pasted into the installer: "BZ1-<base64url JSON>".
-const enrollCodePrefix = "BZ1-"
+// one string that can be pasted into the installer: "HCB1-<base64url JSON>".
+const (
+	enrollCodePrefix = "HCB1-"
+	// legacyEnrollCodePrefix accepts codes printed before the rename.
+	legacyEnrollCodePrefix = "BZ" + "1-"
+)
 
 type enrollCode struct {
 	Server      string `json:"s"`
@@ -27,10 +31,14 @@ func EncodeEnrollCode(server, token, fingerprint string) string {
 // DecodeEnrollCode parses an enrollment code.
 func DecodeEnrollCode(code string) (server, token, fingerprint string, err error) {
 	code = strings.Join(strings.Fields(code), "") // tolerate line breaks from copying
-	if !strings.HasPrefix(code, enrollCodePrefix) {
-		return "", "", "", errors.New("not a Huawei Cloud Backup enrollment code (it starts with BZ1-)")
+	prefix := enrollCodePrefix
+	if strings.HasPrefix(code, legacyEnrollCodePrefix) {
+		prefix = legacyEnrollCodePrefix
 	}
-	b, err := base64.RawURLEncoding.DecodeString(strings.TrimPrefix(code, enrollCodePrefix))
+	if !strings.HasPrefix(code, prefix) {
+		return "", "", "", errors.New("not a Huawei Cloud Backup enrollment code (it starts with HCB1-)")
+	}
+	b, err := base64.RawURLEncoding.DecodeString(strings.TrimPrefix(code, prefix))
 	if err != nil {
 		return "", "", "", errors.New("the enrollment code is incomplete — copy it again from the console")
 	}

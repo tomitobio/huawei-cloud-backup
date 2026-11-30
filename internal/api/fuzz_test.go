@@ -6,8 +6,8 @@ import "testing"
 // any text must decode to an error or to the values it was built from.
 func FuzzDecodeEnrollCode(f *testing.F) {
 	f.Add(EncodeEnrollCode("https://backup.example:8443", "token", "SHA256:abc"))
-	f.Add("BZ1-")
-	f.Add("BZ1-e30")
+	f.Add("HCB1-")
+	f.Add("HCB1-e30")
 	f.Fuzz(func(t *testing.T, code string) {
 		srv, tok, fp, err := DecodeEnrollCode(code)
 		if err != nil {

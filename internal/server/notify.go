@@ -191,7 +191,7 @@ func sendMailFull(ctx context.Context, e EmailSettings, subject, body string, at
 	}
 	var id [12]byte
 	rand.Read(id[:])
-	hdr := fmt.Sprintf("From: Huawei Cloud Backup <%s>\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMessage-ID: <%s@backupzit>\r\nMIME-Version: 1.0\r\n",
+	hdr := fmt.Sprintf("From: Huawei Cloud Backup <%s>\r\nTo: %s\r\nSubject: %s\r\nDate: %s\r\nMessage-ID: <%s@hcb>\r\nMIME-Version: 1.0\r\n",
 		e.From, strings.Join(e.To, ", "), mime.QEncoding.Encode("utf-8", subject), time.Now().Format(time.RFC1123Z), hex.EncodeToString(id[:]))
 	for _, h := range extra {
 		hdr += headerLine(h)

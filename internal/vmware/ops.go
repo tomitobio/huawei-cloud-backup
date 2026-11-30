@@ -439,7 +439,7 @@ func (c *Client) vmName(ctx context.Context, moid string) string {
 	return strings.TrimSpace(out)
 }
 
-// mountNFS mounts an NFS export (path /backupzit) of nfsHost as datastore ds
+// mountNFS mounts an NFS export (path /hcb) of nfsHost as datastore ds
 // on the host (node on vCenter).
 func (c *Client) mountNFS(ctx context.Context, ds, nfsHost, node string) error {
 	if c.useAPI {
@@ -451,11 +451,11 @@ func (c *Client) mountNFS(ctx context.Context, ds, nfsHost, node string) error {
 		if err != nil {
 			return err
 		}
-		_, err = dss.CreateNasDatastore(ctx, types.HostNasVolumeSpec{RemoteHost: nfsHost, RemotePath: "/backupzit",
+		_, err = dss.CreateNasDatastore(ctx, types.HostNasVolumeSpec{RemoteHost: nfsHost, RemotePath: "/hcb",
 			LocalPath: ds, AccessMode: string(types.HostMountModeReadWrite), Type: string(types.HostFileSystemVolumeFileSystemTypeNFS)})
 		return err
 	}
-	_, err := c.run(ctx, "esxcli storage nfs add -H "+sq(nfsHost)+" -s /backupzit -v "+sq(ds))
+	_, err := c.run(ctx, "esxcli storage nfs add -H "+sq(nfsHost)+" -s /hcb -v "+sq(ds))
 	return err
 }
 

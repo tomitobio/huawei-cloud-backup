@@ -1,9 +1,9 @@
 #!/bin/sh
-# First start of the BackupZit appliance: database, configuration, console.
+# First start of the Huawei Cloud Backup appliance: database, configuration, console.
 set -e
 # A random initial password for bzadmin before SSH can answer (the image
 # was built with the documented one).
-/usr/local/sbin/backupzit-appliance-boot bzadmin || true
+/usr/local/sbin/hcb-appliance-boot bzadmin || true
 # VM images ship without SSH host keys: every copy gets its own.
 if ! ls /etc/ssh/ssh_host_*_key >/dev/null 2>&1; then
     ssh-keygen -A
@@ -23,21 +23,21 @@ systemctl start postgresql
 # stdin (printf is a shell builtin) and the URL reaches awk through its
 # environment. ON_ERROR_STOP makes psql fail on an existing user, as -c did.
 pg_sql() { printf '%s\n' "$1" | su postgres -c "psql -X -q -v ON_ERROR_STOP=1"; }
-pg_sql "CREATE USER backupzit PASSWORD '$DB_PASS';" 2>/dev/null ||
-    pg_sql "ALTER USER backupzit PASSWORD '$DB_PASS';"
-su postgres -c "createdb -O backupzit backupzit" 2>/dev/null || true
-ENV=/etc/backupzit/server.env
+pg_sql "CREATE USER hcb PASSWORD '$DB_PASS';" 2>/dev/null ||
+    pg_sql "ALTER USER hcb PASSWORD '$DB_PASS';"
+su postgres -c "createdb -O hcb hcb" 2>/dev/null || true
+ENV=/etc/hcb/server.env
 tmp=$(mktemp)
-DB_URL="postgres://backupzit:$DB_PASS@localhost:5432/backupzit?sslmode=disable" \
-    awk '/^BACKUPZIT_DB=/ { print "BACKUPZIT_DB=" ENVIRON["DB_URL"]; next } { print }' $ENV > "$tmp"
+DB_URL="postgres://hcb:$DB_PASS@localhost:5432/hcb?sslmode=disable" \
+    awk '/^HCB_DB=/ { print "HCB_DB=" ENVIRON["DB_URL"]; next } { print }' $ENV > "$tmp"
 cat "$tmp" > $ENV
 rm -f "$tmp"
 # The certificate names the server; agents pin it, browsers show a warning
 # until a trusted certificate is set up under Settings → Certificate.
-grep -q '^BACKUPZIT_TLS_HOSTS=' $ENV || echo "BACKUPZIT_TLS_HOSTS=${IP:+$IP,}$(hostname -f)" >> $ENV
-systemctl enable --now backupzit-server
-for i in $(seq 60); do [ -f /var/lib/backupzit/initial-admin-password.txt ] && break; sleep 1; done
+grep -q '^HCB_TLS_HOSTS=' $ENV || echo "HCB_TLS_HOSTS=${IP:+$IP,}$(hostname -f)" >> $ENV
+systemctl enable --now hcb-server
+for i in $(seq 60); do [ -f /var/lib/hcb/initial-admin-password.txt ] && break; sleep 1; done
 # The login screen (address, how to sign in) is written again at every
-# start by backupzit-appliance-boot (from the server package).
-/usr/local/sbin/backupzit-appliance-boot issue || true
-touch /var/lib/backupzit/.appliance-ready
+# start by hcb-appliance-boot (from the server package).
+/usr/local/sbin/hcb-appliance-boot issue || true
+touch /var/lib/hcb/.appliance-ready

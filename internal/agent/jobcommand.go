@@ -55,8 +55,8 @@ func (a *Agent) jobCommand(ctx context.Context, run api.Run, stage, command, sta
 	_ = f.Close()
 	cmd := exec.CommandContext(ctx, shell, append(args, f.Name())...) // #nosec G204 -- the job's command, set by an administrator with the Settings permission
 	cmd.Dir = filepath.Dir(f.Name())
-	cmd.Env = append(os.Environ(), "BACKUPZIT_STAGE="+stage, "BACKUPZIT_JOB="+run.JobName,
-		"BACKUPZIT_JOB_ID="+strconv.FormatInt(run.JobID, 10), "BACKUPZIT_RUN_ID="+strconv.FormatInt(run.ID, 10), "BACKUPZIT_STATUS="+status)
+	cmd.Env = append(os.Environ(), "HCB_STAGE="+stage, "HCB_JOB="+run.JobName,
+		"HCB_JOB_ID="+strconv.FormatInt(run.JobID, 10), "HCB_RUN_ID="+strconv.FormatInt(run.ID, 10), "HCB_STATUS="+status)
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
 	killTree(cmd)
@@ -117,16 +117,16 @@ func tailOutput(out []byte) string {
 func commandFile(stage, ext string) (*os.File, func(), error) {
 	dir := filepath.Join(stateDir(), "commands")
 	if os.MkdirAll(dir, 0o700) == nil && protectDir(dir) == nil && privateDir(dir) == nil {
-		if f, err := os.CreateTemp(dir, "backupzit-"+stage+"-*"+ext); err == nil {
+		if f, err := os.CreateTemp(dir, "hcb-"+stage+"-*"+ext); err == nil {
 			return f, func() {}, nil
 		}
 	}
 	// Not the service (tests, a user's own command line): a new private folder.
-	d, err := os.MkdirTemp("", "backupzit-commands-")
+	d, err := os.MkdirTemp("", "hcb-commands-")
 	if err != nil {
 		return nil, nil, err
 	}
-	f, err := os.CreateTemp(d, "backupzit-"+stage+"-*"+ext)
+	f, err := os.CreateTemp(d, "hcb-"+stage+"-*"+ext)
 	if err != nil {
 		_ = os.RemoveAll(d)
 		return nil, nil, err

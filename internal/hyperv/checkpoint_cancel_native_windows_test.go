@@ -15,12 +15,12 @@ import (
 // checkpoint (on a running, disposable VM with a guest OS, so that creating
 // takes a few seconds) and checks that no checkpoint is left behind.
 func TestTakeCheckpointCancelNative(t *testing.T) {
-	id := os.Getenv("BACKUPZIT_TEST_HYPERV_CANCEL_VM")
+	id := os.Getenv("HCB_TEST_HYPERV_CANCEL_VM")
 	if id == "" {
-		t.Skip("BACKUPZIT_TEST_HYPERV_CANCEL_VM (GUID of a running, disposable VM with a guest OS) required")
+		t.Skip("HCB_TEST_HYPERV_CANCEL_VM (GUID of a running, disposable VM with a guest OS) required")
 	}
 	if !regexp.MustCompile(`^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$`).MatchString(id) {
-		t.Fatalf("BACKUPZIT_TEST_HYPERV_CANCEL_VM %q is not a VM GUID", id)
+		t.Fatalf("HCB_TEST_HYPERV_CANCEL_VM %q is not a VM GUID", id)
 	}
 	vm, err := getVM(context.Background(), id)
 	if err != nil {

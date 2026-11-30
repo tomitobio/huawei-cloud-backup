@@ -19,7 +19,7 @@ import (
 const installNeedsEnrollment = false
 
 // launchdService installs and controls the agent as a system LaunchDaemon
-// labelled com.backupzit.agent. kardianos/service still runs the agent
+// labelled com.hcb.agent. kardianos/service still runs the agent
 // ("service run": start, wait for SIGTERM, stop), but its launchd support
 // labels the job with the service name, cannot set a restart delay or a
 // stop timeout, and controls jobs with the legacy load/unload/list

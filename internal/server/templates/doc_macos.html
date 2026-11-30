@@ -1,7 +1,7 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>macOS agents (Apple silicon)</h1>
 <p class="lead">The macOS agent backs up the files and folders of a Mac with Apple silicon. It runs as a service from the first boot, reads every backup of the startup disk from an APFS local snapshot and keeps the Mac's file metadata. A menu bar app shows its state and guides the user through the permissions only he can grant.</p>
-<div class="callout warn"><p><b>Preview.</b> The macOS agent is new in 0.59. It was written and tested on Macs by a contributor; our own tests of it run on macOS in the build pipeline. Please report what does not work in <a href="https://github.com/Max-Zit/backupzit/issues">GitHub Issues</a>.</p></div>
+<div class="callout warn"><p><b>Preview.</b> The macOS agent is new in 0.59. It was written and tested on Macs by a contributor; our own tests of it run on macOS in the build pipeline. Please report what does not work in <a href="https://github.com/tomitobio/huawei-cloud-backup/issues">GitHub Issues</a>.</p></div>
 
 <h2 id="requirements">Requirements</h2>
 <ul>
@@ -13,18 +13,18 @@
 
 <h2 id="install">Installing</h2>
 <ol>
-  <li>On the <a href="/agents">Agents</a> page, download <b>macOS agent — Apple silicon</b> (<code>backupzit-agent_<i>version</i>_darwin_arm64.pkg</code>). The console package carries it, like the Windows and Linux installers.</li>
+  <li>On the <a href="/agents">Agents</a> page, download <b>macOS agent — Apple silicon</b> (<code>hcb-agent_<i>version</i>_darwin_arm64.pkg</code>). The console package carries it, like the Windows and Linux installers.</li>
   <li>Open the <code>.pkg</code> on the Mac and follow the installer. A package that is not signed with an Apple Developer ID makes macOS ask for confirmation first: right-click it and choose <b>Open</b> (on newer macOS: <i>System Settings → Privacy &amp; Security → Open Anyway</i>).</li>
   <li>The installer's last page explains the <a href="#permissions">permissions</a> to grant, and the menu bar app opens.</li>
 </ol>
 <p>The package installs:</p>
 <table>
   <tr><th>What</th><th>Where</th></tr>
-  <tr><td>The agent program</td><td><code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code></td></tr>
+  <tr><td>The agent program</td><td><code>/Library/Huawei Cloud Backup/bin/hcb-agent</code></td></tr>
   <tr><td>The uninstaller</td><td><code>/Library/Huawei Cloud Backup/uninstall.sh</code></td></tr>
   <tr><td>The menu bar app</td><td><code>/Applications/Huawei Cloud Backup.app</code></td></tr>
-  <tr><td>The agent service (LaunchDaemon: runs as root, starts at boot, restarted when it stops)</td><td><code>/Library/LaunchDaemons/com.backupzit.agent.plist</code></td></tr>
-  <tr><td>The menu bar app at login (LaunchAgent)</td><td><code>/Library/LaunchAgents/com.backupzit.tray.plist</code></td></tr>
+  <tr><td>The agent service (LaunchDaemon: runs as root, starts at boot, restarted when it stops)</td><td><code>/Library/LaunchDaemons/com.hcb.agent.plist</code></td></tr>
+  <tr><td>The menu bar app at login (LaunchAgent)</td><td><code>/Library/LaunchAgents/com.hcb.tray.plist</code></td></tr>
   <tr><td>Configuration (root only, created at enrollment)</td><td><code>/Library/Application Support/Huawei Cloud Backup/agent.json</code></td></tr>
   <tr><td>Log</td><td><code>/Library/Logs/Huawei Cloud Backup/agent.log</code></td></tr>
 </table>
@@ -34,11 +34,11 @@
 <p>The service is installed and running even before the Mac is enrolled; it starts working as soon as it is. On the <a href="/agents">Agents</a> page, <b>Create enrollment token</b> shows the commands for macOS next to those for Windows and Linux. Choose one of three ways:</p>
 <ol>
   <li><b>In Terminal, after the installation</b> (the usual way):
-<pre>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent enroll --code "BZ1-..."</pre></li>
+<pre>sudo /Library/Huawei Cloud Backup/bin/hcb-agent enroll --code "HCB1-..."</pre></li>
   <li id="mdm"><b>With an MDM</b> (Jamf, Intune, Mosyle…): before the package is installed, a script writes the code to a file owned by root:
-<pre>echo "BZ1-..." | sudo sh -c 'umask 077; mkdir -p "/Library/Application Support/Huawei Cloud Backup"; cat &gt; "/Library/Application Support/Huawei Cloud Backup/enroll-code"'</pre>
+<pre>echo "HCB1-..." | sudo sh -c 'umask 077; mkdir -p "/Library/Application Support/Huawei Cloud Backup"; cat &gt; "/Library/Application Support/Huawei Cloud Backup/enroll-code"'</pre>
   Then deploy the package. Its installation enrolls the Mac with the code and deletes the file. A file not owned by root is ignored. This is also the way to move an enrolled Mac to another console.</li>
-  <li><b>A file next to the package</b>: <code>backupzit-enroll.txt</code> with the code, in the same folder as the <code>.pkg</code> on the Mac's startup disk (for example in <code>/Users/Shared</code>; copy both from a USB stick or a network share first: on such a volume any file can claim to belong to root). It is used only while the Mac is not enrolled yet, and only if nobody else could have written it: the file belongs to root or an administrator of the Mac, has one name and only its owner may change it, and its folder belongs to root or an administrator and is not writable by other users (or has the sticky bit, like <code>/Users/Shared</code>).</li>
+  <li><b>A file next to the package</b>: <code>hcb-enroll.txt</code> with the code, in the same folder as the <code>.pkg</code> on the Mac's startup disk (for example in <code>/Users/Shared</code>; copy both from a USB stick or a network share first: on such a volume any file can claim to belong to root). It is used only while the Mac is not enrolled yet, and only if nobody else could have written it: the file belongs to root or an administrator of the Mac, has one name and only its owner may change it, and its folder belongs to root or an administrator and is not writable by other users (or has the sticky bit, like <code>/Users/Shared</code>).</li>
 </ol>
 <p>If the console cannot be reached during the installation, the agent keeps the code and retries. If the enrollment fails, the reason is in <code>/Library/Application Support/Huawei Cloud Backup/enroll-error.log</code>; enroll in Terminal afterwards. Upgrades and reinstallations keep the enrollment.</p>
 
@@ -49,12 +49,12 @@
 <ol>
   <li>Open <b>System Settings → Privacy &amp; Security → Full Disk Access</b>.</li>
   <li>Click <b>+</b> below the list and enter your password.</li>
-  <li>Press <b>Command-Shift-G</b>, type <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>, press Return and click <b>Open</b>.</li>
-  <li>Check that the switch next to <b>backupzit-agent</b> is on.</li>
+  <li>Press <b>Command-Shift-G</b>, type <code>/Library/Huawei Cloud Backup/bin/hcb-agent</code>, press Return and click <b>Open</b>.</li>
+  <li>Check that the switch next to <b>hcb-agent</b> is on.</li>
 </ol>
-<p>Instead of <b>+</b>, you can drag the file into the list: in the Finder choose <i>Go → Go to Folder…</i>, type <code>/Library/Huawei Cloud Backup/bin</code> and drag <b>backupzit-agent</b> onto the list.</p>
+<p>Instead of <b>+</b>, you can drag the file into the list: in the Finder choose <i>Go → Go to Folder…</i>, type <code>/Library/Huawei Cloud Backup/bin</code> and drag <b>hcb-agent</b> onto the list.</p>
 <h3 id="background">The agent in the background</h3>
-<p>After the installation macOS shows <i>Background Items Added</i>. In <b>System Settings → General → Login Items &amp; Extensions</b>, under <b>Allow in the Background</b>, <b>backupzit-agent</b> and <b>Huawei Cloud Backup</b> must stay on: switched off, the agent does not run and no backup starts.</p>
+<p>After the installation macOS shows <i>Background Items Added</i>. In <b>System Settings → General → Login Items &amp; Extensions</b>, under <b>Allow in the Background</b>, <b>hcb-agent</b> and <b>Huawei Cloud Backup</b> must stay on: switched off, the agent does not run and no backup starts.</p>
 <h3 id="notifications">Notifications and open at login</h3>
 <ul>
   <li><b>Notifications</b>: allow them when the menu bar app asks, or later in <b>System Settings → Notifications → Huawei Cloud Backup</b> (<i>Allow notifications</i>). The app tells the user there when a backup fails.</li>
@@ -63,10 +63,10 @@
 <h3 id="assistant">The menu bar app and its assistant</h3>
 <p>The Huawei Cloud Backup icon in the menu bar shows the agent's state; its menu has <b>Back up now</b> for each job of the Mac, <b>Open console in browser</b> and <b>Hide this icon</b> (until the next login; backups continue). Its <b>Permissions</b> section lists the agent in the background, Full Disk Access, notifications and open at login, each with ✅ or ❌. Click an item to open its page of System Settings; a missing permission is also explained once per login in a dialog with the steps to take. While something is missing, it checks again by itself every few seconds, so ✅ appears as soon as the permission is granted. The agent also reports a missing Full Disk Access to the console, in the run report.</p>
 <h3 id="status">Checking in Terminal</h3>
-<pre>/Library/Huawei Cloud Backup/bin/backupzit-agent status</pre>
+<pre>/Library/Huawei Cloud Backup/bin/hcb-agent status</pre>
 <p>It works as a normal user and shows the console, the jobs and <code>full disk access: granted</code> or <code>denied</code> (with the program to switch on).</p>
 <h3 id="unsigned">Full Disk Access after an update</h3>
-<p>macOS ties Full Disk Access to the program's signature. Packages signed with an Apple Developer ID keep it across updates. A package built without one (signed <i>ad hoc</i>) loses it with each self-update: backups then warn again, and the menu bar app says that Full Disk Access is gone since the update. Grant it again: in the Full Disk Access list select <b>backupzit-agent</b>, click <b>−</b> to remove it (switching it off and on is not enough), then add it again with <b>+</b> as above.</p>
+<p>macOS ties Full Disk Access to the program's signature. Packages signed with an Apple Developer ID keep it across updates. A package built without one (signed <i>ad hoc</i>) loses it with each self-update: backups then warn again, and the menu bar app says that Full Disk Access is gone since the update. Grant it again: in the Full Disk Access list select <b>hcb-agent</b>, click <b>−</b> to remove it (switching it off and on is not enough), then add it again with <b>+</b> as above.</p>
 
 <h2 id="backup">What is backed up</h2>
 <p>A Mac agent runs <b>files and folders</b> jobs like any agent: paths such as <code>/Users</code>, <code>/Applications</code> or <code>/</code>, <a href="/docs/jobs#users"><code>{users}</code> paths</a> (<code>/Users/&lt;name&gt;/Documents</code>) and wildcards, also in a <a href="/docs/jobs#groups">job for several agents</a> with <i>All macOS agents</i>.</p>
@@ -88,7 +88,7 @@
 <p><b>Remove</b> on the Agents page with <b>Uninstall the agent from the computer</b> removes the program, the menu bar app, the LaunchDaemon and LaunchAgent and the package receipt; the configuration and the log stay. To uninstall by hand:</p>
 <pre>sudo /Library/Huawei Cloud Backup/uninstall.sh            # keeps configuration and log
 sudo /Library/Huawei Cloud Backup/uninstall.sh --purge    # deletes them too</pre>
-<p>Without <code>--purge</code> the enrollment is set aside (<code>agent.json.removed-<i>date</i></code>), so a new installation asks for a code again. After uninstalling, remove <b>backupzit-agent</b> from <i>Privacy &amp; Security → Full Disk Access</i> by hand: macOS does not let a program do it.</p>
+<p>Without <code>--purge</code> the enrollment is set aside (<code>agent.json.removed-<i>date</i></code>), so a new installation asks for a code again. After uninstalling, remove <b>hcb-agent</b> from <i>Privacy &amp; Security → Full Disk Access</i> by hand: macOS does not let a program do it.</p>
 
 <h2 id="limits">What a Mac agent cannot do</h2>
 <table>
@@ -104,9 +104,9 @@ sudo /Library/Huawei Cloud Backup/uninstall.sh --purge    # deletes them too</pr
 <h2 id="troubleshooting">Troubleshooting</h2>
 <table>
   <tr><th>Situation</th><th>What to do</th></tr>
-  <tr><td>The Mac does not appear or shows as offline</td><td>Check that it is enrolled (<code>backupzit-agent status</code>, <a href="#enroll">Enrolling</a>) and that <b>backupzit-agent</b> is on under <i>Login Items &amp; Extensions → Allow in the Background</i>. <code>sudo launchctl print system/com.backupzit.agent</code> shows the service; <code>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent service start</code> starts it. Then check the network path to the console as for any agent (<a href="/docs/troubleshooting">Troubleshooting</a>).</td></tr>
+  <tr><td>The Mac does not appear or shows as offline</td><td>Check that it is enrolled (<code>hcb-agent status</code>, <a href="#enroll">Enrolling</a>) and that <b>hcb-agent</b> is on under <i>Login Items &amp; Extensions → Allow in the Background</i>. <code>sudo launchctl print system/com.hcb.agent</code> shows the service; <code>sudo /Library/Huawei Cloud Backup/bin/hcb-agent service start</code> starts it. Then check the network path to the console as for any agent (<a href="/docs/troubleshooting">Troubleshooting</a>).</td></tr>
   <tr><td>"Full Disk Access is not granted to the Huawei Cloud Backup agent", <code>full disk access: denied</code></td><td>Grant it as in <a href="#full-disk-access">Full Disk Access</a>.</td></tr>
-  <tr><td>Full Disk Access lost after an update</td><td>The package is not signed with an Apple Developer ID: remove backupzit-agent from the list with <b>−</b> and add it again (<a href="#unsigned">Full Disk Access after an update</a>).</td></tr>
+  <tr><td>Full Disk Access lost after an update</td><td>The package is not signed with an Apple Developer ID: remove hcb-agent from the list with <b>−</b> and add it again (<a href="#unsigned">Full Disk Access after an update</a>).</td></tr>
   <tr><td>The run says the files were read "without a snapshot"</td><td>"No APFS local snapshot … was taken": grant Full Disk Access. "Not on the startup disk's data volume": the path is on an external disk or a share, which APFS local snapshots do not cover; it is backed up all the same. Any other reason is in the message.</td></tr>
   <tr><td>An update run failed</td><td>The run shows the reason, e.g. launchd's refusal of the installer job. The installer's output is in <code>/Library/Application Support/Huawei Cloud Backup/updates</code> (<b>Get log</b> on the Agents page includes it). Installing the newer <code>.pkg</code> by hand also works; the enrollment is kept.</td></tr>
   <tr><td>A system job for the Mac is refused</td><td>Expected: see <a href="#limits">What a Mac agent cannot do</a>.</td></tr>

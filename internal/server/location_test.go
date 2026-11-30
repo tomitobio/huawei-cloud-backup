@@ -3,7 +3,7 @@ package server
 import "testing"
 
 func TestStorageLocations(t *testing.T) {
-	if got, err := smbLocation(` \nas01\ `, `\Backups\`, `\backupzit\office\`, "CORP;backup"); err != nil || got != "smb://CORP;backup@nas01/Backups/backupzit/office" {
+	if got, err := smbLocation(` \nas01\ `, `\Backups\`, `\HCB\office\`, "CORP;backup"); err != nil || got != "smb://CORP;backup@nas01/Backups/hcb/office" {
 		t.Errorf("smb: %q %v", got, err)
 	}
 	if _, err := smbLocation("nas01", "", "", "u"); err == nil {
@@ -18,7 +18,7 @@ func TestStorageLocations(t *testing.T) {
 }
 
 func TestUSBLocation(t *testing.T) {
-	if u, err := usbLocation(" bzbackup* ", ""); err != nil || u != "usb://BZBACKUP*/Huawei Cloud Backup" {
+	if u, err := usbLocation(" bzbackup* ", ""); err != nil || u != "usb://HCBBACKUP*/Huawei Cloud Backup" {
 		t.Errorf("%q %v", u, err)
 	}
 	if u, err := usbLocation("OFFSITE1", `Backups\Office`); err != nil || u != "usb://OFFSITE1/Backups/Office" {

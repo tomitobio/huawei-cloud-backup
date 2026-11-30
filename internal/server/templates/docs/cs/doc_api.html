@@ -44,10 +44,10 @@ if (-not $s.ok) { Write-Warning "Huawei Cloud Backup needs attention: $($s.faile
 <p><code>-k</code> / <code>-SkipCertificateCheck</code> používejte jen s certifikátem konzole podepsaným sám sebou v důvěryhodné síti, nebo certifikát konzole nainstalujte na monitorovací hostitel.</p>
 <h3>Kontrola v monitoringu</h3>
 <p>Dotazujte se na <code>/api/v1/status</code> každých pár minut a upozorněte, když je <code>ok</code> false. Pro kontrolu jednotlivých úloh použijte <code>/api/v1/jobs</code> a upozorněte, když je <code>last_status</code> <code>failed</code> nebo je <code>last_finished</code> starší, než se čeká.</p>
-<p>Úlohy s RPO vracejí také <code>rpo_hours</code>, <code>rpo_met</code> a <code>last_good_backup</code>; agenti vracejí <code>max_runs</code> (úloh současně). Metrika <code>backupzit_job_rpo_met</code> je 1 pro úlohu v rámci RPO a 0 pro úlohu, která ho nesplnila.</p>
+<p>Úlohy s RPO vracejí také <code>rpo_hours</code>, <code>rpo_met</code> a <code>last_good_backup</code>; agenti vracejí <code>max_runs</code> (úloh současně). Metrika <code>hcb_job_rpo_met</code> je 1 pro úlohu v rámci RPO a 0 pro úlohu, která ho nesplnila.</p>
 <h3>Prometheus a Grafana</h3>
-<p><code>/api/v1/metrics</code> vrací stav v textovém formátu Prometheus: agenti online, aktivní běhy, chyby a varování za posledních 24 hodin, podezřelé zálohy a pro každého agenta, úlohu a úložiště <code>backupzit_agent_online</code>, <code>backupzit_job_last_status</code> (0 úspěch, 1 varování, 2 chyba), <code>backupzit_job_last_success_timestamp_seconds</code>, <code>backupzit_storage_used_bytes</code> a <code>backupzit_storage_free_bytes</code>. Úloha scrape s tokenem Čtenář:</p>
-<pre>- job_name: backupzit
+<p><code>/api/v1/metrics</code> vrací stav v textovém formátu Prometheus: agenti online, aktivní běhy, chyby a varování za posledních 24 hodin, podezřelé zálohy a pro každého agenta, úlohu a úložiště <code>hcb_agent_online</code>, <code>hcb_job_last_status</code> (0 úspěch, 1 varování, 2 chyba), <code>hcb_job_last_success_timestamp_seconds</code>, <code>hcb_storage_used_bytes</code> a <code>hcb_storage_free_bytes</code>. Úloha scrape s tokenem Čtenář:</p>
+<pre>- job_name: hcb
   scheme: https
   metrics_path: /api/v1/metrics
   authorization:
@@ -56,20 +56,20 @@ if (-not $s.ok) { Write-Warning "Huawei Cloud Backup needs attention: $($s.faile
     - targets: ['backup.example.local:8443']</pre>
 <table id="metrics">
   <tr><th>Metrika</th><th>Štítky</th><th>Význam</th></tr>
-  <tr><td><code>backupzit_info</code></td><td><code>version</code></td><td>vždy 1; verze konzole</td></tr>
-  <tr><td><code>backupzit_agents</code></td><td><code>state</code> (online, offline)</td><td>počet agentů</td></tr>
-  <tr><td><code>backupzit_runs_active</code></td><td></td><td>čekající nebo probíhající běhy</td></tr>
-  <tr><td><code>backupzit_runs_24h</code></td><td><code>status</code> (failed, warning, all)</td><td>běhy za posledních 24 hodin</td></tr>
-  <tr><td><code>backupzit_suspicious_backups</code></td><td></td><td>podezřelé zálohy, které ještě nebyly zkontrolovány</td></tr>
-  <tr><td><code>backupzit_agent_online</code></td><td><code>agent_id</code>, <code>agent</code>, <code>version</code></td><td>1, pokud se agent nedávno ozval konzoli</td></tr>
-  <tr><td><code>backupzit_agent_last_seen_timestamp_seconds</code></td><td><code>agent_id</code>, <code>agent</code></td><td>kdy se agent naposledy ozval</td></tr>
-  <tr><td><code>backupzit_job_enabled</code></td><td><code>job_id</code>, <code>job</code>, <code>kind</code>, <code>agent</code></td><td>1, pokud úloha běží podle svého plánu</td></tr>
-  <tr><td><code>backupzit_job_last_status</code></td><td>jako výše</td><td>poslední dokončený běh: 0 úspěch, 1 varování, 2 chyba</td></tr>
-  <tr><td><code>backupzit_job_last_success_timestamp_seconds</code></td><td>jako výše</td><td>poslední záloha s úspěchem nebo s varováními</td></tr>
-  <tr><td><code>backupzit_job_rpo_met</code></td><td>jako výše, <code>rpo_hours</code></td><td>1 v rámci RPO, 0 nesplněno (úlohy s RPO)</td></tr>
-  <tr><td><code>backupzit_storage_used_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>místo, které zabírají repozitáře</td></tr>
-  <tr><td><code>backupzit_storage_free_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>volné místo, pokud ho úložiště hlásí</td></tr>
+  <tr><td><code>hcb_info</code></td><td><code>version</code></td><td>vždy 1; verze konzole</td></tr>
+  <tr><td><code>hcb_agents</code></td><td><code>state</code> (online, offline)</td><td>počet agentů</td></tr>
+  <tr><td><code>hcb_runs_active</code></td><td></td><td>čekající nebo probíhající běhy</td></tr>
+  <tr><td><code>hcb_runs_24h</code></td><td><code>status</code> (failed, warning, all)</td><td>běhy za posledních 24 hodin</td></tr>
+  <tr><td><code>hcb_suspicious_backups</code></td><td></td><td>podezřelé zálohy, které ještě nebyly zkontrolovány</td></tr>
+  <tr><td><code>hcb_agent_online</code></td><td><code>agent_id</code>, <code>agent</code>, <code>version</code></td><td>1, pokud se agent nedávno ozval konzoli</td></tr>
+  <tr><td><code>hcb_agent_last_seen_timestamp_seconds</code></td><td><code>agent_id</code>, <code>agent</code></td><td>kdy se agent naposledy ozval</td></tr>
+  <tr><td><code>hcb_job_enabled</code></td><td><code>job_id</code>, <code>job</code>, <code>kind</code>, <code>agent</code></td><td>1, pokud úloha běží podle svého plánu</td></tr>
+  <tr><td><code>hcb_job_last_status</code></td><td>jako výše</td><td>poslední dokončený běh: 0 úspěch, 1 varování, 2 chyba</td></tr>
+  <tr><td><code>hcb_job_last_success_timestamp_seconds</code></td><td>jako výše</td><td>poslední záloha s úspěchem nebo s varováními</td></tr>
+  <tr><td><code>hcb_job_rpo_met</code></td><td>jako výše, <code>rpo_hours</code></td><td>1 v rámci RPO, 0 nesplněno (úlohy s RPO)</td></tr>
+  <tr><td><code>hcb_storage_used_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>místo, které zabírají repozitáře</td></tr>
+  <tr><td><code>hcb_storage_free_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>volné místo, pokud ho úložiště hlásí</td></tr>
 </table>
-<p>Upozorněte například, když <code>time() - backupzit_job_last_success_timestamp_seconds &gt; 2*86400</code> (dva dny bez dobré zálohy).</p>
+<p>Upozorněte například, když <code>time() - hcb_job_last_success_timestamp_seconds &gt; 2*86400</code> (dva dny bez dobré zálohy).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

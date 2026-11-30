@@ -49,7 +49,7 @@
       <li>Ücretsiz ana bilgisayarlarda CBT yalnızca VM kapalıyken açılabilir. Huawei Cloud Backup bunu VM'yi kapalı bulan ilk yedeklemede yapar. O zamana kadar her yedek disklerin tamamını okur ve çalıştırma bir uyarı gösterir.</li>
     </ul>
   </li>
-  <li>Bir <code>backupzit_…</code> anlık görüntüsü alınır. Konukta <b>VMware Tools</b> çalışıyorsa anlık görüntü <b>sessize alınır</b> (quiesced): uygulamalar ve dosya sistemleri önce boşaltılır, bu da yedeği uygulama tutarlı yapar. VMware Tools olmadan çökme tutarlıdır. Linux VM'lere <code>open-vm-tools</code>, Windows VM'lere VMware Tools kurun. Sessize alma işlemi başarısız olan veya hatalı çalışan bir konuk için işte <i>Çökme tutarlı anlık görüntüler (VMware Tools ile sessize alma olmadan)</i> seçeneğini işaretleyin: yedekleri o zaman bir elektrik kesintisinden sonraki gibi çökme tutarlı olur (aracı 0.58). Bazı ana bilgisayarlarda (ESXi 6.7) sessize alınmış bir anlık görüntünün diski, sessize alma işleminin kendisinin yazdığı küçük bir deltadır; aracı bunu anlık görüntüyle birlikte okur (aracı 0.58; eski aracılar bunu anlık görüntü delta diski olarak reddediyordu).</li>
+  <li>Bir <code>hcb_…</code> anlık görüntüsü alınır. Konukta <b>VMware Tools</b> çalışıyorsa anlık görüntü <b>sessize alınır</b> (quiesced): uygulamalar ve dosya sistemleri önce boşaltılır, bu da yedeği uygulama tutarlı yapar. VMware Tools olmadan çökme tutarlıdır. Linux VM'lere <code>open-vm-tools</code>, Windows VM'lere VMware Tools kurun. Sessize alma işlemi başarısız olan veya hatalı çalışan bir konuk için işte <i>Çökme tutarlı anlık görüntüler (VMware Tools ile sessize alma olmadan)</i> seçeneğini işaretleyin: yedekleri o zaman bir elektrik kesintisinden sonraki gibi çökme tutarlı olur (aracı 0.58). Bazı ana bilgisayarlarda (ESXi 6.7) sessize alınmış bir anlık görüntünün diski, sessize alma işleminin kendisinin yazdığı küçük bir deltadır; aracı bunu anlık görüntüyle birlikte okur (aracı 0.58; eski aracılar bunu anlık görüntü delta diski olarak reddediyordu).</li>
   <li>CBT hangi blokların okunacağını bildirir:
     <ul>
       <li>ilk yedekte yalnızca kullanılan bloklar;</li>
@@ -85,7 +85,7 @@
 <ul>
   <li>Konsol, proxy aracısında bir temizleme çalıştırmasını kuyruğa alır (ana bilgisayarın kimlik bilgileri yalnızca onda vardır) ve proxy aracısı bu tür kalıntıları bağlantının her yedeğinden sonra da kaldırır. Proxy aracısının bir yedeklemesinin veya geri yüklemesinin üzerinde çalıştığı VM'lere dokunulmaz.</li>
   <li>Pano her kalıntıyı <i>İlgi gerekiyor</i> altında (VM, ne zamandan beri, neden) <b>Şimdi kaldır</b> ile listeler ve kalmaya devam eden her kalıntı için bir kez bildirim (e-posta, sohbet) gönderilir.</li>
-  <li>Konsol ayrıca, bağlantının hiçbir yedeklemesi çalışmazken, 10 dakikada bir yenilediği VM listesinde altı saatten eski <code>backupzit_…</code> anlık görüntülerini arar; böylece eski aracıların kalıntıları da görünür. Yalnızca <code>backupzit_…</code> adlı anlık görüntüler kaldırılır; VM'nin kendi anlık görüntülerine asla dokunulmaz.</li>
+  <li>Konsol ayrıca, bağlantının hiçbir yedeklemesi çalışmazken, 10 dakikada bir yenilediği VM listesinde altı saatten eski <code>hcb_…</code> anlık görüntülerini arar; böylece eski aracıların kalıntıları da görünür. Yalnızca <code>hcb_…</code> adlı anlık görüntüler kaldırılır; VM'nin kendi anlık görüntülerine asla dokunulmaz.</li>
 </ul>
 
 <h2>Bir VM'yi geri yükleme</h2>
@@ -105,7 +105,7 @@
 <p>Diskler thin olarak geri yüklenir ve yalnızca veri içeren bloklar yazılır. CD/DVD sürücülerine bağlı ISO görüntüleri yedeğin parçası değildir, bu yüzden bu sürücüler boş kalır.</p>
 
 <h3>Anında kurtarma</h3>
-<p>Bir VM'yi önce disklerini kopyalamadan saniyeler içinde başlatmak için <b>Anında, yedekten çalışarak</b>'ı seçin. Ana bilgisayarın vekil aracısı — bir <b>Linux</b> aracısı olmalıdır — VM'nin disklerini doğrudan yedekten NFS ile sunar; ana bilgisayar bunu <code>backupzit-&lt;agent&gt;</code> datastore'u olarak bağlar ve VM'yi oradan çalıştırır. VM'nin yaptığı değişiklikler aracıda tutulur (<code>/var/lib/backupzit/instant-esxi</code>; bunlar için boş alan gerekir); yedeğin kendisi asla değiştirilmez ve VM ondan çalıştığı sürece saklama kuralı onu korur. Orijinal VM hâlâ varsa, anında VM yeni bir UUID ve yeni MAC adresleri alır.</p>
+<p>Bir VM'yi önce disklerini kopyalamadan saniyeler içinde başlatmak için <b>Anında, yedekten çalışarak</b>'ı seçin. Ana bilgisayarın vekil aracısı — bir <b>Linux</b> aracısı olmalıdır — VM'nin disklerini doğrudan yedekten NFS ile sunar; ana bilgisayar bunu <code>hcb-&lt;agent&gt;</code> datastore'u olarak bağlar ve VM'yi oradan çalıştırır. VM'nin yaptığı değişiklikler aracıda tutulur (<code>/var/lib/hcb/instant-esxi</code>; bunlar için boş alan gerekir); yedeğin kendisi asla değiştirilmez ve VM ondan çalıştığı sürece saklama kuralı onu korur. Orijinal VM hâlâ varsa, anında VM yeni bir UUID ve yeni MAC adresleri alır.</p>
 <p>Çalıştırma sayfasında, VM olması gerektiği gibi çalıştığında:</p>
 <ul>
   <li><b>Tamamla</b>, onu ana bilgisayarın bir datastore'una kopyalar: VM kapatılır (çalışıyorsa VMware Tools üzerinden), diskleri thin olarak kopyalanır (lisanslı ana bilgisayarlarda API ile, ücretsiz lisansta SSH üzerinden <code>vmkfstools</code> ile), datastore'dan kaydedilir ve yeniden başlatılır. Tek başına bir ana bilgisayarda Storage vMotion olmadığından bu, disk boyutuyla artan kısa bir kesinti gerektirir. Kopyalama başarısız olursa VM yedekten çalışmaya devam eder.</li>
@@ -117,10 +117,10 @@
 <p>Yedeğin sayfasındaki <b>Dosyalara göz at</b> (veya geri yükleme sihirbazındaki <i>Bir sanal makinedeki dosyalar</i>) VM'nin disklerini açar. NTFS, ext2/3/4 ve XFS'e, LVM üzerinde de göz atabilir, dosyaları indirebilir veya herhangi bir aracıya geri yükleyebilirsiniz.</p>
 
 <h2>Komut satırı</h2>
-<p>Bu komutlar herhangi bir aracıda çalışır. ESXi parolasını <code>BACKUPZIT_VMWARE_PASSWORD</code> içinde ayarlayın:</p>
-<pre>backupzit-agent vmware list    --host 192.168.1.20 [--user root]
-backupzit-agent vmware backup  --host … --repo … [--vmid N,N]
-backupzit-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<p>Bu komutlar herhangi bir aracıda çalışır. ESXi parolasını <code>HCB_VMWARE_PASSWORD</code> içinde ayarlayın:</p>
+<pre>hcb-agent vmware list    --host 192.168.1.20 [--user root]
+hcb-agent vmware backup  --host … --repo … [--vmid N,N]
+hcb-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <p><code>vmware list</code>, ana bilgisayarın sertifika ve SSH anahtarı parmak izlerini gösterir. Komut satırında da sabitlemek için bunları <code>--thumbprint</code> ve <code>--ssh-host-key</code> ile verin.</p>
 
 <h2>Henüz dahil olmayanlar</h2>

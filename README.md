@@ -101,6 +101,7 @@ docs/              project documentation
 - [docs/huawei-cloud-integration.md](docs/huawei-cloud-integration.md)
 - [docs/obs-configuration.md](docs/obs-configuration.md)
 - [docs/image-export.md](docs/image-export.md)
+- [docs/migration-rename.md](docs/migration-rename.md)
 - [docs/iam-permissions.md](docs/iam-permissions.md)
 - [docs/installation.md](docs/installation.md)
 - [docs/security.md](docs/security.md)

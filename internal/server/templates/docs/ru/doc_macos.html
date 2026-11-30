@@ -1,7 +1,7 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Агенты macOS (Apple silicon)</h1>
 <p class="lead">Агент macOS копирует файлы и папки Mac с чипом Apple. Он работает как служба с первой загрузки, читает каждую копию загрузочного диска из локального снимка APFS и сохраняет метаданные файлов Mac. Приложение в строке меню показывает его состояние и проводит пользователя через разрешения, которые может дать только он.</p>
-<div class="callout warn"><p><b>Предварительная версия.</b> Агент для macOS — новинка 0.59. Его написал и проверил на Mac один из участников; наши собственные тесты выполняются на macOS в конвейере сборки. Сообщайте о том, что не работает, в <a href="https://github.com/Max-Zit/backupzit/issues">GitHub Issues</a>.</p></div>
+<div class="callout warn"><p><b>Предварительная версия.</b> Агент для macOS — новинка 0.59. Его написал и проверил на Mac один из участников; наши собственные тесты выполняются на macOS в конвейере сборки. Сообщайте о том, что не работает, в <a href="https://github.com/tomitobio/huawei-cloud-backup/issues">GitHub Issues</a>.</p></div>
 
 <h2 id="requirements">Требования</h2>
 <ul>
@@ -13,18 +13,18 @@
 
 <h2 id="install">Установка</h2>
 <ol>
-  <li>На странице <a href="/agents">Агенты</a> скачайте <b>Агент macOS — Apple Silicon</b> (<code>backupzit-agent_<i>версия</i>_darwin_arm64.pkg</code>). Пакет консоли содержит его, как и установщики Windows и Linux.</li>
+  <li>На странице <a href="/agents">Агенты</a> скачайте <b>Агент macOS — Apple Silicon</b> (<code>hcb-agent_<i>версия</i>_darwin_arm64.pkg</code>). Пакет консоли содержит его, как и установщики Windows и Linux.</li>
   <li>Откройте <code>.pkg</code> на Mac и следуйте указаниям установщика. Для пакета, не подписанного Apple Developer ID, macOS сначала запрашивает подтверждение: щёлкните его правой кнопкой и выберите <b>Открыть</b> (в новых версиях macOS: <i>Системные настройки → Конфиденциальность и безопасность → Всё равно открыть</i>).</li>
   <li>Последняя страница установщика объясняет, какие <a href="#permissions">разрешения</a> нужно дать, и открывается приложение в строке меню.</li>
 </ol>
 <p>Пакет устанавливает:</p>
 <table>
   <tr><th>Что</th><th>Куда</th></tr>
-  <tr><td>Программа агента</td><td><code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code></td></tr>
+  <tr><td>Программа агента</td><td><code>/Library/Huawei Cloud Backup/bin/hcb-agent</code></td></tr>
   <tr><td>Деинсталлятор</td><td><code>/Library/Huawei Cloud Backup/uninstall.sh</code></td></tr>
   <tr><td>Приложение в строке меню</td><td><code>/Applications/Huawei Cloud Backup.app</code></td></tr>
-  <tr><td>Служба агента (LaunchDaemon: работает от root, запускается при загрузке, перезапускается, если остановится)</td><td><code>/Library/LaunchDaemons/com.backupzit.agent.plist</code></td></tr>
-  <tr><td>Приложение в строке меню при входе (LaunchAgent)</td><td><code>/Library/LaunchAgents/com.backupzit.tray.plist</code></td></tr>
+  <tr><td>Служба агента (LaunchDaemon: работает от root, запускается при загрузке, перезапускается, если остановится)</td><td><code>/Library/LaunchDaemons/com.hcb.agent.plist</code></td></tr>
+  <tr><td>Приложение в строке меню при входе (LaunchAgent)</td><td><code>/Library/LaunchAgents/com.hcb.tray.plist</code></td></tr>
   <tr><td>Конфигурация (только root, создаётся при регистрации)</td><td><code>/Library/Application Support/Huawei Cloud Backup/agent.json</code></td></tr>
   <tr><td>Журнал</td><td><code>/Library/Logs/Huawei Cloud Backup/agent.log</code></td></tr>
 </table>
@@ -34,11 +34,11 @@
 <p>Служба установлена и работает ещё до регистрации Mac; она начинает работу сразу после неё. На странице <a href="/agents">Агенты</a> кнопка <b>Создать токен регистрации</b> показывает команды для macOS рядом с командами для Windows и Linux. Выберите один из трёх способов:</p>
 <ol>
   <li><b>В Терминале после установки</b> (обычный способ):
-<pre>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent enroll --code "BZ1-..."</pre></li>
+<pre>sudo /Library/Huawei Cloud Backup/bin/hcb-agent enroll --code "HCB1-..."</pre></li>
   <li id="mdm"><b>Через MDM</b> (Jamf, Intune, Mosyle…): до установки пакета скрипт записывает код в файл, владельцем которого является root:
-<pre>echo "BZ1-..." | sudo sh -c 'umask 077; mkdir -p "/Library/Application Support/Huawei Cloud Backup"; cat &gt; "/Library/Application Support/Huawei Cloud Backup/enroll-code"'</pre>
+<pre>echo "HCB1-..." | sudo sh -c 'umask 077; mkdir -p "/Library/Application Support/Huawei Cloud Backup"; cat &gt; "/Library/Application Support/Huawei Cloud Backup/enroll-code"'</pre>
   Затем разверните пакет. Его установка регистрирует Mac с этим кодом и удаляет файл. Файл, владелец которого не root, игнорируется. Так же можно перенести зарегистрированный Mac на другую консоль.</li>
-  <li><b>Файл рядом с пакетом</b>: <code>backupzit-enroll.txt</code> с кодом в той же папке, что и <code>.pkg</code>, на загрузочном диске Mac (например, в <code>/Users/Shared</code>; с USB-накопителя или сетевой папки сначала скопируйте оба файла на Mac: на таком томе любой файл может выдавать себя за файл root). Он используется только пока Mac ещё не зарегистрирован и только если никто другой не мог его записать: файл принадлежит root или администратору Mac, у него одно имя и изменять его может только владелец, а его папка принадлежит root или администратору и недоступна для записи другим пользователям (или имеет sticky-бит, как <code>/Users/Shared</code>).</li>
+  <li><b>Файл рядом с пакетом</b>: <code>hcb-enroll.txt</code> с кодом в той же папке, что и <code>.pkg</code>, на загрузочном диске Mac (например, в <code>/Users/Shared</code>; с USB-накопителя или сетевой папки сначала скопируйте оба файла на Mac: на таком томе любой файл может выдавать себя за файл root). Он используется только пока Mac ещё не зарегистрирован и только если никто другой не мог его записать: файл принадлежит root или администратору Mac, у него одно имя и изменять его может только владелец, а его папка принадлежит root или администратору и недоступна для записи другим пользователям (или имеет sticky-бит, как <code>/Users/Shared</code>).</li>
 </ol>
 <p>Если консоль недоступна во время установки, агент сохраняет код и повторяет попытки. Если регистрация не удалась, причина записана в <code>/Library/Application Support/Huawei Cloud Backup/enroll-error.log</code>; затем зарегистрируйте Mac в Терминале. Обновления и переустановки сохраняют регистрацию.</p>
 
@@ -49,12 +49,12 @@
 <ol>
   <li>Откройте <b>Системные настройки → Конфиденциальность и безопасность → Доступ к диску</b>.</li>
   <li>Нажмите <b>+</b> под списком и введите пароль.</li>
-  <li>Нажмите <b>Command-Shift-G</b>, введите <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>, нажмите Return и нажмите <b>Открыть</b>.</li>
-  <li>Проверьте, что переключатель рядом с <b>backupzit-agent</b> включён.</li>
+  <li>Нажмите <b>Command-Shift-G</b>, введите <code>/Library/Huawei Cloud Backup/bin/hcb-agent</code>, нажмите Return и нажмите <b>Открыть</b>.</li>
+  <li>Проверьте, что переключатель рядом с <b>hcb-agent</b> включён.</li>
 </ol>
-<p>Вместо <b>+</b> можно перетащить файл в список: в Finder выберите <i>Переход → Переход к папке…</i>, введите <code>/Library/Huawei Cloud Backup/bin</code> и перетащите <b>backupzit-agent</b> в список.</p>
+<p>Вместо <b>+</b> можно перетащить файл в список: в Finder выберите <i>Переход → Переход к папке…</i>, введите <code>/Library/Huawei Cloud Backup/bin</code> и перетащите <b>hcb-agent</b> в список.</p>
 <h3 id="background">Агент в фоновом режиме</h3>
-<p>После установки macOS показывает <i>Добавлены фоновые объекты</i>. В <b>Системные настройки → Основные → Объекты входа и расширения</b>, в разделе <b>Разрешать в фоновом режиме</b>, <b>backupzit-agent</b> и <b>Huawei Cloud Backup</b> должны оставаться включёнными: если их выключить, агент не работает и ни одна копия не запускается.</p>
+<p>После установки macOS показывает <i>Добавлены фоновые объекты</i>. В <b>Системные настройки → Основные → Объекты входа и расширения</b>, в разделе <b>Разрешать в фоновом режиме</b>, <b>hcb-agent</b> и <b>Huawei Cloud Backup</b> должны оставаться включёнными: если их выключить, агент не работает и ни одна копия не запускается.</p>
 <h3 id="notifications">Уведомления и открытие при входе</h3>
 <ul>
   <li><b>Уведомления</b>: разрешите их, когда приложение в строке меню попросит, или позже в <b>Системные настройки → Уведомления → Huawei Cloud Backup</b> (<i>Разрешить уведомления</i>). Так приложение сообщает пользователю о неудачной копии.</li>
@@ -63,10 +63,10 @@
 <h3 id="assistant">Приложение в строке меню и его помощник</h3>
 <p>Значок Huawei Cloud Backup в строке меню показывает состояние агента; в его меню есть <b>Back up now</b> для каждого задания Mac, <b>Open console in browser</b> и <b>Hide this icon</b> (до следующего входа; копирование продолжается). Раздел <b>Permissions</b> перечисляет агента в фоновом режиме, полный доступ к диску, уведомления и открытие при входе, каждое с ✅ или ❌. Щелчок по пункту открывает его страницу Системных настроек; недостающее разрешение приложение также объясняет один раз после каждого входа в систему, в окне с порядком действий. Пока чего-то не хватает, оно само проверяет снова каждые несколько секунд, так что ✅ появляется, как только разрешение дано. Агент также сообщает консоли об отсутствии полного доступа к диску в отчёте о запуске.</p>
 <h3 id="status">Проверка в Терминале</h3>
-<pre>/Library/Huawei Cloud Backup/bin/backupzit-agent status</pre>
+<pre>/Library/Huawei Cloud Backup/bin/hcb-agent status</pre>
 <p>Работает от обычного пользователя и показывает консоль, задания и <code>full disk access: granted</code> или <code>denied</code> (с программой, которую нужно включить).</p>
 <h3 id="unsigned">Полный доступ к диску после обновления</h3>
-<p>macOS привязывает полный доступ к диску к подписи программы. Пакеты, подписанные Apple Developer ID, сохраняют его при обновлениях. Пакет, собранный без неё (подписанный <i>ad hoc</i>), теряет его при каждом самообновлении: копии снова предупреждают, а приложение в строке меню сообщает, что полный доступ к диску пропал после обновления. Дайте его снова: в списке «Полный доступ к диску» выберите <b>backupzit-agent</b>, нажмите <b>−</b>, чтобы удалить его (выключить и включить недостаточно), затем снова добавьте его через <b>+</b>, как описано выше.</p>
+<p>macOS привязывает полный доступ к диску к подписи программы. Пакеты, подписанные Apple Developer ID, сохраняют его при обновлениях. Пакет, собранный без неё (подписанный <i>ad hoc</i>), теряет его при каждом самообновлении: копии снова предупреждают, а приложение в строке меню сообщает, что полный доступ к диску пропал после обновления. Дайте его снова: в списке «Полный доступ к диску» выберите <b>hcb-agent</b>, нажмите <b>−</b>, чтобы удалить его (выключить и включить недостаточно), затем снова добавьте его через <b>+</b>, как описано выше.</p>
 
 <h2 id="backup">Что копируется</h2>
 <p>Агент Mac выполняет задания <b>файлов и папок</b>, как любой агент: пути вроде <code>/Users</code>, <code>/Applications</code> или <code>/</code>, <a href="/docs/jobs#users">пути с <code>{users}</code></a> (<code>/Users/&lt;имя&gt;/Documents</code>) и подстановочные знаки, в том числе в <a href="/docs/jobs#groups">задании для нескольких агентов</a> с <i>Все агенты macOS</i>.</p>
@@ -88,7 +88,7 @@
 <p><b>Удалить</b> на странице «Агенты» с вариантом <b>Деинсталлировать агента с компьютера</b> удаляет программу, приложение в строке меню, LaunchDaemon и LaunchAgent и запись об установке пакета; конфигурация и журнал остаются. Удаление вручную:</p>
 <pre>sudo /Library/Huawei Cloud Backup/uninstall.sh            # keeps configuration and log
 sudo /Library/Huawei Cloud Backup/uninstall.sh --purge    # deletes them too</pre>
-<p>Без <code>--purge</code> регистрация откладывается (<code>agent.json.removed-<i>дата</i></code>), поэтому новая установка снова запрашивает код. После удаления вручную уберите <b>backupzit-agent</b> из <i>Конфиденциальность и безопасность → Доступ к диску</i>: macOS не позволяет сделать это программе.</p>
+<p>Без <code>--purge</code> регистрация откладывается (<code>agent.json.removed-<i>дата</i></code>), поэтому новая установка снова запрашивает код. После удаления вручную уберите <b>hcb-agent</b> из <i>Конфиденциальность и безопасность → Доступ к диску</i>: macOS не позволяет сделать это программе.</p>
 
 <h2 id="limits">Чего не умеет агент Mac</h2>
 <table>
@@ -104,9 +104,9 @@ sudo /Library/Huawei Cloud Backup/uninstall.sh --purge    # deletes them too</pr
 <h2 id="troubleshooting">Устранение неполадок</h2>
 <table>
   <tr><th>Ситуация</th><th>Что делать</th></tr>
-  <tr><td>Mac не появляется или показан как offline</td><td>Проверьте, что он зарегистрирован (<code>backupzit-agent status</code>, <a href="#enroll">Регистрация</a>) и что <b>backupzit-agent</b> включён в <i>Объекты входа и расширения → Разрешать в фоновом режиме</i>. <code>sudo launchctl print system/com.backupzit.agent</code> показывает службу; <code>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent service start</code> запускает её. Затем проверьте сетевой путь к консоли, как для любого агента (<a href="/docs/troubleshooting">Устранение неполадок</a>).</td></tr>
+  <tr><td>Mac не появляется или показан как offline</td><td>Проверьте, что он зарегистрирован (<code>hcb-agent status</code>, <a href="#enroll">Регистрация</a>) и что <b>hcb-agent</b> включён в <i>Объекты входа и расширения → Разрешать в фоновом режиме</i>. <code>sudo launchctl print system/com.hcb.agent</code> показывает службу; <code>sudo /Library/Huawei Cloud Backup/bin/hcb-agent service start</code> запускает её. Затем проверьте сетевой путь к консоли, как для любого агента (<a href="/docs/troubleshooting">Устранение неполадок</a>).</td></tr>
   <tr><td>«Full Disk Access is not granted to the Huawei Cloud Backup agent», <code>full disk access: denied</code></td><td>Предоставьте его, как описано в разделе <a href="#full-disk-access">Полный доступ к диску</a>.</td></tr>
-  <tr><td>Полный доступ к диску пропал после обновления</td><td>Пакет не подписан Apple Developer ID: удалите backupzit-agent из списка кнопкой <b>−</b> и добавьте снова (<a href="#unsigned">Полный доступ к диску после обновления</a>).</td></tr>
+  <tr><td>Полный доступ к диску пропал после обновления</td><td>Пакет не подписан Apple Developer ID: удалите hcb-agent из списка кнопкой <b>−</b> и добавьте снова (<a href="#unsigned">Полный доступ к диску после обновления</a>).</td></tr>
   <tr><td>Запуск сообщает, что файлы прочитаны «without a snapshot»</td><td>«No APFS local snapshot … was taken»: предоставьте полный доступ к диску. «Not on the startup disk's data volume»: путь находится на внешнем диске или в общей папке, которые локальные снимки APFS не охватывают; он всё равно копируется. Любая другая причина указана в сообщении.</td></tr>
   <tr><td>Запуск обновления завершился ошибкой</td><td>Запуск показывает причину, например отказ launchd выполнить задание установщика. Вывод установщика находится в <code>/Library/Application Support/Huawei Cloud Backup/updates</code> (<b>Получить журнал</b> на странице «Агенты» включает его). Ручная установка нового <code>.pkg</code> тоже работает; регистрация сохраняется.</td></tr>
   <tr><td>Системное задание для Mac отклоняется</td><td>Так и должно быть: см. <a href="#limits">Чего не умеет агент Mac</a>.</td></tr>

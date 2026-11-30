@@ -44,10 +44,10 @@ if (-not $s.ok) { Write-Warning "Huawei Cloud Backup needs attention: $($s.faile
 <p>Use <code>-k</code> / <code>-SkipCertificateCheck</code> somente com o certificado autoassinado do console em uma rede confiável, ou instale o certificado do console no host de monitoramento.</p>
 <h3>Verificação de monitoramento</h3>
 <p>Consulte <code>/api/v1/status</code> a cada poucos minutos e alerte quando <code>ok</code> for false. Para verificar cada tarefa use <code>/api/v1/jobs</code> e alerte quando <code>last_status</code> for <code>failed</code> ou <code>last_finished</code> for mais antigo que o esperado.</p>
-<p>Tarefas com RPO também retornam <code>rpo_hours</code>, <code>rpo_met</code> e <code>last_good_backup</code>; os agentes retornam <code>max_runs</code> (tarefas ao mesmo tempo). A métrica <code>backupzit_job_rpo_met</code> é 1 para uma tarefa dentro do RPO e 0 para uma que não o cumpriu.</p>
+<p>Tarefas com RPO também retornam <code>rpo_hours</code>, <code>rpo_met</code> e <code>last_good_backup</code>; os agentes retornam <code>max_runs</code> (tarefas ao mesmo tempo). A métrica <code>hcb_job_rpo_met</code> é 1 para uma tarefa dentro do RPO e 0 para uma que não o cumpriu.</p>
 <h3>Prometheus e Grafana</h3>
-<p><code>/api/v1/metrics</code> retorna o estado no formato de texto do Prometheus: agentes online, execuções ativas, falhas e avisos das últimas 24 horas, backups suspeitos e, por agente, tarefa e destino, <code>backupzit_agent_online</code>, <code>backupzit_job_last_status</code> (0 sucesso, 1 aviso, 2 falha), <code>backupzit_job_last_success_timestamp_seconds</code>, <code>backupzit_storage_used_bytes</code> e <code>backupzit_storage_free_bytes</code>. Um job de coleta com um token de Visualizador:</p>
-<pre>- job_name: backupzit
+<p><code>/api/v1/metrics</code> retorna o estado no formato de texto do Prometheus: agentes online, execuções ativas, falhas e avisos das últimas 24 horas, backups suspeitos e, por agente, tarefa e destino, <code>hcb_agent_online</code>, <code>hcb_job_last_status</code> (0 sucesso, 1 aviso, 2 falha), <code>hcb_job_last_success_timestamp_seconds</code>, <code>hcb_storage_used_bytes</code> e <code>hcb_storage_free_bytes</code>. Um job de coleta com um token de Visualizador:</p>
+<pre>- job_name: hcb
   scheme: https
   metrics_path: /api/v1/metrics
   authorization:
@@ -56,20 +56,20 @@ if (-not $s.ok) { Write-Warning "Huawei Cloud Backup needs attention: $($s.faile
     - targets: ['backup.example.local:8443']</pre>
 <table id="metrics">
   <tr><th>Métrica</th><th>Rótulos</th><th>Significado</th></tr>
-  <tr><td><code>backupzit_info</code></td><td><code>version</code></td><td>sempre 1; a versão do console</td></tr>
-  <tr><td><code>backupzit_agents</code></td><td><code>state</code> (online, offline)</td><td>número de agentes</td></tr>
-  <tr><td><code>backupzit_runs_active</code></td><td></td><td>execuções na fila ou em andamento</td></tr>
-  <tr><td><code>backupzit_runs_24h</code></td><td><code>status</code> (failed, warning, all)</td><td>execuções das últimas 24 horas</td></tr>
-  <tr><td><code>backupzit_suspicious_backups</code></td><td></td><td>backups suspeitos ainda não revisados</td></tr>
-  <tr><td><code>backupzit_agent_online</code></td><td><code>agent_id</code>, <code>agent</code>, <code>version</code></td><td>1 se o agente consultou o console recentemente</td></tr>
-  <tr><td><code>backupzit_agent_last_seen_timestamp_seconds</code></td><td><code>agent_id</code>, <code>agent</code></td><td>quando o agente consultou o console pela última vez</td></tr>
-  <tr><td><code>backupzit_job_enabled</code></td><td><code>job_id</code>, <code>job</code>, <code>kind</code>, <code>agent</code></td><td>1 se a tarefa roda no seu agendamento</td></tr>
-  <tr><td><code>backupzit_job_last_status</code></td><td>como acima</td><td>última execução concluída: 0 sucesso, 1 aviso, 2 falha</td></tr>
-  <tr><td><code>backupzit_job_last_success_timestamp_seconds</code></td><td>como acima</td><td>último backup com sucesso ou com avisos</td></tr>
-  <tr><td><code>backupzit_job_rpo_met</code></td><td>como acima, <code>rpo_hours</code></td><td>1 dentro do RPO, 0 não cumprido (tarefas com RPO)</td></tr>
-  <tr><td><code>backupzit_storage_used_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>espaço ocupado pelos repositórios</td></tr>
-  <tr><td><code>backupzit_storage_free_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>espaço livre, quando o armazenamento o informa</td></tr>
+  <tr><td><code>hcb_info</code></td><td><code>version</code></td><td>sempre 1; a versão do console</td></tr>
+  <tr><td><code>hcb_agents</code></td><td><code>state</code> (online, offline)</td><td>número de agentes</td></tr>
+  <tr><td><code>hcb_runs_active</code></td><td></td><td>execuções na fila ou em andamento</td></tr>
+  <tr><td><code>hcb_runs_24h</code></td><td><code>status</code> (failed, warning, all)</td><td>execuções das últimas 24 horas</td></tr>
+  <tr><td><code>hcb_suspicious_backups</code></td><td></td><td>backups suspeitos ainda não revisados</td></tr>
+  <tr><td><code>hcb_agent_online</code></td><td><code>agent_id</code>, <code>agent</code>, <code>version</code></td><td>1 se o agente consultou o console recentemente</td></tr>
+  <tr><td><code>hcb_agent_last_seen_timestamp_seconds</code></td><td><code>agent_id</code>, <code>agent</code></td><td>quando o agente consultou o console pela última vez</td></tr>
+  <tr><td><code>hcb_job_enabled</code></td><td><code>job_id</code>, <code>job</code>, <code>kind</code>, <code>agent</code></td><td>1 se a tarefa roda no seu agendamento</td></tr>
+  <tr><td><code>hcb_job_last_status</code></td><td>como acima</td><td>última execução concluída: 0 sucesso, 1 aviso, 2 falha</td></tr>
+  <tr><td><code>hcb_job_last_success_timestamp_seconds</code></td><td>como acima</td><td>último backup com sucesso ou com avisos</td></tr>
+  <tr><td><code>hcb_job_rpo_met</code></td><td>como acima, <code>rpo_hours</code></td><td>1 dentro do RPO, 0 não cumprido (tarefas com RPO)</td></tr>
+  <tr><td><code>hcb_storage_used_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>espaço ocupado pelos repositórios</td></tr>
+  <tr><td><code>hcb_storage_free_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>espaço livre, quando o armazenamento o informa</td></tr>
 </table>
-<p>Alerte, por exemplo, quando <code>time() - backupzit_job_last_success_timestamp_seconds &gt; 2*86400</code> (dois dias sem um backup bom).</p>
+<p>Alerte, por exemplo, quando <code>time() - hcb_job_last_success_timestamp_seconds &gt; 2*86400</code> (dois dias sem um backup bom).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

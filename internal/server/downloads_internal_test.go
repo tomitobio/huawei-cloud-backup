@@ -30,15 +30,15 @@ func TestPackageKind(t *testing.T) {
 }
 
 func TestFileKindAndDownloadsOfMacPackage(t *testing.T) {
-	if got := fileKind("backupzit-agent_0.59.0_darwin_arm64.pkg"); got != "pkg" {
+	if got := fileKind("hcb-agent_0.59.0_darwin_arm64.pkg"); got != "pkg" {
 		t.Errorf("fileKind: %q", got)
 	}
-	for _, n := range []string{"backupzit-agent_0.59.0_darwin_amd64.pkg", "other_0.59.0_darwin_arm64.pkg"} {
+	for _, n := range []string{"hcb-agent_0.59.0_darwin_amd64.pkg", "other_0.59.0_darwin_arm64.pkg"} {
 		if got := fileKind(n); got != "" {
 			t.Errorf("fileKind(%s): %q", n, got)
 		}
 	}
-	title, _, _, _, ok := classify("backupzit-agent_0.59.0_darwin_arm64.pkg")
+	title, _, _, _, ok := classify("hcb-agent_0.59.0_darwin_arm64.pkg")
 	if !ok || title != "macOS agent — Apple silicon" {
 		t.Errorf("classify: %q %v", title, ok)
 	}
@@ -48,9 +48,9 @@ func TestFileKindAndDownloadsOfMacPackage(t *testing.T) {
 func TestAvailableUpdatesForMac(t *testing.T) {
 	dir := t.TempDir()
 	for _, n := range []string{
-		"backupzit-agent_0.58.1_darwin_arm64.pkg",
-		"backupzit-agent_0.59.0_darwin_arm64.pkg",
-		"backupzit-agent-0.60.0-x64.msi",
+		"hcb-agent_0.58.1_darwin_arm64.pkg",
+		"hcb-agent_0.59.0_darwin_arm64.pkg",
+		"hcb-agent-0.60.0-x64.msi",
 	} {
 		if err := os.WriteFile(filepath.Join(dir, n), []byte("x"), 0o600); err != nil {
 			t.Fatal(err)
@@ -60,7 +60,7 @@ func TestAvailableUpdatesForMac(t *testing.T) {
 	mac := Agent{ID: 1, OS: "macOS 27.0.1 (26A434)", Arch: "arm64", Version: "0.58.0"}
 	current := Agent{ID: 2, OS: "macOS 27.0.1 (26A434)", Arch: "arm64", Version: "0.59.0"}
 	got := s.availableUpdates([]Agent{mac, current})
-	if u := got[1]; u.File != "backupzit-agent_0.59.0_darwin_arm64.pkg" || u.Version != "0.59.0" {
+	if u := got[1]; u.File != "hcb-agent_0.59.0_darwin_arm64.pkg" || u.Version != "0.59.0" {
 		t.Errorf("older Mac: %+v", u)
 	}
 	if u, ok := got[2]; ok {
@@ -72,7 +72,7 @@ func TestAvailableUpdatesForMac(t *testing.T) {
 // package after the rpm, whatever order the folder lists them in.
 func TestDownloadsOrderStable(t *testing.T) {
 	dir := t.TempDir()
-	for _, n := range []string{"backupzit-agent_0.59.0_darwin_arm64.pkg", "backupzit-agent-0.59.0-1.x86_64.rpm", "backupzit-agent_0.59.0_amd64.deb"} {
+	for _, n := range []string{"hcb-agent_0.59.0_darwin_arm64.pkg", "hcb-agent-0.59.0-1.x86_64.rpm", "hcb-agent_0.59.0_amd64.deb"} {
 		if err := os.WriteFile(filepath.Join(dir, n), []byte("x"), 0o600); err != nil {
 			t.Fatal(err)
 		}

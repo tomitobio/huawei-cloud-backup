@@ -15,7 +15,7 @@ func TestCleanupCheckpointOwnership(t *testing.T) {
 		t.Run(scenario, func(t *testing.T) {
 			id := testVMGUID(t)
 			disk := filepath.Join(t.TempDir(), "disk.vhdx")
-			name := "backupzit_owned"
+			name := "hcb_owned"
 			marker := doneMarker(vmInfo{Disks: []vmDisk{{Path: disk}}}, name)
 			if !strings.HasSuffix(scenario, "-without-marker") {
 				if err := os.WriteFile(marker, nil, 0o600); err != nil {

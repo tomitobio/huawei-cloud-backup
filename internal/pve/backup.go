@@ -233,7 +233,7 @@ func vmLockKey(vmid int) string { return fmt.Sprintf("pve-%d", vmid) }
 
 func backupGuest(ctx context.Context, r *repo.Repository, stores map[string]storage, g Guest, sn *repo.Snapshot, run guestRun) (*repo.Guest, *tracker, []string, error) {
 	// One Huawei Cloud Backup operation per guest at a time: the sweep of old
-	// snapshots removes every backupzit_* snapshot, also the live one of a
+	// snapshots removes every hcb_* snapshot, also the live one of a
 	// parallel run (M-13). The lock comes first, so the guest's state
 	// (running, configuration, disks) is read after a long wait and not
 	// before, and it is held until QEMU's NBD server is stopped: there is

@@ -25,7 +25,7 @@
 // OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 //
-// Modifications for backupzit: package name, error helpers.
+// Modifications for hcb: package name, error helpers.
 
 //go:build windows
 
@@ -965,7 +965,7 @@ func initializeVssCOMInterface() (*ole.IUnknown, error) {
 	// Note that internal COM callbacks implemented by VSS are secured by default.
 	// Reference: https://learn.microsoft.com/en-us/windows/win32/vss/security-considerations-for-requestors#:~:text=Allowing%20all%20processes,secured%20by%20default.
 
-	// backupzit: the agent is a long-running service that creates snapshots
+	// hcb: the agent is a long-running service that creates snapshots
 	// repeatedly; security can only be set once per process, so a second
 	// call returning RPC_E_TOO_LATE is expected and harmless.
 	const rpcETooLate = 0x80010119

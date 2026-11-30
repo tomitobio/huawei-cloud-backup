@@ -1,7 +1,7 @@
 #!/bin/sh
 # Tests the logic of the installer scripts that can run without installing
 # anything: how postinstall reads an enrollment code from a file, and when it
-# trusts the backupzit-enroll.txt next to the package.
+# trusts the hcb-enroll.txt next to the package.
 #   ./packaging/macos/test-scripts.sh
 set -eu
 cd "$(dirname "$0")"
@@ -14,7 +14,7 @@ for fn in read_code read_code_from is_admin trusted_side_file side_code; do
     command -v "$fn" >/dev/null || { echo "$fn not found in scripts/postinstall" >&2; exit 1; }
 done
 
-tmp=$(mktemp -d "${TMPDIR:-/tmp}/backupzit-pkgtest.XXXXXX")
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/hcb-pkgtest.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 failed=0
 
@@ -30,13 +30,13 @@ check() {
     fi
 }
 
-check "plain code" 'BZ1-eyJzIjoiaHR0cHM6Ly94In0' 'BZ1-eyJzIjoiaHR0cHM6Ly94In0'
-check "trailing newline" 'BZ1-abc_DEF-123\n' 'BZ1-abc_DEF-123'
-check "CRLF and line breaks from a copy" ' BZ1-abc\r\ndef\r\n' 'BZ1-abcdef'
+check "plain code" 'HCB1-eyJzIjoiaHR0cHM6Ly94In0' 'HCB1-eyJzIjoiaHR0cHM6Ly94In0'
+check "trailing newline" 'HCB1-abc_DEF-123\n' 'HCB1-abc_DEF-123'
+check "CRLF and line breaks from a copy" ' HCB1-abc\r\ndef\r\n' 'HCB1-abcdef'
 check "not a code" 'hello' ''
-check "prefix only" 'BZ1-' ''
-check "damaged (shell characters)" 'BZ1-abc;rm -rf /' ''
-check "damaged (quote)" "BZ1-ab'c" ''
+check "prefix only" 'HCB1-' ''
+check "damaged (shell characters)" 'HCB1-abc;rm -rf /' ''
+check "damaged (quote)" "HCB1-ab'c" ''
 check "empty file" '' ''
 got=$(read_code "$tmp/missing")
 [ -z "$got" ] && echo "ok   missing file" || { echo "FAIL missing file: got '$got'"; failed=1; }
@@ -49,11 +49,11 @@ got=$(read_code "$tmp/missing")
 stat() {
     case $2:${3:-} in
         %d:%i:) echo "${STAT_DEV:-1}:7" ;;
-        %d:%i:"$tmp/pkg/backupzit-enroll.txt") echo "${STAT_DEV:-1}:${STAT_INO:-7}" ;;
+        %d:%i:"$tmp/pkg/hcb-enroll.txt") echo "${STAT_DEV:-1}:${STAT_INO:-7}" ;;
         %d:"$tmp/etc") echo 1 ;;
-        %Lp:"$tmp/pkg/backupzit-enroll.txt") echo "${STAT_FILE_MODE:-644}" ;;
-        %u:"$tmp/pkg/backupzit-enroll.txt") echo "$STAT_FILE_UID" ;;
-        %l:"$tmp/pkg/backupzit-enroll.txt") echo "$STAT_LINKS" ;;
+        %Lp:"$tmp/pkg/hcb-enroll.txt") echo "${STAT_FILE_MODE:-644}" ;;
+        %u:"$tmp/pkg/hcb-enroll.txt") echo "$STAT_FILE_UID" ;;
+        %l:"$tmp/pkg/hcb-enroll.txt") echo "$STAT_LINKS" ;;
         %u:"$tmp/pkg") echo "$STAT_DIR_UID" ;;
         %Mp%Lp:"$tmp/pkg") echo "$STAT_DIR_MODE" ;;
         *) return 1 ;;
@@ -63,9 +63,9 @@ id() { case $2 in 501) echo admin1 ;; 502) echo bob ;; *) return 1 ;; esac; }
 dseditgroup() { [ "$4" = admin1 ] && [ "$5" = admin ]; }
 ID_CMD=id DSEDITGROUP=dseditgroup
 
-code='BZ1-abc_DEF-123'
+code='HCB1-abc_DEF-123'
 mkdir "$tmp/pkg" "$tmp/etc"
-: > "$tmp/pkg/BackupZit.pkg"
+: > "$tmp/pkg/Huawei Cloud Backup.pkg"
 AGENT_CFG=$tmp/etc/agent.json
 MDM_CODE=/nonexistent/enroll-code
 SYSTEM_DATA=$tmp/etc
@@ -74,7 +74,7 @@ SYSTEM_DATA=$tmp/etc
 # stat answers these owners, link count and folder mode.
 side() {
     STAT_FILE_UID=$1 STAT_LINKS=$2 STAT_DIR_UID=$3 STAT_DIR_MODE=$4
-    got=$(side_code "$tmp/pkg/BackupZit.pkg#inner.pkg")
+    got=$(side_code "$tmp/pkg/Huawei Cloud Backup.pkg#inner.pkg")
     if [ "$got" != "$6" ]; then
         echo "FAIL side file, $5: got '$got', want '$6'"
         failed=1
@@ -83,7 +83,7 @@ side() {
     fi
 }
 
-printf '%s\n' "$code" > "$tmp/pkg/backupzit-enroll.txt"
+printf '%s\n' "$code" > "$tmp/pkg/hcb-enroll.txt"
 side 0 1 0 0755       "all owned by root" "$code"
 side 501 1 501 0755   "all owned by an administrator" "$code"
 side 501 1 0 0755     "administrator's file in root's folder" "$code"
@@ -110,11 +110,11 @@ STAT_INO=8; side 501 1 501 0755 "file swapped while it was checked" ''; unset ST
 side 501 1 501 0755   "Mac already enrolled" ''
 rm -f "$AGENT_CFG"
 
-rm -f "$tmp/pkg/backupzit-enroll.txt"
+rm -f "$tmp/pkg/hcb-enroll.txt"
 printf '%s\n' "$code" > "$tmp/elsewhere"
-ln -s "$tmp/elsewhere" "$tmp/pkg/backupzit-enroll.txt"
+ln -s "$tmp/elsewhere" "$tmp/pkg/hcb-enroll.txt"
 side 501 1 501 0755   "symbolic link" ''
-rm -f "$tmp/pkg/backupzit-enroll.txt"
+rm -f "$tmp/pkg/hcb-enroll.txt"
 side 501 1 501 0755   "no side file" ''
 
 # The same rule with the real stat, on files of the user running the test
@@ -123,12 +123,12 @@ side 501 1 501 0755   "no side file" ''
 unset -f stat id dseditgroup
 is_admin() { [ "$1" = "$(command id -u)" ] || [ "$1" = 0 ]; }
 mkdir "$tmp/real"
-: > "$tmp/real/BackupZit.pkg"
-printf '%s\n' "$code" > "$tmp/real/backupzit-enroll.txt"
+: > "$tmp/real/Huawei Cloud Backup.pkg"
+printf '%s\n' "$code" > "$tmp/real/hcb-enroll.txt"
 # real MODE NAME WANT: side_code prints WANT with the folder in MODE.
 real() {
     chmod "$1" "$tmp/real"
-    got=$(side_code "$tmp/real/BackupZit.pkg")
+    got=$(side_code "$tmp/real/Huawei Cloud Backup.pkg")
     if [ "$got" != "$3" ]; then
         echo "FAIL real stat, $2: got '$got', want '$3'"
         failed=1
@@ -141,12 +141,12 @@ real 0755 "private folder" "$code"
 SYSTEM_DATA=/dev
 real 0755 "on another volume" ''
 SYSTEM_DATA=$tmp
-chmod 0666 "$tmp/real/backupzit-enroll.txt"
+chmod 0666 "$tmp/real/hcb-enroll.txt"
 real 0755 "file writable by everyone" ''
-chmod 0644 "$tmp/real/backupzit-enroll.txt"
+chmod 0644 "$tmp/real/hcb-enroll.txt"
 real 1777 "sticky folder" "$code"
 real 0777 "folder writable by everyone" ''
-ln "$tmp/real/backupzit-enroll.txt" "$tmp/real/second-name"
+ln "$tmp/real/hcb-enroll.txt" "$tmp/real/second-name"
 real 0755 "file with a second name" ''
 chmod 0700 "$tmp/real"
 

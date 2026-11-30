@@ -181,7 +181,7 @@ func BackupToRepo(ctx context.Context, r *repo.Repository, o BackupOptions) (*re
 	if err != nil {
 		return nil, nil, err
 	}
-	stage := filepath.Join("/var/lib/backupzit", fmt.Sprintf("mysqlstage-%d", time.Now().UnixNano()))
+	stage := filepath.Join("/var/lib/hcb", fmt.Sprintf("mysqlstage-%d", time.Now().UnixNano()))
 	if err := os.MkdirAll(stage, 0o700); err != nil {
 		return nil, nil, err
 	}
@@ -326,7 +326,7 @@ func RestoreFromRepo(ctx context.Context, r *repo.Repository, full *repo.Snapsho
 	if err != nil {
 		return 0, err
 	}
-	work := filepath.Join("/var/lib/backupzit", fmt.Sprintf("mysql-restore-%d", time.Now().UnixNano()))
+	work := filepath.Join("/var/lib/hcb", fmt.Sprintf("mysql-restore-%d", time.Now().UnixNano()))
 	if err := os.MkdirAll(work, 0o700); err != nil {
 		return 0, err
 	}

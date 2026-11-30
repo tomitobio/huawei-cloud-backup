@@ -19,9 +19,9 @@ import (
 // Opt-in native reproduction: creates its own disconnected, OS-less VM. It
 // never selects an existing VM and retains test files for inspection.
 func TestRCTDiagnosticsNative(t *testing.T) {
-	root := os.Getenv("BACKUPZIT_TEST_RCT_ROOT")
+	root := os.Getenv("HCB_TEST_RCT_ROOT")
 	if root == "" {
-		t.Skip("BACKUPZIT_TEST_RCT_ROOT required for disposable Hyper-V fixture")
+		t.Skip("HCB_TEST_RCT_ROOT required for disposable Hyper-V fixture")
 	}
 	if !filepath.IsAbs(root) {
 		t.Fatal("fixture root must be absolute")

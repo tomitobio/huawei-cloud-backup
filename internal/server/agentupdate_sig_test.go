@@ -29,12 +29,12 @@ func TestAgentUpdateSignedList(t *testing.T) {
 	dist := t.TempDir()
 	e.srv.DistDir = dist
 	deb := []byte("agent package 0.57.0")
-	name := "backupzit-agent_0.57.0_amd64.deb"
+	name := "hcb-agent_0.57.0_amd64.deb"
 	if err := os.WriteFile(filepath.Join(dist, name), deb, 0o600); err != nil {
 		t.Fatal(err)
 	}
 	sum := sha256.Sum256(deb)
-	raw, _ := json.Marshal(update.Manifest{Product: "backupzit", Version: "0.57.0", Files: []update.File{{Name: name, Kind: "agent", Format: "deb", Size: int64(len(deb)), SHA256: hex.EncodeToString(sum[:])}}})
+	raw, _ := json.Marshal(update.Manifest{Product: "hcb", Version: "0.57.0", Files: []update.File{{Name: name, Kind: "agent", Format: "deb", Size: int64(len(deb)), SHA256: hex.EncodeToString(sum[:])}}})
 	list := filepath.Join(dist, update.AgentManifestName("0.57.0"))
 	os.WriteFile(list, raw, 0o600)
 	os.WriteFile(list+".sig", []byte(update.Sign(raw, key)+"\n"), 0o600)

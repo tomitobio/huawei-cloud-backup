@@ -27,7 +27,7 @@ func doneMarker(vm vmInfo, name string) string {
 	if len(vm.Disks) == 0 || vm.Disks[0].Path == "" {
 		return ""
 	}
-	return filepath.Join(filepath.Dir(vm.Disks[0].Path), ".backupzit-"+name+".done")
+	return filepath.Join(filepath.Dir(vm.Disks[0].Path), ".hcb-"+name+".done")
 }
 
 // CleanupCheckpoints removes Huawei Cloud Backup checkpoints of VMs on this host that
@@ -70,7 +70,7 @@ func CleanupCheckpoints(ctx context.Context) ([]string, error) {
 		}
 		marker := ""
 		if c.Disk != "" {
-			marker = filepath.Join(filepath.Dir(c.Disk), ".backupzit-"+c.Name+".done")
+			marker = filepath.Join(filepath.Dir(c.Disk), ".hcb-"+c.Name+".done")
 		}
 		_, statErr := os.Stat(marker)
 		if (marker == "" || statErr != nil) && time.Duration(c.Age)*time.Second < staleCheckpointAge {

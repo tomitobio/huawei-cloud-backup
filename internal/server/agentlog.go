@@ -140,7 +140,7 @@ func (s *Server) handleAgentLogDownload(w http.ResponseWriter, r *http.Request, 
 	if run.FinishedAt != nil {
 		when = *run.FinishedAt
 	}
-	name := fmt.Sprintf("backupzit-agent-%s-%s.log", safeFileName(run.Hostname), when.Format("20060102-1504"))
+	name := fmt.Sprintf("hcb-agent-%s-%s.log", safeFileName(run.Hostname), when.Format("20060102-1504"))
 	w.Header().Set("Content-Type", "text/plain; charset=utf-8")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
 	_, _ = w.Write([]byte(text))

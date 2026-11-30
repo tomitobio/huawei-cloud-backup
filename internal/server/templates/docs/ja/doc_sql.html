@@ -27,11 +27,11 @@
 
 <h2>PostgreSQL</h2>
 <p>エージェントはローカル ソケットで <code>postgres</code> アカウントとして動作します — バックアップのための設定は不要です。完全バックアップは、クラスター全体（<b>pg_basebackup</b>）、ロール（<code>pg_dumpall --globals-only</code>）、各データベースの <b>pg_dump</b> を保存します。</p>
-<p><b>ポイントインタイム リカバリー</b> には WAL アーカイブが必要です。ログ バックアップを有効にすると、最初の完全バックアップが <code>ALTER SYSTEM</code> で設定します: <code>archive_mode = on</code> と、完了した WAL セグメントを <code>/var/lib/backupzit-pg/wal</code> にコピーする <code>archive_command</code>。ログ バックアップがそこに保存して削除します。<code>archive_mode</code> は PostgreSQL の <b>再起動 1 回</b>（<code>systemctl restart postgresql</code>）の後に有効になり、実行でその旨が表示されます。ほかのツールが既に <code>archive_command</code> を使っている場合、Huawei Cloud Backup はそれに手を触れず、ポイントインタイム リカバリーなしでバックアップします。ログ バックアップを止めた場合（ジョブの無効化や削除）は、フォルダーがいっぱいにならないようアーカイブを再びオフにしてください（<code>ALTER SYSTEM RESET archive_mode</code>、再起動）。このコマンドは各セグメントを一時的な名前でコピーし、完了後に名前を変更するため、ログ バックアップがコピー途中のセグメントを取り込むことはありません。エージェント 0.55 以降は、古いバージョンのコマンドを自動で更新します（再読み込みのみ、再起動は不要）。 コピーは名前を変更する前にディスクへ書き込まれます。不完全なセグメント（古いバージョンやクラッシュで残ったもの）がアーカイブを止めている場合、次のログバックアップが警告し、書き込みがなくなった時点でそれを削除するので、PostgreSQL はそのセグメントを再度アーカイブします。別の理由でアーカイブに失敗している場合も、ログバックアップが警告します。</p>
+<p><b>ポイントインタイム リカバリー</b> には WAL アーカイブが必要です。ログ バックアップを有効にすると、最初の完全バックアップが <code>ALTER SYSTEM</code> で設定します: <code>archive_mode = on</code> と、完了した WAL セグメントを <code>/var/lib/hcb-pg/wal</code> にコピーする <code>archive_command</code>。ログ バックアップがそこに保存して削除します。<code>archive_mode</code> は PostgreSQL の <b>再起動 1 回</b>（<code>systemctl restart postgresql</code>）の後に有効になり、実行でその旨が表示されます。ほかのツールが既に <code>archive_command</code> を使っている場合、Huawei Cloud Backup はそれに手を触れず、ポイントインタイム リカバリーなしでバックアップします。ログ バックアップを止めた場合（ジョブの無効化や削除）は、フォルダーがいっぱいにならないようアーカイブを再びオフにしてください（<code>ALTER SYSTEM RESET archive_mode</code>、再起動）。このコマンドは各セグメントを一時的な名前でコピーし、完了後に名前を変更するため、ログ バックアップがコピー途中のセグメントを取り込むことはありません。エージェント 0.55 以降は、古いバージョンのコマンドを自動で更新します（再読み込みのみ、再起動は不要）。 コピーは名前を変更する前にディスクへ書き込まれます。不完全なセグメント（古いバージョンやクラッシュで残ったもの）がアーカイブを止めている場合、次のログバックアップが警告し、書き込みがなくなった時点でそれを削除するので、PostgreSQL はそのセグメントを再度アーカイブします。別の理由でアーカイブに失敗している場合も、ログバックアップが警告します。</p>
 <ul>
   <li><b>データベースを復元</b>（完全バックアップの時点）: pg_dump から稼働中のサーバーへ、新しい名前で、またはデータベースを置き換えて。</li>
   <li><b>特定の時点</b>（または最新）: エージェントはクラスターのバックアップを空きポートの一時インスタンス（ソケットのみ、ネットワークなし、アーカイブなし）に展開し、その時点まで WAL を再生して、そこからデータベースを稼働中のサーバーにダンプし、一時インスタンスを削除します。マシンにはしばらくクラスター分の空き容量が必要です。ユーザー テーブルスペースも一時フォルダーに展開され、実行中のサーバーが使う元のディレクトリには展開されません。</li>
-  <li><b>クラスター全体</b>: 同じ方法で、空きポートで稼働し続ける別インスタンスとして復元されます。実行ではそのポートとデータ ディレクトリ（<code>/var/lib/backupzit-pg</code> 配下）、接続と停止の方法が表示されます。</li>
+  <li><b>クラスター全体</b>: 同じ方法で、空きポートで稼働し続ける別インスタンスとして復元されます。実行ではそのポートとデータ ディレクトリ（<code>/var/lib/hcb-pg</code> 配下）、接続と停止の方法が表示されます。</li>
 </ul>
 
 <h2>MySQL と MariaDB</h2>
@@ -56,15 +56,15 @@ expire_logs_days = 7</pre>
 </ul>
 
 <h2>コマンドライン</h2>
-<pre>backupzit-agent sql list    [--instance SQLEXPRESS]
-backupzit-agent sql backup  --repo ... [--instance I] [--db a,b] [--system] [--log] [--copy-only]
-backupzit-agent sql restore --repo ... [--instance I] --db NAME [--as NEW] [--replace] [--at "2026-10-04 14:59:00"] SNAPSHOT|latest
-backupzit-agent pg list     [--port 5432]
-backupzit-agent pg backup   --repo ... [--port P] [--db a,b] [--pitr | --wal]
-backupzit-agent pg restore  --repo ... --db NAME|"(cluster)" [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest
-backupzit-agent mysql list
-backupzit-agent mysql backup  --repo ... [--db a,b] [--binlog]
-backupzit-agent mysql restore --repo ... --db NAME [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest</pre>
+<pre>hcb-agent sql list    [--instance SQLEXPRESS]
+hcb-agent sql backup  --repo ... [--instance I] [--db a,b] [--system] [--log] [--copy-only]
+hcb-agent sql restore --repo ... [--instance I] --db NAME [--as NEW] [--replace] [--at "2026-10-04 14:59:00"] SNAPSHOT|latest
+hcb-agent pg list     [--port 5432]
+hcb-agent pg backup   --repo ... [--port P] [--db a,b] [--pitr | --wal]
+hcb-agent pg restore  --repo ... --db NAME|"(cluster)" [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest
+hcb-agent mysql list
+hcb-agent mysql backup  --repo ... [--db a,b] [--binlog]
+hcb-agent mysql restore --repo ... --db NAME [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest</pre>
 
 <h2>対象外</h2>
 <ul>

@@ -28,23 +28,23 @@ func classify(name string) (title, desc string, order int, primary, ok bool) {
 	switch {
 	case strings.HasSuffix(n, "-legacy.msi"):
 		return "Windows agent — older systems", "MSI installer for Windows 7, Server 2008 R2 and 2012 R2", 2, false, true
-	case strings.HasPrefix(n, "backupzit-agent") && strings.HasSuffix(n, ".msi"):
+	case strings.HasPrefix(n, "hcb-agent") && strings.HasSuffix(n, ".msi"):
 		return "Windows agent", "MSI installer for Windows 10, 11 and Server 2016 or newer", 1, true, true
-	case strings.HasPrefix(n, "backupzit-agent") && strings.HasSuffix(n, ".deb"):
+	case strings.HasPrefix(n, "hcb-agent") && strings.HasSuffix(n, ".deb"):
 		return "Linux agent — Debian / Ubuntu", "deb package", 3, false, true
-	case strings.HasPrefix(n, "backupzit-agent") && strings.HasSuffix(n, ".rpm"):
+	case strings.HasPrefix(n, "hcb-agent") && strings.HasSuffix(n, ".rpm"):
 		return "Linux agent — AlmaLinux / Rocky Linux", "rpm package", 4, false, true
 	// The full suffix, not just ".pkg": the package is built for Apple
 	// silicon only (packaging/macos/build-pkg.sh), and naming the
 	// architecture leaves room for another package without offering it to
 	// the wrong Macs.
-	case strings.HasPrefix(n, "backupzit-agent") && strings.HasSuffix(n, "_darwin_arm64.pkg"):
+	case strings.HasPrefix(n, "hcb-agent") && strings.HasSuffix(n, "_darwin_arm64.pkg"):
 		return "macOS agent — Apple silicon", "pkg installer for Macs with Apple silicon, macOS 13 or newer", 4, false, true
-	case strings.HasPrefix(n, "backupzit-repo") && (strings.HasSuffix(n, ".deb") || strings.HasSuffix(n, ".rpm")):
+	case strings.HasPrefix(n, "hcb-repo") && (strings.HasSuffix(n, ".deb") || strings.HasSuffix(n, ".rpm")):
 		return "Hardened repository", "for a dedicated Linux backup server (" + n[strings.LastIndex(n, ".")+1:] + ")", 6, false, true
-	case n == "backupzit-agent.exe":
+	case n == "hcb-agent.exe":
 		return "Command line agent", "advanced: standalone program for scripts and restores without the console — not an installer", 7, false, true
-	case strings.HasPrefix(n, "backupzit-recovery-linux") && strings.HasSuffix(n, ".iso"):
+	case strings.HasPrefix(n, "hcb-recovery-linux") && strings.HasSuffix(n, ".iso"):
 		return "Linux recovery ISO", "bootable media for restoring Linux system backups (BIOS and UEFI)", 5, false, true
 	case strings.HasSuffix(n, ".iso"):
 		return "Recovery ISO", "bootable media for bare-metal restore of Windows disk images", 5, false, true
@@ -93,7 +93,7 @@ func (s *Server) downloads() []download {
 	return out
 }
 
-var pkgVersionRe = regexp.MustCompile(`^backupzit-agent[-_](\d+)\.(\d+)\.(\d+)`)
+var pkgVersionRe = regexp.MustCompile(`^hcb-agent[-_](\d+)\.(\d+)\.(\d+)`)
 
 // parseVersion reads "1.2.3" (with any suffix such as -legacy) into
 // comparable numbers.
@@ -165,7 +165,7 @@ func packageKind(a Agent) string {
 func fileKind(name string) string {
 	n := strings.ToLower(name)
 	switch {
-	case !strings.HasPrefix(n, "backupzit-agent"):
+	case !strings.HasPrefix(n, "hcb-agent"):
 		return ""
 	case strings.HasSuffix(n, "-legacy.msi"):
 		return "legacy.msi"

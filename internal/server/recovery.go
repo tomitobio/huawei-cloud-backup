@@ -13,7 +13,7 @@ import (
 const recoveryTokenTTL = 30 * 24 * time.Hour
 
 // LinuxRecoveryISO is the name of the Linux recovery ISO in each release.
-const LinuxRecoveryISO = "backupzit-recovery-linux.iso"
+const LinuxRecoveryISO = "hcb-recovery-linux.iso"
 
 func (s *Server) recoveryPage(w http.ResponseWriter, r *http.Request, user string, token string, exp time.Time) {
 	var isos []download

@@ -19,7 +19,7 @@ import (
 
 // Console self-update: the console checks a release source for signed
 // releases, downloads the server package and asks the root helper
-// (backupzit-update.path/.service) to install it.
+// (hcb-update.path/.service) to install it.
 
 const settingUpdates = "updates"
 
@@ -35,7 +35,7 @@ type updateCheck struct {
 
 // DefaultUpdateSource is where official releases are published: the assets
 // of the newest GitHub release (manifest.json, its signature, the packages).
-const DefaultUpdateSource = "https://github.com/Max-Zit/backupzit/releases/latest/download"
+const DefaultUpdateSource = "https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download"
 
 // UpdateSettings are configured under Settings → Updates.
 type UpdateSettings struct {
@@ -109,7 +109,7 @@ func updateHelperInstalled() bool {
 	if runtime.GOOS != "linux" {
 		return false
 	}
-	for _, p := range []string{"/usr/lib/systemd/system/backupzit-update.path", "/lib/systemd/system/backupzit-update.path"} {
+	for _, p := range []string{"/usr/lib/systemd/system/hcb-update.path", "/lib/systemd/system/hcb-update.path"} {
 		if _, err := os.Stat(p); err == nil {
 			return true
 		}
@@ -146,7 +146,7 @@ func (s *Server) checkUpdates(ctx context.Context) error {
 	m, raw, sig, err := update.Source{Base: cfg.Source}.Latest(cctx)
 	if err != nil && strings.Contains(err.Error(), "404") {
 		if strings.TrimRight(cfg.Source, "/") == DefaultUpdateSource {
-			err = errors.New("no Huawei Cloud Backup release is available from GitHub yet (github.com/Max-Zit/backupzit has no public release); try again later or install an update from files")
+			err = errors.New("no Huawei Cloud Backup release is available from GitHub yet (github.com/tomitobio/huawei-cloud-backup has no public release); try again later or install an update from files")
 		} else {
 			err = fmt.Errorf("the update source has no manifest.json (%s): check the address", strings.TrimRight(cfg.Source, "/")+"/manifest.json")
 		}
@@ -307,7 +307,7 @@ func (s *Server) handleUpdateCheck(w http.ResponseWriter, r *http.Request, _ str
 func (s *Server) stageUpdate(ctx context.Context, m *update.Manifest, raw []byte, sig string, fetch func(f update.File, dst string) error, user string) error {
 	u := s.upd
 	if !u.helper {
-		return errors.New("updates from the console need the Linux package of the console (the backupzit-update service is not installed); update with the package manager instead")
+		return errors.New("updates from the console need the Linux package of the console (the hcb-update service is not installed); update with the package manager instead")
 	}
 	if !update.Newer(m.Version, s.Version) {
 		return fmt.Errorf("version %s is not newer than the installed %s", m.Version, s.Version)

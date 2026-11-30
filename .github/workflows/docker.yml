@@ -1,7 +1,7 @@
 name: Container image
 
 # Builds the console's container image from the signed server package of a
-# release and publishes it to ghcr.io/max-zit/backupzit:
+# release and publishes it to ghcr.io/max-zit/hcb:
 #   release candidate (pre-release)  -> :<version> and :testing
 #   official release                 -> :<version> and :latest
 # When a candidate is promoted, the same image is tagged :latest (no rebuild).
@@ -32,7 +32,7 @@ jobs:
       contents: read
       packages: write
     env:
-      IMAGE: ghcr.io/max-zit/backupzit
+      IMAGE: ghcr.io/max-zit/hcb
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: Sign in to ghcr.io
@@ -77,7 +77,7 @@ jobs:
         env:
           VERSION: ${{ steps.v.outputs.version }}
         run: |
-          deb="backupzit-server_${VERSION}_amd64.deb"
+          deb="hcb-server_${VERSION}_amd64.deb"
           gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" -D packaging/docker \
             -p manifest.json -p manifest.json.sig -p "$deb"
           go run ./tools/release verify -dir packaging/docker -file "$deb"

@@ -49,7 +49,7 @@
       <li>En hosts gratuitos, el CBT solo puede activarse con la VM apagada. Huawei Cloud Backup lo hace en la primera copia que encuentra la VM apagada. Hasta entonces, cada copia lee los discos completos y la ejecución muestra una advertencia.</li>
     </ul>
   </li>
-  <li>Se toma una instantánea <code>backupzit_…</code>. Cuando las <b>VMware Tools</b> se ejecutan en el invitado, la instantánea se <b>pone en reposo</b> (quiesced): primero se vacían las aplicaciones y los sistemas de archivos, lo que hace la copia coherente con las aplicaciones. Sin VMware Tools es coherente ante bloqueos. Instale <code>open-vm-tools</code> en las VM Linux y VMware Tools en las VM Windows. Para un invitado cuya puesta en reposo falla o se comporta mal, marque <i>Instantáneas coherentes ante bloqueos (sin puesta en reposo de VMware Tools)</i> en la tarea: sus copias son entonces coherentes ante bloqueos, como tras un corte de corriente (agente 0.58). En algunos hosts (ESXi 6.7) el disco de una instantánea puesta en reposo es un pequeño delta que escribió la propia puesta en reposo; el agente lo lee con la instantánea (agente 0.58; los agentes anteriores lo rechazaban como disco delta de instantánea).</li>
+  <li>Se toma una instantánea <code>hcb_…</code>. Cuando las <b>VMware Tools</b> se ejecutan en el invitado, la instantánea se <b>pone en reposo</b> (quiesced): primero se vacían las aplicaciones y los sistemas de archivos, lo que hace la copia coherente con las aplicaciones. Sin VMware Tools es coherente ante bloqueos. Instale <code>open-vm-tools</code> en las VM Linux y VMware Tools en las VM Windows. Para un invitado cuya puesta en reposo falla o se comporta mal, marque <i>Instantáneas coherentes ante bloqueos (sin puesta en reposo de VMware Tools)</i> en la tarea: sus copias son entonces coherentes ante bloqueos, como tras un corte de corriente (agente 0.58). En algunos hosts (ESXi 6.7) el disco de una instantánea puesta en reposo es un pequeño delta que escribió la propia puesta en reposo; el agente lo lee con la instantánea (agente 0.58; los agentes anteriores lo rechazaban como disco delta de instantánea).</li>
   <li>El CBT indica qué bloques leer:
     <ul>
       <li>en la primera copia, solo los bloques en uso;</li>
@@ -85,7 +85,7 @@
 <ul>
   <li>La consola pone en cola una ejecución de limpieza en el agente proxy (solo él tiene las credenciales del host), y el agente proxy también elimina esos restos tras cada copia de seguridad de la conexión. Las VM con las que está trabajando una copia o restauración del agente proxy no se tocan.</li>
   <li>El panel muestra cada resto en <i>Requiere atención</i> (VM, desde cuándo, por qué) con <b>Quitar ahora</b>, y se envía una notificación (correo, chat) una sola vez por cada resto que permanece.</li>
-  <li>La consola también busca instantáneas <code>backupzit_…</code> de más de seis horas en la lista de VM que actualiza cada 10 minutos, mientras no se ejecuta ninguna copia de seguridad de la conexión, así que también aparecen los restos de agentes más antiguos. Solo se eliminan instantáneas llamadas <code>backupzit_…</code>; las instantáneas propias de la VM nunca se tocan.</li>
+  <li>La consola también busca instantáneas <code>hcb_…</code> de más de seis horas en la lista de VM que actualiza cada 10 minutos, mientras no se ejecuta ninguna copia de seguridad de la conexión, así que también aparecen los restos de agentes más antiguos. Solo se eliminan instantáneas llamadas <code>hcb_…</code>; las instantáneas propias de la VM nunca se tocan.</li>
 </ul>
 
 <h2>Restaurar una VM</h2>
@@ -105,7 +105,7 @@
 <p>Los discos se restauran thin y solo se escriben los bloques con datos. Las imágenes ISO conectadas a unidades de CD/DVD no forman parte de la copia, así que esas unidades quedan vacías.</p>
 
 <h3>Recuperación instantánea</h3>
-<p>Elija <b>Al instante, ejecutándose desde la copia</b> para iniciar una VM en segundos, sin copiar antes sus discos. El agente proxy del host —debe ser un agente <b>Linux</b>— sirve los discos de la VM directamente desde la copia por NFS; el host lo monta como datastore <code>backupzit-&lt;agent&gt;</code> y ejecuta la VM desde ahí. Los cambios que hace la VM se guardan en el agente (<code>/var/lib/backupzit/instant-esxi</code>, que necesita espacio libre para ellos); la copia en sí nunca se modifica y la retención la conserva mientras la VM se ejecute desde ella. Si la VM original aún existe, la VM instantánea recibe un UUID y direcciones MAC nuevos.</p>
+<p>Elija <b>Al instante, ejecutándose desde la copia</b> para iniciar una VM en segundos, sin copiar antes sus discos. El agente proxy del host —debe ser un agente <b>Linux</b>— sirve los discos de la VM directamente desde la copia por NFS; el host lo monta como datastore <code>hcb-&lt;agent&gt;</code> y ejecuta la VM desde ahí. Los cambios que hace la VM se guardan en el agente (<code>/var/lib/hcb/instant-esxi</code>, que necesita espacio libre para ellos); la copia en sí nunca se modifica y la retención la conserva mientras la VM se ejecute desde ella. Si la VM original aún existe, la VM instantánea recibe un UUID y direcciones MAC nuevos.</p>
 <p>En la página de la ejecución, cuando la VM funcione como debe:</p>
 <ul>
   <li><b>Finalizar</b> la copia a un datastore del host: la VM se apaga (mediante VMware Tools si se ejecutan), sus discos se copian thin (mediante la API en hosts con licencia, con <code>vmkfstools</code> por SSH con la licencia gratuita), se registra desde el datastore y se vuelve a iniciar. Un host independiente no tiene Storage vMotion, así que esto requiere una breve interrupción que crece con el tamaño de los discos. Si la copia falla, la VM sigue ejecutándose desde la copia de seguridad.</li>
@@ -117,10 +117,10 @@
 <p><b>Examinar archivos</b> en la página de la copia (o <i>Archivos de una máquina virtual</i> en el asistente de restauración) abre los discos de la VM. Puede examinar NTFS, ext2/3/4 y XFS, también sobre LVM, y descargar archivos o restaurarlos en cualquier agente.</p>
 
 <h2>Línea de comandos</h2>
-<p>Estos comandos se ejecutan en cualquier agente. Defina la contraseña de ESXi en <code>BACKUPZIT_VMWARE_PASSWORD</code>:</p>
-<pre>backupzit-agent vmware list    --host 192.168.1.20 [--user root]
-backupzit-agent vmware backup  --host … --repo … [--vmid N,N]
-backupzit-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<p>Estos comandos se ejecutan en cualquier agente. Defina la contraseña de ESXi en <code>HCB_VMWARE_PASSWORD</code>:</p>
+<pre>hcb-agent vmware list    --host 192.168.1.20 [--user root]
+hcb-agent vmware backup  --host … --repo … [--vmid N,N]
+hcb-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <p><code>vmware list</code> muestra las huellas del certificado y de la clave SSH del host. Páselas con <code>--thumbprint</code> y <code>--ssh-host-key</code> para fijarlas también en la línea de comandos.</p>
 
 <h2>Aún no incluido</h2>

@@ -108,7 +108,7 @@ func TestPreUpgradeCopy(t *testing.T) {
 // In the container the Updates page explains docker compose instead of
 // offering to install from the console.
 func TestUpdatesPageInContainer(t *testing.T) {
-	t.Setenv("BACKUPZIT_CONTAINER", "docker")
+	t.Setenv("HCB_CONTAINER", "docker")
 	e := setup(t)
 	admin := newClient(t, e)
 	admin.login("admin", "admin-pass-123")
@@ -121,15 +121,15 @@ func TestUpdatesPageInContainer(t *testing.T) {
 // The agent installers of the image reach the data volume once.
 func TestSyncDist(t *testing.T) {
 	src, dst := t.TempDir(), t.TempDir()
-	os.WriteFile(filepath.Join(src, "backupzit-agent_0.46.1_amd64.deb"), []byte("new"), 0o644)
-	os.WriteFile(filepath.Join(dst, "backupzit-agent_0.45.3_amd64.deb"), []byte("old"), 0o644)
+	os.WriteFile(filepath.Join(src, "hcb-agent_0.46.1_amd64.deb"), []byte("new"), 0o644)
+	os.WriteFile(filepath.Join(dst, "hcb-agent_0.45.3_amd64.deb"), []byte("old"), 0o644)
 	if err := server.SyncDist(src, filepath.Join(dst)); err != nil {
 		t.Fatal(err)
 	}
-	if b, _ := os.ReadFile(filepath.Join(dst, "backupzit-agent_0.46.1_amd64.deb")); string(b) != "new" {
+	if b, _ := os.ReadFile(filepath.Join(dst, "hcb-agent_0.46.1_amd64.deb")); string(b) != "new" {
 		t.Fatal("installer of the image not copied")
 	}
-	if _, err := os.Stat(filepath.Join(dst, "backupzit-agent_0.45.3_amd64.deb")); err != nil {
+	if _, err := os.Stat(filepath.Join(dst, "hcb-agent_0.45.3_amd64.deb")); err != nil {
 		t.Fatal("older installer removed")
 	}
 }

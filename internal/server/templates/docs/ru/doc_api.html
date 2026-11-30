@@ -44,10 +44,10 @@ if (-not $s.ok) { Write-Warning "Huawei Cloud Backup needs attention: $($s.faile
 <p>Используйте <code>-k</code> / <code>-SkipCertificateCheck</code> только с самоподписанным сертификатом консоли в доверенной сети или установите сертификат консоли на хост мониторинга.</p>
 <h3>Проверка мониторинга</h3>
 <p>Опрашивайте <code>/api/v1/status</code> каждые несколько минут и поднимайте тревогу, когда <code>ok</code> равно false. Для проверки отдельных заданий используйте <code>/api/v1/jobs</code> и поднимайте тревогу, когда <code>last_status</code> равно <code>failed</code> или <code>last_finished</code> старше ожидаемого.</p>
-<p>Задания с RPO возвращают также <code>rpo_hours</code>, <code>rpo_met</code> и <code>last_good_backup</code>; агенты возвращают <code>max_runs</code> (заданий одновременно). Метрика <code>backupzit_job_rpo_met</code> равна 1 для задания в пределах RPO и 0 для задания, нарушившего его.</p>
+<p>Задания с RPO возвращают также <code>rpo_hours</code>, <code>rpo_met</code> и <code>last_good_backup</code>; агенты возвращают <code>max_runs</code> (заданий одновременно). Метрика <code>hcb_job_rpo_met</code> равна 1 для задания в пределах RPO и 0 для задания, нарушившего его.</p>
 <h3>Prometheus и Grafana</h3>
-<p><code>/api/v1/metrics</code> возвращает состояние в текстовом формате Prometheus: агенты в сети, активные запуски, ошибки и предупреждения за последние 24 часа, подозрительные копии, а по агентам, заданиям и хранилищам — <code>backupzit_agent_online</code>, <code>backupzit_job_last_status</code> (0 успех, 1 предупреждение, 2 ошибка), <code>backupzit_job_last_success_timestamp_seconds</code>, <code>backupzit_storage_used_bytes</code> и <code>backupzit_storage_free_bytes</code>. Задание сбора с токеном Наблюдателя:</p>
-<pre>- job_name: backupzit
+<p><code>/api/v1/metrics</code> возвращает состояние в текстовом формате Prometheus: агенты в сети, активные запуски, ошибки и предупреждения за последние 24 часа, подозрительные копии, а по агентам, заданиям и хранилищам — <code>hcb_agent_online</code>, <code>hcb_job_last_status</code> (0 успех, 1 предупреждение, 2 ошибка), <code>hcb_job_last_success_timestamp_seconds</code>, <code>hcb_storage_used_bytes</code> и <code>hcb_storage_free_bytes</code>. Задание сбора с токеном Наблюдателя:</p>
+<pre>- job_name: hcb
   scheme: https
   metrics_path: /api/v1/metrics
   authorization:
@@ -56,20 +56,20 @@ if (-not $s.ok) { Write-Warning "Huawei Cloud Backup needs attention: $($s.faile
     - targets: ['backup.example.local:8443']</pre>
 <table id="metrics">
   <tr><th>Метрика</th><th>Метки</th><th>Значение</th></tr>
-  <tr><td><code>backupzit_info</code></td><td><code>version</code></td><td>всегда 1; версия консоли</td></tr>
-  <tr><td><code>backupzit_agents</code></td><td><code>state</code> (online, offline)</td><td>число агентов</td></tr>
-  <tr><td><code>backupzit_runs_active</code></td><td></td><td>запуски в очереди или выполняющиеся</td></tr>
-  <tr><td><code>backupzit_runs_24h</code></td><td><code>status</code> (failed, warning, all)</td><td>запуски за последние 24 часа</td></tr>
-  <tr><td><code>backupzit_suspicious_backups</code></td><td></td><td>ещё не проверенные подозрительные копии</td></tr>
-  <tr><td><code>backupzit_agent_online</code></td><td><code>agent_id</code>, <code>agent</code>, <code>version</code></td><td>1, если агент недавно обращался к консоли</td></tr>
-  <tr><td><code>backupzit_agent_last_seen_timestamp_seconds</code></td><td><code>agent_id</code>, <code>agent</code></td><td>когда агент последний раз обращался к консоли</td></tr>
-  <tr><td><code>backupzit_job_enabled</code></td><td><code>job_id</code>, <code>job</code>, <code>kind</code>, <code>agent</code></td><td>1, если задание выполняется по расписанию</td></tr>
-  <tr><td><code>backupzit_job_last_status</code></td><td>как выше</td><td>последний завершённый запуск: 0 успех, 1 предупреждение, 2 ошибка</td></tr>
-  <tr><td><code>backupzit_job_last_success_timestamp_seconds</code></td><td>как выше</td><td>последняя копия с успехом или предупреждениями</td></tr>
-  <tr><td><code>backupzit_job_rpo_met</code></td><td>как выше, <code>rpo_hours</code></td><td>1 в пределах RPO, 0 при нарушении (задания с RPO)</td></tr>
-  <tr><td><code>backupzit_storage_used_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>место, занятое репозиториями</td></tr>
-  <tr><td><code>backupzit_storage_free_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>свободное место, если хранилище его сообщает</td></tr>
+  <tr><td><code>hcb_info</code></td><td><code>version</code></td><td>всегда 1; версия консоли</td></tr>
+  <tr><td><code>hcb_agents</code></td><td><code>state</code> (online, offline)</td><td>число агентов</td></tr>
+  <tr><td><code>hcb_runs_active</code></td><td></td><td>запуски в очереди или выполняющиеся</td></tr>
+  <tr><td><code>hcb_runs_24h</code></td><td><code>status</code> (failed, warning, all)</td><td>запуски за последние 24 часа</td></tr>
+  <tr><td><code>hcb_suspicious_backups</code></td><td></td><td>ещё не проверенные подозрительные копии</td></tr>
+  <tr><td><code>hcb_agent_online</code></td><td><code>agent_id</code>, <code>agent</code>, <code>version</code></td><td>1, если агент недавно обращался к консоли</td></tr>
+  <tr><td><code>hcb_agent_last_seen_timestamp_seconds</code></td><td><code>agent_id</code>, <code>agent</code></td><td>когда агент последний раз обращался к консоли</td></tr>
+  <tr><td><code>hcb_job_enabled</code></td><td><code>job_id</code>, <code>job</code>, <code>kind</code>, <code>agent</code></td><td>1, если задание выполняется по расписанию</td></tr>
+  <tr><td><code>hcb_job_last_status</code></td><td>как выше</td><td>последний завершённый запуск: 0 успех, 1 предупреждение, 2 ошибка</td></tr>
+  <tr><td><code>hcb_job_last_success_timestamp_seconds</code></td><td>как выше</td><td>последняя копия с успехом или предупреждениями</td></tr>
+  <tr><td><code>hcb_job_rpo_met</code></td><td>как выше, <code>rpo_hours</code></td><td>1 в пределах RPO, 0 при нарушении (задания с RPO)</td></tr>
+  <tr><td><code>hcb_storage_used_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>место, занятое репозиториями</td></tr>
+  <tr><td><code>hcb_storage_free_bytes</code></td><td><code>target_id</code>, <code>target</code></td><td>свободное место, если хранилище его сообщает</td></tr>
 </table>
-<p>Оповещайте, например, когда <code>time() - backupzit_job_last_success_timestamp_seconds &gt; 2*86400</code> (два дня без удачной копии).</p>
+<p>Оповещайте, например, когда <code>time() - hcb_job_last_success_timestamp_seconds &gt; 2*86400</code> (два дня без удачной копии).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

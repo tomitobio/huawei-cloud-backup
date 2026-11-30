@@ -27,11 +27,11 @@
 
 <h2>PostgreSQL</h2>
 <p>Aracı yerel soket üzerinden <code>postgres</code> hesabı olarak çalışır — yedekler için yapılandırılacak bir şey yoktur. Tam yedek, kümenin tamamını (<b>pg_basebackup</b>), rolleri (<code>pg_dumpall --globals-only</code>) ve her veritabanının bir <b>pg_dump</b>'ını saklar.</p>
-<p><b>Belirli bir zamana kurtarma</b> WAL arşivlemesi gerektirir. Günlük yedekleri açıkken ilk tam yedek bunu <code>ALTER SYSTEM</code> ile ayarlar: <code>archive_mode = on</code> ve tamamlanmış WAL segmentlerini <code>/var/lib/backupzit-pg/wal</code> klasörüne kopyalayan bir <code>archive_command</code>; günlük yedekleri bunları orada saklar ve kaldırır. <code>archive_mode</code>, PostgreSQL'in <b>bir kez yeniden başlatılmasından</b> sonra etkinleşir (<code>systemctl restart postgresql</code>) — çalıştırma bunu size söyler. <code>archive_command</code>'ı zaten başka bir araç kullanıyorsa Huawei Cloud Backup ona dokunmaz ve belirli bir zamana kurtarma olmadan yedekler. Günlük yedekleri durursa (iş devre dışı bırakıldı veya silindi), klasör dolmasın diye arşivlemeyi yeniden kapatın (<code>ALTER SYSTEM RESET archive_mode</code>, yeniden başlatma). Komut her segmenti geçici bir adla kopyalar ve tamamlandığında yeniden adlandırır; böylece bir günlük yedeği asla yarı kopyalanmış bir segmenti almaz. Agent 0.55 ve daha yenisi eski sürümlerin komutunu kendisi günceller (yeniden yükleme, yeniden başlatma yok). Kopya yeniden adlandırılmadan önce diske yazılır. Tamamlanmamış bir segment (eski bir sürümden veya bir çökmeden kalmış) arşivlemeyi engellerse, bir sonraki günlük yedeği uyarır ve artık ona hiçbir şey yazmadığında onu kaldırır; böylece PostgreSQL segmenti yeniden arşivler. Arşivleme başka bir nedenle başarısız olursa günlük yedeği de uyarır.</p>
+<p><b>Belirli bir zamana kurtarma</b> WAL arşivlemesi gerektirir. Günlük yedekleri açıkken ilk tam yedek bunu <code>ALTER SYSTEM</code> ile ayarlar: <code>archive_mode = on</code> ve tamamlanmış WAL segmentlerini <code>/var/lib/hcb-pg/wal</code> klasörüne kopyalayan bir <code>archive_command</code>; günlük yedekleri bunları orada saklar ve kaldırır. <code>archive_mode</code>, PostgreSQL'in <b>bir kez yeniden başlatılmasından</b> sonra etkinleşir (<code>systemctl restart postgresql</code>) — çalıştırma bunu size söyler. <code>archive_command</code>'ı zaten başka bir araç kullanıyorsa Huawei Cloud Backup ona dokunmaz ve belirli bir zamana kurtarma olmadan yedekler. Günlük yedekleri durursa (iş devre dışı bırakıldı veya silindi), klasör dolmasın diye arşivlemeyi yeniden kapatın (<code>ALTER SYSTEM RESET archive_mode</code>, yeniden başlatma). Komut her segmenti geçici bir adla kopyalar ve tamamlandığında yeniden adlandırır; böylece bir günlük yedeği asla yarı kopyalanmış bir segmenti almaz. Agent 0.55 ve daha yenisi eski sürümlerin komutunu kendisi günceller (yeniden yükleme, yeniden başlatma yok). Kopya yeniden adlandırılmadan önce diske yazılır. Tamamlanmamış bir segment (eski bir sürümden veya bir çökmeden kalmış) arşivlemeyi engellerse, bir sonraki günlük yedeği uyarır ve artık ona hiçbir şey yazmadığında onu kaldırır; böylece PostgreSQL segmenti yeniden arşivler. Arşivleme başka bir nedenle başarısız olursa günlük yedeği de uyarır.</p>
 <ul>
   <li><b>Bir veritabanını geri yükle</b>: tam yedekteki haliyle, pg_dump'ından çalışan sunucuya, yeni bir adla veya veritabanının yerine.</li>
   <li><b>Belirli bir zamana</b> (veya en son): aracı küme yedeğini boş bir porttaki geçici bir örneğe açar (yalnızca soket, ağ yok, arşivleme yok), WAL'ı o zamana kadar yeniden oynatır, veritabanını oradan çalışan sunucuya aktarır ve geçici örneği kaldırır. Makinenin bir süre küme için boş alana ihtiyacı vardır. Kullanıcı tablo alanları da geçici klasöre açılır; çalışan sunucuya ait olan özgün dizinlerine asla açılmaz.</li>
-  <li><b>Tüm küme</b>: aynı şekilde, boş bir portta çalışmaya devam eden ayrı bir örnek olarak geri yüklenir; çalıştırma size portunu ve veri dizinini (<code>/var/lib/backupzit-pg</code> altında) ve nasıl bağlanıp durduracağınızı söyler.</li>
+  <li><b>Tüm küme</b>: aynı şekilde, boş bir portta çalışmaya devam eden ayrı bir örnek olarak geri yüklenir; çalıştırma size portunu ve veri dizinini (<code>/var/lib/hcb-pg</code> altında) ve nasıl bağlanıp durduracağınızı söyler.</li>
 </ul>
 
 <h2>MySQL ve MariaDB</h2>
@@ -56,15 +56,15 @@ expire_logs_days = 7</pre>
 </ul>
 
 <h2>Komut satırı</h2>
-<pre>backupzit-agent sql list    [--instance SQLEXPRESS]
-backupzit-agent sql backup  --repo ... [--instance I] [--db a,b] [--system] [--log] [--copy-only]
-backupzit-agent sql restore --repo ... [--instance I] --db NAME [--as NEW] [--replace] [--at "2026-10-04 14:59:00"] SNAPSHOT|latest
-backupzit-agent pg list     [--port 5432]
-backupzit-agent pg backup   --repo ... [--port P] [--db a,b] [--pitr | --wal]
-backupzit-agent pg restore  --repo ... --db NAME|"(cluster)" [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest
-backupzit-agent mysql list
-backupzit-agent mysql backup  --repo ... [--db a,b] [--binlog]
-backupzit-agent mysql restore --repo ... --db NAME [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest</pre>
+<pre>hcb-agent sql list    [--instance SQLEXPRESS]
+hcb-agent sql backup  --repo ... [--instance I] [--db a,b] [--system] [--log] [--copy-only]
+hcb-agent sql restore --repo ... [--instance I] --db NAME [--as NEW] [--replace] [--at "2026-10-04 14:59:00"] SNAPSHOT|latest
+hcb-agent pg list     [--port 5432]
+hcb-agent pg backup   --repo ... [--port P] [--db a,b] [--pitr | --wal]
+hcb-agent pg restore  --repo ... --db NAME|"(cluster)" [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest
+hcb-agent mysql list
+hcb-agent mysql backup  --repo ... [--db a,b] [--binlog]
+hcb-agent mysql restore --repo ... --db NAME [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest</pre>
 
 <h2>Dahil olmayanlar</h2>
 <ul>

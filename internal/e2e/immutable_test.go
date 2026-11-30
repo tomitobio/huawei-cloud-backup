@@ -24,14 +24,14 @@ import (
 // TestImmutableS3 runs against a real bucket with Object Lock, e.g. MinIO:
 //
 //	mc mb --with-lock lab/immutable-backups
-//	BACKUPZIT_TEST_S3LOCK=s3://host:9000/immutable-backups?tls=false \
-//	BACKUPZIT_TEST_S3_ACCESS_KEY=... BACKUPZIT_TEST_S3_SECRET_KEY=... go test ./internal/e2e -run Immutable
+//	HCB_TEST_S3LOCK=s3://host:9000/immutable-backups?tls=false \
+//	HCB_TEST_S3_ACCESS_KEY=... HCB_TEST_S3_SECRET_KEY=... go test ./internal/e2e -run Immutable
 //
 // Test objects stay locked for one day.
 func TestImmutableS3(t *testing.T) {
-	loc := os.Getenv("BACKUPZIT_TEST_S3LOCK")
+	loc := os.Getenv("HCB_TEST_S3LOCK")
 	if loc == "" {
-		t.Skip("BACKUPZIT_TEST_S3LOCK not set")
+		t.Skip("HCB_TEST_S3LOCK not set")
 	}
 	ctx := context.Background()
 	u, err := url.Parse(loc)
@@ -42,7 +42,7 @@ func TestImmutableS3(t *testing.T) {
 	u.Path = strings.TrimRight(u.Path, "/") + "/" + prefix
 	loc = u.String()
 	bucket := strings.Split(strings.Trim(u.Path, "/"), "/")[0]
-	opts := backend.Options{S3AccessKey: os.Getenv("BACKUPZIT_TEST_S3_ACCESS_KEY"), S3SecretKey: os.Getenv("BACKUPZIT_TEST_S3_SECRET_KEY"), S3LockDays: 1}
+	opts := backend.Options{S3AccessKey: os.Getenv("HCB_TEST_S3_ACCESS_KEY"), S3SecretKey: os.Getenv("HCB_TEST_S3_SECRET_KEY"), S3LockDays: 1}
 	open := func(o backend.Options) backend.Backend {
 		t.Helper()
 		be, err := backend.Open(ctx, loc, o)

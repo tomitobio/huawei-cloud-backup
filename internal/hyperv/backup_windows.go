@@ -217,7 +217,7 @@ var checkpointGrace = 5 * time.Minute
 //
 // Cancelling the backup does not interrupt a checkpoint being created:
 // Hyper-V finishes the job anyway, and a checkpoint not yet renamed to its
-// backupzit_ name would be removed by nothing (CleanupCheckpoints only knows
+// hcb_ name would be removed by nothing (CleanupCheckpoints only knows
 // that prefix), leaving the VM on growing differencing disks for good. So
 // creating runs to the end, and a checkpoint finished after the cancel is
 // removed right away.

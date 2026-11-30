@@ -31,7 +31,7 @@ import (
 // secrets key that decrypts the stored credentials, and the console's
 // certificate, which agents pin. It is stored as a snapshot in a
 // repository of a storage target, encrypted with the target's recovery
-// key, and restored with `backupzit-server --restore-console`.
+// key, and restored with `hcb-server --restore-console`.
 
 const consoleTag = "console-backup"
 
@@ -202,7 +202,7 @@ func (s *Server) consoleBackupSettings(ctx context.Context) ConsoleBackupSetting
 }
 
 // consoleRepoURL is where a target keeps console backups.
-func consoleRepoURL(t Target) string { return repoURL(t, Agent{RepoDir: "backupzit-console"}) }
+func consoleRepoURL(t Target) string { return repoURL(t, Agent{RepoDir: "hcb-console"}) }
 
 // BackupConsole stores a console backup on the configured target.
 func (s *Server) BackupConsole(ctx context.Context) error {
@@ -258,7 +258,7 @@ func (s *Server) backupConsole(ctx context.Context, cfg *ConsoleBackupSettings) 
 	if err != nil {
 		return err
 	}
-	sn, err := archiver.Run(ctx, r, archiver.Options{Paths: []string{stage}, Hostname: "backupzit-console", Version: s.Version, Tags: []string{consoleTag}})
+	sn, err := archiver.Run(ctx, r, archiver.Options{Paths: []string{stage}, Hostname: "hcb-console", Version: s.Version, Tags: []string{consoleTag}})
 	_ = lock.Unlock()
 	if err != nil {
 		return err
@@ -329,7 +329,7 @@ func (s *Server) consoleBackupLoop(ctx context.Context) {
 	}
 }
 
-// ---- restore (backupzit-server --restore-console)
+// ---- restore (hcb-server --restore-console)
 
 // RestoreConsole restores the latest (or the given) console backup of r
 // into the database and the data directory. The database is emptied first.

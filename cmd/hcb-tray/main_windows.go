@@ -1,4 +1,4 @@
-// Command backupzit-tray shows the Huawei Cloud Backup agent in the notification area
+// Command hcb-tray shows the Huawei Cloud Backup agent in the notification area
 // (next to the clock): its state as icon colour, a menu with "Back up now"
 // and a status window. It talks to the agent service over a local pipe and
 // runs once per logged-on user.

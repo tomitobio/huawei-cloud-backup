@@ -75,24 +75,24 @@
 <h3 id="recovery-iso">ISO-i za oporavak</h3>
 <p>Vraćanja na „goli metal“ pokreću mašinu sa ISO-a za oporavak (na USB stiku ili zakačenog na VM), vidi <a href="/recovery">Medijum za oporavak</a>:</p>
 <ul>
-  <li><b>Linux ISO za oporavak</b> — objavljuje se sa svakim izdanjem (<code>backupzit-recovery-linux.iso</code>); stranica Medijum za oporavak ga linkuje iz izvora ažuriranja.</li>
+  <li><b>Linux ISO za oporavak</b> — objavljuje se sa svakim izdanjem (<code>hcb-recovery-linux.iso</code>); stranica Medijum za oporavak ga linkuje iz izvora ažuriranja.</li>
   <li id="winpe"><b>Windows ISO za oporavak</b> — Windows PE ne sme da se deli dalje, pa se pravi jednom, na bilo kom Windows 10/11 ili Server računaru:
     <ol>
       <li>Instalirajte besplatni <b>Windows ADK</b> (funkcija <i>Deployment Tools</i>) i <b>Windows PE add-on</b> od Microsofta.</li>
-      <li>Preuzmite <code>build-winpe.ps1</code> iz izdanja (pored paketa agenta) i uzmite <code>backupzit-agent.exe</code> iz <code>C:\Program Files\backupzit Agent</code> na mašini sa agentom.</li>
-      <li>U administratorskom PowerShell-u: <code>.\build-winpe.ps1 -AgentExe .\backupzit-agent.exe -Out .\backupzit-recovery.iso</code>. Dodajte <code>-DriverDir C:\Drivers</code> za drajvere za diskove ili mrežu (npr. VirtIO za Proxmox virtuelne mašine) i <code>-RecoveryJson .\recovery.json</code> da se povezuje bez kucanja.</li>
-      <li>Po želji kopirajte ISO u <code>/var/lib/backupzit/dist</code> konzole; tada se nudi na stranici Medijum za oporavak.</li>
+      <li>Preuzmite <code>build-winpe.ps1</code> iz izdanja (pored paketa agenta) i uzmite <code>hcb-agent.exe</code> iz <code>C:\Program Files\HCB Agent</code> na mašini sa agentom.</li>
+      <li>U administratorskom PowerShell-u: <code>.\build-winpe.ps1 -AgentExe .\hcb-agent.exe -Out .\HCB-recovery.iso</code>. Dodajte <code>-DriverDir C:\Drivers</code> za drajvere za diskove ili mrežu (npr. VirtIO za Proxmox virtuelne mašine) i <code>-RecoveryJson .\recovery.json</code> da se povezuje bez kucanja.</li>
+      <li>Po želji kopirajte ISO u <code>/var/lib/hcb/dist</code> konzole; tada se nudi na stranici Medijum za oporavak.</li>
     </ol></li>
 </ul>
 <p>Pregled fajlova u konzoli radi za bekape na mrežnom skladištu (SFTP, S3, SMB, Azure, ojačani repozitorijum); konzola ih čita direktno. Za bekape na lokalnom disku agenta, ili na SFTP-u sa SSH ključem, vraćanje sa <i>Samo ove putanje</i> i dalje radi iz konzole; da biste pregledali njihov sadržaj, koristite komandnu liniju.</p>
 
 <h2>Vraćanje bez konzole</h2>
 <p>Ako se izgubi i sama konzola, bilo koja mašina sa instaliranim agentom može da vrati direktno sa skladišta, pomoću <b>lista za oporavak</b> tog skladišta:</p>
-<pre>set BACKUPZIT_PASSWORD=&lt;ključ za oporavak&gt;
-set BACKUPZIT_SFTP_PASSWORD=...           (ili pristupni podaci za S3/SMB/ojačani repozitorijum)
-set BACKUPZIT_SFTP_HOSTKEY=SHA256:...      (ključ SFTP hosta, na listu za oporavak)
-backupzit-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
-backupzit-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
+<pre>set HCB_PASSWORD=&lt;ključ za oporavak&gt;
+set HCB_SFTP_PASSWORD=...           (ili pristupni podaci za S3/SMB/ojačani repozitorijum)
+set HCB_SFTP_HOSTKEY=SHA256:...      (ključ SFTP hosta, na listu za oporavak)
+hcb-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
+hcb-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
 <p><code>latest</code> je najnoviji bekap bilo kog posla tog računara; da biste vratili određeni posao, koristite ID snimka iz <code>snapshots</code>. Vidi <a href="/docs/cli">Komandna linija</a>.</p>
 
 <h2>Automatski testovi vraćanja</h2>

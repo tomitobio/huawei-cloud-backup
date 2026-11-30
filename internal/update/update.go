@@ -36,7 +36,7 @@ var TrustedKeys = []string{
 
 // Manifest describes one release.
 type Manifest struct {
-	Product  string    `json:"product"` // "backupzit"
+	Product  string    `json:"product"` // "hcb"
 	Version  string    `json:"version"`
 	Released time.Time `json:"released"`
 	Notes    string    `json:"notes,omitempty"`
@@ -45,7 +45,7 @@ type Manifest struct {
 
 // File is a package of a release.
 type File struct {
-	Name   string `json:"name"`   // e.g. backupzit-server_0.28.0_amd64.deb
+	Name   string `json:"name"`   // e.g. hcb-server_0.28.0_amd64.deb
 	Kind   string `json:"kind"`   // server, agent, repo
 	Format string `json:"format"` // deb, rpm, msi
 	Arch   string `json:"arch,omitempty"`
@@ -109,7 +109,7 @@ func Verify(manifest []byte, sig string, keys []string) (*Manifest, error) {
 	if err := json.Unmarshal(manifest, &m); err != nil {
 		return nil, fmt.Errorf("release manifest: %w", err)
 	}
-	if m.Product != "backupzit" || m.Version == "" {
+	if m.Product != "hcb" || m.Version == "" {
 		return nil, errors.New("not a Huawei Cloud Backup release manifest")
 	}
 	for _, f := range m.Files {

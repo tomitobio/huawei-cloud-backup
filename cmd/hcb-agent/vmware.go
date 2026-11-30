@@ -20,7 +20,7 @@ type vmwareFlags struct {
 func addVMwareFlags(fs *flag.FlagSet) vmwareFlags {
 	return vmwareFlags{
 		host:       fs.String("host", "", "ESXi host name or address"),
-		user:       fs.String("user", "root", "ESXi user (password in BACKUPZIT_VMWARE_PASSWORD)"),
+		user:       fs.String("user", "root", "ESXi user (password in HCB_VMWARE_PASSWORD)"),
 		thumbprint: fs.String("thumbprint", "", "expected HTTPS certificate fingerprint (SHA256:…), shown by 'vmware list'"),
 		sshKey:     fs.String("ssh-host-key", "", "expected SSH host key fingerprint (SHA256:…)"),
 		hotAdd:     fs.Bool("hot-add", false, "backup: read the disks of running VMs through this agent's own VM (Linux agent in a VM that sees the datastores) instead of copying them on the datastore"),
@@ -31,9 +31,9 @@ func (f vmwareFlags) connect(ctx context.Context) (*vmware.Client, error) {
 	if *f.host == "" {
 		return nil, errors.New("--host is required")
 	}
-	pw := os.Getenv("BACKUPZIT_VMWARE_PASSWORD")
+	pw := os.Getenv("HCB_VMWARE_PASSWORD")
 	if pw == "" {
-		return nil, errors.New("set the ESXi password in the environment variable BACKUPZIT_VMWARE_PASSWORD")
+		return nil, errors.New("set the ESXi password in the environment variable HCB_VMWARE_PASSWORD")
 	}
 	return vmware.Connect(ctx, vmware.Conn{Host: *f.host, User: *f.user, Password: pw, Thumbprint: *f.thumbprint, SSHHostKey: *f.sshKey, HotAdd: *f.hotAdd})
 }
@@ -41,7 +41,7 @@ func (f vmwareFlags) connect(ctx context.Context) (*vmware.Client, error) {
 // cmdVMware handles: vmware list|backup|restore (any agent as proxy for an ESXi host).
 func cmdVMware(ctx context.Context, args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: backupzit-agent vmware list|backup|restore --host ESXI [options]")
+		return errors.New("usage: hcb-agent vmware list|backup|restore --host ESXI [options]")
 	}
 	switch args[0] {
 	case "list":
@@ -138,7 +138,7 @@ func cmdVMware(ctx context.Context, args []string) error {
 		start := fs.Bool("start", false, "start the VM after the restore")
 		_ = fs.Parse(args[1:])
 		if fs.NArg() != 1 || *vmid == 0 {
-			return errors.New("usage: backupzit-agent vmware restore --host ESXI [options] --vmid N <snapshot-id|latest>")
+			return errors.New("usage: hcb-agent vmware restore --host ESXI [options] --vmid N <snapshot-id|latest>")
 		}
 		c, err := vf.connect(ctx)
 		if err != nil {

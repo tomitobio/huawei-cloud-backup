@@ -70,11 +70,11 @@ jobs:
           go test -count=1 -timeout 30m
           ./internal/agent ./internal/archiver ./internal/restorer ./internal/fsutil ./internal/repo
           ./internal/e2e ./internal/macperm ./internal/localipc ./internal/apfssnap ./internal/launchd
-          ./cmd/backupzit-agent ./cmd/backupzit-tray
+          ./cmd/hcb-agent ./cmd/hcb-tray
       - name: staticcheck of the menu bar app (needs cgo, so here natively)
         run: |
           go install honnef.co/go/tools/cmd/staticcheck@v0.8.2
-          staticcheck -checks "all,-ST1000,-ST1003,-ST1005,-ST1013,-ST1020,-ST1021,-ST1022,-S1011,-S1017,-SA1019" ./cmd/backupzit-tray
+          staticcheck -checks "all,-ST1000,-ST1003,-ST1005,-ST1013,-ST1020,-ST1021,-ST1022,-S1011,-S1017,-SA1019" ./cmd/hcb-tray
       - name: Installer scripts
         run: |
           for f in packaging/macos/build-pkg.sh packaging/macos/uninstall.sh packaging/macos/test-scripts.sh \
@@ -85,11 +85,11 @@ jobs:
       - name: Installer package (built and checked, not uploaded)
         run: |
           OUT_DIR="$RUNNER_TEMP/pkg" WORK_DIR="$RUNNER_TEMP/pkgwork" ./packaging/macos/build-pkg.sh 0.0.0-ci
-          pkg="$RUNNER_TEMP/pkg/backupzit-agent_0.0.0-ci_darwin_arm64.pkg"
-          pkgutil --payload-files "$pkg" | grep -qx './Library/BackupZit/bin/backupzit-agent'
+          pkg="$RUNNER_TEMP/pkg/hcb-agent_0.0.0-ci_darwin_arm64.pkg"
+          pkgutil --payload-files "$pkg" | grep -qx './Library/HCB/bin/hcb-agent'
           pkgutil --payload-files "$pkg" | grep -qx './Applications/BackupZit.app/Contents/Info.plist'
           pkgutil --expand "$pkg" "$RUNNER_TEMP/pkgexpanded"
-          test -x "$RUNNER_TEMP/pkgexpanded/backupzit-agent-component.pkg/Scripts/postinstall"
+          test -x "$RUNNER_TEMP/pkgexpanded/hcb-agent-component.pkg/Scripts/postinstall"
           test -f "$RUNNER_TEMP/pkgexpanded/Resources/en.lproj/conclusion.html"
 
   staticcheck:
@@ -110,7 +110,7 @@ jobs:
           # The menu bar app is left out here: without cgo (a Linux runner)
           # fyne.io/systray has no darwin code to check it against. The
           # macOS job checks it natively.
-          GOOS=darwin GOARCH=arm64 staticcheck -checks "$checks" $(GOOS=darwin GOARCH=arm64 go list ./... | grep -v '/cmd/backupzit-tray$')
+          GOOS=darwin GOARCH=arm64 staticcheck -checks "$checks" $(GOOS=darwin GOARCH=arm64 go list ./... | grep -v '/cmd/hcb-tray$')
 
   gosec:
     name: gosec (Linux, Windows and macOS)

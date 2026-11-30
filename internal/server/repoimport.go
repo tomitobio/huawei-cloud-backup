@@ -114,7 +114,7 @@ func (s *Server) scanTarget(ctx context.Context, t Target) (scanResult, error) {
 }
 
 // consoleRepoDir holds the console backups (restored with --restore-console).
-const consoleRepoDir = "backupzit-console"
+const consoleRepoDir = "hcb-console"
 
 func (f *foundRepo) summarize(sns []*repo.Snapshot) {
 	hosts, jobs := map[string]bool{}, map[string]bool{}

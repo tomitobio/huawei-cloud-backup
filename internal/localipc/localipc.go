@@ -1,5 +1,5 @@
 // Package localipc is the local channel between the agent service and the
-// tray app (and "backupzit-agent status"): a named pipe on Windows, a Unix
+// tray app (and "hcb-agent status"): a named pipe on Windows, a Unix
 // socket elsewhere. Each connection carries one JSON request and one JSON
 // response. It is kept free of heavy dependencies so the tray app stays small.
 package localipc

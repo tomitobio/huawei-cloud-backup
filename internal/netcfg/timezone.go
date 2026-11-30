@@ -48,7 +48,7 @@ func (s *System) ApplyTimeZone(ctx context.Context, name string, restart bool) e
 		return err
 	}
 	if restart {
-		_, err := s.Run(ctx, "systemctl", "restart", "backupzit-server")
+		_, err := s.Run(ctx, "systemctl", "restart", "hcb-server")
 		return err
 	}
 	return nil

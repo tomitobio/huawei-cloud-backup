@@ -2,7 +2,7 @@ package agent
 
 import "testing"
 
-// BACKUPZIT_REPORT_OS changes what a Mac reports, and nothing on Windows
+// HCB_REPORT_OS changes what a Mac reports, and nothing on Windows
 // and Linux, where the reported system decides which jobs and updates the
 // console offers.
 func TestReportedOS(t *testing.T) {

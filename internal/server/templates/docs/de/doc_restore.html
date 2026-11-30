@@ -75,24 +75,24 @@
 <h3 id="recovery-iso">Wiederherstellungs-ISOs</h3>
 <p>Bare-Metal-Wiederherstellungen starten den Rechner von einem Wiederherstellungs-ISO (auf einem USB-Stick oder an eine VM angehängt), siehe <a href="/recovery">Wiederherstellungsmedien</a>:</p>
 <ul>
-  <li><b>Linux-Wiederherstellungs-ISO</b> — wird mit jeder Version veröffentlicht (<code>backupzit-recovery-linux.iso</code>); die Seite Wiederherstellungsmedien verlinkt es aus der Update-Quelle.</li>
+  <li><b>Linux-Wiederherstellungs-ISO</b> — wird mit jeder Version veröffentlicht (<code>hcb-recovery-linux.iso</code>); die Seite Wiederherstellungsmedien verlinkt es aus der Update-Quelle.</li>
   <li id="winpe"><b>Windows-Wiederherstellungs-ISO</b> — Windows PE darf nicht weitergegeben werden, daher wird es einmal auf einem beliebigen Windows-10/11- oder Server-PC erstellt:
     <ol>
       <li>Installieren Sie das kostenlose <b>Windows ADK</b> (Funktion <i>Deployment Tools</i>) und das <b>Windows-PE-Add-on</b> von Microsoft.</li>
-      <li>Laden Sie <code>build-winpe.ps1</code> aus der Version herunter (neben den Agentenpaketen) und nehmen Sie <code>backupzit-agent.exe</code> aus <code>C:\Program Files\backupzit Agent</code> eines Rechners mit dem Agenten.</li>
-      <li>In einer Administrator-PowerShell: <code>.\build-winpe.ps1 -AgentExe .\backupzit-agent.exe -Out .\backupzit-recovery.iso</code>. Fügen Sie <code>-DriverDir C:\Drivers</code> für Speicher- oder Netzwerktreiber hinzu (z. B. VirtIO für Proxmox-VMs) und <code>-RecoveryJson .\recovery.json</code>, damit es ohne Eingabe verbindet.</li>
-      <li>Kopieren Sie das ISO optional in das Verzeichnis <code>/var/lib/backupzit/dist</code> der Konsole; es wird dann auf der Seite Wiederherstellungsmedien angeboten.</li>
+      <li>Laden Sie <code>build-winpe.ps1</code> aus der Version herunter (neben den Agentenpaketen) und nehmen Sie <code>hcb-agent.exe</code> aus <code>C:\Program Files\HCB Agent</code> eines Rechners mit dem Agenten.</li>
+      <li>In einer Administrator-PowerShell: <code>.\build-winpe.ps1 -AgentExe .\hcb-agent.exe -Out .\HCB-recovery.iso</code>. Fügen Sie <code>-DriverDir C:\Drivers</code> für Speicher- oder Netzwerktreiber hinzu (z. B. VirtIO für Proxmox-VMs) und <code>-RecoveryJson .\recovery.json</code>, damit es ohne Eingabe verbindet.</li>
+      <li>Kopieren Sie das ISO optional in das Verzeichnis <code>/var/lib/hcb/dist</code> der Konsole; es wird dann auf der Seite Wiederherstellungsmedien angeboten.</li>
     </ol></li>
 </ul>
 <p>Das Durchsuchen von Dateien in der Konsole funktioniert für Sicherungen auf Netzwerkspeicher (SFTP, S3, SMB, Azure, gehärtetes Repository); die Konsole liest sie direkt. Für Sicherungen auf einer lokalen Festplatte eines Agenten oder auf SFTP mit SSH-Schlüssel funktioniert eine Wiederherstellung mit <i>Nur diese Pfade</i> weiterhin aus der Konsole; um ihren Inhalt anzusehen, verwenden Sie die Befehlszeile.</p>
 
 <h2>Ohne die Konsole wiederherstellen</h2>
 <p>Geht die Konsole selbst verloren, kann jeder Rechner mit installiertem Agenten mit dem <b>Wiederherstellungsblatt</b> des Speicherziels direkt vom Speicher wiederherstellen:</p>
-<pre>set BACKUPZIT_PASSWORD=&lt;recovery key&gt;
-set BACKUPZIT_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
-set BACKUPZIT_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
-backupzit-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
-backupzit-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
+<pre>set HCB_PASSWORD=&lt;recovery key&gt;
+set HCB_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
+set HCB_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
+hcb-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
+hcb-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
 <p><code>latest</code> ist die neueste Sicherung eines beliebigen Auftrags dieses Computers; um einen bestimmten Auftrag wiederherzustellen, verwenden Sie eine Snapshot-ID aus <code>snapshots</code>. Siehe <a href="/docs/cli">Befehlszeilenreferenz</a>.</p>
 
 <h2>Automatische Wiederherstellungstests</h2>

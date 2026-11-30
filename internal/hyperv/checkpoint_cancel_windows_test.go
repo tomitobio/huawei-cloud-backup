@@ -13,7 +13,7 @@ import (
 // the creation (the checkpoint would keep Hyper-V's default name, which no
 // cleanup finds) nor leave the finished checkpoint behind.
 func TestTakeCheckpointCancel(t *testing.T) {
-	const name = "backupzit_cancel"
+	const name = "hcb_cancel"
 	vm := vmInfo{ID: "5a86f77b-3849-4ca5-b1d6-292ce1c9d647"}
 	checkpoint := []byte(`{"type":"Recovery","state":"Running","disks":[{"type":"SCSI","num":0,"loc":0,"path":"C:\\vm\\disk.avhdx"}]}`)
 
@@ -102,7 +102,7 @@ func TestTakeCheckpointCancel(t *testing.T) {
 // end; after a cancel it gets checkpointGrace, then the run reports that
 // Hyper-V may still add one under its default name.
 func TestTakeCheckpointGrace(t *testing.T) {
-	const name = "backupzit_grace"
+	const name = "hcb_grace"
 	vm := vmInfo{ID: "5a86f77b-3849-4ca5-b1d6-292ce1c9d647"}
 	checkpoint := []byte(`{"type":"Recovery","state":"Running","disks":[{"type":"SCSI","num":0,"loc":0,"path":"C:\\vm\\disk.avhdx"}]}`)
 	grace := checkpointGrace

@@ -49,7 +49,7 @@
       <li>Sur les hôtes gratuits, le CBT ne peut être activé que lorsque la VM est éteinte. Huawei Cloud Backup le fait lors de la première sauvegarde qui trouve la VM éteinte. D'ici là, chaque sauvegarde lit les disques entiers et l'exécution affiche un avertissement.</li>
     </ul>
   </li>
-  <li>Un instantané <code>backupzit_…</code> est pris. Lorsque les <b>VMware Tools</b> tournent dans l'invité, l'instantané est <b>suspendu</b> (quiesced) : les applications et systèmes de fichiers sont vidés d'abord, ce qui rend la sauvegarde cohérente au niveau applicatif. Sans VMware Tools, elle est cohérente en cas de crash. Installez <code>open-vm-tools</code> dans les VM Linux et VMware Tools dans les VM Windows. Pour un invité dont la suspension échoue ou se comporte mal, cochez <i>Instantanés cohérents en cas de crash (sans suspension par VMware Tools)</i> dans la tâche : ses sauvegardes sont alors cohérentes en cas de crash, comme après une coupure de courant (agent 0.58). Sur certains hôtes (ESXi 6.7), le disque d'un instantané suspendu est un petit delta écrit par la suspension elle-même ; l'agent le lit avec l'instantané (agent 0.58 ; les agents plus anciens le refusaient comme disque delta d'instantané).</li>
+  <li>Un instantané <code>hcb_…</code> est pris. Lorsque les <b>VMware Tools</b> tournent dans l'invité, l'instantané est <b>suspendu</b> (quiesced) : les applications et systèmes de fichiers sont vidés d'abord, ce qui rend la sauvegarde cohérente au niveau applicatif. Sans VMware Tools, elle est cohérente en cas de crash. Installez <code>open-vm-tools</code> dans les VM Linux et VMware Tools dans les VM Windows. Pour un invité dont la suspension échoue ou se comporte mal, cochez <i>Instantanés cohérents en cas de crash (sans suspension par VMware Tools)</i> dans la tâche : ses sauvegardes sont alors cohérentes en cas de crash, comme après une coupure de courant (agent 0.58). Sur certains hôtes (ESXi 6.7), le disque d'un instantané suspendu est un petit delta écrit par la suspension elle-même ; l'agent le lit avec l'instantané (agent 0.58 ; les agents plus anciens le refusaient comme disque delta d'instantané).</li>
   <li>Le CBT indique quels blocs lire :
     <ul>
       <li>pour la première sauvegarde, uniquement les blocs utilisés ;</li>
@@ -85,7 +85,7 @@
 <ul>
   <li>La console met en file d'attente une exécution de nettoyage sur l'agent proxy (lui seul possède les identifiants de l'hôte), et l'agent proxy supprime aussi ces restes après chaque sauvegarde de la connexion. Les VM sur lesquelles travaille une sauvegarde ou une restauration de l'agent proxy ne sont pas touchées.</li>
   <li>Le tableau de bord liste chaque reste sous <i>Nécessite votre attention</i> (VM, depuis quand, pourquoi) avec <b>Supprimer maintenant</b>, et une notification (e-mail, chat) part une seule fois pour chaque reste qui subsiste.</li>
-  <li>La console recherche aussi les instantanés <code>backupzit_…</code> de plus de six heures dans la liste des VM qu'elle actualise toutes les 10 minutes, tant qu'aucune sauvegarde de la connexion ne tourne, si bien que les restes d'agents plus anciens apparaissent aussi. Seuls les instantanés nommés <code>backupzit_…</code> sont supprimés ; les instantanés propres à la VM ne sont jamais touchés.</li>
+  <li>La console recherche aussi les instantanés <code>hcb_…</code> de plus de six heures dans la liste des VM qu'elle actualise toutes les 10 minutes, tant qu'aucune sauvegarde de la connexion ne tourne, si bien que les restes d'agents plus anciens apparaissent aussi. Seuls les instantanés nommés <code>hcb_…</code> sont supprimés ; les instantanés propres à la VM ne sont jamais touchés.</li>
 </ul>
 
 <h2>Restaurer une VM</h2>
@@ -105,7 +105,7 @@
 <p>Les disques sont restaurés en thin, et seuls les blocs contenant des données sont écrits. Les images ISO connectées aux lecteurs CD/DVD ne font pas partie de la sauvegarde ; ces lecteurs restent donc vides.</p>
 
 <h3>Restauration instantanée</h3>
-<p>Choisissez <b>Instantanément, en s’exécutant depuis la sauvegarde</b> pour démarrer une VM en quelques secondes, sans copier d'abord ses disques. L'agent proxy de l'hôte — il doit s'agir d'un agent <b>Linux</b> — sert les disques de la VM directement depuis la sauvegarde via NFS ; l'hôte les monte comme datastore <code>backupzit-&lt;agent&gt;</code> et exécute la VM depuis celui-ci. Les modifications faites par la VM sont conservées sur l'agent (<code>/var/lib/backupzit/instant-esxi</code>, qui a donc besoin d'espace libre) ; la sauvegarde elle-même n'est jamais modifiée, et la rétention la conserve tant que la VM tourne depuis elle. Si la VM d'origine existe encore, la VM instantanée reçoit un nouvel UUID et de nouvelles adresses MAC.</p>
+<p>Choisissez <b>Instantanément, en s’exécutant depuis la sauvegarde</b> pour démarrer une VM en quelques secondes, sans copier d'abord ses disques. L'agent proxy de l'hôte — il doit s'agir d'un agent <b>Linux</b> — sert les disques de la VM directement depuis la sauvegarde via NFS ; l'hôte les monte comme datastore <code>hcb-&lt;agent&gt;</code> et exécute la VM depuis celui-ci. Les modifications faites par la VM sont conservées sur l'agent (<code>/var/lib/hcb/instant-esxi</code>, qui a donc besoin d'espace libre) ; la sauvegarde elle-même n'est jamais modifiée, et la rétention la conserve tant que la VM tourne depuis elle. Si la VM d'origine existe encore, la VM instantanée reçoit un nouvel UUID et de nouvelles adresses MAC.</p>
 <p>Sur la page de l'exécution, lorsque la VM fonctionne comme prévu :</p>
 <ul>
   <li><b>Terminer</b> la copie sur un datastore de l'hôte : la VM est arrêtée (via VMware Tools s'ils tournent), ses disques sont copiés en thin (via l'API sur les hôtes sous licence, avec <code>vmkfstools</code> via SSH sous licence gratuite), elle est enregistrée depuis le datastore et redémarrée. Un hôte autonome n'a pas de Storage vMotion, cela nécessite donc une courte interruption qui augmente avec la taille des disques. Si la copie échoue, la VM continue de tourner depuis la sauvegarde.</li>
@@ -117,10 +117,10 @@
 <p><b>Parcourir les fichiers</b> sur la page de la sauvegarde (ou <i>Fichiers d’une machine virtuelle</i> dans l'assistant de restauration) ouvre les disques de la VM. Vous pouvez parcourir NTFS, ext2/3/4 et XFS, y compris sur LVM, et télécharger des fichiers ou les restaurer sur n'importe quel agent.</p>
 
 <h2>Ligne de commande</h2>
-<p>Ces commandes s'exécutent sur n'importe quel agent. Définissez le mot de passe ESXi dans <code>BACKUPZIT_VMWARE_PASSWORD</code> :</p>
-<pre>backupzit-agent vmware list    --host 192.168.1.20 [--user root]
-backupzit-agent vmware backup  --host … --repo … [--vmid N,N]
-backupzit-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<p>Ces commandes s'exécutent sur n'importe quel agent. Définissez le mot de passe ESXi dans <code>HCB_VMWARE_PASSWORD</code> :</p>
+<pre>hcb-agent vmware list    --host 192.168.1.20 [--user root]
+hcb-agent vmware backup  --host … --repo … [--vmid N,N]
+hcb-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <p><code>vmware list</code> affiche les empreintes du certificat et de la clé SSH de l'hôte. Passez-les avec <code>--thumbprint</code> et <code>--ssh-host-key</code> pour les épingler aussi en ligne de commande.</p>
 
 <h2>Pas encore inclus</h2>

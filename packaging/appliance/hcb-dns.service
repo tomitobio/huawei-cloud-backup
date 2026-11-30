@@ -1,0 +1,6 @@
+[Unit]
+Description=Huawei Cloud Backup appliance: write the DNS servers of the DHCP lease
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/hcb-appliance-boot dns

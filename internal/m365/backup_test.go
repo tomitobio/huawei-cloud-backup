@@ -392,18 +392,18 @@ func TestCleanName(t *testing.T) {
 	}
 }
 
-// TestLive reads a real tenant (read-only): BACKUPZIT_TEST_M365 =
-// tenant:client, BACKUPZIT_TEST_M365_SECRET, BACKUPZIT_TEST_M365_USER.
+// TestLive reads a real tenant (read-only): HCB_TEST_M365 =
+// tenant:client, HCB_TEST_M365_SECRET, HCB_TEST_M365_USER.
 func TestLive(t *testing.T) {
-	cfg := os.Getenv("BACKUPZIT_TEST_M365")
+	cfg := os.Getenv("HCB_TEST_M365")
 	if cfg == "" {
-		t.Skip("BACKUPZIT_TEST_M365 not set")
+		t.Skip("HCB_TEST_M365 not set")
 	}
 	tenant, client, _ := strings.Cut(cfg, ":")
 	ctx := context.Background()
 	r := newRepo(t)
-	c := NewClient(Credentials{Tenant: tenant, Client: client, Secret: os.Getenv("BACKUPZIT_TEST_M365_SECRET")})
-	user := os.Getenv("BACKUPZIT_TEST_M365_USER")
+	c := NewClient(Credentials{Tenant: tenant, Client: client, Secret: os.Getenv("HCB_TEST_M365_SECRET")})
+	user := os.Getenv("HCB_TEST_M365_USER")
 	start := time.Now()
 	res, err := Backup(ctx, r, c, Options{Mail: true, OneDrive: true, Users: []string{user}, Hostname: "live-test"})
 	if err != nil {
@@ -510,15 +510,15 @@ func TestRRule(t *testing.T) {
 // TestLivePIM reads calendars, contacts and all SharePoint sites of a real
 // tenant (read-only); see TestLive for the variables.
 func TestLivePIM(t *testing.T) {
-	cfg := os.Getenv("BACKUPZIT_TEST_M365")
+	cfg := os.Getenv("HCB_TEST_M365")
 	if cfg == "" {
-		t.Skip("BACKUPZIT_TEST_M365 not set")
+		t.Skip("HCB_TEST_M365 not set")
 	}
 	tenant, client, _ := strings.Cut(cfg, ":")
 	ctx := context.Background()
 	r := newRepo(t)
-	c := NewClient(Credentials{Tenant: tenant, Client: client, Secret: os.Getenv("BACKUPZIT_TEST_M365_SECRET")})
-	opts := Options{Calendar: true, SharePoint: true, Users: []string{os.Getenv("BACKUPZIT_TEST_M365_USER")}}
+	c := NewClient(Credentials{Tenant: tenant, Client: client, Secret: os.Getenv("HCB_TEST_M365_SECRET")})
+	opts := Options{Calendar: true, SharePoint: true, Users: []string{os.Getenv("HCB_TEST_M365_USER")}}
 	res, err := Backup(ctx, r, c, opts)
 	if err != nil {
 		t.Fatal(err)

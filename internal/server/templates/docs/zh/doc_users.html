@@ -26,7 +26,7 @@
 <p>在 <a href="/settings/ldap">设置 → LDAP / Active Directory</a> 中：</p>
 <ol>
   <li><b>服务器</b>：<code>ldaps://dc1.example.local:636</code>。普通 <code>ldap://</code> 只有在使用 StartTLS 时才被接受，因此密码绝不会以明文传输。</li>
-  <li><b>服务帐户</b>：用于查找用户和组的普通域帐户（只需读取权限），例如 <code>CN=svc-backupzit,OU=Service Accounts,DC=example,DC=local</code>。</li>
+  <li><b>服务帐户</b>：用于查找用户和组的普通域帐户（只需读取权限），例如 <code>CN=svc-hcb,OU=Service Accounts,DC=example,DC=local</code>。</li>
   <li><b>搜索基准</b>：例如 <code>DC=example,DC=local</code>。</li>
   <li><b>用户筛选器</b>：Active Directory <code>(&amp;(objectClass=user)(sAMAccountName={username}))</code>，OpenLDAP <code>(&amp;(objectClass=inetOrgPerson)(uid={username}))</code>。</li>
   <li><b>组 → 角色</b>：为每个要使用的角色填写组的完整 DN，例如 <code>CN=Huawei Cloud Backup Admins,OU=Groups,DC=example,DC=local</code>。以匹配的最高角色为准；不属于任何组的用户无法登录。在 Active Directory 中勾选 <i>嵌套组</i> 可包含子组成员。</li>

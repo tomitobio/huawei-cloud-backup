@@ -76,8 +76,8 @@ func tpmRestoreScript(ctx context.Context, r *repo.Repository, cfg vmInfo, dir s
 	if err != nil {
 		return "", "", cleanup, err
 	}
-	gsFile := filepath.Join(dir, ".backupzit-restore.vmgs")
-	kpFile := filepath.Join(dir, ".backupzit-restore.kp")
+	gsFile := filepath.Join(dir, ".hcb-restore.vmgs")
+	kpFile := filepath.Join(dir, ".hcb-restore.kp")
 	cleanup = func() { _ = os.Remove(gsFile); _ = os.Remove(kpFile) }
 	if err := os.WriteFile(gsFile, gs, 0o600); err != nil {
 		return "", "", cleanup, err

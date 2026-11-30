@@ -1,4 +1,4 @@
-// Command backupzit-tray shows the Huawei Cloud Backup agent in the macOS menu bar:
+// Command hcb-tray shows the Huawei Cloud Backup agent in the macOS menu bar:
 // its state as a template icon (tinted by macOS for light and dark menu
 // bars), a menu with "Back up now", the console, and the permission
 // assistant that guides the user through the privacy permissions only he
@@ -72,7 +72,7 @@ func main() {
 		return
 	}
 	if err != nil {
-		log.Printf("backupzit-tray: single instance lock: %v", err)
+		log.Printf("hcb-tray: single instance lock: %v", err)
 	}
 	defer func() {
 		if lock != nil {
@@ -249,7 +249,7 @@ func (t *tray) checkPermissions(sum Summary) {
 
 	if changed {
 		if err := saveGuideMemory(mem); err != nil {
-			log.Printf("backupzit-tray: save assistant state: %v", err)
+			log.Printf("hcb-tray: save assistant state: %v", err)
 		}
 	}
 	if askNotify {

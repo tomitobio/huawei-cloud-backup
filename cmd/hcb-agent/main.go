@@ -1,4 +1,4 @@
-// Command backupzit-agent backs up and restores files and folders.
+// Command hcb-agent backs up and restores files and folders.
 //
 // Phase 1 is a command line tool; later it runs as a service controlled by
 // the Huawei Cloud Backup management console.
@@ -18,6 +18,7 @@ import (
 	"github.com/tomitobio/huawei-cloud-backup/internal/archiver"
 	"github.com/tomitobio/huawei-cloud-backup/internal/backend"
 	"github.com/tomitobio/huawei-cloud-backup/internal/checker"
+	"github.com/tomitobio/huawei-cloud-backup/internal/envcompat"
 	"github.com/tomitobio/huawei-cloud-backup/internal/repo"
 	"github.com/tomitobio/huawei-cloud-backup/internal/restorer"
 )
@@ -25,10 +26,10 @@ import (
 // version is set at build time with -ldflags "-X main.version=...".
 var version = "dev"
 
-const usage = `backupzit-agent ` + "%s" + `
+const usage = `hcb-agent ` + "%s" + `
 
 Usage:
-  backupzit-agent <command> [options]
+  hcb-agent <command> [options]
 
 Managed mode (controlled by the Huawei Cloud Backup server):
   enroll         Register this machine with the management server
@@ -66,7 +67,7 @@ Hyper-V (agent on the Hyper-V host):
   hyperv         list | backup | restore — VMs without agents inside
 
 VMware ESXi (any agent as proxy, nothing installed on ESXi):
-  vmware         list | backup | restore — VMs, password in BACKUPZIT_VMWARE_PASSWORD
+  vmware         list | backup | restore — VMs, password in HCB_VMWARE_PASSWORD
 
 Microsoft SQL Server (agent on the SQL Server machine):
   sql            list | backup | show | restore — databases, transaction logs, point in time
@@ -80,7 +81,7 @@ MySQL / MariaDB (agent on the database server, Linux):
   version        Print version
 
 Repository options (all commands):
-  --repo           Repository location (env BACKUPZIT_REPO):
+  --repo           Repository location (env HCB_REPO):
                      D:\Backups\pc1 or /mnt/backup/pc1        local or mounted directory
                      sftp://user@host[:port]/path              SFTP
                      s3://endpoint/bucket[/prefix][?tls=false] S3 compatible
@@ -88,20 +89,20 @@ Repository options (all commands):
                      azure://account/container[/path]          Azure Blob Storage
                      hardened://host[:8500]/path               Huawei Cloud Backup hardened repository
                      usb://LABEL/path                          removable disk found by its label
-  --password       Recovery key of an encrypted repository (env BACKUPZIT_PASSWORD);
+  --password       Recovery key of an encrypted repository (env HCB_PASSWORD);
                    init with a password creates an encrypted repository
-  --sftp-password  SFTP password (env BACKUPZIT_SFTP_PASSWORD)
+  --sftp-password  SFTP password (env HCB_SFTP_PASSWORD)
   --sftp-key       Path to an SSH private key
-  --sftp-hostkey   Expected server host key fingerprint "SHA256:..." (env BACKUPZIT_SFTP_HOSTKEY)
-  --s3-access-key, --s3-secret-key, --s3-region  (env BACKUPZIT_S3_ACCESS_KEY, _SECRET_KEY, _REGION)
+  --sftp-hostkey   Expected server host key fingerprint "SHA256:..." (env HCB_SFTP_HOSTKEY)
+  --s3-access-key, --s3-secret-key, --s3-region  (env HCB_S3_ACCESS_KEY, _SECRET_KEY, _REGION)
   --s3-lock-days   Write objects immutable (S3 Object Lock) for this many days
-  --smb-password, --smb-domain  (env BACKUPZIT_SMB_PASSWORD, BACKUPZIT_SMB_DOMAIN)
-  --azure-key, --azure-sas      (env BACKUPZIT_AZURE_KEY, BACKUPZIT_AZURE_SAS)
-  --hardened-key, --hardened-fingerprint  (env BACKUPZIT_HARDENED_KEY, _FINGERPRINT)
+  --smb-password, --smb-domain  (env HCB_SMB_PASSWORD, HCB_SMB_DOMAIN)
+  --azure-key, --azure-sas      (env HCB_AZURE_KEY, HCB_AZURE_SAS)
+  --hardened-key, --hardened-fingerprint  (env HCB_HARDENED_KEY, _FINGERPRINT)
   --as-of TIME     Read the repository as it was at TIME (read-only; S3 Object Lock
                    or hardened repository), e.g. 2026-10-01T14:30
 
-Run "backupzit-agent <command> -h" for command options.
+Run "hcb-agent <command> -h" for command options.
 `
 
 type multiFlag []string
@@ -123,30 +124,30 @@ func (rf *repoFlags) addVMBlockSizeFlag(fs *flag.FlagSet) {
 
 func addRepoFlags(fs *flag.FlagSet) *repoFlags {
 	rf := &repoFlags{}
-	fs.StringVar(&rf.location, "repo", os.Getenv("BACKUPZIT_REPO"), "repository location")
-	fs.StringVar(&rf.password, "password", os.Getenv("BACKUPZIT_PASSWORD"), "repository password / recovery key for encrypted repositories (prefer the environment variable)")
-	fs.StringVar(&rf.opts.SFTPPassword, "sftp-password", os.Getenv("BACKUPZIT_SFTP_PASSWORD"), "SFTP password")
-	fs.StringVar(&rf.opts.SFTPKeyFile, "sftp-key", os.Getenv("BACKUPZIT_SFTP_KEY"), "SSH private key file")
-	fs.StringVar(&rf.opts.SFTPHostKey, "sftp-hostkey", os.Getenv("BACKUPZIT_SFTP_HOSTKEY"), "expected host key fingerprint")
+	fs.StringVar(&rf.location, "repo", os.Getenv("HCB_REPO"), "repository location")
+	fs.StringVar(&rf.password, "password", os.Getenv("HCB_PASSWORD"), "repository password / recovery key for encrypted repositories (prefer the environment variable)")
+	fs.StringVar(&rf.opts.SFTPPassword, "sftp-password", os.Getenv("HCB_SFTP_PASSWORD"), "SFTP password")
+	fs.StringVar(&rf.opts.SFTPKeyFile, "sftp-key", os.Getenv("HCB_SFTP_KEY"), "SSH private key file")
+	fs.StringVar(&rf.opts.SFTPHostKey, "sftp-hostkey", os.Getenv("HCB_SFTP_HOSTKEY"), "expected host key fingerprint")
 	fs.BoolVar(&rf.opts.SFTPInsecure, "sftp-insecure", false, "do not verify the SFTP host key (testing only)")
-	fs.StringVar(&rf.opts.S3AccessKey, "s3-access-key", os.Getenv("BACKUPZIT_S3_ACCESS_KEY"), "S3 access key")
-	fs.StringVar(&rf.opts.S3SecretKey, "s3-secret-key", os.Getenv("BACKUPZIT_S3_SECRET_KEY"), "S3 secret key (prefer the environment variable)")
-	fs.StringVar(&rf.opts.S3Region, "s3-region", os.Getenv("BACKUPZIT_S3_REGION"), "S3 region")
+	fs.StringVar(&rf.opts.S3AccessKey, "s3-access-key", os.Getenv("HCB_S3_ACCESS_KEY"), "S3 access key")
+	fs.StringVar(&rf.opts.S3SecretKey, "s3-secret-key", os.Getenv("HCB_S3_SECRET_KEY"), "S3 secret key (prefer the environment variable)")
+	fs.StringVar(&rf.opts.S3Region, "s3-region", os.Getenv("HCB_S3_REGION"), "S3 region")
 	fs.IntVar(&rf.opts.S3LockDays, "s3-lock-days", 0, "write objects immutable (S3 Object Lock, compliance mode) for this many days")
 	fs.StringVar(&rf.asOf, "as-of", "", "read the repository as it was at this time (read-only; S3 with Object Lock or hardened repository; e.g. 2026-10-01 or 2026-10-01T14:30), to recover after backups were deleted or overwritten")
 	fs.StringVar(&rf.asOf, "s3-as-of", "", "same as --as-of")
-	fs.StringVar(&rf.opts.HardenedKey, "hardened-key", os.Getenv("BACKUPZIT_HARDENED_KEY"), "hardened repository access key (prefer the environment variable)")
-	fs.StringVar(&rf.opts.HardenedFingerprint, "hardened-fingerprint", os.Getenv("BACKUPZIT_HARDENED_FINGERPRINT"), "hardened repository certificate fingerprint (SHA256:...)")
-	fs.StringVar(&rf.opts.SMBPassword, "smb-password", os.Getenv("BACKUPZIT_SMB_PASSWORD"), "SMB password (prefer the environment variable)")
-	fs.StringVar(&rf.opts.SMBDomain, "smb-domain", os.Getenv("BACKUPZIT_SMB_DOMAIN"), "SMB domain")
-	fs.StringVar(&rf.opts.AzureKey, "azure-key", os.Getenv("BACKUPZIT_AZURE_KEY"), "Azure storage account key (prefer the environment variable)")
-	fs.StringVar(&rf.opts.AzureSAS, "azure-sas", os.Getenv("BACKUPZIT_AZURE_SAS"), "Azure SAS token (prefer the environment variable)")
+	fs.StringVar(&rf.opts.HardenedKey, "hardened-key", os.Getenv("HCB_HARDENED_KEY"), "hardened repository access key (prefer the environment variable)")
+	fs.StringVar(&rf.opts.HardenedFingerprint, "hardened-fingerprint", os.Getenv("HCB_HARDENED_FINGERPRINT"), "hardened repository certificate fingerprint (SHA256:...)")
+	fs.StringVar(&rf.opts.SMBPassword, "smb-password", os.Getenv("HCB_SMB_PASSWORD"), "SMB password (prefer the environment variable)")
+	fs.StringVar(&rf.opts.SMBDomain, "smb-domain", os.Getenv("HCB_SMB_DOMAIN"), "SMB domain")
+	fs.StringVar(&rf.opts.AzureKey, "azure-key", os.Getenv("HCB_AZURE_KEY"), "Azure storage account key (prefer the environment variable)")
+	fs.StringVar(&rf.opts.AzureSAS, "azure-sas", os.Getenv("HCB_AZURE_SAS"), "Azure SAS token (prefer the environment variable)")
 	return rf
 }
 
 func (rf *repoFlags) backend(ctx context.Context) (backend.Backend, error) {
 	if rf.location == "" {
-		return nil, errors.New("no repository given (use --repo or BACKUPZIT_REPO)")
+		return nil, errors.New("no repository given (use --repo or HCB_REPO)")
 	}
 	if rf.asOf != "" {
 		t, err := parseAsOf(rf.asOf)
@@ -179,6 +180,7 @@ func (rf *repoFlags) open(ctx context.Context) (*repo.Repository, error) {
 }
 
 func main() {
+	envcompat.Apply()
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
 	if err := run(ctx, os.Args[1:]); err != nil {
@@ -258,10 +260,10 @@ func run(ctx context.Context, args []string) error {
 	case "service":
 		return cmdService(rest)
 	case "version":
-		fmt.Println("backupzit-agent", version)
+		fmt.Println("hcb-agent", version)
 		return nil
 	}
-	return fmt.Errorf("unknown command %q (see backupzit-agent help)", cmd)
+	return fmt.Errorf("unknown command %q (see hcb-agent help)", cmd)
 }
 
 func cmdInit(ctx context.Context, args []string) error {
@@ -292,7 +294,7 @@ func cmdBackup(ctx context.Context, args []string) error {
 	useVSS := fs.Bool("vss", false, "read from a snapshot: Volume Shadow Copy (Windows, requires administrator) or APFS local snapshot (macOS, requires root)")
 	host := fs.String("host", "", "override hostname stored in the snapshot")
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Usage: backupzit-agent backup [options] <path>...")
+		fmt.Fprintln(os.Stderr, "Usage: hcb-agent backup [options] <path>...")
 		fs.PrintDefaults()
 	}
 	_ = fs.Parse(args)
@@ -377,7 +379,7 @@ func cmdLs(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("ls", flag.ExitOnError)
 	rf := addRepoFlags(fs)
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Usage: backupzit-agent ls [options] <snapshot-id|latest>")
+		fmt.Fprintln(os.Stderr, "Usage: hcb-agent ls [options] <snapshot-id|latest>")
 		fs.PrintDefaults()
 	}
 	_ = fs.Parse(args)
@@ -430,7 +432,7 @@ func cmdRestore(ctx context.Context, args []string) error {
 	var includes multiFlag
 	fs.Var(&includes, "include", "restore only this path from the snapshot (repeatable)")
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Usage: backupzit-agent restore [options] <snapshot-id|latest>")
+		fmt.Fprintln(os.Stderr, "Usage: hcb-agent restore [options] <snapshot-id|latest>")
 		fs.PrintDefaults()
 	}
 	_ = fs.Parse(args)

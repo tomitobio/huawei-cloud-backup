@@ -173,7 +173,7 @@ func localGuests() []Guest {
 }
 
 // snapshotTime reads the creation time from a Huawei Cloud Backup snapshot name
-// (backupzit_<unix seconds>).
+// (hcb_<unix seconds>).
 func snapshotTime(name string) (time.Time, bool) {
 	n, err := strconv.ParseInt(strings.TrimPrefix(name, snapPrefix), 10, 64)
 	if err != nil || n <= 0 {

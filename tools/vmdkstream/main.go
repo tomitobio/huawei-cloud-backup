@@ -5,7 +5,7 @@
 // the file. VMware Workstation reads such a disk strictly in this order and
 // rejects files without the trailing metadata (the VMDKs of qemu-img).
 //
-//	vmdkstream -adapter lsilogic disk.raw backupzit-appliance-X-disk1.vmdk
+//	vmdkstream -adapter lsilogic disk.raw hcb-appliance-X-disk1.vmdk
 //
 // Used by packaging/appliance/build-images.sh; not shipped.
 package main

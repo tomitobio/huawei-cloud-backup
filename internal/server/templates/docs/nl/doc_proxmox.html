@@ -5,9 +5,9 @@
 <h2>Instellen</h2>
 <ol>
   <li>Installeer het pakket <b>Linux-agent — Debian / Ubuntu</b> vanuit <a href="/agents">Agents</a> op elke Proxmox-node (Proxmox VE 7, 8 en 9 zijn op Debian gebaseerd):
-<pre>apt install ./backupzit-agent_*.deb
-backupzit-agent enroll --code "BZ1-..."
-systemctl enable --now backupzit-agent</pre></li>
+<pre>apt install ./hcb-agent_*.deb
+hcb-agent enroll --code "HCB1-..."
+systemctl enable --now hcb-agent</pre></li>
   <li>Binnen een minuut verschijnt de node op de pagina Agents met het label <b>Proxmox VE · N guests</b>.</li>
   <li>Selecteer in <a href="/jobs">Back-uptaken</a> die agent en kies <b>Virtuele machines (Proxmox VE, Hyper-V, VMware)</b>. Kies daarna <b>Alle VM's (en containers) op de host</b> (later aangemaakte gasten worden automatisch opgenomen) of vink er enkele aan.</li>
 </ol>
@@ -16,7 +16,7 @@ systemctl enable --now backupzit-agent</pre></li>
 
 <h2>Hoe een gast wordt geback-upt</h2>
 <ol>
-  <li>Er wordt een tijdelijke Proxmox-snapshot gemaakt (<code>backupzit_…</code>, enkele seconden tot minuten zichtbaar onder <i>Snapshots</i>). De gast blijft draaien.</li>
+  <li>Er wordt een tijdelijke Proxmox-snapshot gemaakt (<code>hcb_…</code>, enkele seconden tot minuten zichtbaar onder <i>Snapshots</i>). De gast blijft draaien.</li>
   <li>Als de <b>QEMU-gastagent</b> in de VM draait (en in de VM-opties is ingeschakeld), bevriest Proxmox de bestandssystemen voor de snapshot — de back-up is dan applicatieconsistent. Zonder agent is de back-up crash-consistent, zoals bij een stroomstoring. Installeer <code>qemu-guest-agent</code> in Linux-VM's en de VirtIO-gasttools in Windows-VM's.</li>
   <li>Elke schijf wordt uit de snapshot gelezen in blokken van 1 MiB. Lege blokken worden niet opgeslagen en blokken die al in de repository staan niet opnieuw geüpload, dus na de eerste back-up worden alleen gewijzigde gegevens overgedragen.  Draaiende VM's met schijven op LVM-thin, ZFS, Ceph RBD of qcow2-bestanden krijgen ook <b>bijhouden van gewijzigde blokken</b> (QEMU dirty bitmaps): vanaf de tweede back-up worden alleen de gebieden gelezen die sinds de vorige back-up zijn geschreven, wat seconden duurt in plaats van minuten. Nadat de VM is gestopt, herstart of naar een andere node is verplaatst, of nadat een schijf is vergroot of verkleind, leest de volgende back-up de schijven één keer volledig; de pagina van de uitvoering toont welke schijven alleen als gewijzigde blokken zijn gelezen. Dit is de standaardblokgrootte; een taak kan in plaats daarvan 256 of 512 KiB gebruiken (zie <a href="/docs/jobs#compression">Taken</a>).</li>
   <li>De snapshot wordt verwijderd. De gastconfiguratie (CPU, geheugen, netwerk, schijven) wordt met de back-up opgeslagen.</li>
@@ -38,7 +38,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <ul>
   <li>Gasten waaraan een back-up of herstel van de agent werkt, en gasten waarvoor Proxmox VE een taak uitvoert (een vzdump-back-up, een migratie), blijven ongemoeid.</li>
   <li>Een snapshotvergrendeling (<code>lock: snapshot</code>) die een onderbroken aanmaak heeft achtergelaten, wordt samen met de snapshot verwijderd; Ceph RBD-apparaten van de snapshot worden eerst ontkoppeld (unmap).</li>
-  <li><code>backupzit_…</code>-snapshots ouder dan een dag waarvan de agent geen vastlegging heeft (bijvoorbeeld van oudere versies), worden ook verwijderd. Uw eigen snapshots blijven altijd onaangeroerd.</li>
+  <li><code>hcb_…</code>-snapshots ouder dan een dag waarvan de agent geen vastlegging heeft (bijvoorbeeld van oudere versies), worden ook verwijderd. Uw eigen snapshots blijven altijd onaangeroerd.</li>
   <li>Een back-upvergrendeling wordt alleen verwijderd als de vastlegging laat zien dat Huawei Cloud Backup die heeft gezet. Een vergrendeling die Huawei Cloud Backup niet heeft gezet, wordt gemeld met de opdracht die haar verwijdert (<code>qm unlock</code>, <code>pct unlock</code>), omdat vzdump dezelfde vergrendeling gebruikt.</li>
   <li>Wat niet te verwijderen is, staat op het dashboard onder <i>Vraagt aandacht</i> met <b>Nu verwijderen</b> en wordt één keer gemeld.</li>
 </ul>
@@ -68,11 +68,11 @@ systemctl enable --now backupzit-agent</pre></li>
 <h2>Direct herstel</h2>
 <p>Het herstellen van een grote VM duurt even lang als het kopiëren van zijn schijven. Met <b>Direct, draaiend vanuit de back-up</b> in het herstelformulier draait de VM in plaats daarvan binnen enkele seconden, terwijl zijn schijven nog in de back-up staan:</p>
 <ol>
-  <li>De agent biedt de schijven van de VM alleen-lezen aan vanuit de back-up (een kleine NBD-server die draait als systemd-unit <code>backupzit-instant-&lt;ID&gt;</code>) en maakt een nieuwe VM met de volgende vrije ID, waarvan de schijven qcow2-overlays zijn op de directory-opslag <code>backupzit-instant</code> (<code>/var/lib/backupzit-instant</code>, automatisch toegevoegd). Gegevens worden op verzoek uit de back-up gelezen; alles wat de VM schrijft blijft in de overlays. Firmwarevariabelen (EFI-schijf) en TPM-status zijn klein en worden gekopieerd.</li>
+  <li>De agent biedt de schijven van de VM alleen-lezen aan vanuit de back-up (een kleine NBD-server die draait als systemd-unit <code>hcb-instant-&lt;ID&gt;</code>) en maakt een nieuwe VM met de volgende vrije ID, waarvan de schijven qcow2-overlays zijn op de directory-opslag <code>hcb-instant</code> (<code>/var/lib/hcb-instant</code>, automatisch toegevoegd). Gegevens worden op verzoek uit de back-up gelezen; alles wat de VM schrijft blijft in de overlays. Firmwarevariabelen (EFI-schijf) en TPM-status zijn klein en worden gekopieerd.</li>
   <li>De VM start. Controleer hem — hij krijgt nieuwe MAC-adressen zoals elke kopie. Het dashboard toont elke VM die nog vanuit een back-up draait.</li>
   <li>Kies op de runpagina <b>Voltooien</b>: de schijven worden naar de gekozen opslag verplaatst terwijl de VM blijft draaien (<code>qm disk move</code>), daarna wordt de back-up niet meer gebruikt. Of <b>Verwerpen</b>: de VM wordt gestopt en samen met zijn wijzigingen verwijderd.</li>
 </ol>
-<p>Zolang een VM vanuit een back-up draait, verwijdert het bewaarbeleid die back-up nooit. De VM is zo snel als de back-upopslag toelaat: een repository op een lokale schijf of een snelle netwerkshare werkt het best; lezen via SFTP of S3 van ver maakt hem traag tot hij is voltooid. Direct herstel is voor VM's (niet voor containers) en maakt een nieuwe VM — herstel ter plaatse doet u met een normaal herstel. De EFI-schijf kan niet worden verplaatst terwijl de VM draait; hij blijft dan op <code>backupzit-instant</code> (zie de runmelding) en kan na het afsluiten van de VM worden verplaatst: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
+<p>Zolang een VM vanuit een back-up draait, verwijdert het bewaarbeleid die back-up nooit. De VM is zo snel als de back-upopslag toelaat: een repository op een lokale schijf of een snelle netwerkshare werkt het best; lezen via SFTP of S3 van ver maakt hem traag tot hij is voltooid. Direct herstel is voor VM's (niet voor containers) en maakt een nieuwe VM — herstel ter plaatse doet u met een normaal herstel. De EFI-schijf kan niet worden verplaatst terwijl de VM draait; hij blijft dan op <code>hcb-instant</code> (zie de runmelding) en kan na het afsluiten van de VM worden verplaatst: <code>qm disk move ID efidisk0 STORAGE --delete 1</code>.</p>
 
 <h2>Replicatie</h2>
 <p>Voor gasten die binnen minuten terug moeten zijn, kan een VM-taak <b>replica's</b> bijhouden: vink onder <b>Geavanceerd</b> in het taakformulier <b>Replica's van de VM's bijhouden</b> aan en kies de node (elke node met de Huawei Cloud Backup-agent, ook in een ander cluster) en de opslag. Na elke back-up werkt de agent op die node een <b>gestopte kopie</b> van elke gast van de taak bij:</p>
@@ -86,13 +86,13 @@ systemctl enable --now backupzit-agent</pre></li>
 </ul>
 
 <h2>Opdrachtregel</h2>
-<pre>backupzit-agent pve list
-backupzit-agent pve backup  --repo ... [--vmid 100,200] [--exclude 300]
-backupzit-agent pve show    --repo ... latest
-backupzit-agent pve restore --repo ... --vmid 100 [--new-vmid -1|N] [--name copy] [--storage local-lvm] [--overwrite [--remove-first]] [--start] SNAPSHOT|latest
-backupzit-agent pve instant --repo ... --vmid 100 [--new-vmid N] [--name X] SNAPSHOT|latest
-backupzit-agent pve instant-finish --vmid 101 --storage local-lvm
-backupzit-agent pve instant-discard --vmid 101</pre>
+<pre>hcb-agent pve list
+hcb-agent pve backup  --repo ... [--vmid 100,200] [--exclude 300]
+hcb-agent pve show    --repo ... latest
+hcb-agent pve restore --repo ... --vmid 100 [--new-vmid -1|N] [--name copy] [--storage local-lvm] [--overwrite [--remove-first]] [--start] SNAPSHOT|latest
+hcb-agent pve instant --repo ... --vmid 100 [--new-vmid N] [--name X] SNAPSHOT|latest
+hcb-agent pve instant-finish --vmid 101 --storage local-lvm
+hcb-agent pve instant-discard --vmid 101</pre>
 <p>De repository-opties zijn dezelfde als bij alle opdrachten (zie <a href="/docs/cli">Opdrachtregelreferentie</a>). De opdrachtregel werkt zonder de console, bijvoorbeeld om na een ramp een hele node te herstellen.</p>
 
 <h2>Clusters</h2>
@@ -104,10 +104,10 @@ backupzit-agent pve instant-discard --vmid 101</pre>
   <li><b>Downloaden</b> — één bestand zoals het is, meerdere bestanden of mappen als ZIP-archief, rechtstreeks naar uw browser;</li>
   <li><b>Herstellen op agent</b> — kopieer ze naar een map op een willekeurige agent, bijv. terug in de VM (als die de Huawei Cloud Backup-agent draait) of naar een bestandsserver.</li>
 </ul>
-<p>Op de opdrachtregel: <code>backupzit-agent pve ls --vmid 100 latest /etc</code> en <code>backupzit-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> kiest een partitie of logisch volume (<code>pve ls</code> zonder pad toont ze). Bladeren in de console vereist dat de back-up op netwerkopslag staat (SFTP, S3, SMB, Azure, geharde repository).</p>
+<p>Op de opdrachtregel: <code>hcb-agent pve ls --vmid 100 latest /etc</code> en <code>hcb-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>; <code>--volume</code> kiest een partitie of logisch volume (<code>pve ls</code> zonder pad toont ze). Bladeren in de console vereist dat de back-up op netwerkopslag staat (SFTP, S3, SMB, Azure, geharde repository).</p>
 <p>Bij containers (LXC) op ZFS opent <b>Bestanden bladeren</b> direct hun bestanden, zoals die van een bestandsback-up; de mappen <code>rootfs</code>, <code>mp0</code>, <code>mp1</code>… zijn de volumes van de container. Bestanden die op een agent worden teruggezet, behouden hun eigenaren en rechten. Ze worden naar een map hersteld, niet naar de oorspronkelijke locatie: de paden in de back-up zijn die in de container, niet op de host. Een symbolische koppeling wordt alleen binnen haar volume gevolgd. Replica's van containers die bestand voor bestand zijn geback-upt, worden nog niet ondersteund; herstel ze in plaats daarvan.</p>
 
-<h2 id="host">Back-up van de hostconfiguratie</h2><p>De gasten zijn maar de helft van een Proxmox-node: opslagdefinities, netwerk, gebruikers, firewall, certificaten en de instellingen van elke VM en container staan in de configuratie. Maak er een back-up van met een gewone bestandentaak op de agent van de node: kies bij <a href="/jobs">Back-uptaken</a> de agent van de node en <b>Bestanden en mappen</b> en klik dan op <b>Hostconfiguratie invullen</b>. Dat vult de paden <code>/etc</code> (met <code>/etc/pve</code>, het netwerk en <code>/etc/hosts</code>), <code>/var/lib/pve-cluster</code> (de configuratiedatabase <code>config.db</code>) en <code>/root</code> in; voer de taak bijvoorbeeld dagelijks uit. De database verandert terwijl de node draait, dus maakt de agent er eerst een consistente kopie van, die de back-up bevat als <code>/var/lib/backupzit/pve-config/config.db</code>; extra pakketten zijn niet nodig.</p><p>Een uitgevallen node opnieuw opbouwen: installeer dezelfde Proxmox VE-versie met dezelfde hostnaam en hetzelfde adres, installeer de agent, zet <code>/etc/network/interfaces</code> en <code>/etc/hosts</code> terug op hun plaats, stop dan de clusterdienst (<code>systemctl stop pve-cluster</code>), verwijder <code>config.db-wal</code> en <code>config.db-shm</code> in <code>/var/lib/pve-cluster</code> als ze bestaan, zet de consistente kopie uit <code>/var/lib/backupzit/pve-config</code> terug in <code>/var/lib/pve-cluster</code> (<code>config.db</code>, en <code>config.db-wal</code> als de back-up er een heeft), start de dienst weer en zet de gasten terug. Voeg in een cluster een opnieuw geïnstalleerde node weer aan het cluster toe in plaats van <code>config.db</code> terug te zetten.</p>
+<h2 id="host">Back-up van de hostconfiguratie</h2><p>De gasten zijn maar de helft van een Proxmox-node: opslagdefinities, netwerk, gebruikers, firewall, certificaten en de instellingen van elke VM en container staan in de configuratie. Maak er een back-up van met een gewone bestandentaak op de agent van de node: kies bij <a href="/jobs">Back-uptaken</a> de agent van de node en <b>Bestanden en mappen</b> en klik dan op <b>Hostconfiguratie invullen</b>. Dat vult de paden <code>/etc</code> (met <code>/etc/pve</code>, het netwerk en <code>/etc/hosts</code>), <code>/var/lib/pve-cluster</code> (de configuratiedatabase <code>config.db</code>) en <code>/root</code> in; voer de taak bijvoorbeeld dagelijks uit. De database verandert terwijl de node draait, dus maakt de agent er eerst een consistente kopie van, die de back-up bevat als <code>/var/lib/hcb/pve-config/config.db</code>; extra pakketten zijn niet nodig.</p><p>Een uitgevallen node opnieuw opbouwen: installeer dezelfde Proxmox VE-versie met dezelfde hostnaam en hetzelfde adres, installeer de agent, zet <code>/etc/network/interfaces</code> en <code>/etc/hosts</code> terug op hun plaats, stop dan de clusterdienst (<code>systemctl stop pve-cluster</code>), verwijder <code>config.db-wal</code> en <code>config.db-shm</code> in <code>/var/lib/pve-cluster</code> als ze bestaan, zet de consistente kopie uit <code>/var/lib/hcb/pve-config</code> terug in <code>/var/lib/pve-cluster</code> (<code>config.db</code>, en <code>config.db-wal</code> als de back-up er een heeft), start de dienst weer en zet de gasten terug. Voeg in een cluster een opnieuw geïnstalleerde node weer aan het cluster toe in plaats van <code>config.db</code> terug te zetten.</p>
 <h2>Nog niet inbegrepen</h2>
 <ul>
   <li>XCP-ng-hosts. Hyper-V en VMware ESXi: zie <a href="/docs/hyperv">Hyper-V</a> en <a href="/docs/vmware">VMware ESXi</a>.</li>

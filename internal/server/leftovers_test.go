@@ -66,8 +66,8 @@ func TestLeftovers(t *testing.T) {
 	inv, _ := json.Marshal(pve.Inventory{Platform: "vmware", Node: "esx1", Version: "ESXi 8.0.3", Guests: []pve.Guest{
 		{VMID: 10, ID: vmUUID, Name: "web", Node: "esx1"},
 		{VMID: 11, ID: "50219999-2222-3333-4444-555555555555", Name: "db", Node: "esx1", BackupSnapshots: []pve.SnapRef{
-			{Name: "backupzit_1700000000", Created: old},
-			{Name: "backupzit_9999999999", Created: time.Now().UTC()}, // a backup's own, too young
+			{Name: "hcb_1700000000", Created: old},
+			{Name: "hcb_9999999999", Created: time.Now().UTC()}, // a backup's own, too young
 		}},
 	}})
 	hostID, err := e.store.CreateVMwareHost(ctx, server.VMwareHost{Name: "esx1", Address: "esx1.example", Username: "root", Password: "x",
@@ -78,16 +78,16 @@ func TestLeftovers(t *testing.T) {
 
 	// The agent reports a snapshot it could not remove.
 	poll([]leftover.Item{{Platform: leftover.VMware, Kind: leftover.KindSnapshot, Host: "esx1.example", VM: vmUUID, VMName: "web",
-		Name: "backupzit_1763600000", Created: old, Tries: 2, Error: "task timed out"}})
+		Name: "hcb_1763600000", Created: old, Tries: 2, Error: "task timed out"}})
 	_, _, page := admin.do("GET", "/", nil)
 	page = html.UnescapeString(page)
-	for _, want := range []string{"backup snapshot backupzit_1763600000 left on esx1", "removing it failed", "task timed out",
-		"backup snapshot backupzit_1700000000", "found in the VMware inventory", "Remove now"} {
+	for _, want := range []string{"backup snapshot hcb_1763600000 left on esx1", "removing it failed", "task timed out",
+		"backup snapshot hcb_1700000000", "found in the VMware inventory", "Remove now"} {
 		if !strings.Contains(page, want) {
 			t.Errorf("dashboard lacks %q", want)
 		}
 	}
-	if strings.Contains(page, "backupzit_9999999999") {
+	if strings.Contains(page, "hcb_9999999999") {
 		t.Error("the snapshot of a running backup is listed as a leftover")
 	}
 
@@ -117,12 +117,12 @@ func TestLeftovers(t *testing.T) {
 
 	// The snapshot found in the inventory: named in the run.
 	q.Set("vm", "50219999-2222-3333-4444-555555555555")
-	q.Set("name", "backupzit_1700000000")
+	q.Set("name", "hcb_1700000000")
 	if code, loc, _ := admin.do("POST", "/leftovers/clean?"+q.Encode(), url.Values{}); code != http.StatusSeeOther || !strings.HasPrefix(loc, "/runs/") {
 		t.Fatalf("remove now (inventory): %d %s", code, loc)
 	}
 	run = poll([]leftover.Item{})
-	if run == nil || len(run.Cleanup) != 1 || run.Cleanup[0].Name != "backupzit_1700000000" || run.Cleanup[0].VM != "50219999-2222-3333-4444-555555555555" {
+	if run == nil || len(run.Cleanup) != 1 || run.Cleanup[0].Name != "hcb_1700000000" || run.Cleanup[0].VM != "50219999-2222-3333-4444-555555555555" {
 		t.Fatalf("clean-up run of the inventory snapshot %+v", run)
 	}
 	finish(run.ID)
@@ -135,7 +135,7 @@ func TestLeftovers(t *testing.T) {
 	// The agent's list is empty now: only the inventory one is left.
 	_, _, page = admin.do("GET", "/", nil)
 	page = html.UnescapeString(page)
-	if strings.Contains(page, "backupzit_1763600000") || !strings.Contains(page, "backupzit_1700000000") {
+	if strings.Contains(page, "hcb_1763600000") || !strings.Contains(page, "hcb_1700000000") {
 		t.Error("the dashboard did not follow the agent's new list")
 	}
 
@@ -148,7 +148,7 @@ func TestLeftovers(t *testing.T) {
 		t.Fatal("viewer login")
 	}
 	_, _, page = viewer.do("GET", "/", nil)
-	if strings.Contains(page, "Remove now") || !strings.Contains(html.UnescapeString(page), "backupzit_1700000000") {
+	if strings.Contains(page, "Remove now") || !strings.Contains(html.UnescapeString(page), "hcb_1700000000") {
 		t.Error("viewer: Remove now shown or leftover missing")
 	}
 	if code, loc, _ := viewer.do("POST", "/leftovers/clean?"+q.Encode(), url.Values{}); code == http.StatusSeeOther && strings.HasPrefix(loc, "/runs/") {
@@ -168,7 +168,7 @@ func TestLeftoverAlertsOnce(t *testing.T) {
 	}
 	b, _ := json.Marshal(api.PollRequest{Hostname: "pve1", OS: "Linux", Arch: "amd64", Version: "0.56.0",
 		Leftovers: mustItems(t, []leftover.Item{
-			{Platform: leftover.Proxmox, Kind: leftover.KindSnapshot, VM: "101", Name: "backupzit_1", Created: time.Now().Add(-2 * time.Hour), Tries: 1, Error: "storage busy"},
+			{Platform: leftover.Proxmox, Kind: leftover.KindSnapshot, VM: "101", Name: "hcb_1", Created: time.Now().Add(-2 * time.Hour), Tries: 1, Error: "storage busy"},
 			{Platform: leftover.Proxmox, Kind: leftover.KindLock, VM: "102", Name: "backup", Created: time.Now()},
 		})})
 	hr, _ := http.NewRequest("POST", e.ts.URL+api.PathPoll, bytes.NewReader(b))

@@ -38,7 +38,7 @@ func (s *Server) handleDiagnosticsBundle(w http.ResponseWriter, r *http.Request,
 	ctx := r.Context()
 	now := time.Now()
 	w.Header().Set("Content-Type", "application/zip")
-	w.Header().Set("Content-Disposition", `attachment; filename="backupzit-diagnostics-`+now.Format("20060102-1504")+`.zip"`)
+	w.Header().Set("Content-Disposition", `attachment; filename="hcb-diagnostics-`+now.Format("20060102-1504")+`.zip"`)
 	z := zip.NewWriter(w)
 	defer z.Close()
 	add := func(name string, write func(io.Writer) error) {

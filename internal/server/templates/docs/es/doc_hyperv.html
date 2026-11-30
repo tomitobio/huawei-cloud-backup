@@ -18,7 +18,7 @@
 
 <h2>Cómo se copia una VM</h2>
 <ol>
-  <li>Se crea un <b>punto de control de recuperación</b> temporal (<code>backupzit_…</code>). Es el tipo de punto de control que Hyper-V ofrece a las aplicaciones de copia. Hyper-V pide al invitado que se prepare:
+  <li>Se crea un <b>punto de control de recuperación</b> temporal (<code>hcb_…</code>). Es el tipo de punto de control que Hyper-V ofrece a las aplicaciones de copia. Hyper-V pide al invitado que se prepare:
     <ul>
       <li>Los invitados Windows vacían los búferes de sus aplicaciones mediante VSS.</li>
       <li>Los invitados Linux congelan sus sistemas de archivos, si están instalados los demonios de Hyper-V (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
@@ -57,12 +57,12 @@
   <li>cambia sus discos por los restaurados.</li>
 </ul>
 <p>La VM conserva su ID, sus adaptadores de red y sus direcciones MAC, así que los trabajos, la supervisión y la red del invitado siguen funcionando.</p>
-<p id="restore-staging">Antes de detener la VM original o fusionar sus puntos de control, Huawei Cloud Backup reconstruye todos los discos en una subcarpeta única <code>backupzit-restore-*</code> de la carpeta elegida (la original de los discos por defecto). Los fallos de preparación dejan la VM intacta. Los discos antiguos conservan sus rutas; elimínelos solo después de comprobar la VM restaurada. Un error tras iniciar el cambio puede requerir recuperación manual: se conservan los discos reconstruidos, el error indica su carpeta y no se revierten automáticamente la configuración ni los puntos de control.</p>
+<p id="restore-staging">Antes de detener la VM original o fusionar sus puntos de control, Huawei Cloud Backup reconstruye todos los discos en una subcarpeta única <code>hcb-restore-*</code> de la carpeta elegida (la original de los discos por defecto). Los fallos de preparación dejan la VM intacta. Los discos antiguos conservan sus rutas; elimínelos solo después de comprobar la VM restaurada. Un error tras iniciar el cambio puede requerir recuperación manual: se conservan los discos reconstruidos, el error indica su carpeta y no se revierten automáticamente la configuración ni los puntos de control.</p>
 <p>Si la VM original ya no existe, se vuelve a crear, con un ID de Hyper-V nuevo.</p>
 
 <h3>Opciones</h3>
 <ul>
-  <li><b>Carpeta para los discos virtuales</b>: la carpeta predeterminada del host o cualquier carpeta que contenga discos de VM. Una restauración en el sitio coloca los discos nuevos en una subcarpeta nueva <code>backupzit-restore-…</code> y deja los antiguos donde estaban. Desde la 0.59 los discos van a una carpeta que solo pueden cambiar el sistema, los administradores y los administradores de Hyper-V (en un recurso compartido SMB conserva los permisos del recurso), y ninguna carpeta del camino se puede renombrar ni sustituir mientras dura la restauración; un enlace del camino solo se sigue si pertenece al sistema, como <code>C:\ClusterStorage\Volume1</code>. Si ya existe una carpeta con el nombre de la VM que otros usuarios pueden cambiar, los discos van a una nueva carpeta <code>backupzit-restore-…</code> dentro de ella.</li>
+  <li><b>Carpeta para los discos virtuales</b>: la carpeta predeterminada del host o cualquier carpeta que contenga discos de VM. Una restauración en el sitio coloca los discos nuevos en una subcarpeta nueva <code>hcb-restore-…</code> y deja los antiguos donde estaban. Desde la 0.59 los discos van a una carpeta que solo pueden cambiar el sistema, los administradores y los administradores de Hyper-V (en un recurso compartido SMB conserva los permisos del recurso), y ninguna carpeta del camino se puede renombrar ni sustituir mientras dura la restauración; un enlace del camino solo se sigue si pertenece al sistema, como <code>C:\ClusterStorage\Volume1</code>. Si ya existe una carpeta con el nombre de la VM que otros usuarios pueden cambiar, los discos van a una nueva carpeta <code>hcb-restore-…</code> dentro de ella.</li>
   <li><b>Iniciar la VM tras la restauración</b>.</li>
 </ul>
 
@@ -109,9 +109,9 @@
 <h2>Línea de comandos</h2>
 <p>Ejecute esto en el host Hyper-V, como administrador:</p>
 <p id="cli-restore-lock">La restauración de Hyper-V desde la línea de comandos adquiere un bloqueo compartido del repositorio antes de seleccionar la instantánea y lo mantiene hasta finalizar. Espera a que termine el mantenimiento con bloqueo exclusivo; si no puede adquirir el bloqueo, falla sin modificar la VM.</p>
-<pre>backupzit-agent hyperv list
-backupzit-agent hyperv backup  --repo ... [--vmid N,N]
-backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<pre>hcb-agent hyperv list
+hcb-agent hyperv backup  --repo ... [--vmid N,N]
+hcb-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
   <li><code>--vmid</code> es el número que muestra <code>hyperv list</code>. Huawei Cloud Backup lo deriva del GUID de la VM.</li>
   <li>Sin <code>--new</code>, la VM se restaura en el sitio.</li>

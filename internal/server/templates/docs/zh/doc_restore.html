@@ -75,24 +75,24 @@
 <h3 id="recovery-iso">恢复 ISO</h3>
 <p>裸机还原从恢复 ISO（写入 USB 闪存盘或挂载到虚拟机）启动机器，参见 <a href="/recovery">恢复介质</a>：</p>
 <ul>
-  <li><b>Linux 恢复 ISO</b>——随每个版本发布（<code>backupzit-recovery-linux.iso</code>）；恢复介质页面会从更新源链接到它。</li>
+  <li><b>Linux 恢复 ISO</b>——随每个版本发布（<code>hcb-recovery-linux.iso</code>）；恢复介质页面会从更新源链接到它。</li>
   <li id="winpe"><b>Windows 恢复 ISO</b>——Windows PE 不允许再分发，因此需要在任意 Windows 10/11 或 Server PC 上构建一次：
     <ol>
       <li>从 Microsoft 安装免费的 <b>Windows ADK</b>（功能 <i>Deployment Tools</i>）和 <b>Windows PE 加载项</b>。</li>
-      <li>从发布中下载 <code>build-winpe.ps1</code>（位于代理软件包旁），并从装有代理的机器的 <code>C:\Program Files\backupzit Agent</code> 中取得 <code>backupzit-agent.exe</code>。</li>
-      <li>在管理员 PowerShell 中运行：<code>.\build-winpe.ps1 -AgentExe .\backupzit-agent.exe -Out .\backupzit-recovery.iso</code>。添加 <code>-DriverDir C:\Drivers</code> 以包含存储或网络驱动程序（例如 Proxmox 虚拟机的 VirtIO），添加 <code>-RecoveryJson .\recovery.json</code> 使其无需输入即可连接。</li>
-      <li>可选择将 ISO 复制到控制台的 <code>/var/lib/backupzit/dist</code> 目录；之后它会出现在恢复介质页面上。</li>
+      <li>从发布中下载 <code>build-winpe.ps1</code>（位于代理软件包旁），并从装有代理的机器的 <code>C:\Program Files\HCB Agent</code> 中取得 <code>hcb-agent.exe</code>。</li>
+      <li>在管理员 PowerShell 中运行：<code>.\build-winpe.ps1 -AgentExe .\hcb-agent.exe -Out .\HCB-recovery.iso</code>。添加 <code>-DriverDir C:\Drivers</code> 以包含存储或网络驱动程序（例如 Proxmox 虚拟机的 VirtIO），添加 <code>-RecoveryJson .\recovery.json</code> 使其无需输入即可连接。</li>
+      <li>可选择将 ISO 复制到控制台的 <code>/var/lib/hcb/dist</code> 目录；之后它会出现在恢复介质页面上。</li>
     </ol></li>
 </ul>
 <p>控制台中的文件浏览适用于网络存储上的备份（SFTP、S3、SMB、Azure、加固存储库）；控制台会直接读取它们。对于代理本地磁盘上的备份或使用 SSH 密钥的 SFTP 上的备份，仍可从控制台使用<i>仅这些路径</i>进行还原；如需查看其内容，请使用命令行。</p>
 
 <h2>不通过控制台还原</h2>
 <p>如果控制台本身丢失，任何安装了代理的机器都可以使用存储目标的<b>恢复单</b>直接从存储还原：</p>
-<pre>set BACKUPZIT_PASSWORD=&lt;recovery key&gt;
-set BACKUPZIT_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
-set BACKUPZIT_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
-backupzit-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
-backupzit-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
+<pre>set HCB_PASSWORD=&lt;recovery key&gt;
+set HCB_SFTP_PASSWORD=...           (or the S3/SMB/hardened credentials)
+set HCB_SFTP_HOSTKEY=SHA256:...      (the SFTP host key, on the recovery sheet)
+hcb-agent snapshots --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d
+hcb-agent restore   --repo sftp://backup@nas:22/backups/pc1_1a2b3c4d --target D:\Restore latest</pre>
 <p><code>latest</code> 是该计算机任意作业的最新备份；如要还原某个特定作业，请使用 <code>snapshots</code> 输出中的快照 ID。参见 <a href="/docs/cli">命令行参考</a>。</p>
 
 <h2>自动还原测试</h2>

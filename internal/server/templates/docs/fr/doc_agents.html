@@ -15,20 +15,20 @@
 
 <h2>Inscrire des agents</h2>
 <ol>
-  <li>Sur la page <a href="/agents">Agents</a>, cliquez sur <b>Créer un jeton d’inscription</b>. La console affiche un <b>code d’inscription</b> (<code>BZ1-…</code>), valable 7 jours et utilisable pour un nombre quelconque de machines. Il contient l'adresse de la console pour les agents (avec le port des agents, généralement 8443, même lorsque la page est ouverte sur le port web 443), le jeton et l'empreinte du certificat. Les agents à partir de 0.33.6 s'inscrivent aussi avec des codes créés par des consoles plus anciennes sur le port web.</li>
+  <li>Sur la page <a href="/agents">Agents</a>, cliquez sur <b>Créer un jeton d’inscription</b>. La console affiche un <b>code d’inscription</b> (<code>HCB1-…</code>), valable 7 jours et utilisable pour un nombre quelconque de machines. Il contient l'adresse de la console pour les agents (avec le port des agents, généralement 8443, même lorsque la page est ouverte sur le port web 443), le jeton et l'empreinte du certificat. Les agents à partir de 0.33.6 s'inscrivent aussi avec des codes créés par des consoles plus anciennes sur le port web.</li>
   <li>Windows : lancez le MSI et collez le code quand l'installateur le demande. Linux : exécutez la commande affichée. macOS : installez le paquet, puis exécutez la commande affichée dans le Terminal (voir <a href="/docs/macos#enroll">Agents macOS</a>).</li>
   <li>La machine apparaît dans la liste des agents en moins d'une minute.</li>
 </ol>
 <p>Si la console est injoignable pendant l'installation, l'agent garde le code et réessaie jusqu'à pouvoir s'inscrire. Les mises à niveau conservent l'inscription et ne redemandent rien. Une installation silencieuse avec <code>ENROLLCODE</code> sur une machine déjà inscrite conserve l'inscription quand le code est pour la même console (GPO ou RMM peuvent la répéter sans risque), et déplace la machine quand le code est pour une autre console ; l'inscription précédente est conservée sous <code>agent.json.replaced-<i>date</i></code> à côté de <code>agent.json</code>, si bien que la renommer ramène la machine vers son ancienne console comme le même agent.</p>
 <h3>Windows, silencieux (GPO, Intune, RMM)</h3>
-<pre>msiexec /i backupzit-agent.msi /qn ENROLLCODE="BZ1-..."</pre>
-<p>L'ancienne forme <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> fonctionne toujours. Une installation silencieuse sans ces propriétés installe le service, qui attend que vous l'inscriviez avec <code>backupzit-agent enroll --code "BZ1-..."</code> dans une invite administrateur.</p>
+<pre>msiexec /i hcb-agent.msi /qn ENROLLCODE="HCB1-..."</pre>
+<p>L'ancienne forme <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> fonctionne toujours. Une installation silencieuse sans ces propriétés installe le service, qui attend que vous l'inscriviez avec <code>hcb-agent enroll --code "HCB1-..."</code> dans une invite administrateur.</p>
 <h3>Linux</h3>
-<pre>apt install ./backupzit-agent_*.deb        # or: dnf install ./backupzit-agent-*.rpm
-backupzit-agent enroll --code "BZ1-..."
-systemctl enable --now backupzit-agent</pre>
+<pre>apt install ./hcb-agent_*.deb        # or: dnf install ./hcb-agent-*.rpm
+hcb-agent enroll --code "HCB1-..."
+systemctl enable --now hcb-agent</pre>
 <h3 id="macos">macOS</h3>
-<pre>sudo /Library/Huawei Cloud Backup/bin/backupzit-agent enroll --code "BZ1-..."</pre>
+<pre>sudo /Library/Huawei Cloud Backup/bin/hcb-agent enroll --code "HCB1-..."</pre>
 <p>Exécutez-la après avoir installé le <code>.pkg</code>. Un MDM écrit plutôt le code dans <code>/Library/Application Support/Huawei Cloud Backup/enroll-code</code> avant d'installer le paquet. L'accès complet au disque doit ensuite être accordé par l'utilisateur du Mac ; voir <a href="/docs/macos">Agents macOS</a>.</p>
 
 <h2>Installer des agents depuis la console</h2>
@@ -67,7 +67,7 @@ systemctl enable --now backupzit-agent</pre>
 </table>
 <p>Cliquez sur l'icône (ou ouvrez <b>Huawei Cloud Backup Agent</b> depuis le menu Démarrer) pour la fenêtre d'état : état de protection, progression d'une sauvegarde en cours, dernière et prochaine sauvegarde, et toutes les tâches de sauvegarde de l'ordinateur avec <b>Sauvegarder maintenant</b>. Un clic droit ouvre le menu : <i>Back up now</i> par tâche, <i>Open console in browser</i>, <i>Hide this icon</i> (jusqu'à la prochaine connexion ; les sauvegardes continuent). La fenêtre nécessite Microsoft Edge WebView2, inclus dans Windows 10 et 11 ; sur les anciens systèmes, l'icône et le menu fonctionnent et <i>Open</i> affiche la console dans le navigateur.</p>
 <p>Sur un Mac, l'app de la barre des menus fait de même et vérifie aussi les autorisations que macOS demande à l'utilisateur (voir <a href="/docs/macos#assistant">Agents macOS</a>).</p>
-<p>Les utilisateurs peuvent ainsi lancer une sauvegarde de leur ordinateur ; les tâches, planifications et rétention se règlent uniquement dans la console. Sur tout système, <code>backupzit-agent status</code> (en administrateur ou root) affiche les mêmes informations.</p>
+<p>Les utilisateurs peuvent ainsi lancer une sauvegarde de leur ordinateur ; les tâches, planifications et rétention se règlent uniquement dans la console. Sur tout système, <code>hcb-agent status</code> (en administrateur ou root) affiche les mêmes informations.</p>
 
 <h2 id="parallel">Plusieurs tâches en même temps</h2>
 <p>Par défaut, un agent exécute une tâche à la fois ; les autres attendent dans la file. Dans la colonne <b>Tâches simultanées</b> de la page Agents, vous pouvez en autoriser jusqu'à 8 — utile pour les agents qui sauvegardent plusieurs choses, comme un agent proxy pour ESXi, Proxmox, Microsoft 365 ou des partages NAS. Deux exécutions d'une même tâche ne tournent jamais en même temps, et les mises à jour d'agent attendent que l'agent soit libre. Les exécutions simultanées partagent le processeur, les disques et le réseau de la machine ; augmentez le nombre progressivement. Sous Windows, les instantanés VSS sont créés l'un après l'autre. Nécessite des agents 0.39.0 ou plus récents.</p>
@@ -79,7 +79,7 @@ systemctl enable --now backupzit-agent</pre>
   <li>télécharge l'installateur correspondant depuis la console via sa connexion épinglée — le MSI pour Windows 10/11/2016+, le MSI <i>anciens systèmes</i> pour Windows 7/2008 R2/2012 R2, le paquet deb ou rpm sous Linux, le <code>.pkg</code> sur un Mac — et le vérifie : depuis 0.56, l'installateur doit figurer dans la liste des installateurs d'agent signée avec la clé de publication de Huawei Cloud Backup, que l'agent vérifie avec la clé intégrée, si bien qu'un installateur modifié sur la console est refusé,</li>
   <li>l'installe et redémarre ; la nouvelle version apparaît dans la liste en quelques minutes. L'inscription et tous les réglages sont conservés.</li>
 </ol>
-<p>La console propose les installateurs les plus récents de son répertoire <code>dist</code> ; le paquet serveur fournit les installateurs d'agent de sa propre version. Après la mise à jour de la console depuis <a href="/settings/updates">Paramètres → Mises à jour</a>, les agents sont mis à jour automatiquement (désactivable à cet endroit). Les mises à jour depuis la console fonctionnent pour les agents à partir de la version 0.21 ; les agents plus anciens sont mis à jour une fois en installant le MSI / paquet plus récent par-dessus l'ancien (l'inscription est conservée). Les agents 0.56 et plus récents n'acceptent une mise à jour que d'une console 0.56 ou plus récente (son paquet contient la liste signée) et jamais vers une version plus ancienne que la leur. Le journal de l'installateur se trouve dans <code>C:\ProgramData\backupzit\updates</code>, <code>/var/lib/backupzit-agent/updates</code> ou, sur un Mac, <code>/Library/Application Support/Huawei Cloud Backup/updates</code>. Une mise à jour de l'agent d'un Mac dont le paquet n'est pas signé avec un Apple Developer ID lui retire l'accès complet au disque (voir <a href="/docs/macos#unsigned">Agents macOS</a>).</p>
+<p>La console propose les installateurs les plus récents de son répertoire <code>dist</code> ; le paquet serveur fournit les installateurs d'agent de sa propre version. Après la mise à jour de la console depuis <a href="/settings/updates">Paramètres → Mises à jour</a>, les agents sont mis à jour automatiquement (désactivable à cet endroit). Les mises à jour depuis la console fonctionnent pour les agents à partir de la version 0.21 ; les agents plus anciens sont mis à jour une fois en installant le MSI / paquet plus récent par-dessus l'ancien (l'inscription est conservée). Les agents 0.56 et plus récents n'acceptent une mise à jour que d'une console 0.56 ou plus récente (son paquet contient la liste signée) et jamais vers une version plus ancienne que la leur. Le journal de l'installateur se trouve dans <code>C:\ProgramData\HCB\updates</code>, <code>/var/lib/hcb-agent/updates</code> ou, sur un Mac, <code>/Library/Application Support/Huawei Cloud Backup/updates</code>. Une mise à jour de l'agent d'un Mac dont le paquet n'est pas signé avec un Apple Developer ID lui retire l'accès complet au disque (voir <a href="/docs/macos#unsigned">Agents macOS</a>).</p>
 
 <h2>Supprimer un agent</h2>
 <p><b>Supprimer</b> sur la page Agents ouvre une page avec deux choix ; avec la <a href="/docs/users">validation à quatre yeux</a>, un second utilisateur doit d’abord approuver.</p><ul><li><b>Désinstaller l’agent de l’ordinateur</b> (agents en ligne à partir de la version 0.42.7) : l’agent répond, se désinstalle puis est supprimé de la console avec ses tâches. Un agent hors ligne est seulement supprimé de la console — désinstallez-le sur l’ordinateur (voir ci-dessous).</li><li><b>Ses sauvegardes :</b> <i>tout conserver</i> (par défaut — elles restent sur le stockage et peuvent toujours être restaurées), <i>ne garder que la sauvegarde la plus récente de chaque tâche</i> (chaque sauvegarde est complète, la plus récente restaure donc tout à sa date) ou <i>tout supprimer</i>. La suppression exige de saisir le nom de l’ordinateur ; la console supprime en arrière-plan et écrit le résultat dans le <a href="/audit">journal d’audit</a>. Le stockage immuable conserve les données verrouillées jusqu’à l’expiration du verrou ; les sauvegardes sur un disque de l’ordinateur lui-même et les copies des tâches de copie ne sont pas supprimées. Un agent qui sauvegarde d’autres systèmes (Proxmox, VMware, Hyper-V, Microsoft 365, NAS) emporte leurs sauvegardes.</li></ul>
@@ -93,25 +93,25 @@ systemctl enable --now backupzit-agent</pre>
   <li><b>met en attente</b> les sauvegardes et restaurations de l'agent, pour que rien ne s'exécute sur la mauvaise machine (une restauration à l'emplacement d'origine pourrait sinon écraser la copie au lieu de l'original) ;</li>
   <li>envoie une fois un e-mail aux administrateurs et écrit une entrée <code>agent.duplicate</code> dans le journal d'audit.</li>
 </ul>
-<p>Arrêtez la copie ou — si elle doit rester — inscrivez-la comme nouvelle machine sur la copie : <code>backupzit-agent enroll --force --code "BZ1-..."</code> (code de la page Agents). Les exécutions en attente démarrent quelques minutes après qu'il ne reste qu'une machine. La restauration d'un système Linux avec <a href="/docs/linux-system">Restaurer tout le système</a> désinscrit déjà l'agent dans la copie restaurée, et les tests de restauration démarrent leurs VM sans réseau, donc ni l'un ni l'autre ne provoque cette situation.</p>
+<p>Arrêtez la copie ou — si elle doit rester — inscrivez-la comme nouvelle machine sur la copie : <code>hcb-agent enroll --force --code "HCB1-..."</code> (code de la page Agents). Les exécutions en attente démarrent quelques minutes après qu'il ne reste qu'une machine. La restauration d'un système Linux avec <a href="/docs/linux-system">Restaurer tout le système</a> désinscrit déjà l'agent dans la copie restaurée, et les tests de restauration démarrent leurs VM sans réseau, donc ni l'un ni l'autre ne provoque cette situation.</p>
 
 <h2 id="new-address">Quand la console change d'adresse</h2>
 <p>Les agents font confiance à la console grâce à son certificat, qui reste le même quand son adresse IP ou son nom change, mais ils se connectent à l'adresse avec laquelle ils ont été inscrits. Après un changement, exécutez sur chaque machine agent (en administrateur / root) :</p>
-<pre>backupzit-agent set-server https://192.168.1.20:8443</pre>
-<p>La commande vérifie que la console répond à la nouvelle adresse avec le même certificat, l'enregistre, et l'agent l'utilise après un redémarrage de son service (<code>systemctl restart backupzit-agent</code>, ou redémarrez le service <i>Huawei Cloud Backup Agent</i> sous Windows). Utiliser dès le départ un nom DNS pour la console évite cette étape.</p>
+<pre>hcb-agent set-server https://192.168.1.20:8443</pre>
+<p>La commande vérifie que la console répond à la nouvelle adresse avec le même certificat, l'enregistre, et l'agent l'utilise après un redémarrage de son service (<code>systemctl restart hcb-agent</code>, ou redémarrez le service <i>Huawei Cloud Backup Agent</i> sous Windows). Utiliser dès le départ un nom DNS pour la console évite cette étape.</p>
 
 <h2>Où l'agent garde sa configuration</h2>
 <ul>
-  <li>Windows : <code>C:\ProgramData\backupzit\agent.json</code> (accessible uniquement à SYSTEM et aux Administrateurs).</li>
-  <li>Linux : <code>/etc/backupzit/agent.json</code> (root uniquement).</li>
+  <li>Windows : <code>C:\ProgramData\HCB\agent.json</code> (accessible uniquement à SYSTEM et aux Administrateurs).</li>
+  <li>Linux : <code>/etc/hcb/agent.json</code> (root uniquement).</li>
   <li>macOS : <code>/Library/Application Support/Huawei Cloud Backup/agent.json</code> (root uniquement).</li>
 </ul>
 <p>Le fichier contient le secret de l'agent. Quiconque peut le lire peut agir en tant que cet agent ; conservez donc ces permissions.</p>
 
 <h2>Journal de l'agent</h2>
 <ul>
-  <li>Windows : <code>C:\ProgramData\backupzit\agent.log</code></li>
-  <li>Linux : <code>/var/log/backupzit/agent.log</code> et <code>journalctl -u backupzit-agent</code></li>
+  <li>Windows : <code>C:\ProgramData\HCB\agent.log</code></li>
+  <li>Linux : <code>/var/log/hcb/agent.log</code> et <code>journalctl -u hcb-agent</code></li>
   <li>macOS : <code>/Library/Logs/Huawei Cloud Backup/agent.log</code></li>
   <li>Les systèmes de récupération affichent le journal à l'écran.</li>
   <li>Le journal garde jusqu'à 4 fichiers de 10 Mo (<code>agent.log</code> et <code>agent.log.1</code> à <code>.3</code>) ; les entrées plus anciennes sont supprimées.</li>
@@ -119,7 +119,7 @@ systemctl enable --now backupzit-agent</pre>
 </ul>
 
 <h2>Désinstallation</h2>
-<p>Windows : <i>Paramètres → Applications → Huawei Cloud Backup Agent → Désinstaller</i> (ou <code>msiexec /x</code>). Linux : <code>apt remove backupzit-agent</code> / <code>dnf remove backupzit-agent</code>. macOS : <code>sudo /Library/Huawei Cloud Backup/uninstall.sh</code> (voir <a href="/docs/macos#update">Agents macOS</a>). Supprimez ensuite l'agent dans la console. Les sauvegardes restent sur le stockage.</p>
-<p>Sous Windows, la désinstallation met l'inscription de côté (<code>C:\ProgramData\backupzit\agent.json.removed-<i>date</i></code>), si bien qu'une nouvelle installation de l'agent demande un code d'inscription. Si l'installateur trouve une inscription d'une version antérieure, il le signale : laissez le code vide pour la conserver, ou collez un nouveau code pour inscrire à nouveau l'ordinateur (par exemple auprès d'une autre console).</p>
+<p>Windows : <i>Paramètres → Applications → Huawei Cloud Backup Agent → Désinstaller</i> (ou <code>msiexec /x</code>). Linux : <code>apt remove hcb-agent</code> / <code>dnf remove hcb-agent</code>. macOS : <code>sudo /Library/Huawei Cloud Backup/uninstall.sh</code> (voir <a href="/docs/macos#update">Agents macOS</a>). Supprimez ensuite l'agent dans la console. Les sauvegardes restent sur le stockage.</p>
+<p>Sous Windows, la désinstallation met l'inscription de côté (<code>C:\ProgramData\HCB\agent.json.removed-<i>date</i></code>), si bien qu'une nouvelle installation de l'agent demande un code d'inscription. Si l'installateur trouve une inscription d'une version antérieure, il le signale : laissez le code vide pour la conserver, ou collez un nouveau code pour inscrire à nouveau l'ordinateur (par exemple auprès d'une autre console).</p>
 {{template "docpager" .}}
 </article></div>{{end}}

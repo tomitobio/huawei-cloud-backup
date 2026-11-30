@@ -26,7 +26,7 @@
 <p>V <a href="/settings/ldap">Nastavení → LDAP / Active Directory</a>:</p>
 <ol>
   <li><b>Server</b>: <code>ldaps://dc1.example.local:636</code>. Prosté <code>ldap://</code> se přijímá jen se StartTLS, takže hesla nikdy necestují nešifrovaně.</li>
-  <li><b>Servisní účet</b>: běžný doménový účet pro vyhledávání uživatelů a skupin (stačí právo čtení), např. <code>CN=svc-backupzit,OU=Service Accounts,DC=example,DC=local</code>.</li>
+  <li><b>Servisní účet</b>: běžný doménový účet pro vyhledávání uživatelů a skupin (stačí právo čtení), např. <code>CN=svc-hcb,OU=Service Accounts,DC=example,DC=local</code>.</li>
   <li><b>Základ hledání</b>: např. <code>DC=example,DC=local</code>.</li>
   <li><b>Filtr uživatelů</b>: Active Directory <code>(&amp;(objectClass=user)(sAMAccountName={username}))</code>, OpenLDAP <code>(&amp;(objectClass=inetOrgPerson)(uid={username}))</code>.</li>
   <li><b>Skupiny → role</b>: úplné DN skupiny pro každou roli, kterou chcete používat, např. <code>CN=Huawei Cloud Backup Admins,OU=Groups,DC=example,DC=local</code>. Vyhrává nejvyšší odpovídající role; uživatelé, kteří nejsou v žádné skupině, se nemohou přihlásit. V Active Directory zaškrtněte <i>vnořené skupiny</i>, aby se zahrnuli i členové podskupin.</li>

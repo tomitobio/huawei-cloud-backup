@@ -49,7 +49,7 @@
       <li>Op gratis hosts kan CBT alleen worden ingeschakeld terwijl de VM uit staat. Huawei Cloud Backup doet het bij de eerste back-up die de VM uitgeschakeld aantreft. Tot dan leest elke back-up de volledige schijven en toont de run een waarschuwing.</li>
     </ul>
   </li>
-  <li>Er wordt een snapshot <code>backupzit_…</code> gemaakt. Als <b>VMware Tools</b> in de gast draaien, wordt de snapshot <b>gequiesced</b>: toepassingen en bestandssystemen worden eerst geleegd, wat de back-up applicatieconsistent maakt. Zonder VMware Tools is hij crash-consistent. Installeer <code>open-vm-tools</code> in Linux-VM's en VMware Tools in Windows-VM's. Vink voor een gast waarbij quiescing mislukt of niet goed werkt <i>Crash-consistente snapshots (zonder quiescing door VMware Tools)</i> aan in de taak: zijn back-ups zijn dan crash-consistent, zoals na een stroomuitval (agent 0.58). Op sommige hosts (ESXi 6.7) is de schijf van een gequiescede snapshot een kleine delta die het quiescen zelf heeft geschreven; de agent leest die met de snapshot (agent 0.58; oudere agents weigerden hem als snapshot-deltaschijf).</li>
+  <li>Er wordt een snapshot <code>hcb_…</code> gemaakt. Als <b>VMware Tools</b> in de gast draaien, wordt de snapshot <b>gequiesced</b>: toepassingen en bestandssystemen worden eerst geleegd, wat de back-up applicatieconsistent maakt. Zonder VMware Tools is hij crash-consistent. Installeer <code>open-vm-tools</code> in Linux-VM's en VMware Tools in Windows-VM's. Vink voor een gast waarbij quiescing mislukt of niet goed werkt <i>Crash-consistente snapshots (zonder quiescing door VMware Tools)</i> aan in de taak: zijn back-ups zijn dan crash-consistent, zoals na een stroomuitval (agent 0.58). Op sommige hosts (ESXi 6.7) is de schijf van een gequiescede snapshot een kleine delta die het quiescen zelf heeft geschreven; de agent leest die met de snapshot (agent 0.58; oudere agents weigerden hem als snapshot-deltaschijf).</li>
   <li>CBT meldt welke blokken gelezen moeten worden:
     <ul>
       <li>bij de eerste back-up alleen de gebruikte blokken;</li>
@@ -85,7 +85,7 @@
 <ul>
   <li>De console zet een opschoonrun op de proxyagent in de wachtrij (alleen de proxyagent heeft de aanmeldgegevens van de host), en de proxyagent verwijdert zulke restanten ook na elke back-up van de verbinding. VM's waaraan een back-up of herstel van de proxyagent werkt, blijven ongemoeid.</li>
   <li>Het dashboard toont elk restant onder <i>Vraagt aandacht</i> (VM, sinds wanneer, waarom) met <b>Nu verwijderen</b>, en voor elk restant dat blijft, gaat één keer een melding (e-mail, chat) uit.</li>
-  <li>De console zoekt ook naar <code>backupzit_…</code>-snapshots ouder dan zes uur in de VM-lijst die ze elke 10 minuten vernieuwt, zolang er geen back-up van de verbinding loopt, zodat ook restanten van oudere agents verschijnen. Alleen snapshots met de naam <code>backupzit_…</code> worden ooit verwijderd; de eigen snapshots van de VM blijven altijd onaangeroerd.</li>
+  <li>De console zoekt ook naar <code>hcb_…</code>-snapshots ouder dan zes uur in de VM-lijst die ze elke 10 minuten vernieuwt, zolang er geen back-up van de verbinding loopt, zodat ook restanten van oudere agents verschijnen. Alleen snapshots met de naam <code>hcb_…</code> worden ooit verwijderd; de eigen snapshots van de VM blijven altijd onaangeroerd.</li>
 </ul>
 
 <h2>Een VM herstellen</h2>
@@ -105,7 +105,7 @@
 <p>Schijven worden thin hersteld en alleen blokken met gegevens worden geschreven. ISO-images die aan cd/dvd-stations gekoppeld waren, maken geen deel uit van de back-up, dus die stations blijven leeg.</p>
 
 <h3>Direct herstel</h3>
-<p>Kies <b>Direct, draaiend vanuit de back-up</b> om een VM binnen enkele seconden te starten, zonder eerst zijn schijven te kopiëren. De proxy-agent van de host — dat moet een <b>Linux</b>-agent zijn — biedt de schijven van de VM rechtstreeks vanuit de back-up aan via NFS; de host koppelt dat als datastore <code>backupzit-&lt;agent&gt;</code> en draait de VM daarvandaan. Wijzigingen die de VM maakt, worden op de agent bewaard (<code>/var/lib/backupzit/instant-esxi</code>, die daarvoor vrije ruimte nodig heeft); de back-up zelf wordt nooit gewijzigd, en het bewaarbeleid houdt hem vast zolang de VM ervan draait. Als de originele VM nog bestaat, krijgt de directe VM een nieuwe UUID en nieuwe MAC-adressen.</p>
+<p>Kies <b>Direct, draaiend vanuit de back-up</b> om een VM binnen enkele seconden te starten, zonder eerst zijn schijven te kopiëren. De proxy-agent van de host — dat moet een <b>Linux</b>-agent zijn — biedt de schijven van de VM rechtstreeks vanuit de back-up aan via NFS; de host koppelt dat als datastore <code>hcb-&lt;agent&gt;</code> en draait de VM daarvandaan. Wijzigingen die de VM maakt, worden op de agent bewaard (<code>/var/lib/hcb/instant-esxi</code>, die daarvoor vrije ruimte nodig heeft); de back-up zelf wordt nooit gewijzigd, en het bewaarbeleid houdt hem vast zolang de VM ervan draait. Als de originele VM nog bestaat, krijgt de directe VM een nieuwe UUID en nieuwe MAC-adressen.</p>
 <p>Op de runpagina, wanneer de VM werkt zoals het hoort:</p>
 <ul>
   <li><b>Voltooien</b> kopieert hem naar een datastore van de host: de VM wordt afgesloten (via VMware Tools als die draaien), zijn schijven worden thin gekopieerd (via de API op gelicentieerde hosts, met <code>vmkfstools</code> via SSH bij de gratis licentie), hij wordt vanaf de datastore geregistreerd en weer gestart. Een losse host heeft geen Storage vMotion, dus dit vraagt een korte onderbreking die met de schijfgrootte toeneemt. Mislukt het kopiëren, dan blijft de VM vanuit de back-up draaien.</li>
@@ -117,10 +117,10 @@
 <p><b>Bestanden bladeren</b> op de pagina van de back-up (of <i>Bestanden uit een virtuele machine</i> in de herstelwizard) opent de schijven van de VM. U kunt NTFS, ext2/3/4 en XFS bladeren, ook op LVM, en bestanden downloaden of naar elke agent herstellen.</p>
 
 <h2>Opdrachtregel</h2>
-<p>Deze opdrachten draaien op elke agent. Zet het ESXi-wachtwoord in <code>BACKUPZIT_VMWARE_PASSWORD</code>:</p>
-<pre>backupzit-agent vmware list    --host 192.168.1.20 [--user root]
-backupzit-agent vmware backup  --host … --repo … [--vmid N,N]
-backupzit-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<p>Deze opdrachten draaien op elke agent. Zet het ESXi-wachtwoord in <code>HCB_VMWARE_PASSWORD</code>:</p>
+<pre>hcb-agent vmware list    --host 192.168.1.20 [--user root]
+hcb-agent vmware backup  --host … --repo … [--vmid N,N]
+hcb-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <p><code>vmware list</code> toont de vingerafdrukken van het certificaat en de SSH-sleutel van de host. Geef ze mee met <code>--thumbprint</code> en <code>--ssh-host-key</code> om ze ook op de opdrachtregel te pinnen.</p>
 
 <h2>Nog niet inbegrepen</h2>

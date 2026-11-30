@@ -5,9 +5,9 @@
 # postinstall starts the new ones.
 [ "${3:-/}" = "/" ] || exit 0
 
-AGENT=/Library/BackupZit/bin/backupzit-agent
+AGENT=/Library/HCB/bin/hcb-agent
 if [ -x "$AGENT" ]; then
     "$AGENT" service stop >/dev/null 2>&1 || true
 fi
-pkill -x backupzit-tray >/dev/null 2>&1 || true
+pkill -x hcb-tray >/dev/null 2>&1 || true
 exit 0

@@ -64,7 +64,7 @@ func (w *webTLS) obtainACME(ctx context.Context, cfg CertSettings, httpClient *h
 	if err != nil {
 		return err
 	}
-	cl := &acme.Client{Key: key, DirectoryURL: cfg.directory(), UserAgent: "backupzit"}
+	cl := &acme.Client{Key: key, DirectoryURL: cfg.directory(), UserAgent: "hcb"}
 	if httpClient != nil {
 		cl.HTTPClient = httpClient
 	}

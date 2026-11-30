@@ -1,20 +1,20 @@
 {{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
 <h1>Komandna linija</h1>
-<p class="lead">Agent radi i samostalno iz komandne linije — za skripte, za vraćanje bez konzole i za hitne slučajeve. Pokrenite <code>backupzit-agent</code> bez argumenata za pregled i <code>backupzit-agent &lt;command&gt; -h</code> za opcije neke komande.</p>
+<p class="lead">Agent radi i samostalno iz komandne linije — za skripte, za vraćanje bez konzole i za hitne slučajeve. Pokrenite <code>hcb-agent</code> bez argumenata za pregled i <code>hcb-agent &lt;command&gt; -h</code> za opcije neke komande.</p>
 
 <h2>Repozitorijum i pristupni podaci</h2>
-<p>Svaka komanda koja čita ili piše bekape prima <code>--repo</code> (ili <code>BACKUPZIT_REPO</code>); <code>list</code>, <code>status</code>, <code>enroll</code>, <code>service</code> i <code>disks</code> ga ne primaju. Za tajne radije koristite promenljive okruženja. Repozitorijum agenta je <code>&lt;lokacija skladišta&gt;/&lt;hostname&gt;_&lt;id&gt;</code> — vidi polje <b>Repozitorijum</b> na stranici pokretanja, ili list za oporavak.</p>
+<p>Svaka komanda koja čita ili piše bekape prima <code>--repo</code> (ili <code>HCB_REPO</code>); <code>list</code>, <code>status</code>, <code>enroll</code>, <code>service</code> i <code>disks</code> ga ne primaju. Za tajne radije koristite promenljive okruženja. Repozitorijum agenta je <code>&lt;lokacija skladišta&gt;/&lt;hostname&gt;_&lt;id&gt;</code> — vidi polje <b>Repozitorijum</b> na stranici pokretanja, ili list za oporavak.</p>
 <table>
   <tr><th>Lokacija</th><th>Pristupni podaci</th></tr>
   <tr><td><code>D:\Backups\pc1</code>, <code>/mnt/backup/pc1</code></td><td>—</td></tr>
-  <tr><td><code>sftp://user@host:22/path</code></td><td><code>BACKUPZIT_SFTP_PASSWORD</code> ili <code>--sftp-key file</code>; <code>--sftp-hostkey SHA256:…</code> (<code>BACKUPZIT_SFTP_HOSTKEY</code>)</td></tr>
-  <tr><td><code>s3://endpoint/bucket/prefix</code> (<code>?tls=false</code> za HTTP)</td><td><code>BACKUPZIT_S3_ACCESS_KEY</code>, <code>BACKUPZIT_S3_SECRET_KEY</code>, <code>--s3-region</code>; <code>--s3-lock-days N</code> upisuje sa Object Lock-om</td></tr>
-  <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>BACKUPZIT_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
-  <tr><td><code>azure://account/container/path</code> (<code>?endpoint=URL</code> za suverene oblake, Azure Stack, Azurite)</td><td><code>BACKUPZIT_AZURE_KEY</code> ili <code>BACKUPZIT_AZURE_SAS</code></td></tr>
-  <tr><td><code>hardened://host:8500/path</code></td><td><code>BACKUPZIT_HARDENED_KEY</code>, <code>BACKUPZIT_HARDENED_FINGERPRINT</code></td></tr>
-  <tr><td><code>usb://LABEL/path</code> (džokeri: <code>usb://BZBACKUP*/Huawei Cloud Backup</code>)</td><td>— (koristi se priključeni disk sa tom oznakom volumena)</td></tr>
+  <tr><td><code>sftp://user@host:22/path</code></td><td><code>HCB_SFTP_PASSWORD</code> ili <code>--sftp-key file</code>; <code>--sftp-hostkey SHA256:…</code> (<code>HCB_SFTP_HOSTKEY</code>)</td></tr>
+  <tr><td><code>s3://endpoint/bucket/prefix</code> (<code>?tls=false</code> za HTTP)</td><td><code>HCB_S3_ACCESS_KEY</code>, <code>HCB_S3_SECRET_KEY</code>, <code>--s3-region</code>; <code>--s3-lock-days N</code> upisuje sa Object Lock-om</td></tr>
+  <tr><td><code>smb://[domain;]user@host/share/path</code></td><td><code>HCB_SMB_PASSWORD</code>, <code>--smb-domain</code></td></tr>
+  <tr><td><code>azure://account/container/path</code> (<code>?endpoint=URL</code> za suverene oblake, Azure Stack, Azurite)</td><td><code>HCB_AZURE_KEY</code> ili <code>HCB_AZURE_SAS</code></td></tr>
+  <tr><td><code>hardened://host:8500/path</code></td><td><code>HCB_HARDENED_KEY</code>, <code>HCB_HARDENED_FINGERPRINT</code></td></tr>
+  <tr><td><code>usb://LABEL/path</code> (džokeri: <code>usb://HCBBACKUP*/Huawei Cloud Backup</code>)</td><td>— (koristi se priključeni disk sa tom oznakom volumena)</td></tr>
 </table>
-<p>Šifrovani repozitorijumi traže ključ za oporavak u <code>BACKUPZIT_PASSWORD</code> (ili <code>--password</code>).</p>
+<p>Šifrovani repozitorijumi traže ključ za oporavak u <code>HCB_PASSWORD</code> (ili <code>--password</code>).</p>
 <p><b>Pogled u trenutku:</b> na S3 sa Object Lock-om i na ojačanom repozitorijumu, <code>--as-of 2026-10-01T14:30</code> (ili datum) prikazuje repozitorijum kakav je bio u to vreme — samo za čitanje, za oporavak posle brisanja ili prepisivanja bekapa.</p>
 
 <h2>Fajlovi i folderi</h2>
@@ -52,13 +52,13 @@
   <tr><td><code>prepare-hardware --disk N [--drivers DIR]</code></td><td>Priprema vraćeni Windows disk za drugi hardver (drajveri za podizanje, dodatni drajveri, boot fajlovi) — isto kao opcija vraćanja, npr. da se ponovi sa ISO-a za oporavak.</td></tr>
 </table>
 
-<h2>VMware ESXi (bilo koji agent kao proxy; lozinka u <code>BACKUPZIT_VMWARE_PASSWORD</code>)</h2>
+<h2>VMware ESXi (bilo koji agent kao proxy; lozinka u <code>HCB_VMWARE_PASSWORD</code>)</h2>
 <table>
   <tr><th>Komanda</th><th>Šta radi</th></tr>
   <tr><td><code>vmware list --host H [--user root]</code></td><td>Prikazuje VM-ove hosta, režim licence, otiske sertifikata i SSH ključa, i datastore-ove.</td></tr>
   <tr><td><code>vmware backup --host H [--vmid N,N]</code></td><td>Bekap VM-ova (podrazumevano: svih) iz snimaka; sa changed block tracking-om čitaju se samo izmenjeni blokovi.</td></tr>
   <tr><td><code>vmware restore --host H --vmid N [--new] [--name X] [--datastore DS] [--overwrite] [--start] SNAPSHOT&#124;latest</code></td><td>Vraća VM na mesto (podrazumevano) ili kao nov VM sa <code>--new</code>. <code>--overwrite</code> zamenjuje diskove postojećeg VM-a; stari se čuvaju preimenovani. Vidi <a href="/docs/vmware">VMware ESXi</a>.</td></tr>
-  <tr><td><code>esxi-nfs-serve</code></td><td>Servira instant VM-ove ESXi hostova preko NFS-a iz <code>/var/lib/backupzit/instant-esxi</code> (Linux; pokreće ga instant recovery kao systemd jedinicu <code>backupzit-esxi-nfs</code>).</td></tr>
+  <tr><td><code>esxi-nfs-serve</code></td><td>Servira instant VM-ove ESXi hostova preko NFS-a iz <code>/var/lib/hcb/instant-esxi</code> (Linux; pokreće ga instant recovery kao systemd jedinicu <code>hcb-esxi-nfs</code>).</td></tr>
 </table>
 <p>Fiksirajte host sa <code>--thumbprint SHA256:…</code> i <code>--ssh-host-key SHA256:…</code> (prikazuje ih <code>vmware list</code>).</p>
 
@@ -110,52 +110,52 @@
 <h2>Upravljani režim</h2>
 <table>
   <tr><th>Komanda</th><th>Šta radi</th></tr>
-  <tr><td><code>enroll --code BZ1-… [--force]</code></td><td>Povezuje agenta sa konzolom pomoću koda za prijavljivanje sa stranice Agenti (<code>--force</code> zamenjuje postojeće prijavljivanje). Stariji oblik <code>--server URL --token T --fingerprint F</code> i dalje radi.</td></tr>
+  <tr><td><code>enroll --code HCB1-… [--force]</code></td><td>Povezuje agenta sa konzolom pomoću koda za prijavljivanje sa stranice Agenti (<code>--force</code> zamenjuje postojeće prijavljivanje). Stariji oblik <code>--server URL --token T --fingerprint F</code> i dalje radi.</td></tr>
   <tr><td><code>set-server https://address:8443</code></td><td>Usmerava prijavljenog agenta na novu adresu konzole (isti sertifikat); posle toga restartujte servis agenta. Vidi <a href="/docs/agents#new-address">Agenti</a>.</td></tr>
   <tr><td><code>status</code></td><td>Prikazuje šta agent koji radi trenutno radi i njegove poslove bekapa (Windows ikona u traci prikazuje isto). Na Mac-u prikazuje i <code>full disk access: granted</code> ili <code>denied</code>, i za običnog korisnika.</td></tr>
-  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Upravlja servisom agenta (to rade instalacioni programi). Na Mac-u je servis LaunchDaemon <code>/Library/LaunchDaemons/com.backupzit.agent.plist</code>, a program je <code>/Library/Huawei Cloud Backup/bin/backupzit-agent</code>, koji nije u <code>PATH</code>-u; vidi <a href="/docs/macos">macOS agenti</a>.</td></tr>
-  <tr><td><code>recovery</code></td><td>Režim oporavka, koji ISO-i za oporavak pokreću automatski; na bilo kom Linux live sistemu: <code>sudo backupzit-agent recovery --server URL --token CODE</code>.</td></tr>
+  <tr><td><code>service install|uninstall|start|stop|status|run</code></td><td>Upravlja servisom agenta (to rade instalacioni programi). Na Mac-u je servis LaunchDaemon <code>/Library/LaunchDaemons/com.hcb.agent.plist</code>, a program je <code>/Library/Huawei Cloud Backup/bin/hcb-agent</code>, koji nije u <code>PATH</code>-u; vidi <a href="/docs/macos">macOS agenti</a>.</td></tr>
+  <tr><td><code>recovery</code></td><td>Režim oporavka, koji ISO-i za oporavak pokreću automatski; na bilo kom Linux live sistemu: <code>sudo hcb-agent recovery --server URL --token CODE</code>.</td></tr>
   <tr><td><code>version</code></td><td>Ispisuje verziju.</td></tr>
   <tr><td><code>forget</code></td><td>Odlaže registraciju (preimenuje je, ne briše); pokreću ga deinstalacioni programi, pa nova instalacija ponovo traži kod za registraciju.</td></tr>
 </table>
 
 <h3>Primeri</h3>
-<pre>set BACKUPZIT_PASSWORD=XXXX-XXXX-...
-set BACKUPZIT_S3_ACCESS_KEY=...
-set BACKUPZIT_S3_SECRET_KEY=...
-backupzit-agent snapshots --repo s3://s3.wasabisys.com/company-backups/backupzit/pc1_1a2b3c4d
-backupzit-agent restore --repo s3://s3.wasabisys.com/company-backups/backupzit/pc1_1a2b3c4d --target D:\Restore --include C:\Users\ana\Documents latest
-backupzit-agent check --repo s3://... --read-data
+<pre>set HCB_PASSWORD=XXXX-XXXX-...
+set HCB_S3_ACCESS_KEY=...
+set HCB_S3_SECRET_KEY=...
+hcb-agent snapshots --repo s3://s3.wasabisys.com/company-backups/hcb/pc1_1a2b3c4d
+hcb-agent restore --repo s3://s3.wasabisys.com/company-backups/hcb/pc1_1a2b3c4d --target D:\Restore --include C:\Users\ana\Documents latest
+hcb-agent check --repo s3://... --read-data
 
-backupzit-agent disks
-backupzit-agent image-ls --repo usb://BZBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
-backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
+hcb-agent disks
+hcb-agent image-ls --repo usb://HCBBACKUP1/Huawei Cloud Backup/pc1_1a2b3c4d --partition 3 latest \Users
+hcb-agent snapshots --repo hardened://vault:8500/hcb/pc1_1a2b3c4d --as-of 2026-10-01T14:00</pre>
 
-<h2>Ojačani repozitorijum (<code>backupzit-repo</code>)</h2>
+<h2>Ojačani repozitorijum (<code>hcb-repo</code>)</h2>
 <table>
   <tr><th>Komanda</th><th>Šta radi</th></tr>
-  <tr><td><code>backupzit-repo serve</code></td><td>Pokreće servis (to radi systemd).</td></tr>
-  <tr><td><code>backupzit-repo add-key NAME</code></td><td>Pravi pristupni ključ (prikazuje se jednom).</td></tr>
-  <tr><td><code>backupzit-repo add-key NAME --path PATH --quota SIZE --daily SIZE --rate N</code></td><td>Pristupni ključ vezan za jednu putanju repozitorijuma i ograničen (vidite <a href="/docs/storage">Storage destinacije</a>).</td></tr>
-  <tr><td><code>backupzit-repo set-key NAME --quota SIZE</code></td><td>Menja putanju ili ograničenja ključa; <code>none</code> uklanja jedno.</td></tr>
-  <tr><td><code>backupzit-repo keys</code> / <code>remove-key NAME</code></td><td>Navodi / opoziva pristupne ključeve.</td></tr>
-  <tr><td><code>backupzit-repo fingerprint</code></td><td>Otisak sertifikata za konzolu.</td></tr>
-  <tr><td><code>backupzit-repo status</code></td><td>Sačuvani i sakriveni (obrisani, još zadržani) podaci.</td></tr>
-  <tr><td><code>backupzit-repo undelete --since TIME</code></td><td>Ponovo čini vidljivim fajlove obrisane od TIME.</td></tr>
+  <tr><td><code>hcb-repo serve</code></td><td>Pokreće servis (to radi systemd).</td></tr>
+  <tr><td><code>hcb-repo add-key NAME</code></td><td>Pravi pristupni ključ (prikazuje se jednom).</td></tr>
+  <tr><td><code>hcb-repo add-key NAME --path PATH --quota SIZE --daily SIZE --rate N</code></td><td>Pristupni ključ vezan za jednu putanju repozitorijuma i ograničen (vidite <a href="/docs/storage">Storage destinacije</a>).</td></tr>
+  <tr><td><code>hcb-repo set-key NAME --quota SIZE</code></td><td>Menja putanju ili ograničenja ključa; <code>none</code> uklanja jedno.</td></tr>
+  <tr><td><code>hcb-repo keys</code> / <code>remove-key NAME</code></td><td>Navodi / opoziva pristupne ključeve.</td></tr>
+  <tr><td><code>hcb-repo fingerprint</code></td><td>Otisak sertifikata za konzolu.</td></tr>
+  <tr><td><code>hcb-repo status</code></td><td>Sačuvani i sakriveni (obrisani, još zadržani) podaci.</td></tr>
+  <tr><td><code>hcb-repo undelete --since TIME</code></td><td>Ponovo čini vidljivim fajlove obrisane od TIME.</td></tr>
 </table>
-<p>Konfiguracija: <code>/etc/backupzit-repo/repo.env</code>, ili isto to kao opcije komande <code>serve</code>: <code>BACKUPZIT_REPO_DATA</code> / <code>--data</code> (folder za podatke skladišta, podrazumevano <code>/srv/backupzit</code>), <code>BACKUPZIT_REPO_CONFIG</code> / <code>--config-dir</code> (ključevi i sertifikat, podrazumevano <code>/etc/backupzit-repo</code>), <code>BACKUPZIT_REPO_LISTEN</code> / <code>--listen</code> (podrazumevano <code>:8500</code>), <code>BACKUPZIT_REPO_LOCK_DAYS</code> / <code>--lock-days</code> (nepromenljivost u danima, podrazumevano 30) i <code>BACKUPZIT_REPO_TLS_HOSTS</code> / <code>--tls-hosts</code> (imena i adrese za samopotpisani sertifikat). Komande za ključeve takođe primaju <code>--data</code> i <code>--config-dir</code>.</p>
-<p id="cli-repo-metrics"><code>BACKUPZIT_REPO_METRICS_TOKEN</code> uključuje Prometheus metrike po pristupnom ključu na <code>/metrics</code> (zaglavlje <code>Authorization: Bearer &lt;token&gt;</code>).</p>
+<p>Konfiguracija: <code>/etc/hcb-repo/repo.env</code>, ili isto to kao opcije komande <code>serve</code>: <code>HCB_REPO_DATA</code> / <code>--data</code> (folder za podatke skladišta, podrazumevano <code>/srv/hcb</code>), <code>HCB_REPO_CONFIG</code> / <code>--config-dir</code> (ključevi i sertifikat, podrazumevano <code>/etc/hcb-repo</code>), <code>HCB_REPO_LISTEN</code> / <code>--listen</code> (podrazumevano <code>:8500</code>), <code>HCB_REPO_LOCK_DAYS</code> / <code>--lock-days</code> (nepromenljivost u danima, podrazumevano 30) i <code>HCB_REPO_TLS_HOSTS</code> / <code>--tls-hosts</code> (imena i adrese za samopotpisani sertifikat). Komande za ključeve takođe primaju <code>--data</code> i <code>--config-dir</code>.</p>
+<p id="cli-repo-metrics"><code>HCB_REPO_METRICS_TOKEN</code> uključuje Prometheus metrike po pristupnom ključu na <code>/metrics</code> (zaglavlje <code>Authorization: Bearer &lt;token&gt;</code>).</p>
 
-<h2>Server za upravljanje (<code>backupzit-server</code>)</h2>
+<h2>Server za upravljanje (<code>hcb-server</code>)</h2>
 <table>
   <tr><th>Opcija / okruženje</th><th>Značenje</th></tr>
-  <tr><td><code>--db</code> / <code>BACKUPZIT_DB</code></td><td>PostgreSQL connection string (obavezno).</td></tr>
-  <tr><td><code>--listen</code> / <code>BACKUPZIT_LISTEN</code></td><td>HTTPS adresa, podrazumevano <code>:8443</code>.</td></tr>
-  <tr><td><code>--data-dir</code> / <code>BACKUPZIT_DATA_DIR</code></td><td>Sertifikat, <code>secrets.key</code>, preuzimanja agenata (<code>dist/</code>).</td></tr>
-  <tr><td><code>--public-url</code> / <code>BACKUPZIT_PUBLIC_URL</code></td><td>URL koji koriste agenti i linkovi u emailovima.</td></tr>
-  <tr><td><code>--tls-hosts</code> / <code>BACKUPZIT_TLS_HOSTS</code></td><td>Dodatna imena/IP adrese za samopotpisani sertifikat.</td></tr>
-  <tr><td><code>BACKUPZIT_ADMIN_PASSWORD</code></td><td>Početna lozinka administratora (samo pri prvom pokretanju).</td></tr>
-  <tr><td><code>BACKUPZIT_SECRETS_KEY</code></td><td>Ključ tajni (base64) umesto fajla <code>secrets.key</code>.</td></tr>
+  <tr><td><code>--db</code> / <code>HCB_DB</code></td><td>PostgreSQL connection string (obavezno).</td></tr>
+  <tr><td><code>--listen</code> / <code>HCB_LISTEN</code></td><td>HTTPS adresa, podrazumevano <code>:8443</code>.</td></tr>
+  <tr><td><code>--data-dir</code> / <code>HCB_DATA_DIR</code></td><td>Sertifikat, <code>secrets.key</code>, preuzimanja agenata (<code>dist/</code>).</td></tr>
+  <tr><td><code>--public-url</code> / <code>HCB_PUBLIC_URL</code></td><td>URL koji koriste agenti i linkovi u emailovima.</td></tr>
+  <tr><td><code>--tls-hosts</code> / <code>HCB_TLS_HOSTS</code></td><td>Dodatna imena/IP adrese za samopotpisani sertifikat.</td></tr>
+  <tr><td><code>HCB_ADMIN_PASSWORD</code></td><td>Početna lozinka administratora (samo pri prvom pokretanju).</td></tr>
+  <tr><td><code>HCB_SECRETS_KEY</code></td><td>Ključ tajni (base64) umesto fajla <code>secrets.key</code>.</td></tr>
   <tr><td><code>--set-admin-password NEW</code></td><td>Resetuje lozinku naloga <i>admin</i> (ponovo ga omogućava kao lokalnog administratora) i izlazi.</td></tr>
   <tr><td><code>--reset-two-factor USER</code></td><td>Isključuje dvofaktorsku prijavu korisniku koji je izgubio aplikaciju za autentifikaciju i kodove za oporavak, odjavljuje ga, upisuje to u audit log i završava.</td></tr>
   <tr><td><code>--unblock-ip ADDRESS|all</code></td><td>Skida blokadu prijave sa adrese, ili sa svih adresa (zaštita od pogađanja lozinki), i izlazi.</td></tr>
@@ -165,10 +165,10 @@ backupzit-agent snapshots --repo hardened://vault:8500/backupzit/pc1_1a2b3c4d --
   <tr><td><code>--initial-password</code></td><td>Ispisuje generisanu početnu lozinku korisnika <i>admin</i> dok se još koristi, i izlazi.</td></tr>
   <tr><td><code>--restore-pre-upgrade FOLDER</code> / <code>list</code></td><td>Container image: učitava kopiju konzole napravljenu pre ažuriranja (folder u <code>pre-upgrade</code> u folderu podataka) i izlazi; pokrenite je sa image-om verzije od koje je kopija napravljena. <code>list</code> prikazuje kopije.</td></tr>
   <tr><td><code>--healthcheck</code></td><td>Container image: izlazi sa 0 kada konzola odgovara (health check image-a).</td></tr>
-  <tr><td><code>--apply-update</code></td><td>Instalira ažuriranje zatraženo u konzoli; pokreće ga servis <code>backupzit-update</code> kao root, ne ručno.</td></tr>
+  <tr><td><code>--apply-update</code></td><td>Instalira ažuriranje zatraženo u konzoli; pokreće ga servis <code>hcb-update</code> kao root, ne ručno.</td></tr>
   <tr><td><code>--version</code></td><td>Ispisuje verziju.</td></tr>
 </table>
-<pre>systemctl status backupzit-server
-journalctl -u backupzit-server -f</pre>
+<pre>systemctl status hcb-server
+journalctl -u hcb-server -f</pre>
 {{template "docpager" .}}
 </article></div>{{end}}

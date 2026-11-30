@@ -26,7 +26,7 @@
 <p>Em <a href="/settings/ldap">Configurações → LDAP / Active Directory</a>:</p>
 <ol>
   <li><b>Servidor</b>: <code>ldaps://dc1.example.local:636</code>. O <code>ldap://</code> simples só é aceito com StartTLS, então as senhas nunca trafegam sem criptografia.</li>
-  <li><b>Conta de serviço</b>: uma conta de domínio comum usada para buscar usuários e grupos (acesso de leitura basta), por ex. <code>CN=svc-backupzit,OU=Service Accounts,DC=example,DC=local</code>.</li>
+  <li><b>Conta de serviço</b>: uma conta de domínio comum usada para buscar usuários e grupos (acesso de leitura basta), por ex. <code>CN=svc-hcb,OU=Service Accounts,DC=example,DC=local</code>.</li>
   <li><b>Base de pesquisa</b>: por ex. <code>DC=example,DC=local</code>.</li>
   <li><b>Filtro de usuários</b>: Active Directory <code>(&amp;(objectClass=user)(sAMAccountName={username}))</code>, OpenLDAP <code>(&amp;(objectClass=inetOrgPerson)(uid={username}))</code>.</li>
   <li><b>Grupos → funções</b>: o DN completo de um grupo para cada função que você quer usar, por ex. <code>CN=Huawei Cloud Backup Admins,OU=Groups,DC=example,DC=local</code>. Vale a função mais alta correspondente; usuários que não estão em nenhum grupo não conseguem entrar. Marque <i>grupos aninhados</i> no Active Directory para incluir membros de subgrupos.</li>

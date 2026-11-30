@@ -28,15 +28,15 @@
 <p>Obnovte na prázdný disk linuxového agenta, např. druhý disk (<code>/dev/sdb</code>), nebo přímo na nový počítač (bare metal):</p>
 <ol>
   <li>V <a href="/recovery">Obnova</a> stáhněte <b>Obnovovací ISO pro Linux</b> a vytvořte kód obnovy. Zapište ISO na USB flash disk (Rufus, balenaEtcher) nebo ho připojte k VM. Startuje na počítačích s BIOS i UEFI.</li>
-  <li>Spusťte z něj počítač. Obnovovací systém spustí agenta, který se připojí ke konzoli pomocí <code>backupzit/recovery.json</code> z jiného USB disku nebo disku, nebo se zeptá na adresu serveru a kód obnovy.</li>
+  <li>Spusťte z něj počítač. Obnovovací systém spustí agenta, který se připojí ke konzoli pomocí <code>hcb/recovery.json</code> z jiného USB disku nebo disku, nebo se zeptá na adresu serveru a kód obnovy.</li>
   <li>Počítač se objeví jako agent <span class="badge">obnova</span>. V běhu zálohy systému zvolte <b>Na disk</b>, tohoto agenta a jeho disk (obvykle <code>/dev/sda</code>, <code>/dev/nvme0n1</code> nebo <code>/dev/vda</code>).</li>
 </ol>
-<p>Funguje také jakýkoli linuxový live systém: spusťte v něm agenta příkazem <code>sudo backupzit-agent recovery --server https://console:8443 --token CODE</code>; chybějící nástroje (gdisk, LVM, mkfs) se vypíšou. Zaškrtněte <b>Jiný hardware</b>, pokud počítač není původní.</p>
+<p>Funguje také jakýkoli linuxový live systém: spusťte v něm agenta příkazem <code>sudo hcb-agent recovery --server https://console:8443 --token CODE</code>; chybějící nástroje (gdisk, LVM, mkfs) se vypíšou. Zaškrtněte <b>Jiný hardware</b>, pokud počítač není původní.</p>
 <p>Cíl může být větší nebo menší než původní disk: poslední oddíl se zvětší, aby ho vyplnil, nebo zmenší, dokud se jeho data vejdou. UUID souborových systémů a ID oddílů zůstávají stejné, takže <code>/etc/fstab</code> ani zavaděč nepotřebují změny. U systémů UEFI se zavaděč instaluje i do cesty pro vyměnitelná média <code>\EFI\BOOT\BOOTX64.EFI</code>, kterou každý firmware UEFI spustí bez zaváděcí položky. Systémy podobné RHEL (dracut) dostanou při přesunu na jiný hardware nový initramfs se všemi ovladači.</p>
 
 <h2>Příkazový řádek</h2>
-<pre>backupzit-agent system-backup  --repo ... [--exclude PATTERN]
-backupzit-agent system-show    --repo ... latest
-backupzit-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
+<pre>hcb-agent system-backup  --repo ... [--exclude PATTERN]
+hcb-agent system-show    --repo ... latest
+hcb-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
 {{template "docpager" .}}
 </article></div>{{end}}

@@ -1,17 +1,17 @@
 [Unit]
-Description=BackupZit Hardened Repository
-Documentation=https://github.com/Max-Zit/backupzit
+Description=Huawei Cloud Backup Hardened Repository
+Documentation=https://github.com/tomitobio/huawei-cloud-backup
 Wants=network-online.target
 After=network-online.target local-fs.target
 
 [Service]
 Type=simple
-EnvironmentFile=/etc/backupzit-repo/repo.env
-ExecStart=/usr/bin/backupzit-repo serve
+EnvironmentFile=/etc/hcb-repo/repo.env
+ExecStart=/usr/bin/hcb-repo serve
 Restart=always
 RestartSec=10
-User=backupzit-repo
-Group=backupzit-repo
+User=hcb-repo
+Group=hcb-repo
 # The only privilege: setting/clearing the immutable attribute ("chattr +i").
 AmbientCapabilities=CAP_LINUX_IMMUTABLE
 CapabilityBoundingSet=CAP_LINUX_IMMUTABLE
@@ -28,7 +28,7 @@ LockPersonality=true
 MemoryDenyWriteExecute=true
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
 SystemCallArchitectures=native
-ReadWritePaths=/srv/backupzit /etc/backupzit-repo
+ReadWritePaths=/srv/hcb /etc/hcb-repo
 UMask=0077
 
 [Install]

@@ -18,16 +18,16 @@ import (
 // the URL. Each test gets a unique directory below the configured test root.
 func testSMB(t *testing.T) (*SMB, *url.URL, Options) {
 	t.Helper()
-	location := os.Getenv("BACKUPZIT_TEST_SMB_URL")
+	location := os.Getenv("HCB_TEST_SMB_URL")
 	if location == "" {
-		t.Skip("set BACKUPZIT_TEST_SMB_URL to a disposable SMB test root")
+		t.Skip("set HCB_TEST_SMB_URL to a disposable SMB test root")
 	}
 	u, err := url.Parse(location)
 	if err != nil {
 		t.Fatal("invalid SMB test URL")
 	}
 	u.Path = path.Join(u.Path, fmt.Sprintf("test-%d", time.Now().UnixNano()))
-	opts := Options{SMBPassword: os.Getenv("BACKUPZIT_TEST_SMB_PASSWORD"), SMBDomain: os.Getenv("BACKUPZIT_TEST_SMB_DOMAIN")}
+	opts := Options{SMBPassword: os.Getenv("HCB_TEST_SMB_PASSWORD"), SMBDomain: os.Getenv("HCB_TEST_SMB_DOMAIN")}
 	be, err := OpenSMB(context.Background(), u, opts)
 	if err != nil {
 		t.Fatal(err)

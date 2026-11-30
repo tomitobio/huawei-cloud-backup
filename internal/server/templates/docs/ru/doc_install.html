@@ -20,30 +20,30 @@
 </table>
 
 <h2>Загрузки</h2>
-<p>Все выпуски находятся на <a href="https://github.com/Max-Zit/backupzit/releases" target="_blank" rel="noopener">github.com/Max-Zit/backupzit/releases</a>. Эти ссылки всегда указывают на новейший выпуск:</p>
+<p>Все выпуски находятся на <a href="https://github.com/tomitobio/huawei-cloud-backup/releases" target="_blank" rel="noopener">github.com/tomitobio/huawei-cloud-backup/releases</a>. Эти ссылки всегда указывают на новейший выпуск:</p>
 <table>
   <tr><th>Файл</th><th>Что это</th></tr>
-  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/backupzit-appliance.ova">backupzit-appliance.ova</a></td><td>образ ВМ для VMware ESXi, Workstation, VirtualBox</td></tr>
-  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/backupzit-appliance.qcow2">backupzit-appliance.qcow2</a></td><td>образ ВМ для Proxmox VE и KVM</td></tr>
-  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/backupzit-appliance-vhdx.zip">backupzit-appliance-vhdx.zip</a></td><td>образ ВМ для Hyper-V (распаковать; поколение 1)</td></tr>
-  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/backupzit-appliance.iso">backupzit-appliance.iso</a></td><td>установочный ISO appliance</td></tr>
-  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh">install.sh</a></td><td>сценарий установки для существующего Linux-сервера</td></tr>
-  <tr><td><a href="https://github.com/Max-Zit/backupzit/releases/latest/download/SHA256SUMS">SHA256SUMS</a></td><td>контрольные суммы образов и ISO</td></tr>
+  <tr><td><a href="https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/hcb-appliance.ova">hcb-appliance.ova</a></td><td>образ ВМ для VMware ESXi, Workstation, VirtualBox</td></tr>
+  <tr><td><a href="https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/hcb-appliance.qcow2">hcb-appliance.qcow2</a></td><td>образ ВМ для Proxmox VE и KVM</td></tr>
+  <tr><td><a href="https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/hcb-appliance-vhdx.zip">hcb-appliance-vhdx.zip</a></td><td>образ ВМ для Hyper-V (распаковать; поколение 1)</td></tr>
+  <tr><td><a href="https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/hcb-appliance.iso">hcb-appliance.iso</a></td><td>установочный ISO appliance</td></tr>
+  <tr><td><a href="https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/install.sh">install.sh</a></td><td>сценарий установки для существующего Linux-сервера</td></tr>
+  <tr><td><a href="https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/SHA256SUMS">SHA256SUMS</a></td><td>контрольные суммы образов и ISO</td></tr>
 </table>
-<p>Пакеты (<code>backupzit-server_X_amd64.deb</code>, <code>backupzit-server-X.x86_64.rpm</code>, агенты) перечислены на странице выпуска. Каждый образ занимает около 1,5 ГБ. Проверьте загрузку командой <code>sha256sum -c SHA256SUMS --ignore-missing</code> (Linux) или <code>Get-FileHash file -Algorithm SHA256</code> (Windows).</p>
+<p>Пакеты (<code>hcb-server_X_amd64.deb</code>, <code>hcb-server-X.x86_64.rpm</code>, агенты) перечислены на странице выпуска. Каждый образ занимает около 1,5 ГБ. Проверьте загрузку командой <code>sha256sum -c SHA256SUMS --ignore-missing</code> (Linux) или <code>Get-FileHash file -Algorithm SHA256</code> (Windows).</p>
 <p>Чтобы убедиться, что сами контрольные суммы исходят от Huawei Cloud Backup, сначала проверьте подпись <code>SHA256SUMS.sig</code> ключом выпуска (OpenSSL 3); <code>release-files.sha256</code> и <code>release-files.sha256.sig</code> делают то же самое для <code>install.sh</code>, <code>build-winpe.ps1</code> и ISO восстановления.</p>
-<pre>printf -- '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA+ad/LUTVtGXwVv4qyca7QgmSErAbXTFmje1iWyFlmGo=\n-----END PUBLIC KEY-----\n' &gt; backupzit-release.pem
+<pre>printf -- '-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEA+ad/LUTVtGXwVv4qyca7QgmSErAbXTFmje1iWyFlmGo=\n-----END PUBLIC KEY-----\n' &gt; hcb-release.pem
 base64 -d SHA256SUMS.sig &gt; SHA256SUMS.sig.bin
-openssl pkeyutl -verify -pubin -inkey backupzit-release.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
+openssl pkeyutl -verify -pubin -inkey hcb-release.pem -rawin -in SHA256SUMS -sigfile SHA256SUMS.sig.bin
 sha256sum -c SHA256SUMS --ignore-missing</pre>
 
 <h2>1. Готовый образ ВМ</h2>
 <p>Готовый appliance (Debian, PostgreSQL, консоль, автоматические обновления безопасности), который запускается меньше чем за минуту и не требует доступа в интернет:</p>
 <table>
   <tr><th>Гипервизор</th><th>Как</th></tr>
-  <tr><td>VMware ESXi</td><td>Host Client: <i>Create / Register VM → Deploy a virtual machine from an OVF or OVA file</i>, выберите <code>backupzit-appliance.ova</code>. vSphere: <i>Deploy OVF Template</i>. Workstation и VirtualBox: <i>File → Open / Import</i>.</td></tr>
-  <tr><td>Proxmox VE</td><td>Скопируйте <code>backupzit-appliance.qcow2</code> на узел, создайте ВМ без диска (2 vCPU, 2–4 ГБ ОЗУ, сеть VirtIO), затем<br><code>qm importdisk &lt;vmid&gt; backupzit-appliance.qcow2 local-lvm</code><br>подключите импортированный диск как SCSI, сделайте его загрузочным и включите гостевой агент QEMU.</td></tr>
-  <tr><td>Hyper-V</td><td>Распакуйте <code>backupzit-appliance-vhdx.zip</code>, затем <i>Создать → Виртуальная машина</i>, <b>поколение 1</b>, 2–4 ГБ ОЗУ, <i>Использовать имеющийся виртуальный жёсткий диск</i>: VHDX.</td></tr>
+  <tr><td>VMware ESXi</td><td>Host Client: <i>Create / Register VM → Deploy a virtual machine from an OVF or OVA file</i>, выберите <code>hcb-appliance.ova</code>. vSphere: <i>Deploy OVF Template</i>. Workstation и VirtualBox: <i>File → Open / Import</i>.</td></tr>
+  <tr><td>Proxmox VE</td><td>Скопируйте <code>hcb-appliance.qcow2</code> на узел, создайте ВМ без диска (2 vCPU, 2–4 ГБ ОЗУ, сеть VirtIO), затем<br><code>qm importdisk &lt;vmid&gt; hcb-appliance.qcow2 local-lvm</code><br>подключите импортированный диск как SCSI, сделайте его загрузочным и включите гостевой агент QEMU.</td></tr>
+  <tr><td>Hyper-V</td><td>Распакуйте <code>hcb-appliance-vhdx.zip</code>, затем <i>Создать → Виртуальная машина</i>, <b>поколение 1</b>, 2–4 ГБ ОЗУ, <i>Использовать имеющийся виртуальный жёсткий диск</i>: VHDX.</td></tr>
 </table>
 <p>Запустите ВМ. На её экране показаны адрес веб-консоли и начальный пароль <b>admin</b> (см. <a href="#first">Первый вход</a>). Выделите ВМ 2 vCPU и 2–4 ГБ ОЗУ; диск 16 ГБ можно в любой момент увеличить — appliance начнёт использовать новое место при следующем запуске (корневая файловая система расширяется на ходу). При первом запуске каждая копия создаёт собственные ключи SSH, пароль базы данных и ключ секретов, поэтому один образ можно развернуть много раз. Сетевой адаптер получает адрес по DHCP.</p>
 
@@ -51,14 +51,14 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
 <p><b>ISO appliance</b> устанавливает всё без вопросов: Debian, PostgreSQL, консоль и автоматические обновления безопасности.</p>
 <ol>
   <li>Создайте ВМ (или возьмите сервер) с 2 vCPU, 2–4 ГБ ОЗУ и диском от 16 ГБ. Используйте VirtIO или стандартные устройства гипервизора, BIOS или UEFI.</li>
-  <li>Загрузите её с <code>backupzit-appliance.iso</code>. Через 5 секунд установка начнётся сама, <b>сотрёт первый диск</b> и выполнит установку. Она скачивает пакеты операционной системы, поэтому серверу во время установки нужен доступ в интернет. Это занимает около 10–20 минут, затем сервер перезагружается.</li>
+  <li>Загрузите её с <code>hcb-appliance.iso</code>. Через 5 секунд установка начнётся сама, <b>сотрёт первый диск</b> и выполнит установку. Она скачивает пакеты операционной системы, поэтому серверу во время установки нужен доступ в интернет. Это занимает около 10–20 минут, затем сервер перезагружается.</li>
   <li>На экране сервера показаны адрес веб-консоли и начальный пароль <b>admin</b>. Откройте адрес, войдите и смените пароль.</li>
 </ol>
 <h3>Appliance (образ или ISO)</h3>
 <p>У appliance две отдельные учётные записи:</p>
 <ul>
   <li><b>admin</b> в веб-консоли (<code>https://&lt;address&gt;:8443</code>) для повседневной работы. Его начальный пароль показывается на экране сервера после первого запуска; смените его в разделе <b>Моя учётная запись</b>.</li>
-  <li><b>bzadmin</b> на самом сервере (его экран в консоли гипервизора или SSH), начальный пароль показан на экране сервера (с 0.56 случайный для каждого устройства; раньше <code>backupzit</code>). При первом входе его нужно сменить; пользователь может использовать <code>sudo</code>. Root войти не может.</li>
+  <li><b>bzadmin</b> на самом сервере (его экран в консоли гипервизора или SSH), начальный пароль показан на экране сервера (с 0.56 случайный для каждого устройства; раньше <code>hcb</code>). При первом входе его нужно сменить; пользователь может использовать <code>sudo</code>. Root войти не может.</li>
 </ul>
 <p>Обновления Huawei Cloud Backup и операционной системы управляются из консоли (см. ниже). VMware Tools и гостевой агент QEMU включены, поэтому гипервизоры показывают адрес appliance.</p>
 <h3 id="setup-menu">Меню настройки на экране сервера</h3>
@@ -72,16 +72,16 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
   <tr><td>5 Lift sign-in blocks and web console limits</td><td>Когда слишком много неудачных входов заблокировали адрес или веб-консоль ограничена адресами, которые вы больше не можете использовать (см. <a href="/docs/security#web-access">Безопасность</a>).</td></tr>
   <tr><td>6–8</td><td>Перезапуск веб-консоли, перезагрузка или выключение сервера.</td></tr>
   <tr><td>9 Time zone</td><td>Appliance стартует в UTC. Задайте свой пояс, например <code>Europe/Belgrade</code>: консоль показывает в нём всё время, выполняет расписания и читает точки восстановления (в том числе момент восстановления базы данных). Консоль перезапускается, чтобы применить его.</td></tr>
-  <tr><td>0 Command line</td><td>Выходит из меню. Откройте его снова командой <code>sudo backupzit-server --setup</code> (в том числе по SSH).</td></tr>
+  <tr><td>0 Command line</td><td>Выходит из меню. Откройте его снова командой <code>sudo hcb-server --setup</code> (в том числе по SSH).</td></tr>
 </table>
 <p>Те же настройки сети, имени сервера, SSH и часового пояса есть в веб-консоли в разделе <b>Настройки → Сеть</b> (только администраторы). Там статический адрес, шлюз которого не отвечает в течение полуминуты, автоматически откатывается, поэтому опечатка не отрежет appliance от сети; если консоль всё равно недоступна, используйте меню на экране сервера, которое работает даже при выключенном SSH.</p>
-<p>Агенты запоминают сертификат консоли, а не её адрес. Если они обращаются к консоли по IP-адресу и он меняется, направьте их на новый командой <code>backupzit-agent set-server</code> (см. <a href="/docs/agents#new-address">Агенты</a>) или с самого начала используйте DNS-имя. При DHCP зарезервируйте адрес appliance на DHCP-сервере, чтобы он не менялся.</p>
+<p>Агенты запоминают сертификат консоли, а не её адрес. Если они обращаются к консоли по IP-адресу и он меняется, направьте их на новый командой <code>hcb-agent set-server</code> (см. <a href="/docs/agents#new-address">Агенты</a>) или с самого начала используйте DNS-имя. При DHCP зарезервируйте адрес appliance на DHCP-сервере, чтобы он не менялся.</p>
 <p>SSH-сервер appliance предлагает только шифры AES-GCM/CTR и MAC SHA-2 (без chacha20-poly1305 и 64-битных MAC, которые сканеры уязвимостей считают слабыми). Он не допускает туннелей (проброс портов, агента или X11) через appliance и даёт три попытки ввода пароля на одно соединение.</p>
 
 <h2>3. Сценарий установки</h2>
 <p>На существующем сервере с <b>Debian 12+, Ubuntu 22.04+, AlmaLinux или Rocky Linux 9+</b> (x86-64), от имени root:</p>
-<pre>curl -fsSL https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh | sudo sh</pre>
-<p>Сценарий устанавливает PostgreSQL, скачивает новейший выпуск, <b>проверяет его подпись</b> ключом выпусков Huawei Cloud Backup и контрольную сумму пакета, устанавливает консоль, создаёт базу данных со случайным паролем, записывает <code>/etc/backupzit/server.env</code>, включает автоматические обновления безопасности, открывает порт 8443 в firewalld или ufw, если они активны, запускает консоль и выводит её адрес и начальный пароль admin. Параметры (после <code>sh -s --</code>):</p>
+<pre>curl -fsSL https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/install.sh | sudo sh</pre>
+<p>Сценарий устанавливает PostgreSQL, скачивает новейший выпуск, <b>проверяет его подпись</b> ключом выпусков Huawei Cloud Backup и контрольную сумму пакета, устанавливает консоль, создаёт базу данных со случайным паролем, записывает <code>/etc/hcb/server.env</code>, включает автоматические обновления безопасности, открывает порт 8443 в firewalld или ufw, если они активны, запускает консоль и выводит её адрес и начальный пароль admin. Параметры (после <code>sh -s --</code>):</p>
 <table>
   <tr><th>Параметр</th><th>Действие</th></tr>
   <tr><td><code>--version 0.32.0</code></td><td>установить этот выпуск вместо новейшего</td></tr>
@@ -94,33 +94,33 @@ sha256sum -c SHA256SUMS --ignore-missing</pre>
 <h2>4. Пакеты вручную</h2>
 <h3>Debian / Ubuntu</h3>
 <pre>apt install postgresql
-apt install ./backupzit-server_*.deb</pre>
+apt install ./hcb-server_*.deb</pre>
 <h3>AlmaLinux / Rocky Linux</h3>
 <pre>dnf install postgresql-server &amp;&amp; postgresql-setup --initdb &amp;&amp; systemctl enable --now postgresql
-dnf install ./backupzit-server-*.rpm</pre>
+dnf install ./hcb-server-*.rpm</pre>
 <p>В AlmaLinux и Rocky Linux замените <code>ident</code> на <code>scram-sha-256</code> в строках 127.0.0.1 и ::1 файла <code>/var/lib/pgsql/data/pg_hba.conf</code> и перезапустите PostgreSQL, чтобы консоль могла входить по паролю.</p>
 
 <h3>Создание базы данных</h3>
-<pre>sudo -u postgres psql -c "SET password_encryption = 'scram-sha-256'; CREATE USER backupzit WITH PASSWORD 'choose-a-strong-password'"
-sudo -u postgres psql -c "CREATE DATABASE backupzit OWNER backupzit"</pre>
-<p>Запишите строку подключения в <code>/etc/backupzit/server.env</code>:</p>
-<pre>BACKUPZIT_DB=postgres://backupzit:choose-a-strong-password@localhost:5432/backupzit?sslmode=disable
-BACKUPZIT_PUBLIC_URL=https://backup.example.local:8443
-BACKUPZIT_TLS_HOSTS=backup.example.local,10.0.0.10</pre>
-<pre>systemctl start backupzit-server</pre>
+<pre>sudo -u postgres psql -c "SET password_encryption = 'scram-sha-256'; CREATE USER hcb WITH PASSWORD 'choose-a-strong-password'"
+sudo -u postgres psql -c "CREATE DATABASE hcb OWNER hcb"</pre>
+<p>Запишите строку подключения в <code>/etc/hcb/server.env</code>:</p>
+<pre>HCB_DB=postgres://hcb:choose-a-strong-password@localhost:5432/hcb?sslmode=disable
+HCB_PUBLIC_URL=https://backup.example.local:8443
+HCB_TLS_HOSTS=backup.example.local,10.0.0.10</pre>
+<pre>systemctl start hcb-server</pre>
 
 <h2 id="docker">5. Docker</h2>
-<p>Консоль доступна и как образ контейнера, <code>ghcr.io/max-zit/backupzit</code>, собранный из того же подписанного серверного пакета, что и другие способы, и запускаемый вместе с PostgreSQL через Docker Compose. Скачайте <a href="https://github.com/Max-Zit/backupzit/tree/main/packaging/docker">docker-compose.yml и .env.example</a> в папку, скопируйте <code>.env.example</code> в <code>.env</code>, задайте пароль базы данных (буквы и цифры) и адрес консоли, затем:</p>
+<p>Консоль доступна и как образ контейнера, <code>ghcr.io/max-zit/hcb</code>, собранный из того же подписанного серверного пакета, что и другие способы, и запускаемый вместе с PostgreSQL через Docker Compose. Скачайте <a href="https://github.com/tomitobio/huawei-cloud-backup/tree/main/packaging/docker">docker-compose.yml и .env.example</a> в папку, скопируйте <code>.env.example</code> в <code>.env</code>, задайте пароль базы данных (буквы и цифры) и адрес консоли, затем:</p>
 <pre>docker compose up -d
-docker compose exec backupzit backupzit-server --initial-password</pre>
+docker compose exec hcb hcb-server --initial-password</pre>
 <p>Откройте <code>https://&lt;хост&gt;:8443</code> и войдите как <code>admin</code> с этим паролем. База данных и данные консоли (ключ секретов, сертификат, установщики агентов) хранятся в томах <code>db</code> и <code>data</code>; делайте резервную копию обоих или используйте <a href="#console-backup">резервную копию консоли</a>. Агенты устанавливаются на компьютеры как обычно и подключаются к порту 8443 хоста. Для локального диска как хранилища подключите папку хоста в контейнер (см. комментарий в файле) и используйте путь внутри контейнера.</p>
-<p><b>Обновления:</b> консоль проверяет новые версии и показывает их в Настройки → Обновления вместе с командами для запуска в папке файла: <code>docker compose pull</code> и <code>docker compose up -d</code> (тег <code>latest</code> следует официальным версиям, <code>testing</code> — кандидатам; задайте <code>BACKUPZIT_TAG</code> в <code>.env</code>, чтобы остаться на одной версии). Прежде чем новая версия изменит базу данных, она сохраняет копию консоли в <code>pre-upgrade</code> в томе данных (последние три). Чтобы вернуться: задайте <code>BACKUPZIT_TAG</code> предыдущей версии, выполните <code>docker compose run --rm backupzit --restore-pre-upgrade &lt;папка&gt;</code> с папкой копии, затем <code>docker compose up -d</code>. Агенты обновляются из консоли как всегда. В контейнере настройки appliance (сеть, обновления ОС, SSH) не показываются: они относятся к Docker-хосту.</p>
-<p id="docker-logs"><b>Журналы:</b> <code>docker compose logs -f backupzit</code> показывает журнал консоли. Этот же журнал хранится как <code>logs/server.log</code> в томе данных и входит в загрузку в разделе <a href="/settings/diagnostics">Настройки → Диагностика</a>. В образе нет оболочки; <code>docker compose run --rm backupzit --restore-pre-upgrade list</code> показывает копии, сделанные перед обновлениями, начиная с самой новой.</p>
+<p><b>Обновления:</b> консоль проверяет новые версии и показывает их в Настройки → Обновления вместе с командами для запуска в папке файла: <code>docker compose pull</code> и <code>docker compose up -d</code> (тег <code>latest</code> следует официальным версиям, <code>testing</code> — кандидатам; задайте <code>HCB_TAG</code> в <code>.env</code>, чтобы остаться на одной версии). Прежде чем новая версия изменит базу данных, она сохраняет копию консоли в <code>pre-upgrade</code> в томе данных (последние три). Чтобы вернуться: задайте <code>HCB_TAG</code> предыдущей версии, выполните <code>docker compose run --rm hcb --restore-pre-upgrade &lt;папка&gt;</code> с папкой копии, затем <code>docker compose up -d</code>. Агенты обновляются из консоли как всегда. В контейнере настройки appliance (сеть, обновления ОС, SSH) не показываются: они относятся к Docker-хосту.</p>
+<p id="docker-logs"><b>Журналы:</b> <code>docker compose logs -f hcb</code> показывает журнал консоли. Этот же журнал хранится как <code>logs/server.log</code> в томе данных и входит в загрузку в разделе <a href="/settings/diagnostics">Настройки → Диагностика</a>. В образе нет оболочки; <code>docker compose run --rm hcb --restore-pre-upgrade list</code> показывает копии, сделанные перед обновлениями, начиная с самой новой.</p>
 
 <h2 id="first">Первый вход</h2>
-<p>Откройте <code>https://&lt;server&gt;:8443</code>. Начальный администратор — <b>admin</b>; пароль находится в <code>/var/lib/backupzit/initial-admin-password.txt</code> (или задайте <code>BACKUPZIT_ADMIN_PASSWORD</code> до первого запуска). Смените его после входа. Чтобы сбросить забытый пароль на сервере:</p>
-<pre>set -a; . /etc/backupzit/server.env; set +a
-backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
+<p>Откройте <code>https://&lt;server&gt;:8443</code>. Начальный администратор — <b>admin</b>; пароль находится в <code>/var/lib/hcb/initial-admin-password.txt</code> (или задайте <code>HCB_ADMIN_PASSWORD</code> до первого запуска). Смените его после входа. Чтобы сбросить забытый пароль на сервере:</p>
+<pre>set -a; . /etc/hcb/server.env; set +a
+hcb-server --set-admin-password 'NEW-PASSWORD'</pre>
 
 <h2>Сертификат</h2>
 <p>При первом запуске консоль создаёт самоподписанный сертификат. Браузер один раз предупредит об этом; агенты вообще не полагаются на центры сертификации — они <b>закрепляют отпечаток сертификата</b>, который показывается на странице <a href="/agents">Агенты</a> при регистрации. Это защищает агентов от поддельного сервера даже в недоверенной сети.</p>
@@ -138,7 +138,7 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
     Сначала попробуйте настройку с <i>Использовать тестовую систему Let's Encrypt</i>. Браузеры не доверяют её сертификатам, но у неё нет ограничений частоты.</li>
   <li><b>Обслуживать порт 80</b> перенаправляет <code>http://</code> на <code>https://</code>.</li>
 </ul>
-<p>DNS-имя должно указывать на IP-адрес консоли, обычно через A-запись во внутреннем DNS. Файлы сертификата хранятся в <code>/var/lib/backupzit/web</code>, а ключ может читать только служба. В Linux службе разрешено использовать порты 80 и 443 (<code>CAP_NET_BIND_SERVICE</code>); откройте их в межсетевом экране, если браузеры подключаются из других сетей.</p>
+<p>DNS-имя должно указывать на IP-адрес консоли, обычно через A-запись во внутреннем DNS. Файлы сертификата хранятся в <code>/var/lib/hcb/web</code>, а ключ может читать только служба. В Linux службе разрешено использовать порты 80 и 443 (<code>CAP_NET_BIND_SERVICE</code>); откройте их в межсетевом экране, если браузеры подключаются из других сетей.</p>
 
 <h2>Межсетевой экран</h2>
 <table>
@@ -161,19 +161,19 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
 <p>Консоль сама подключается к хранилищу, чтобы вы могли просматривать файлы внутри образов дисков и копий ВМ (и скачивать их), поэтому ей нужен такой же доступ к хранилищу, как агентам.</p>
 
 <h2>Обновление Huawei Cloud Backup</h2>
-<p>По умолчанию консоль берёт обновления из официальных выпусков Huawei Cloud Backup на GitHub (<code>https://github.com/Max-Zit/backupzit/releases</code>). В разделе <a href="/settings/updates">Настройки → Обновления</a> можно указать другой <b>источник обновлений</b> — собственное HTTPS-зеркало или папку на сервере. Каким бы ни был источник, каждый выпуск должен иметь действительную подпись Huawei Cloud Backup. Консоль ежедневно проверяет наличие новых выпусков и отправляет администраторам письмо, когда выпуск доступен. Чтобы установить его, нажмите <b>Установить</b>:</p>
-<p><b>Кандидаты в выпуск:</b> каждая версия сначала публикуется как <i>предварительный выпуск</i> и тестируется; только затем она становится официальным выпуском с теми же файлами. Источник обновлений <code>https://github.com/Max-Zit/backupzit/releases/download/testing</code> всегда содержит новейшего кандидата — используйте его только на тестовой консоли, так как кандидата ещё может заменить исправленный. Консоли с источником по умолчанию получают только утверждённые выпуски.</p>
+<p>По умолчанию консоль берёт обновления из официальных выпусков Huawei Cloud Backup на GitHub (<code>https://github.com/tomitobio/huawei-cloud-backup/releases</code>). В разделе <a href="/settings/updates">Настройки → Обновления</a> можно указать другой <b>источник обновлений</b> — собственное HTTPS-зеркало или папку на сервере. Каким бы ни был источник, каждый выпуск должен иметь действительную подпись Huawei Cloud Backup. Консоль ежедневно проверяет наличие новых выпусков и отправляет администраторам письмо, когда выпуск доступен. Чтобы установить его, нажмите <b>Установить</b>:</p>
+<p><b>Кандидаты в выпуск:</b> каждая версия сначала публикуется как <i>предварительный выпуск</i> и тестируется; только затем она становится официальным выпуском с теми же файлами. Источник обновлений <code>https://github.com/tomitobio/huawei-cloud-backup/releases/download/testing</code> всегда содержит новейшего кандидата — используйте его только на тестовой консоли, так как кандидата ещё может заменить исправленный. Консоли с источником по умолчанию получают только утверждённые выпуски.</p>
 <ol>
   <li>Консоль проверяет подпись выпуска и контрольную сумму пакета и не запускает обновление, пока выполняется копирование или восстановление; установите его, когда они завершатся.</li>
-  <li>Системная служба (<code>backupzit-update</code>, работает от root) повторно проверяет подпись ключами выпусков, встроенными в Huawei Cloud Backup. Даже скомпрометированная консоль не сможет добиться установки другого пакета.</li>
+  <li>Системная служба (<code>hcb-update</code>, работает от root) повторно проверяет подпись ключами выпусков, встроенными в Huawei Cloud Backup. Даже скомпрометированная консоль не сможет добиться установки другого пакета.</li>
   <li>Она создаёт копию базы данных (<code>pg_dump</code>), сохраняет текущую программу, устанавливает пакет и перезапускает консоль.</li>
   <li>Если новая версия не отвечает в течение двух минут, предыдущая программа и база данных в прежнем состоянии восстанавливаются автоматически. Результат с журналом неудачного запуска показывается на странице «Обновления», записывается в журнал аудита и отправляется по почте.</li>
   <li>После успешного обновления обновляются и агенты: каждый устанавливает новую версию, когда свободен. Отключите это на той же странице, если предпочитаете обновлять их сами.</li>
 </ol>
-<p>Консоль недоступна около минуты. Копии базы данных и предыдущие программы трёх последних обновлений хранятся в <code>/var/lib/backupzit-update</code>.</p>
+<p>Консоль недоступна около минуты. Копии базы данных и предыдущие программы трёх последних обновлений хранятся в <code>/var/lib/hcb-update</code>.</p>
 <p id="update-banner"><b>Уведомление в консоли:</b> пользователи, которым разрешено устанавливать обновления (администраторы), видят новую версию и вверху каждой страницы, с кнопками <i>Установить</i> (открывает эту страницу Настройки → Обновления) и <i>Примечания к выпуску</i>. <b>×</b> скрывает уведомление для этого пользователя на пять дней во всех браузерах; ещё более новая версия сразу показывает его снова. Другие роли его не видят. В консоли Docker уведомление вместо этого указывает на команды для загрузки нового образа.</p>
 <p><b>Без доступа в интернет:</b> скачайте файлы выпуска (<code>manifest.json</code>, <code>manifest.json.sig</code> и пакет сервера) на другом компьютере. Затем загрузите их в разделе <i>Установить обновление из файлов</i> или скопируйте в папку на сервере и используйте эту папку как источник обновлений.</p>
-<p>Обновляться можно и менеджером пакетов (<code>apt install ./backupzit-server_….deb</code>); база данных переносится при запуске новой версии.</p>
+<p>Обновляться можно и менеджером пакетов (<code>apt install ./hcb-server_….deb</code>); база данных переносится при запуске новой версии.</p>
 
 <h2>Обновления операционной системы</h2>
 <p>На той же странице (<a href="/settings/updates#os">Настройки → Обновления</a>) показана операционная система сервера консоли: сколько обновлений доступно, сколько из них исправления безопасности, нужна ли перезагрузка и включены ли автоматические обновления безопасности. Состояние обновляется ежедневно или кнопкой <i>Проверить сейчас</i>. Вы можете:</p>
@@ -185,7 +185,7 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
 <p>Эти задачи выполняются через ту же службу root, что и обновления консоли. Они записываются в журнал аудита, а вывод последней задачи показывается на странице.</p>
 
 <h2 id="console-backup">Резервная копия самой консоли</h2>
-<p>Копии в вашем хранилище остаются читаемыми без консоли благодаря листам восстановления. Чтобы после потери сервера вернуть и саму консоль, включите <a href="/settings/console">Настройки → Резервная копия консоли</a>. Это включает задания, расписания, агентов, пользователей, настройки, историю запусков и сохранённые учётные данные. Тогда консоль ежедневно копирует себя в сетевое место хранения, в папку <code>backupzit-console</code>.</p>
+<p>Копии в вашем хранилище остаются читаемыми без консоли благодаря листам восстановления. Чтобы после потери сервера вернуть и саму консоль, включите <a href="/settings/console">Настройки → Резервная копия консоли</a>. Это включает задания, расписания, агентов, пользователей, настройки, историю запусков и сохранённые учётные данные. Тогда консоль ежедневно копирует себя в сетевое место хранения, в папку <code>hcb-console</code>.</p>
 <p>Резервная копия консоли содержит:</p>
 <ul>
   <li>всю базу данных, выгруженную таблица за таблицей, поэтому конкретная версия <code>pg_dump</code> не нужна;</li>
@@ -193,17 +193,17 @@ backupzit-server --set-admin-password 'NEW-PASSWORD'</pre>
   <li>сертификат консоли, который закрепляют агенты.</li>
 </ul>
 <p>Она шифруется ключом восстановления места хранения и проходит дедупликацию. Хранятся самые новые копии: по умолчанию 14.</p>
-<p id="console-backup-page">На странице выберите <i>Хранилище</i> (только сетевое: SFTP, S3, SMB, Azure или защищённый репозиторий; копия попадает там в папку <code>backupzit-console</code>), час ежедневного копирования (<i>В</i>, время консоли) и сколько копий хранить (<i>Хранить</i>). <i>Создать копию сейчас</i> сразу создаёт копию. Страница показывает последнюю копию с её размером и адрес репозитория, который нужен для восстановления.</p>
+<p id="console-backup-page">На странице выберите <i>Хранилище</i> (только сетевое: SFTP, S3, SMB, Azure или защищённый репозиторий; копия попадает там в папку <code>hcb-console</code>), час ежедневного копирования (<i>В</i>, время консоли) и сколько копий хранить (<i>Хранить</i>). <i>Создать копию сейчас</i> сразу создаёт копию. Страница показывает последнюю копию с её размером и адрес репозитория, который нужен для восстановления.</p>
 <h3>Восстановление консоли</h3>
 <ol>
   <li>Установите новую консоль той же или более новой версии, например с ISO appliance.</li>
   <li>На новом сервере от имени root выполните следующее. Учётные данные берутся из листа восстановления места хранения, а адрес репозитория показан на странице «Резервная копия консоли».
-<pre>systemctl stop backupzit-server
-set -a; . /etc/backupzit/server.env; set +a
-export BACKUPZIT_PASSWORD='&lt;recovery key&gt;'
-export BACKUPZIT_SFTP_PASSWORD='…' BACKUPZIT_SFTP_HOSTKEY='SHA256:…'   # or BACKUPZIT_S3_ACCESS_KEY/_SECRET_KEY, _SMB_PASSWORD, _AZURE_KEY, _HARDENED_KEY/_FINGERPRINT
-backupzit-server --restore-console --repo 'sftp://backup@nas:22/backups/backupzit-console'
-systemctl start backupzit-server</pre></li>
+<pre>systemctl stop hcb-server
+set -a; . /etc/hcb/server.env; set +a
+export HCB_PASSWORD='&lt;recovery key&gt;'
+export HCB_SFTP_PASSWORD='…' HCB_SFTP_HOSTKEY='SHA256:…'   # or HCB_S3_ACCESS_KEY/_SECRET_KEY, _SMB_PASSWORD, _AZURE_KEY, _HARDENED_KEY/_FINGERPRINT
+hcb-server --restore-console --repo 'sftp://backup@nas:22/backups/hcb-console'
+systemctl start hcb-server</pre></li>
   <li>Присвойте новому серверу IP-адрес или DNS-имя старого. Агенты доверяют восстановленному сертификату и переподключаются сами.</li>
 </ol>
 <p>Восстановление заменяет базу данных новой консоли базой из копии и приводит её к установленной версии. <code>--snapshot ID</code> восстанавливает более старую копию вместо новейшей.</p>

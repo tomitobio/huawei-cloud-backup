@@ -14,7 +14,7 @@ func TestLedger(t *testing.T) {
 	Open(path)
 	defer Close()
 	ctx := WithRun(context.Background(), 7)
-	snap := Item{Platform: Proxmox, Kind: KindSnapshot, VM: "101", Name: "backupzit_1"}
+	snap := Item{Platform: Proxmox, Kind: KindSnapshot, VM: "101", Name: "hcb_1"}
 	lock := Item{Platform: Proxmox, Kind: KindLock, VM: "102", Name: "backup"}
 	Add(ctx, snap)
 	Add(context.Background(), lock)

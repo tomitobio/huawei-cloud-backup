@@ -235,8 +235,8 @@ func TestConsoleUpdate(t *testing.T) {
 	src := t.TempDir()
 	pkg := []byte("new console package")
 	sum := sha256.Sum256(pkg)
-	m := update.Manifest{Product: "backupzit", Version: "9.9.9", Notes: "Better everything."}
-	for _, n := range []string{"backupzit-server_9.9.9_amd64.deb", "backupzit-server-9.9.9-1.x86_64.rpm"} {
+	m := update.Manifest{Product: "hcb", Version: "9.9.9", Notes: "Better everything."}
+	for _, n := range []string{"hcb-server_9.9.9_amd64.deb", "hcb-server-9.9.9-1.x86_64.rpm"} {
 		os.WriteFile(filepath.Join(src, n), pkg, 0o644)
 		format := "deb"
 		if strings.HasSuffix(n, ".rpm") {
@@ -343,7 +343,7 @@ func TestConsoleBackupRestore(t *testing.T) {
 			t.Fatalf("backup: %s", loc)
 		}
 	}
-	if _, _, body := admin.do("GET", "/settings/console", nil); !strings.Contains(body, "badge success") || !strings.Contains(body, "backupzit-console") {
+	if _, _, body := admin.do("GET", "/settings/console", nil); !strings.Contains(body, "badge success") || !strings.Contains(body, "hcb-console") {
 		t.Error("console backup page")
 	}
 	var cfg server.ConsoleBackupSettings
@@ -435,7 +435,7 @@ func TestInstantRecovery(t *testing.T) {
 			a = x
 		}
 	}
-	inv := `{"node":"pve","guests":[{"vmid":100,"name":"web","type":"qemu","node":"pve","status":"running"},{"vmid":200,"name":"db","type":"lxc","node":"pve","status":"running"}],"storage":["local-lvm","backupzit-instant"]}`
+	inv := `{"node":"pve","guests":[{"vmid":100,"name":"web","type":"qemu","node":"pve","status":"running"},{"vmid":200,"name":"db","type":"lxc","node":"pve","status":"running"}],"storage":["local-lvm","hcb-instant"]}`
 	e.store.TouchAgent(ctx, a.ID, api.PollRequest{Hypervisor: json.RawMessage(inv)}, "")
 	poll := func() *api.Run {
 		b, _ := json.Marshal(api.PollRequest{Hostname: "pve", Version: "test", Hypervisor: json.RawMessage(inv)})
@@ -481,7 +481,7 @@ func TestInstantRecovery(t *testing.T) {
 		t.Error("discard queued before the VM started")
 	}
 	e.store.FinishRun(ctx, a.ID, ir, api.RunResult{Status: api.StatusSuccess, Message: "VM 101 runs from the backup",
-		Details: json.RawMessage(`{"instant_vmid":101,"node":"pve","name":"web-instant","state":"running","disks":["scsi0 → backupzit-instant:101/vm-101-disk-0.qcow2"]}`)})
+		Details: json.RawMessage(`{"instant_vmid":101,"node":"pve","name":"web-instant","state":"running","disks":["scsi0 → hcb-instant:101/vm-101-disk-0.qcow2"]}`)})
 	if vms, err := e.store.RunningInstantVMs(ctx); err != nil || len(vms) != 1 || vms[0].VMID != 101 || vms[0].RunID != ir {
 		t.Fatalf("running instant VMs: %+v %v", vms, err)
 	}
@@ -524,10 +524,10 @@ func TestInstantRecovery(t *testing.T) {
 		t.Error("restore form lacks instant recovery")
 	}
 	p := get(fmt.Sprintf("/runs/%d", ir))
-	if !strings.Contains(p, "VM 101 runs from the backup") || !strings.Contains(p, "<option>local-lvm</option>") || strings.Contains(p, "<option>backupzit-instant</option>") {
+	if !strings.Contains(p, "VM 101 runs from the backup") || !strings.Contains(p, "<option>local-lvm</option>") || strings.Contains(p, "<option>hcb-instant</option>") {
 		t.Error("instant run page lacks finish/discard or offers the overlay storage")
 	}
-	post(fmt.Sprintf("/runs/%d/instant", ir), url.Values{"action": {"finish"}, "storage": {"backupzit-instant"}})
+	post(fmt.Sprintf("/runs/%d/instant", ir), url.Values{"action": {"finish"}, "storage": {"hcb-instant"}})
 	post(fmt.Sprintf("/runs/%d/instant", ir), url.Values{"action": {"finish"}, "storage": {"local-lvm"}})
 	if _, err := e.store.QueueInstantEnd(ctx, ir, false, ""); err == nil {
 		t.Error("discard queued while finish is pending")

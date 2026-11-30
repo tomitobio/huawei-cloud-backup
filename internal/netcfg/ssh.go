@@ -10,7 +10,7 @@ import (
 )
 
 // SSHPortFile holds the SSH port Huawei Cloud Backup set (absent: port 22).
-const SSHPortFile = "/etc/ssh/sshd_config.d/60-backupzit-port.conf"
+const SSHPortFile = "/etc/ssh/sshd_config.d/60-hcb-port.conf"
 
 // SSHConfig switches the appliance's SSH server on or off and sets its port.
 type SSHConfig struct {

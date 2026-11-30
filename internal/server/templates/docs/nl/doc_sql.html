@@ -27,11 +27,11 @@
 
 <h2>PostgreSQL</h2>
 <p>De agent werkt als het account <code>postgres</code> via de lokale socket — voor back-ups hoeft niets te worden ingesteld. Een volledige back-up slaat het hele cluster op (<b>pg_basebackup</b>), de rollen (<code>pg_dumpall --globals-only</code>) en een <b>pg_dump</b> van elke database.</p>
-<p><b>Herstel naar een tijdstip</b> vereist WAL-archivering. Met logback-ups ingeschakeld stelt de eerste volledige back-up die in met <code>ALTER SYSTEM</code>: <code>archive_mode = on</code> en een <code>archive_command</code> die voltooide WAL-segmenten naar <code>/var/lib/backupzit-pg/wal</code> kopieert; de logback-ups slaan ze daar op en verwijderen ze. <code>archive_mode</code> wordt actief na <b>één herstart</b> van PostgreSQL (<code>systemctl restart postgresql</code>) — de run meldt het. Gebruikt een andere tool al <code>archive_command</code>, dan laat Huawei Cloud Backup die met rust en maakt back-ups zonder herstel naar een tijdstip. Als de logback-ups stoppen (taak uitgeschakeld of verwijderd), schakel de archivering dan weer uit (<code>ALTER SYSTEM RESET archive_mode</code>, herstart) zodat de map niet volloopt. De opdracht kopieert elk segment onder een tijdelijke naam en hernoemt het zodra het compleet is, zodat een logback-up nooit een half gekopieerd segment neemt; agents 0.55 en nieuwer werken de opdracht van oudere versies zelf bij (een reload, geen herstart). De kopie wordt vóór het hernoemen naar schijf geschreven. Als een onvolledig segment (achtergelaten door een oudere versie of een crash) het archiveren blokkeert, waarschuwt de volgende logback-up en verwijdert het zodra er niets meer naar schrijft, zodat PostgreSQL het segment opnieuw archiveert; mislukt het archiveren om een andere reden, dan waarschuwt de logback-up ook.</p>
+<p><b>Herstel naar een tijdstip</b> vereist WAL-archivering. Met logback-ups ingeschakeld stelt de eerste volledige back-up die in met <code>ALTER SYSTEM</code>: <code>archive_mode = on</code> en een <code>archive_command</code> die voltooide WAL-segmenten naar <code>/var/lib/hcb-pg/wal</code> kopieert; de logback-ups slaan ze daar op en verwijderen ze. <code>archive_mode</code> wordt actief na <b>één herstart</b> van PostgreSQL (<code>systemctl restart postgresql</code>) — de run meldt het. Gebruikt een andere tool al <code>archive_command</code>, dan laat Huawei Cloud Backup die met rust en maakt back-ups zonder herstel naar een tijdstip. Als de logback-ups stoppen (taak uitgeschakeld of verwijderd), schakel de archivering dan weer uit (<code>ALTER SYSTEM RESET archive_mode</code>, herstart) zodat de map niet volloopt. De opdracht kopieert elk segment onder een tijdelijke naam en hernoemt het zodra het compleet is, zodat een logback-up nooit een half gekopieerd segment neemt; agents 0.55 en nieuwer werken de opdracht van oudere versies zelf bij (een reload, geen herstart). De kopie wordt vóór het hernoemen naar schijf geschreven. Als een onvolledig segment (achtergelaten door een oudere versie of een crash) het archiveren blokkeert, waarschuwt de volgende logback-up en verwijdert het zodra er niets meer naar schrijft, zodat PostgreSQL het segment opnieuw archiveert; mislukt het archiveren om een andere reden, dan waarschuwt de logback-up ook.</p>
 <ul>
   <li><b>Een database herstellen</b> in de staat van de volledige back-up: vanuit de pg_dump naar de draaiende server, onder een nieuwe naam of ter vervanging van de database.</li>
   <li><b>Naar een tijdstip</b> (of de nieuwste staat): de agent pakt de clusterback-up uit in een tijdelijke instantie op een vrije poort (alleen socket, geen netwerk, geen archivering), speelt de WAL af tot dat tijdstip, dumpt de database daaruit naar de draaiende server en verwijdert de tijdelijke instantie. De machine heeft een tijdje vrije ruimte nodig voor het cluster. Gebruikerstablespaces worden ook in de tijdelijke map uitgepakt, nooit in hun oorspronkelijke mappen, die van de draaiende server zijn.</li>
-  <li><b>Heel cluster</b>: wordt op dezelfde manier hersteld als aparte instantie die op een vrije poort blijft draaien; de run vertelt u de poort en de datamap (onder <code>/var/lib/backupzit-pg</code>) en hoe u verbinding maakt en hem stopt.</li>
+  <li><b>Heel cluster</b>: wordt op dezelfde manier hersteld als aparte instantie die op een vrije poort blijft draaien; de run vertelt u de poort en de datamap (onder <code>/var/lib/hcb-pg</code>) en hoe u verbinding maakt en hem stopt.</li>
 </ul>
 
 <h2>MySQL en MariaDB</h2>
@@ -56,15 +56,15 @@ expire_logs_days = 7</pre>
 </ul>
 
 <h2>Opdrachtregel</h2>
-<pre>backupzit-agent sql list    [--instance SQLEXPRESS]
-backupzit-agent sql backup  --repo ... [--instance I] [--db a,b] [--system] [--log] [--copy-only]
-backupzit-agent sql restore --repo ... [--instance I] --db NAME [--as NEW] [--replace] [--at "2026-10-04 14:59:00"] SNAPSHOT|latest
-backupzit-agent pg list     [--port 5432]
-backupzit-agent pg backup   --repo ... [--port P] [--db a,b] [--pitr | --wal]
-backupzit-agent pg restore  --repo ... --db NAME|"(cluster)" [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest
-backupzit-agent mysql list
-backupzit-agent mysql backup  --repo ... [--db a,b] [--binlog]
-backupzit-agent mysql restore --repo ... --db NAME [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest</pre>
+<pre>hcb-agent sql list    [--instance SQLEXPRESS]
+hcb-agent sql backup  --repo ... [--instance I] [--db a,b] [--system] [--log] [--copy-only]
+hcb-agent sql restore --repo ... [--instance I] --db NAME [--as NEW] [--replace] [--at "2026-10-04 14:59:00"] SNAPSHOT|latest
+hcb-agent pg list     [--port 5432]
+hcb-agent pg backup   --repo ... [--port P] [--db a,b] [--pitr | --wal]
+hcb-agent pg restore  --repo ... --db NAME|"(cluster)" [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest
+hcb-agent mysql list
+hcb-agent mysql backup  --repo ... [--db a,b] [--binlog]
+hcb-agent mysql restore --repo ... --db NAME [--as NEW] [--replace] [--at TIME | --latest] SNAPSHOT|latest</pre>
 
 <h2>Niet inbegrepen</h2>
 <ul>

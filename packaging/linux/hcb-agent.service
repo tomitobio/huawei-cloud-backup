@@ -1,12 +1,12 @@
 [Unit]
-Description=BackupZit Agent
-Documentation=https://github.com/Max-Zit/backupzit
+Description=Huawei Cloud Backup Agent
+Documentation=https://github.com/tomitobio/huawei-cloud-backup
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=simple
-ExecStart=/usr/bin/backupzit-agent service run
+ExecStart=/usr/bin/hcb-agent service run
 Restart=always
 RestartSec=30
 # Backups need to read everything on the machine.

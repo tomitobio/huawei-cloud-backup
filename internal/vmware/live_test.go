@@ -11,14 +11,14 @@ import (
 
 // Live tests against a real ESXi host:
 //
-//	BACKUPZIT_TEST_ESXI=192.168.101.100 BACKUPZIT_TEST_ESXI_PASSWORD=… go test ./internal/vmware -run Live
+//	HCB_TEST_ESXI=192.168.101.100 HCB_TEST_ESXI_PASSWORD=… go test ./internal/vmware -run Live
 func liveClient(t *testing.T) *Client {
-	host := os.Getenv("BACKUPZIT_TEST_ESXI")
+	host := os.Getenv("HCB_TEST_ESXI")
 	if host == "" {
-		t.Skip("BACKUPZIT_TEST_ESXI not set")
+		t.Skip("HCB_TEST_ESXI not set")
 	}
 	ctx := context.Background()
-	c, err := Connect(ctx, Conn{Host: host, User: "root", Password: os.Getenv("BACKUPZIT_TEST_ESXI_PASSWORD")})
+	c, err := Connect(ctx, Conn{Host: host, User: "root", Password: os.Getenv("HCB_TEST_ESXI_PASSWORD")})
 	if err != nil {
 		t.Fatal(err)
 	}

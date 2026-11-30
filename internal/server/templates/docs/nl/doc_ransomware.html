@@ -33,29 +33,29 @@
 <p id="lock-retained">Na elke back-up verlengt de agent de vergrendeling van alle gegevens die de bewaring van de taak nog behoudt, niet alleen van de gegevens die de nieuwe back-up hergebruikt: een maandelijkse back-up die een jaar wordt bewaard, blijft dat jaar vergrendeld. Dit geldt voor S3 Object Lock en voor de geharde repository. Als u de bewaring verkort om ruimte vrij te maken, komt de ruimte pas terug als de bestaande vergrendelingen aflopen, tot anderhalve vergrendelingsperiode later. Antwoordt de opslag voor sommige bestanden ook na nieuwe pogingen niet, dan houden ze hun huidige vergrendeling, waarschuwt de run met hun aantal en probeert de volgende back-up het opnieuw; alle andere bestanden worden toch verlengd.</p>
 
 <h2>Geharde repository</h2>
-<p>Een aparte Linux-server met <code>backupzit-repo</code>:</p>
+<p>Een aparte Linux-server met <code>hcb-repo</code>:</p>
 <ul>
   <li>Agents en de console kunnen alleen bestanden <b>toevoegen</b>; bestaande bestanden worden nooit overschreven.</li>
   <li>Elk bestand krijgt het attribuut <code>chattr +i</code> voor de periode die op die server is ingesteld. Zelfs root kan het niet verwijderen zonder eerst de vlag te verwijderen.</li>
   <li>Verwijderingen door clients <b>verbergen</b> bestanden alleen tot hun periode afloopt.</li>
   <li>De dienst draait als niet-geprivilegieerde gebruiker; zijn enige recht is het zetten van de onveranderlijkheidsvlag.</li>
 </ul>
-<pre>apt install ./backupzit-repo_*.deb
-vi /etc/backupzit-repo/repo.env        # BACKUPZIT_REPO_LOCK_DAYS=30
-systemctl start backupzit-repo
-backupzit-repo add-key office-console
-backupzit-repo fingerprint</pre>
+<pre>apt install ./hcb-repo_*.deb
+vi /etc/hcb-repo/repo.env        # HCB_REPO_LOCK_DAYS=30
+systemctl start hcb-repo
+hcb-repo add-key office-console
+hcb-repo fingerprint</pre>
 <div class="callout warn"><p><b>Schakel na de installatie SSH en andere externe toegang uit</b> op de repositoryserver en bescherm de toegang tot de lokale console / iDRAC / iLO / hypervisor. De bescherming is maar zo sterk als het root-account van die machine.</p></div>
 <p id="hardened-keys-limit">Bind elke toegangssleutel aan één repositorypad en beperk hem (zie <a href="/docs/storage">Opslagdoelen</a>), zodat een gecompromitteerde computer de back-ups van andere computers niet kan lezen of vullen.</p>
-<p id="hardened-metrics">Voor monitoring stelt u <code>BACKUPZIT_REPO_METRICS_TOKEN</code> in <code>repo.env</code> in. De server biedt dan Prometheus-metrieken per toegangssleutel op <code>https://&lt;server&gt;:8500/metrics</code> (header <code>Authorization: Bearer &lt;token&gt;</code>): nieuwe bestanden en bytes, nieuwe bytes vandaag, verwijderingen, bewaarverzoeken, geweigerde verzoeken per reden (path, quota, daily, rate) en gebruikte ruimte. Deze cijfers komen van de server, dus een gecompromitteerde computer kan ze niet vervalsen: waarschuw bijvoorbeeld bij een plotselinge sprong in verwijderingen of nieuwe gegevens.</p>
+<p id="hardened-metrics">Voor monitoring stelt u <code>HCB_REPO_METRICS_TOKEN</code> in <code>repo.env</code> in. De server biedt dan Prometheus-metrieken per toegangssleutel op <code>https://&lt;server&gt;:8500/metrics</code> (header <code>Authorization: Bearer &lt;token&gt;</code>): nieuwe bestanden en bytes, nieuwe bytes vandaag, verwijderingen, bewaarverzoeken, geweigerde verzoeken per reden (path, quota, daily, rate) en gebruikte ruimte. Deze cijfers komen van de server, dus een gecompromitteerde computer kan ze niet vervalsen: waarschuw bijvoorbeeld bij een plotselinge sprong in verwijderingen of nieuwe gegevens.</p>
 
 <h2>Herstellen na een aanval</h2>
 <p>Als een aanvaller back-ups heeft verwijderd of overschreven, lees de opslag dan <b>zoals hij vóór de aanval was</b> — dat is alleen-lezen en verandert niets:</p>
-<pre>backupzit-agent snapshots --repo &lt;repository&gt; --as-of 2026-10-01T14:30
-backupzit-agent restore   --repo &lt;repository&gt; --as-of 2026-10-01T14:30 --target D:\Restore latest</pre>
+<pre>hcb-agent snapshots --repo &lt;repository&gt; --as-of 2026-10-01T14:30
+hcb-agent restore   --repo &lt;repository&gt; --as-of 2026-10-01T14:30 --target D:\Restore latest</pre>
 <p>Op een geharde repository kan de beheerder verborgen bestanden ook terughalen, zodat de back-ups normaal doorgaan:</p>
-<pre>backupzit-repo status
-backupzit-repo undelete --since 2026-10-01T14:00</pre>
+<pre>hcb-repo status
+hcb-repo undelete --since 2026-10-01T14:00</pre>
 
 <h2>Aanbevelingen</h2>
 <ul>

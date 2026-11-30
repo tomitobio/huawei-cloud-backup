@@ -159,7 +159,7 @@ func (s *Server) agentPackage(format string) (path, sum string, err error) {
 	var cands []cand
 	for _, e := range entries {
 		n := strings.ToLower(e.Name())
-		if !strings.HasPrefix(n, "backupzit-agent") {
+		if !strings.HasPrefix(n, "hcb-agent") {
 			continue
 		}
 		var f string
@@ -424,9 +424,9 @@ func (s *Server) deployLinux(ctx context.Context, d *deployment, q deployRequest
 	if format == "none" {
 		return "", errors.New("neither dpkg nor rpm found: install the agent by hand")
 	}
-	uuid, _ := run(`sed -n 's/.*"agent_uuid": *"\([^"]*\)".*/\1/p' /etc/backupzit/agent.json 2>/dev/null || true`, uid != "0")
+	uuid, _ := run(`sed -n 's/.*"agent_uuid": *"\([^"]*\)".*/\1/p' /etc/hcb/agent.json 2>/dev/null || true`, uid != "0")
 	known := s.knownAgent(ctx, d, uuid)
-	enroll := "backupzit-agent enroll --force --code '" + code + "'"
+	enroll := "hcb-agent enroll --force --code '" + code + "'"
 	if known {
 		enroll = "true"
 	}
@@ -451,7 +451,7 @@ echo "package verified"
 { ` + install + `; } >"$t/install.log" 2>&1 || { cat "$t/install.log"; exit 1; }
 echo "package installed"
 ` + enroll + `
-systemctl restart backupzit-agent
+systemctl restart hcb-agent
 echo "agent started"
 `
 	d.logf("installing %s (SHA-256 %s…)%s", name, sum[:16], map[bool]string{true: " with sudo", false: ""}[uid != "0"])
@@ -486,7 +486,7 @@ func (s *Server) deployWindows(ctx context.Context, d *deployment, q deployReque
 	if err != nil {
 		return "", err
 	}
-	out, errOut, code0, err := c.RunPSWithContextWithString(ctx, `$env:COMPUTERNAME; [Environment]::OSVersion.Version.Major; [Environment]::Is64BitOperatingSystem; $c = Join-Path $env:ProgramData 'backupzit\agent.json'; if (Test-Path $c) { (Get-Content $c -Raw | ConvertFrom-Json).agent_uuid }`, "")
+	out, errOut, code0, err := c.RunPSWithContextWithString(ctx, `$env:COMPUTERNAME; [Environment]::OSVersion.Version.Major; [Environment]::Is64BitOperatingSystem; $c = Join-Path $env:ProgramData 'hcb\agent.json'; if (Test-Path $c) { (Get-Content $c -Raw | ConvertFrom-Json).agent_uuid }`, "")
 	if err != nil {
 		return "", fmt.Errorf("connect: %w (WinRM must be enabled: winrm quickconfig)", err)
 	}
@@ -507,12 +507,12 @@ func (s *Server) deployWindows(ctx context.Context, d *deployment, q deployReque
 	reenroll := ""
 	if uuid != "" && !known {
 		// The MSI keeps an existing enrollment; replace it explicitly.
-		reenroll = `$svc = Get-CimInstance Win32_Service -Filter "Name='backupzit-agent'"
+		reenroll = `$svc = Get-CimInstance Win32_Service -Filter "Name='hcb-agent'"
 $exe = $svc.PathName.Split('"')[1]
 if (-not $exe) { $exe = ($svc.PathName -split ' ')[0] }
 & $exe enroll --force --code '` + code + `' | Out-Null
 if ($LASTEXITCODE -ne 0) { throw 'enrollment failed' }
-Restart-Service backupzit-agent
+Restart-Service hcb-agent
 'agent enrolled'
 `
 	}
@@ -538,7 +538,7 @@ $f = Join-Path $env:TEMP '` + name + `'
 (New-Object Net.WebClient).DownloadFile('` + url + `', $f)
 if ((Get-FileHash $f -Algorithm SHA256).Hash -ne '` + strings.ToUpper(sum) + `') { Remove-Item $f; throw 'the downloaded package is damaged (checksum mismatch)' }
 'package verified'
-$log = Join-Path $env:TEMP 'backupzit-agent-install.log'
+$log = Join-Path $env:TEMP 'hcb-agent-install.log'
 $p = Start-Process msiexec.exe -ArgumentList @('/i', ('"' + $f + '"'), '/qn', '/norestart', 'ENROLLCODE="` + code + `"', '/l*v', ('"' + $log + '"')) -Wait -PassThru
 Remove-Item $f
 if ($p.ExitCode -ne 0 -and $p.ExitCode -ne 3010) { throw ('msiexec exit code ' + $p.ExitCode + ', see ' + $log) }

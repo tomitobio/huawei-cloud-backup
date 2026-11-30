@@ -18,7 +18,7 @@
 
 <h2>Jak se VM zálohuje</h2>
 <ol>
-  <li>Vytvoří se dočasný <b>kontrolní bod pro obnovu</b> (<code>backupzit_…</code>). To je typ kontrolního bodu, který Hyper-V poskytuje zálohovacím aplikacím. Hyper-V požádá hosta, aby se připravil:
+  <li>Vytvoří se dočasný <b>kontrolní bod pro obnovu</b> (<code>hcb_…</code>). To je typ kontrolního bodu, který Hyper-V poskytuje zálohovacím aplikacím. Hyper-V požádá hosta, aby se připravil:
     <ul>
       <li>Hosté s Windows vyprázdní vyrovnávací paměti aplikací přes VSS.</li>
       <li>Hosté s Linuxem zmrazí své souborové systémy, pokud jsou nainstalovaní démoni Hyper-V (<code>hyperv-daemons</code> / <code>hv-vss-daemon</code>).</li>
@@ -57,12 +57,12 @@
   <li>vymění jeho disky za obnovené.</li>
 </ul>
 <p>VM si ponechá své ID, síťové adaptéry a MAC adresy, takže úlohy, monitoring i síť hosta dál fungují.</p>
-<p id="restore-staging">Před zastavením původní VM nebo sloučením jejích kontrolních bodů Huawei Cloud Backup obnoví všechny disky v jedinečné podsložce <code>backupzit-restore-*</code> vybrané složky disků (ve výchozím stavu původní složky). Chyba přípravy ponechá VM beze změn. Staré soubory disků zůstávají na původních cestách; odstraňte je až po ověření obnovené VM. Chyba po zahájení přepnutí může vyžadovat ruční obnovu: nové disky zůstanou zachovány, chyba uvede jejich složku a nastavení ani kontrolní body se automaticky nevracejí.</p>
+<p id="restore-staging">Před zastavením původní VM nebo sloučením jejích kontrolních bodů Huawei Cloud Backup obnoví všechny disky v jedinečné podsložce <code>hcb-restore-*</code> vybrané složky disků (ve výchozím stavu původní složky). Chyba přípravy ponechá VM beze změn. Staré soubory disků zůstávají na původních cestách; odstraňte je až po ověření obnovené VM. Chyba po zahájení přepnutí může vyžadovat ruční obnovu: nové disky zůstanou zachovány, chyba uvede jejich složku a nastavení ani kontrolní body se automaticky nevracejí.</p>
 <p>Pokud původní VM už neexistuje, vytvoří se znovu, s novým ID Hyper-V.</p>
 
 <h3>Možnosti</h3>
 <ul>
-  <li><b>Složka pro virtuální disky</b>: výchozí složka hostitele nebo jakákoli složka s disky VM. Obnova na místo uloží nové disky do nové podsložky <code>backupzit-restore-…</code> a staré ponechá tam, kde byly. Od verze 0.59 se disky ukládají do složky, kterou smí měnit jen systém, správci a Hyper-V Administrators (na sdílené složce SMB si ponechá oprávnění sdílené složky), a žádnou složku na cestě nelze během obnovy přejmenovat ani nahradit; odkaz na cestě se sleduje jen tehdy, patří-li systému, například <code>C:\ClusterStorage\Volume1</code>. Pokud složka s názvem VM existuje a jiní uživatelé ji smějí měnit, disky se uloží do nové složky <code>backupzit-restore-…</code> uvnitř ní.</li>
+  <li><b>Složka pro virtuální disky</b>: výchozí složka hostitele nebo jakákoli složka s disky VM. Obnova na místo uloží nové disky do nové podsložky <code>hcb-restore-…</code> a staré ponechá tam, kde byly. Od verze 0.59 se disky ukládají do složky, kterou smí měnit jen systém, správci a Hyper-V Administrators (na sdílené složce SMB si ponechá oprávnění sdílené složky), a žádnou složku na cestě nelze během obnovy přejmenovat ani nahradit; odkaz na cestě se sleduje jen tehdy, patří-li systému, například <code>C:\ClusterStorage\Volume1</code>. Pokud složka s názvem VM existuje a jiní uživatelé ji smějí měnit, disky se uloží do nové složky <code>hcb-restore-…</code> uvnitř ní.</li>
   <li><b>Po obnově spustit VM</b>.</li>
 </ul>
 
@@ -109,9 +109,9 @@
 <h2>Příkazový řádek</h2>
 <p>Spouštějte na hostiteli Hyper-V jako správce:</p>
 <p id="cli-restore-lock">Obnova Hyper-V z příkazového řádku získá sdílený zámek úložiště před výběrem snímku a drží jej až do dokončení obnovy. Čeká na dokončení údržby s výhradním zámkem; pokud zámek nezíská, skončí chybou bez změny virtuálního počítače.</p>
-<pre>backupzit-agent hyperv list
-backupzit-agent hyperv backup  --repo ... [--vmid N,N]
-backupzit-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<pre>hcb-agent hyperv list
+hcb-agent hyperv backup  --repo ... [--vmid N,N]
+hcb-agent hyperv restore --repo ... --vmid N [--new] [--name NAME] [--folder D:\VMs] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <ul>
   <li><code>--vmid</code> je číslo, které ukazuje <code>hyperv list</code>. Huawei Cloud Backup ho odvozuje z GUID VM.</li>
   <li>Bez <code>--new</code> se VM obnoví na místo.</li>

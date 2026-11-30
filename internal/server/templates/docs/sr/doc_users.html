@@ -26,7 +26,7 @@
 <p>U <a href="/settings/ldap">Podešavanja → LDAP / Active Directory</a>:</p>
 <ol>
   <li><b>Server</b>: <code>ldaps://dc1.example.local:636</code>. Običan <code>ldap://</code> se prihvata samo sa StartTLS-om, pa lozinke nikad ne putuju nešifrovane.</li>
-  <li><b>Servisni nalog</b>: običan domenski nalog kojim se traže korisnici i grupe (dovoljno je pravo čitanja), npr. <code>CN=svc-backupzit,OU=Service Accounts,DC=example,DC=local</code>.</li>
+  <li><b>Servisni nalog</b>: običan domenski nalog kojim se traže korisnici i grupe (dovoljno je pravo čitanja), npr. <code>CN=svc-hcb,OU=Service Accounts,DC=example,DC=local</code>.</li>
   <li><b>Baza pretrage</b>: npr. <code>DC=example,DC=local</code>.</li>
   <li><b>Filter korisnika</b>: Active Directory <code>(&amp;(objectClass=user)(sAMAccountName={username}))</code>, OpenLDAP <code>(&amp;(objectClass=inetOrgPerson)(uid={username}))</code>.</li>
   <li><b>Grupe → uloge</b>: pun DN grupe za svaku ulogu koju želite da koristite, npr. <code>CN=Huawei Cloud Backup Admins,OU=Groups,DC=example,DC=local</code>. Pobeđuje najviša odgovarajuća uloga; korisnici koji nisu ni u jednoj grupi ne mogu da se prijave. U Active Directory-ju označite <i>ugnežđene grupe</i> da biste uključili i članove podgrupa.</li>

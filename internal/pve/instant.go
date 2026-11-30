@@ -14,22 +14,22 @@ import (
 )
 
 // Instant recovery: a VM is started directly from a backup. An NBD server
-// (backupzit-agent nbd-serve, run as its own systemd unit) serves the
+// (hcb-agent nbd-serve, run as its own systemd unit) serves the
 // backed-up disks read-only on a unix socket; each VM disk is a qcow2
-// overlay on the "backupzit-instant" directory storage whose backing file
+// overlay on the "hcb-instant" directory storage whose backing file
 // is that NBD disk, so the VM boots in seconds and its writes stay local.
 // Finish moves the disks to their final storage while the VM runs
 // (qm disk move); Discard deletes the VM.
 
 const (
-	InstantStorage = "backupzit-instant"
-	instantDir     = "/var/lib/backupzit-instant"
+	InstantStorage = "hcb-instant"
+	instantDir     = "/var/lib/hcb-instant"
 	// InstantRunDir holds the NBD sockets and the credentials of the units.
-	InstantRunDir = "/run/backupzit-instant"
+	InstantRunDir = "/run/hcb-instant"
 )
 
 // InstantUnit is the systemd unit serving the disks of instant VM vmid.
-func InstantUnit(vmid int) string { return fmt.Sprintf("backupzit-instant-%d", vmid) }
+func InstantUnit(vmid int) string { return fmt.Sprintf("hcb-instant-%d", vmid) }
 
 // InstantSocket is the NBD socket of instant VM vmid.
 func InstantSocket(vmid int) string {

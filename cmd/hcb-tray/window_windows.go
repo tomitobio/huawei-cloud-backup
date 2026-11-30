@@ -125,7 +125,7 @@ func (s *statusWindow) close() {
 func setWindowIcon(hwnd uintptr) {
 	dir := filepath.Join(os.Getenv("LOCALAPPDATA"), "Huawei Cloud Backup")
 	_ = os.MkdirAll(dir, 0o700) // #nosec G703 -- icon file in the user's own profile
-	p := filepath.Join(dir, "backupzit.ico")
+	p := filepath.Join(dir, "hcb.ico")
 	if err := os.WriteFile(p, appIcon, 0o600); err != nil { // #nosec G703 -- icon file in the user's own profile
 		return
 	}

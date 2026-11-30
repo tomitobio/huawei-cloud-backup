@@ -33,7 +33,7 @@ const auditLock = 7342881 // pg advisory lock serialising appends
 // auditHash is the HMAC of an entry and the previous hash.
 func auditHash(key []byte, id int64, at time.Time, user, action, detail, remote, prev string) string {
 	if key == nil {
-		key = []byte("backupzit audit chain (no secrets key)")
+		key = []byte("hcb audit chain (no secrets key)")
 	}
 	m := hmac.New(sha256.New, key)
 	fmt.Fprintf(m, "%d\n%s\n%s\n%s\n%s\n%s\n%s", id, at.UTC().Format(time.RFC3339Nano), user, action, detail, remote, prev)
@@ -185,7 +185,7 @@ func (a *AuditSyslog) Validate() error {
 // severity notice) with the chain hash, so the copy can be compared.
 func syslogLine(host string, e AuditEntry) string {
 	esc := func(s string) string { return strings.NewReplacer(`\`, `\\`, `"`, `\"`, `]`, `\]`).Replace(s) }
-	return fmt.Sprintf(`<37>1 %s %s backupzit - audit [audit@32473 id="%d" user="%s" action="%s" remote="%s" hash="%s"] %s`,
+	return fmt.Sprintf(`<37>1 %s %s hcb - audit [audit@32473 id="%d" user="%s" action="%s" remote="%s" hash="%s"] %s`,
 		e.At.UTC().Format(time.RFC3339Nano), host, e.ID, esc(e.Username), esc(e.Action), esc(e.Remote), e.Hash,
 		strings.ReplaceAll(e.Detail, "\n", " "))
 }

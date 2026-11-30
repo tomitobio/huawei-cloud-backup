@@ -79,7 +79,7 @@ func cmdSystemShow(ctx context.Context, args []string) error {
 	rf := addRepoFlags(fs)
 	_ = fs.Parse(args)
 	if fs.NArg() != 1 {
-		return errors.New("usage: backupzit-agent system-show [options] <snapshot-id|latest>")
+		return errors.New("usage: hcb-agent system-show [options] <snapshot-id|latest>")
 	}
 	r, err := rf.open(ctx)
 	if err != nil {
@@ -107,7 +107,7 @@ func cmdSystemRestore(ctx context.Context, args []string) error {
 	initramfs := fs.Bool("rebuild-initramfs", false, "rebuild the initramfs with all drivers (dracut systems moved to new hardware)")
 	newHW := fs.Bool("new-hardware", false, "adapt to a different machine or VM: network settings bound to MAC addresses, initramfs")
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Usage: backupzit-agent system-restore [options] --target DEVICE <snapshot-id|latest>")
+		fmt.Fprintln(os.Stderr, "Usage: hcb-agent system-restore [options] --target DEVICE <snapshot-id|latest>")
 		fs.PrintDefaults()
 	}
 	_ = fs.Parse(args)

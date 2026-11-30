@@ -244,7 +244,7 @@ func (g *guide) requestNotifications(p perms) bool {
 // agentName is how the guidance names the agent program to switch on.
 func agentName(p perms) string {
 	if p.agentPath == "" {
-		return "“backupzit-agent”"
+		return "“hcb-agent”"
 	}
 	return "“" + p.agentPath + "”"
 }
@@ -255,12 +255,12 @@ func fdaSteps(p perms, readd bool) string {
 	var b strings.Builder
 	b.WriteString("1. Click “Open System Settings”.\n")
 	if readd {
-		b.WriteString("2. In Full Disk Access, select backupzit-agent and click − to remove it (switching it off and on is not enough).\n")
+		b.WriteString("2. In Full Disk Access, select hcb-agent and click − to remove it (switching it off and on is not enough).\n")
 		b.WriteString("3. Click +, press ⌘⇧G, enter " + agentName(p) + " and click Open.\n")
 		b.WriteString("4. Make sure its switch is on.")
 		return b.String()
 	}
-	b.WriteString("2. In Full Disk Access, switch on backupzit-agent.\n")
+	b.WriteString("2. In Full Disk Access, switch on hcb-agent.\n")
 	b.WriteString("   Not in the list? Click +, press ⌘⇧G, enter " + agentName(p) + " and click Open.\n")
 	b.WriteString("3. The Huawei Cloud Backup menu shows ✅ once it is done.")
 	return b.String()

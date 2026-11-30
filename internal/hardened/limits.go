@@ -187,8 +187,8 @@ func (l *limiter) writeMetrics(w http.ResponseWriter, keys []Key, lockDays int, 
 		fmt.Fprintf(&b, "# HELP %s %s\n# TYPE %s %s\n", name, help, name, typ)
 	}
 	q := strconv.Quote
-	metric("backupzit_repo_lock_days", "gauge", "Immutability period of stored files in days.")
-	fmt.Fprintf(&b, "backupzit_repo_lock_days %d\n", lockDays)
+	metric("hcb_repo_lock_days", "gauge", "Immutability period of stored files in days.")
+	fmt.Fprintf(&b, "hcb_repo_lock_days %d\n", lockDays)
 
 	today := l.clock().UTC().Format("2006-01-02")
 	l.mu.Lock()
@@ -214,12 +214,12 @@ func (l *limiter) writeMetrics(w http.ResponseWriter, keys []Key, lockDays int, 
 		name, help string
 		v          func(keyState) int64
 	}{
-		{"backupzit_repo_uploads_total", "New files stored with the key.", func(s keyState) int64 { return s.puts }},
-		{"backupzit_repo_uploaded_bytes_total", "Bytes of new files stored with the key.", func(s keyState) int64 { return s.putBytes }},
-		{"backupzit_repo_deletes_total", "Delete requests of the key (files are hidden until their period ends).", func(s keyState) int64 { return s.deletes }},
-		{"backupzit_repo_keep_requests_total", "Requests of the key to extend retention.", func(s keyState) int64 { return s.keeps }},
-		{"backupzit_repo_kept_files_total", "Files whose retention was extended for the key.", func(s keyState) int64 { return s.extended }},
-		{"backupzit_repo_reads_total", "Files and lists read with the key.", func(s keyState) int64 { return s.reads }},
+		{"hcb_repo_uploads_total", "New files stored with the key.", func(s keyState) int64 { return s.puts }},
+		{"hcb_repo_uploaded_bytes_total", "Bytes of new files stored with the key.", func(s keyState) int64 { return s.putBytes }},
+		{"hcb_repo_deletes_total", "Delete requests of the key (files are hidden until their period ends).", func(s keyState) int64 { return s.deletes }},
+		{"hcb_repo_keep_requests_total", "Requests of the key to extend retention.", func(s keyState) int64 { return s.keeps }},
+		{"hcb_repo_kept_files_total", "Files whose retention was extended for the key.", func(s keyState) int64 { return s.extended }},
+		{"hcb_repo_reads_total", "Files and lists read with the key.", func(s keyState) int64 { return s.reads }},
 	}
 	for _, c := range counters {
 		metric(c.name, "counter", c.help)
@@ -227,7 +227,7 @@ func (l *limiter) writeMetrics(w http.ResponseWriter, keys []Key, lockDays int, 
 			fmt.Fprintf(&b, "%s{key=%s} %d\n", c.name, q(r.k.Name), c.v(r.st))
 		}
 	}
-	metric("backupzit_repo_refused_total", "counter", "Requests of the key refused, by reason (path, exists, quota, daily, rate).")
+	metric("hcb_repo_refused_total", "counter", "Requests of the key refused, by reason (path, exists, quota, daily, rate).")
 	for _, r := range rows {
 		reasons := make([]string, 0, len(r.st.refused))
 		for reason := range r.st.refused {
@@ -235,20 +235,20 @@ func (l *limiter) writeMetrics(w http.ResponseWriter, keys []Key, lockDays int, 
 		}
 		sort.Strings(reasons)
 		for _, reason := range reasons {
-			fmt.Fprintf(&b, "backupzit_repo_refused_total{key=%s,reason=%s} %d\n", q(r.k.Name), q(reason), r.st.refused[reason])
+			fmt.Fprintf(&b, "hcb_repo_refused_total{key=%s,reason=%s} %d\n", q(r.k.Name), q(reason), r.st.refused[reason])
 		}
 	}
-	metric("backupzit_repo_uploaded_bytes_today", "gauge", "Bytes of new files stored with the key today (UTC).")
+	metric("hcb_repo_uploaded_bytes_today", "gauge", "Bytes of new files stored with the key today (UTC).")
 	for _, r := range rows {
-		fmt.Fprintf(&b, "backupzit_repo_uploaded_bytes_today{key=%s} %d\n", q(r.k.Name), r.st.dayBytes)
+		fmt.Fprintf(&b, "hcb_repo_uploaded_bytes_today{key=%s} %d\n", q(r.k.Name), r.st.dayBytes)
 	}
 	limits := []struct {
 		name, help string
 		v          func(Key) int64
 	}{
-		{"backupzit_repo_quota_bytes", "Storage quota of the key (0: none).", func(k Key) int64 { return k.Quota }},
-		{"backupzit_repo_daily_limit_bytes", "Daily upload limit of the key (0: none).", func(k Key) int64 { return k.Daily }},
-		{"backupzit_repo_rate_limit_per_minute", "Write requests per minute allowed for the key (0: no limit).", func(k Key) int64 { return int64(k.Rate) }},
+		{"hcb_repo_quota_bytes", "Storage quota of the key (0: none).", func(k Key) int64 { return k.Quota }},
+		{"hcb_repo_daily_limit_bytes", "Daily upload limit of the key (0: none).", func(k Key) int64 { return k.Daily }},
+		{"hcb_repo_rate_limit_per_minute", "Write requests per minute allowed for the key (0: no limit).", func(k Key) int64 { return int64(k.Rate) }},
 	}
 	for _, m := range limits {
 		metric(m.name, "gauge", m.help)
@@ -256,13 +256,13 @@ func (l *limiter) writeMetrics(w http.ResponseWriter, keys []Key, lockDays int, 
 			fmt.Fprintf(&b, "%s{key=%s} %d\n", m.name, q(r.k.Name), m.v(r.k))
 		}
 	}
-	metric("backupzit_repo_used_bytes", "gauge", "Disk space used below the key's path, deleted but still retained files included (keys with a path or quota).")
+	metric("hcb_repo_used_bytes", "gauge", "Disk space used below the key's path, deleted but still retained files included (keys with a path or quota).")
 	for _, r := range rows {
 		if r.k.Path == "" && r.k.Quota <= 0 {
 			continue
 		}
 		if n, err := l.measured(r.k.Path, used); err == nil {
-			fmt.Fprintf(&b, "backupzit_repo_used_bytes{key=%s,path=%s} %d\n", q(r.k.Name), q(r.k.Path), n)
+			fmt.Fprintf(&b, "hcb_repo_used_bytes{key=%s,path=%s} %d\n", q(r.k.Name), q(r.k.Path), n)
 		}
 	}
 	_, _ = w.Write([]byte(b.String()))

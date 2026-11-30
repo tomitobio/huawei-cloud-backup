@@ -11,9 +11,9 @@
 #
 # Needs the GitHub CLI (gh), logged in with rights to the repository.
 set -eu
-REPO=Max-Zit/backupzit
+REPO=tomitobio/huawei-cloud-backup
 KEEP=${KEEP:-8}
-IMAGES='backupzit-appliance.iso backupzit-appliance.ova backupzit-appliance.qcow2 backupzit-appliance-vhdx.zip'
+IMAGES='hcb-appliance.iso hcb-appliance.ova hcb-appliance.qcow2 hcb-appliance-vhdx.zip'
 freed=0
 n=0
 # Newest first (by creation time, drafts excluded).

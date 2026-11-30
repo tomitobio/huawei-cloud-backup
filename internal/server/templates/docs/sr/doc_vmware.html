@@ -49,7 +49,7 @@
       <li>Na besplatnim hostovima CBT može da se uključi samo dok je VM ugašena. Huawei Cloud Backup to radi pri prvom bekapu koji zatekne VM ugašenu. Do tada svaki bekap čita cele diskove, a pokretanje prikazuje upozorenje.</li>
     </ul>
   </li>
-  <li>Pravi se snimak <code>backupzit_…</code>. Kada u gostu rade <b>VMware Tools</b>, snimak je <b>quiesced</b>: aplikacije i fajl-sistemi prvo upisuju svoje podatke, pa je bekap konzistentan na nivou aplikacija. Bez VMware Tools-a konzistentan je kao posle nestanka struje. Instalirajte <code>open-vm-tools</code> u Linux virtuelne mašine i VMware Tools u Windows virtuelne mašine. Za gosta kod kog quiescing ne uspeva ili ne radi kako treba, uključite u poslu <i>Crash-consistent snimci (bez quiescing-a preko VMware Tools-a)</i>: njegovi bekapi su tada crash-consistent, kao posle nestanka struje (agent 0.58). Na nekim hostovima (ESXi 6.7) disk quiesced snimka je mala delta koju je upisao sam quiescing; agent je čita zajedno sa snimkom (agent 0.58; stariji agenti su je odbijali kao delta disk snimka).</li>
+  <li>Pravi se snimak <code>hcb_…</code>. Kada u gostu rade <b>VMware Tools</b>, snimak je <b>quiesced</b>: aplikacije i fajl-sistemi prvo upisuju svoje podatke, pa je bekap konzistentan na nivou aplikacija. Bez VMware Tools-a konzistentan je kao posle nestanka struje. Instalirajte <code>open-vm-tools</code> u Linux virtuelne mašine i VMware Tools u Windows virtuelne mašine. Za gosta kod kog quiescing ne uspeva ili ne radi kako treba, uključite u poslu <i>Crash-consistent snimci (bez quiescing-a preko VMware Tools-a)</i>: njegovi bekapi su tada crash-consistent, kao posle nestanka struje (agent 0.58). Na nekim hostovima (ESXi 6.7) disk quiesced snimka je mala delta koju je upisao sam quiescing; agent je čita zajedno sa snimkom (agent 0.58; stariji agenti su je odbijali kao delta disk snimka).</li>
   <li>CBT javlja koje blokove treba čitati:
     <ul>
       <li>za prvi bekap, samo blokove u upotrebi;</li>
@@ -85,7 +85,7 @@
 <ul>
   <li>Konzola stavlja u red pokretanje čišćenja na proxy agentu (samo on ima pristupne podatke hosta), a proxy agent takve ostatke uklanja i posle svakog bekapa veze. VM-ovi na kojima upravo radi bekap ili vraćanje proxy agenta ostaju netaknuti.</li>
   <li>Kontrolna tabla navodi svaki ostatak pod <i>Zahteva pažnju</i> (VM, od kada, zašto) sa <b>Ukloni sada</b>, a za svaki ostatak koji ostane jednom se šalje obaveštenje (email, chat).</li>
-  <li>Konzola takođe traži snimke <code>backupzit_…</code> starije od šest sati u listi VM-ova koju osvežava na svakih 10 minuta, dok nijedan bekap veze ne radi, pa se pojavljuju i ostaci starijih agenata. Uklanjaju se isključivo snimci nazvani <code>backupzit_…</code>; sopstveni snimci VM-a se nikad ne diraju.</li>
+  <li>Konzola takođe traži snimke <code>hcb_…</code> starije od šest sati u listi VM-ova koju osvežava na svakih 10 minuta, dok nijedan bekap veze ne radi, pa se pojavljuju i ostaci starijih agenata. Uklanjaju se isključivo snimci nazvani <code>hcb_…</code>; sopstveni snimci VM-a se nikad ne diraju.</li>
 </ul>
 
 <h2>Vraćanje VM-a</h2>
@@ -105,7 +105,7 @@
 <p>Diskovi se vraćaju kao thin, a upisuju se samo blokovi sa podacima. ISO slike koje su bile povezane na CD/DVD uređaje nisu deo bekapa, pa ti uređaji ostaju prazni.</p>
 
 <h3>Instant recovery</h3>
-<p>Izaberite <b>Odmah, pokrenut iz bekapa</b> da biste pokrenuli VM za nekoliko sekundi, bez prethodnog kopiranja diskova. Proxy agent hosta — mora da bude <b>Linux</b> agent — servira diskove VM-a direktno iz bekapa preko NFS-a; host to montira kao datastore <code>backupzit-&lt;agent&gt;</code> i pokreće VM sa njega. Izmene koje VM napravi čuvaju se na agentu (<code>/var/lib/backupzit/instant-esxi</code>, pa mu treba slobodnog prostora za njih); sam bekap se nikad ne menja, a retencija ga čuva dok VM radi iz njega. Ako originalna VM i dalje postoji, instant VM dobija nov UUID i nove MAC adrese.</p>
+<p>Izaberite <b>Odmah, pokrenut iz bekapa</b> da biste pokrenuli VM za nekoliko sekundi, bez prethodnog kopiranja diskova. Proxy agent hosta — mora da bude <b>Linux</b> agent — servira diskove VM-a direktno iz bekapa preko NFS-a; host to montira kao datastore <code>hcb-&lt;agent&gt;</code> i pokreće VM sa njega. Izmene koje VM napravi čuvaju se na agentu (<code>/var/lib/hcb/instant-esxi</code>, pa mu treba slobodnog prostora za njih); sam bekap se nikad ne menja, a retencija ga čuva dok VM radi iz njega. Ako originalna VM i dalje postoji, instant VM dobija nov UUID i nove MAC adrese.</p>
 <p>Na stranici pokretanja, kada VM radi kako treba:</p>
 <ul>
   <li><b>Završi</b> je kopira na datastore hosta: VM se gasi (preko VMware Tools-a ako rade), njeni diskovi se kopiraju kao thin (preko API-ja na licenciranim hostovima, pomoću <code>vmkfstools</code> preko SSH-a na besplatnoj licenci), registruje se sa datastore-a i ponovo pokreće. Samostalan host nema Storage vMotion, pa ovo traži kratak prekid koji raste sa veličinom diska. Ako kopiranje ne uspe, VM nastavlja da radi iz bekapa.</li>
@@ -117,10 +117,10 @@
 <p><b>Pregledaj fajlove</b> na stranici bekapa (ili <i>Fajlovi iz virtuelne mašine</i> u čarobnjaku za vraćanje) otvara diskove VM-a. Možete da pregledate NTFS, ext2/3/4 i XFS, i na LVM-u, i da preuzmete fajlove ili ih vratite na bilo kog agenta.</p>
 
 <h2>Komandna linija</h2>
-<p>Ove komande rade na bilo kom agentu. ESXi lozinku postavite u <code>BACKUPZIT_VMWARE_PASSWORD</code>:</p>
-<pre>backupzit-agent vmware list    --host 192.168.1.20 [--user root]
-backupzit-agent vmware backup  --host … --repo … [--vmid N,N]
-backupzit-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
+<p>Ove komande rade na bilo kom agentu. ESXi lozinku postavite u <code>HCB_VMWARE_PASSWORD</code>:</p>
+<pre>hcb-agent vmware list    --host 192.168.1.20 [--user root]
+hcb-agent vmware backup  --host … --repo … [--vmid N,N]
+hcb-agent vmware restore --host … --repo … --vmid N [--new] [--name NAME] [--datastore DS] [--overwrite] [--start] SNAPSHOT|latest</pre>
 <p><code>vmware list</code> prikazuje otiske sertifikata i SSH ključa hosta. Prosledite ih sa <code>--thumbprint</code> i <code>--ssh-host-key</code> da biste ih zapamtili i u komandnoj liniji.</p>
 
 <h2>Još nije uključeno</h2>

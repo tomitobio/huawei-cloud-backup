@@ -9,7 +9,7 @@ cd "$(dirname "$0")/../.."
 # The license texts of all bundled components ship with every package.
 go run ./tools/licenses > THIRD_PARTY_LICENSES.txt
 rm -rf bin/linux && mkdir -p bin/linux dist
-for cmd in backupzit-agent backupzit-server backupzit-repo; do
+for cmd in hcb-agent hcb-server hcb-repo; do
     CGO_ENABLED=0 GOOS=linux GOARCH=$ARCH go build -trimpath \
         -ldflags "-s -w -X main.version=$VERSION" -o "bin/linux/$cmd" "./cmd/$cmd"
 done
@@ -24,18 +24,18 @@ done
 # console offers them for download right after installation. Build the MSIs
 # first on Windows: packaging/windows/build-msi.ps1 [-Legacy].
 mkdir -p bin/linux/agents
-cp dist/backupzit-agent_${VERSION}_*.deb dist/backupzit-agent-${VERSION}-*.rpm bin/linux/agents/
-cp dist/backupzit-repo_${VERSION}_*.deb dist/backupzit-repo-${VERSION}-*.rpm bin/linux/agents/
+cp dist/hcb-agent_${VERSION}_*.deb dist/hcb-agent-${VERSION}-*.rpm bin/linux/agents/
+cp dist/hcb-repo_${VERSION}_*.deb dist/hcb-repo-${VERSION}-*.rpm bin/linux/agents/
 # Without them Windows agents cannot be updated from the console: stop,
 # unless NO_MSI=1 (e.g. a quick Linux-only test build).
-if ! cp dist/backupzit-agent-${VERSION}-x64*.msi bin/linux/agents/ 2>/dev/null; then
+if ! cp dist/hcb-agent-${VERSION}-x64*.msi bin/linux/agents/ 2>/dev/null; then
     [ -n "${NO_MSI:-}" ] || { echo "no MSI for $VERSION in dist/: build it first (packaging/windows/build-msi.ps1 -Version $VERSION, and -Legacy)" >&2; exit 1; }
     echo "note: no MSI for $VERSION (NO_MSI set)"
 fi
 # Likewise Macs, from the package the "macOS package" workflow built on a
 # Mac for the tag: sh packaging/macos/fetch-pkg.sh VERSION (NO_PKG=1 builds
 # without it, e.g. a quick test build).
-if ! cp dist/backupzit-agent_${VERSION}_darwin_arm64.pkg bin/linux/agents/ 2>/dev/null; then
+if ! cp dist/hcb-agent_${VERSION}_darwin_arm64.pkg bin/linux/agents/ 2>/dev/null; then
     [ -n "${NO_PKG:-}" ] || { echo "no macOS package for $VERSION in dist/: fetch it first (sh packaging/macos/fetch-pkg.sh $VERSION), or build it on a Mac (packaging/macos/build-pkg.sh $VERSION)" >&2; exit 1; }
     echo "note: no macOS package for $VERSION (NO_PKG set)"
 fi

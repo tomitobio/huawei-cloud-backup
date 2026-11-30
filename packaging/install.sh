@@ -1,10 +1,10 @@
 #!/bin/sh
-# Installs the BackupZit console on an existing Linux server: PostgreSQL,
-# the newest signed BackupZit release, a database with a random password
+# Installs the Huawei Cloud Backup console on an existing Linux server: PostgreSQL,
+# the newest signed Huawei Cloud Backup release, a database with a random password
 # and the configuration. Run as root on Debian 12+, Ubuntu 22.04+,
 # AlmaLinux / Rocky Linux 9+:
 #
-#   curl -fsSL https://github.com/Max-Zit/backupzit/releases/latest/download/install.sh | sudo sh
+#   curl -fsSL https://github.com/tomitobio/huawei-cloud-backup/releases/latest/download/install.sh | sudo sh
 #
 # Options (sh -s -- OPTIONS when piped):
 #   --version X        install release X instead of the newest one
@@ -15,11 +15,11 @@
 #   --no-auto-updates  do not switch on automatic security updates
 #   --source URL       release location (default: the official GitHub releases)
 #
-# Running it again on an installed console updates BackupZit and keeps the
+# Running it again on an installed console updates Huawei Cloud Backup and keeps the
 # configuration and data.
 set -eu
 
-SOURCE=https://github.com/Max-Zit/backupzit/releases
+SOURCE=https://github.com/tomitobio/huawei-cloud-backup/releases
 VERSION=""
 DB_URL=""
 HOSTS=""
@@ -43,7 +43,7 @@ while [ $# -gt 0 ]; do
 done
 
 [ "$(id -u)" = 0 ] || die "run as root (sudo sh)"
-[ "$(uname -m)" = x86_64 ] || die "BackupZit packages are built for x86_64 (amd64)"
+[ "$(uname -m)" = x86_64 ] || die "Huawei Cloud Backup packages are built for x86_64 (amd64)"
 [ -r /etc/os-release ] || die "unknown Linux distribution"
 OS_IDS=$(. /etc/os-release; echo "${ID:-} ${ID_LIKE:-}")
 OS_NAME=$(. /etc/os-release; echo "${PRETTY_NAME:-$ID}")
@@ -95,7 +95,7 @@ for k in $KEYS; do
         break
     fi
 done
-[ $OK = 1 ] || die "the release is not signed with a BackupZit release key"
+[ $OK = 1 ] || die "the release is not signed with a Huawei Cloud Backup release key"
 
 # The server package of this distribution's format, with its checksum.
 eval "$(awk -v fmt="$FORMAT" '
@@ -109,14 +109,14 @@ eval "$(awk -v fmt="$FORMAT" '
     END { printf "REL_VERSION=%s\nPKG=%s\nPKG_SHA=%s\n", ver, pkg, pkgsum }
 ' "$WORK/manifest.json")"
 case "$PKG" in ""|*/*|*..*) die "the release has no $FORMAT server package" ;; esac
-say "BackupZit $REL_VERSION: $PKG"
+say "Huawei Cloud Backup $REL_VERSION: $PKG"
 curl -fsSL -o "$WORK/$PKG" "$BASE/$PKG" || die "download of $PKG failed"
 echo "$PKG_SHA  $WORK/$PKG" | sha256sum -c - >/dev/null || die "checksum of $PKG does not match the signed release"
 
 FRESH=1
-[ -f /etc/backupzit/server.env ] && grep -q '^BACKUPZIT_DB=postgres://' /etc/backupzit/server.env && FRESH=0
+[ -f /etc/hcb/server.env ] && grep -q '^HCB_DB=postgres://' /etc/hcb/server.env && FRESH=0
 
-say "Installing BackupZit $REL_VERSION"
+say "Installing Huawei Cloud Backup $REL_VERSION"
 if [ $PM = apt ]; then
     apt-get install -y -q "$WORK/$PKG"
 else
@@ -124,7 +124,7 @@ else
 fi
 
 if [ $FRESH = 1 ]; then
-    ENV=/etc/backupzit/server.env
+    ENV=/etc/hcb/server.env
     if [ -z "$DB_URL" ]; then
         say "Setting up PostgreSQL"
         if [ $PM = dnf ] && [ ! -f /var/lib/pgsql/data/PG_VERSION ]; then
@@ -138,10 +138,10 @@ if [ $FRESH = 1 ]; then
         # does not show in the process list. ON_ERROR_STOP makes psql fail
         # on an existing user, as -c did.
         pg_sql() { printf '%s\n' "$1" | su postgres -s /bin/sh -c "cd /; psql -X -q -v ON_ERROR_STOP=1"; }
-        pg_sql "SET password_encryption = 'scram-sha-256'; CREATE USER backupzit PASSWORD '$DB_PASS';" 2>/dev/null ||
-            pg_sql "SET password_encryption = 'scram-sha-256'; ALTER USER backupzit PASSWORD '$DB_PASS';"
-        su postgres -s /bin/sh -c "cd /; createdb -O backupzit backupzit" 2>/dev/null || true
-        DB_URL="postgres://backupzit:$DB_PASS@localhost:5432/backupzit?sslmode=disable"
+        pg_sql "SET password_encryption = 'scram-sha-256'; CREATE USER hcb PASSWORD '$DB_PASS';" 2>/dev/null ||
+            pg_sql "SET password_encryption = 'scram-sha-256'; ALTER USER hcb PASSWORD '$DB_PASS';"
+        su postgres -s /bin/sh -c "cd /; createdb -O hcb hcb" 2>/dev/null || true
+        DB_URL="postgres://hcb:$DB_PASS@localhost:5432/hcb?sslmode=disable"
     fi
     if [ -z "$HOSTS" ]; then
         IP=$(ip -4 route get 1.1.1.1 2>/dev/null | awk '{for (i = 1; i <= NF; i++) if ($i == "src") print $(i + 1)}')
@@ -149,15 +149,15 @@ if [ $FRESH = 1 ]; then
     fi
     FIRST=${HOSTS%%,*}
     tmp=$(mktemp)
-    grep -v '^BACKUPZIT_DB=\|^BACKUPZIT_TLS_HOSTS=\|^BACKUPZIT_PUBLIC_URL=' "$ENV" > "$tmp" || true
+    grep -v '^HCB_DB=\|^HCB_TLS_HOSTS=\|^HCB_PUBLIC_URL=' "$ENV" > "$tmp" || true
     {
         cat "$tmp"
-        echo "BACKUPZIT_DB=$DB_URL"
-        echo "BACKUPZIT_TLS_HOSTS=$HOSTS"
-        echo "BACKUPZIT_PUBLIC_URL=https://$FIRST:8443"
+        echo "HCB_DB=$DB_URL"
+        echo "HCB_TLS_HOSTS=$HOSTS"
+        echo "HCB_PUBLIC_URL=https://$FIRST:8443"
     } > "$ENV"
     rm -f "$tmp"
-    chown root:backupzit "$ENV"
+    chown root:hcb "$ENV"
     chmod 640 "$ENV"
 fi
 
@@ -176,20 +176,20 @@ elif command -v ufw >/dev/null 2>&1 && ufw status 2>/dev/null | grep -q 'Status:
     ufw allow 8443/tcp >/dev/null
 fi
 
-systemctl enable backupzit-server >/dev/null 2>&1 || true
-systemctl restart backupzit-server
+systemctl enable hcb-server >/dev/null 2>&1 || true
+systemctl restart hcb-server
 for i in $(seq 60); do
     curl -fsk -o /dev/null https://127.0.0.1:8443/login && break
     sleep 1
 done
-curl -fsk -o /dev/null https://127.0.0.1:8443/login || die "the console did not start; see: journalctl -u backupzit-server"
+curl -fsk -o /dev/null https://127.0.0.1:8443/login || die "the console did not start; see: journalctl -u hcb-server"
 
-URL=$(sed -n 's/^BACKUPZIT_PUBLIC_URL=//p' /etc/backupzit/server.env)
+URL=$(sed -n 's/^HCB_PUBLIC_URL=//p' /etc/hcb/server.env)
 echo
-say "BackupZit $REL_VERSION is running"
+say "Huawei Cloud Backup $REL_VERSION is running"
 echo "  Web console:  ${URL:-https://<this server>:8443}"
-if [ $FRESH = 1 ] && [ -f /var/lib/backupzit/initial-admin-password.txt ]; then
-    echo "  Sign in as:   admin, password: $(cat /var/lib/backupzit/initial-admin-password.txt)"
+if [ $FRESH = 1 ] && [ -f /var/lib/hcb/initial-admin-password.txt ]; then
+    echo "  Sign in as:   admin, password: $(cat /var/lib/hcb/initial-admin-password.txt)"
     echo "  Change the password after the first sign-in."
 fi
 echo "  The browser warns about the certificate once; see Settings -> Certificate for a trusted one."

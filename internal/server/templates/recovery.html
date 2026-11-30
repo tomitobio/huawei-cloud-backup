@@ -4,7 +4,7 @@
   <h2>{{T "Bare-metal restore"}}</h2>
   <ol class="steps">
     <li>{{T "Boot the machine to restore from a Huawei Cloud Backup recovery ISO (or a USB stick made from it): the"}} <b>{{T "Windows"}}</b> {{T "recovery ISO for disk images of Windows machines, the"}} <b>{{T "Linux"}}</b> {{T "recovery ISO for Linux system backups."}}</li>
-    <li>{{T "It connects to this server using"}} <code>\backupzit\recovery.json</code> {{T "from the boot media, or asks for the server address and a recovery code."}}</li>
+    <li>{{T "It connects to this server using"}} <code>\HCB\recovery.json</code> {{T "from the boot media, or asks for the server address and a recovery code."}}</li>
     <li>{{T "The machine appears below and under"}} <a href="/agents">{{T "Agents"}}</a> {{T "as a"}} <span class="badge">{{T "recovery"}}</span> {{T "agent, with its disks."}}</li>
     <li>{{T "Open the backup in"}} <a href="/runs">{{T "Activity"}}</a>{{T ": for a disk image choose “Restore this image to a disk”, for a Linux system backup “Restore the whole system — onto a disk” with the recovery agent and its disk (e.g."}} <code>/dev/sda</code>).</li>
     <li>{{T "When the restore has finished, remove the boot media and restart the machine."}}</li>
@@ -19,7 +19,7 @@
     {{else if not .Data.OnlineISO}}<p class="muted">{{T "No recovery ISO in the server's dist directory yet."}}</p>{{end}}
     {{with .Data.OnlineISO}}<p><a class="btn secondary-link" href="{{.}}">{{template "icon" "download"}} {{T "Download the Linux recovery ISO"}}</a><br><span class="muted small">{{T "for Linux system backups; published with every release, from the update source"}}</span></p>{{end}}
     <p class="muted small">{{T "The Windows recovery ISO (for disk images of Windows machines) is built on a Windows PC with the free Windows ADK, because Windows PE may not be redistributed:"}} <a href="/docs/restore#recovery-iso">{{T "how to build it"}}</a>.</p>
-    <p class="muted">{{T "To write an ISO to a USB stick use e.g. Rufus or balenaEtcher. Put"}} <code>recovery.json</code> {{T "into a"}} <code>backupzit</code> {{T "folder on the stick (Windows ISO in Rufus “ISO” mode) or on a second stick (Linux ISO); otherwise the recovery system asks for the server address and recovery code."}}</p>
+    <p class="muted">{{T "To write an ISO to a USB stick use e.g. Rufus or balenaEtcher. Put"}} <code>recovery.json</code> {{T "into a"}} <code>hcb</code> {{T "folder on the stick (Windows ISO in Rufus “ISO” mode) or on a second stick (Linux ISO); otherwise the recovery system asks for the server address and recovery code."}}</p>
   </div>
   <div class="panel">
     <h2>{{T "Recovery code"}}</h2>

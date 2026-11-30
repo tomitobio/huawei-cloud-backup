@@ -5,9 +5,9 @@
 <h2>设置</h2>
 <ol>
   <li>从 <a href="/agents">Agent</a> 页面在每个 Proxmox 节点上安装 <b>Linux 代理 — Debian / Ubuntu</b> 软件包（Proxmox VE 7、8 和 9 基于 Debian）：
-<pre>apt install ./backupzit-agent_*.deb
-backupzit-agent enroll --code "BZ1-..."
-systemctl enable --now backupzit-agent</pre></li>
+<pre>apt install ./hcb-agent_*.deb
+hcb-agent enroll --code "HCB1-..."
+systemctl enable --now hcb-agent</pre></li>
   <li>一分钟内，该节点会出现在代理页面上，并带有 <b>Proxmox VE · N guests</b> 标记。</li>
   <li>在 <a href="/jobs">备份作业</a> 中选择该代理并选择 <b>虚拟机（Proxmox VE、Hyper-V、VMware）</b>。然后选择<b>主机上的所有虚拟机（及容器）</b>（以后创建的来宾会自动包含）或勾选单个来宾。</li>
 </ol>
@@ -16,7 +16,7 @@ systemctl enable --now backupzit-agent</pre></li>
 
 <h2>来宾如何备份</h2>
 <ol>
-  <li>创建一个临时 Proxmox 快照（<code>backupzit_…</code>，会在 <i>Snapshots</i> 下显示几秒到几分钟）。来宾继续运行。</li>
+  <li>创建一个临时 Proxmox 快照（<code>hcb_…</code>，会在 <i>Snapshots</i> 下显示几秒到几分钟）。来宾继续运行。</li>
   <li>如果虚拟机中运行着 <b>QEMU 来宾代理</b>（并在虚拟机选项中启用），Proxmox 会为快照冻结文件系统 —— 此时备份具有应用一致性。没有它，备份只具有崩溃一致性，相当于断电。请在 Linux 虚拟机中安装 <code>qemu-guest-agent</code>，在 Windows 虚拟机中安装 VirtIO 来宾工具。</li>
   <li>每块磁盘以 1 MiB 块从快照读取。空块不会存储，存储库中已有的块不会再次上传，因此首次备份之后只传输更改的数据。  运行中的虚拟机，如果磁盘位于 LVM-thin、ZFS、Ceph RBD 或 qcow2 文件上，还会使用<b>更改块跟踪</b>（QEMU 脏位图）：从第二次备份起，只读取上次备份之后写入的区域，只需几秒而不是几分钟。虚拟机停止、重启或迁移到其他节点后，或磁盘大小调整后，下一次备份会完整读取一次其磁盘；运行页面会显示哪些磁盘只读取了更改的块。 这是默认块大小；作业也可以改用 256 或 512 KiB（参见<a href="/docs/jobs#compression">作业</a>）。</li>
   <li>快照被删除。来宾配置（CPU、内存、网络、磁盘）随备份一起存储。</li>
@@ -38,7 +38,7 @@ systemctl enable --now backupzit-agent</pre></li>
 <ul>
   <li>代理的备份或还原正在处理的来宾，以及 Proxmox VE 正在为其执行任务（vzdump 备份、迁移）的来宾，不会被触及。</li>
   <li>中断的创建所留下的快照锁（<code>lock: snapshot</code>）会与快照一起删除；在此之前会先取消映射（unmap）该快照的 Ceph RBD 设备。</li>
-  <li>代理没有记录的、超过一天的 <code>backupzit_…</code> 快照（例如来自旧版本）也会被删除。您自己的快照绝不会被触及。</li>
+  <li>代理没有记录的、超过一天的 <code>hcb_…</code> 快照（例如来自旧版本）也会被删除。您自己的快照绝不会被触及。</li>
   <li>只有当记录表明备份锁是 Huawei Cloud Backup 设置的时，才会删除该锁。不是 Huawei Cloud Backup 设置的锁会连同删除它的命令（<code>qm unlock</code>、<code>pct unlock</code>）一起报告，因为 vzdump 使用同一个锁。</li>
   <li>无法删除的内容会列在仪表板的<i>需要关注</i>下并提供<b>立即移除</b>，且只通知一次。</li>
 </ul>
@@ -68,11 +68,11 @@ systemctl enable --now backupzit-agent</pre></li>
 <h2>即时恢复</h2>
 <p>还原一台大型虚拟机所需的时间与复制其磁盘一样长。在还原表单中选择 <b>即时从备份运行</b> 后，虚拟机会在几秒钟内运行起来，而其磁盘仍在备份中：</p>
 <ol>
-  <li>代理以只读方式从备份提供虚拟机磁盘（一个小型 NBD 服务器，以 systemd 单元 <code>backupzit-instant-&lt;ID&gt;</code> 运行），并以下一个可用 ID 创建一台新虚拟机，其磁盘是目录存储 <code>backupzit-instant</code>（<code>/var/lib/backupzit-instant</code>，自动添加）上的 qcow2 覆盖层。数据按需从备份读取；虚拟机写入的一切都留在覆盖层中。固件变量（EFI 磁盘）和 TPM 状态很小，会被复制。</li>
+  <li>代理以只读方式从备份提供虚拟机磁盘（一个小型 NBD 服务器，以 systemd 单元 <code>hcb-instant-&lt;ID&gt;</code> 运行），并以下一个可用 ID 创建一台新虚拟机，其磁盘是目录存储 <code>hcb-instant</code>（<code>/var/lib/hcb-instant</code>，自动添加）上的 qcow2 覆盖层。数据按需从备份读取；虚拟机写入的一切都留在覆盖层中。固件变量（EFI 磁盘）和 TPM 状态很小，会被复制。</li>
   <li>虚拟机启动。请检查它 —— 与任何副本一样，它会获得新的 MAC 地址。仪表板会列出仍在从备份运行的每台虚拟机。</li>
   <li>在运行页面上，选择 <b>完成</b>：在虚拟机继续运行的同时将磁盘移动到所选存储（<code>qm disk move</code>），之后不再使用备份。或选择 <b>放弃</b>：停止并删除虚拟机及其更改。</li>
 </ol>
-<p>只要虚拟机还在从某个备份运行，保留策略就绝不会删除该备份。虚拟机的速度取决于备份存储：本地磁盘或快速网络共享上的存储库效果最好；远程通过 SFTP 或 S3 读取会使其变慢，直到完成为止。即时恢复适用于虚拟机（不适用于容器），并会创建一台新虚拟机 —— 要原位还原，请使用普通还原。虚拟机运行时无法移动 EFI 磁盘；此时它会留在 <code>backupzit-instant</code> 上（见运行消息），可在关闭虚拟机后移动：<code>qm disk move ID efidisk0 STORAGE --delete 1</code>。</p>
+<p>只要虚拟机还在从某个备份运行，保留策略就绝不会删除该备份。虚拟机的速度取决于备份存储：本地磁盘或快速网络共享上的存储库效果最好；远程通过 SFTP 或 S3 读取会使其变慢，直到完成为止。即时恢复适用于虚拟机（不适用于容器），并会创建一台新虚拟机 —— 要原位还原，请使用普通还原。虚拟机运行时无法移动 EFI 磁盘；此时它会留在 <code>hcb-instant</code> 上（见运行消息），可在关闭虚拟机后移动：<code>qm disk move ID efidisk0 STORAGE --delete 1</code>。</p>
 
 <h2>复制</h2>
 <p>对于必须在几分钟内恢复的来宾，虚拟机作业可以保留<b>副本</b>：在作业表单的 <b>高级</b> 下勾选 <b>保留虚拟机副本</b>，并选择节点（任何装有 Huawei Cloud Backup 代理的节点，也可在其他群集中）和存储。每次备份后，该节点上的代理会更新作业中每个来宾的<b>已停止副本</b>：</p>
@@ -86,13 +86,13 @@ systemctl enable --now backupzit-agent</pre></li>
 </ul>
 
 <h2>命令行</h2>
-<pre>backupzit-agent pve list
-backupzit-agent pve backup  --repo ... [--vmid 100,200] [--exclude 300]
-backupzit-agent pve show    --repo ... latest
-backupzit-agent pve restore --repo ... --vmid 100 [--new-vmid -1|N] [--name copy] [--storage local-lvm] [--overwrite [--remove-first]] [--start] SNAPSHOT|latest
-backupzit-agent pve instant --repo ... --vmid 100 [--new-vmid N] [--name X] SNAPSHOT|latest
-backupzit-agent pve instant-finish --vmid 101 --storage local-lvm
-backupzit-agent pve instant-discard --vmid 101</pre>
+<pre>hcb-agent pve list
+hcb-agent pve backup  --repo ... [--vmid 100,200] [--exclude 300]
+hcb-agent pve show    --repo ... latest
+hcb-agent pve restore --repo ... --vmid 100 [--new-vmid -1|N] [--name copy] [--storage local-lvm] [--overwrite [--remove-first]] [--start] SNAPSHOT|latest
+hcb-agent pve instant --repo ... --vmid 100 [--new-vmid N] [--name X] SNAPSHOT|latest
+hcb-agent pve instant-finish --vmid 101 --storage local-lvm
+hcb-agent pve instant-discard --vmid 101</pre>
 <p>存储库选项与所有命令相同（参见 <a href="/docs/cli">命令行参考</a>）。命令行无需控制台即可工作，例如在灾难后还原整个节点。</p>
 
 <h2>群集</h2>
@@ -104,10 +104,10 @@ backupzit-agent pve instant-discard --vmid 101</pre>
   <li><b>下载</b> —— 单个文件原样下载，多个文件或文件夹打包为 ZIP 压缩包，直接下载到浏览器；</li>
   <li><b>在代理上还原</b> —— 将它们复制到任意代理上的文件夹，例如复制回虚拟机（如果其中运行着 Huawei Cloud Backup 代理）或文件服务器。</li>
 </ul>
-<p>在命令行中：<code>backupzit-agent pve ls --vmid 100 latest /etc</code> 和 <code>backupzit-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>；<code>--volume</code> 选择分区或逻辑卷（不带路径的 <code>pve ls</code> 会列出它们）。在控制台中浏览要求备份位于网络存储上（SFTP、S3、SMB、Azure、加固存储库）。</p>
+<p>在命令行中：<code>hcb-agent pve ls --vmid 100 latest /etc</code> 和 <code>hcb-agent pve extract --vmid 100 --target /srv/restore latest /etc/nginx</code>；<code>--volume</code> 选择分区或逻辑卷（不带路径的 <code>pve ls</code> 会列出它们）。在控制台中浏览要求备份位于网络存储上（SFTP、S3、SMB、Azure、加固存储库）。</p>
 <p>对于 ZFS 上的容器（LXC），<b>浏览文件</b>会像文件备份一样直接打开其文件；文件夹 <code>rootfs</code>、<code>mp0</code>、<code>mp1</code>… 是容器的卷。还原到代理上的文件会保留所有者和权限。这些文件还原到文件夹，而不是原始位置：备份中的路径是容器内的路径，而不是主机上的路径。符号链接只在其所在卷内跟随。按文件备份的容器暂不支持副本；请改为还原它们。</p>
 
-<h2 id="host">备份主机配置</h2><p>虚拟机和容器只是 Proxmox 节点的一半：存储定义、网络、用户、防火墙、证书以及每个虚拟机和容器的设置都在节点的配置中。请在节点的代理上用普通的文件作业备份它：在<a href="/jobs">备份作业</a>中选择节点的代理和<b>文件和文件夹</b>，然后点击<b>填入主机配置</b>。它会填入路径 <code>/etc</code>（包括 <code>/etc/pve</code>、网络和 <code>/etc/hosts</code>）、<code>/var/lib/pve-cluster</code>（配置数据库 <code>config.db</code>）和 <code>/root</code>；例如每天运行该作业。节点运行时数据库会变化，因此代理会先为它做一份一致的副本，备份中以 <code>/var/lib/backupzit/pve-config/config.db</code> 的形式包含该副本；不需要额外的软件包。</p><p>重建发生故障的节点：使用相同的主机名和地址安装相同版本的 Proxmox VE，安装代理，将 <code>/etc/network/interfaces</code> 和 <code>/etc/hosts</code> 恢复到原位置，然后停止集群服务（<code>systemctl stop pve-cluster</code>），如果 <code>/var/lib/pve-cluster</code> 中有 <code>config.db-wal</code> 和 <code>config.db-shm</code>，将其删除，再将一致的副本从 <code>/var/lib/backupzit/pve-config</code> 恢复到 <code>/var/lib/pve-cluster</code>（<code>config.db</code>，如果备份中有 <code>config.db-wal</code> 也一并恢复），重新启动服务并恢复虚拟机和容器。在集群中，请将重新安装的节点重新加入集群，而不是恢复 <code>config.db</code>。</p>
+<h2 id="host">备份主机配置</h2><p>虚拟机和容器只是 Proxmox 节点的一半：存储定义、网络、用户、防火墙、证书以及每个虚拟机和容器的设置都在节点的配置中。请在节点的代理上用普通的文件作业备份它：在<a href="/jobs">备份作业</a>中选择节点的代理和<b>文件和文件夹</b>，然后点击<b>填入主机配置</b>。它会填入路径 <code>/etc</code>（包括 <code>/etc/pve</code>、网络和 <code>/etc/hosts</code>）、<code>/var/lib/pve-cluster</code>（配置数据库 <code>config.db</code>）和 <code>/root</code>；例如每天运行该作业。节点运行时数据库会变化，因此代理会先为它做一份一致的副本，备份中以 <code>/var/lib/hcb/pve-config/config.db</code> 的形式包含该副本；不需要额外的软件包。</p><p>重建发生故障的节点：使用相同的主机名和地址安装相同版本的 Proxmox VE，安装代理，将 <code>/etc/network/interfaces</code> 和 <code>/etc/hosts</code> 恢复到原位置，然后停止集群服务（<code>systemctl stop pve-cluster</code>），如果 <code>/var/lib/pve-cluster</code> 中有 <code>config.db-wal</code> 和 <code>config.db-shm</code>，将其删除，再将一致的副本从 <code>/var/lib/hcb/pve-config</code> 恢复到 <code>/var/lib/pve-cluster</code>（<code>config.db</code>，如果备份中有 <code>config.db-wal</code> 也一并恢复），重新启动服务并恢复虚拟机和容器。在集群中，请将重新安装的节点重新加入集群，而不是恢复 <code>config.db</code>。</p>
 <h2>尚未包含</h2>
 <ul>
   <li>XCP-ng 主机。Hyper-V 和 VMware ESXi：参见 <a href="/docs/hyperv">Hyper-V</a> 和 <a href="/docs/vmware">VMware ESXi</a>。</li>

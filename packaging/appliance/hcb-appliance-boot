@@ -1,13 +1,13 @@
 #!/bin/sh
-# Runs at every start of the BackupZit appliance (as root):
+# Runs at every start of the Huawei Cloud Backup appliance (as root):
 #  - grows the root file system when the VM disk was enlarged,
 #  - writes the login screen text (/etc/issue).
-# "backupzit-appliance-boot issue" only rewrites the screen text;
-# "backupzit-appliance-boot dns" writes the DNS servers (see sync_dns);
-# "backupzit-appliance-boot bzadmin" replaces bzadmin's documented initial
+# "hcb-appliance-boot issue" only rewrites the screen text;
+# "hcb-appliance-boot dns" writes the DNS servers (see sync_dns);
+# "hcb-appliance-boot bzadmin" replaces bzadmin's documented initial
 # password (see bzadmin_password).
 
-log() { echo "backupzit-appliance-boot: $*"; }
+log() { echo "hcb-appliance-boot: $*"; }
 
 # grow_root extends the partition holding the root file system (and the
 # extended partition around it, on MBR disks), the LVM volume group and
@@ -55,14 +55,14 @@ grow_root() {
     log "root file system now $(df -h / | awk 'NR == 2 { print $2 }')"
 }
 
-# bzadmin_password replaces the documented initial password "backupzit" of
+# bzadmin_password replaces the documented initial password "hcb" of
 # the setup account (installs and images up to 0.55) with a random one while
 # nobody has changed it: anyone on the network could otherwise sign in over
 # SSH, set a password at the forced change and use sudo (H-N3). The new one
 # is shown on this screen only (the hypervisor console) until bzadmin
 # changes it, which is still required at the first sign-in.
 bzadmin_password() {
-    bzfile=/var/lib/backupzit/initial-bzadmin-password.txt
+    bzfile=/var/lib/hcb/initial-bzadmin-password.txt
     entry=$(getent shadow bzadmin) || return 0
     hash=$(echo "$entry" | cut -d: -f2)
     lastchg=$(echo "$entry" | cut -d: -f3)
@@ -72,10 +72,10 @@ bzadmin_password() {
     fi
     [ -f "$bzfile" ] && return 0
     # Only the documented default is replaced.
-    [ "$(perl -e 'print crypt($ARGV[0], $ARGV[1])' backupzit "$hash")" = "$hash" ] || return 0
+    [ "$(perl -e 'print crypt($ARGV[0], $ARGV[1])' hcb "$hash")" = "$hash" ] || return 0
     pw=$(head -c 256 /dev/urandom | tr -dc 'abcdefghjkmnpqrstuvwxyz23456789' | head -c 12)
     [ ${#pw} -eq 12 ] || return 1
-    mkdir -p /var/lib/backupzit
+    mkdir -p /var/lib/hcb
     (umask 077 && echo "$pw" > "$bzfile.new") && mv "$bzfile.new" "$bzfile" || return 1
     echo "bzadmin:$pw" | chpasswd || { rm -f "$bzfile"; return 1; }
     chage -d 0 bzadmin
@@ -86,17 +86,17 @@ bzadmin_password() {
 # password is shown only while the administrator has not changed it.
 write_issue() {
     bzadmin_password || log "could not set a random initial password for bzadmin"
-    bzfile=/var/lib/backupzit/initial-bzadmin-password.txt
+    bzfile=/var/lib/hcb/initial-bzadmin-password.txt
     if [ -f "$bzfile" ]; then
         setup="sign in here as bzadmin (initial password: $(cat "$bzfile"),
                  must be changed)"
     else
         setup="sign in here as bzadmin"
     fi
-    pwfile=/var/lib/backupzit/initial-admin-password.txt
+    pwfile=/var/lib/hcb/initial-admin-password.txt
     # The console removes the file at its start once the password was
     # changed; give a just started console a moment.
-    if [ -f "$pwfile" ] && systemctl is-active -q backupzit-server 2>/dev/null; then
+    if [ -f "$pwfile" ] && systemctl is-active -q hcb-server 2>/dev/null; then
         sleep 3
     fi
     if [ -f "$pwfile" ]; then
@@ -108,7 +108,7 @@ write_issue() {
     fi
     # \4 is the current IPv4 address, filled in by the login prompt.
     cat > /etc/issue <<ISSUE
-BackupZit backup appliance - \n
+Huawei Cloud Backup backup appliance - \n
 
   Web console:   https://\4:8443
   Sign in as:    $signin
@@ -124,7 +124,7 @@ ISSUE
 # hands them to systemd-resolved, which the appliance does not use; without
 # this, the servers of the network where the image was built would stay.
 # DNS servers set in the network settings come first. Runs at every start
-# and whenever networkd renews a lease (backupzit-dns.path).
+# and whenever networkd renews a lease (hcb-dns.path).
 sync_dns() {
     if [ -L /etc/resolv.conf ] && readlink /etc/resolv.conf | grep -q systemd; then
         return 0 # systemd-resolved does it
@@ -138,7 +138,7 @@ sync_dns() {
     fi
     servers=$(printf '%s\n' "$servers" | awk 'NF && !seen[$0]++' | head -3)
     [ -n "$servers" ] || return 0
-    new=$(echo "# Written by BackupZit: DNS servers of the network settings or the DHCP lease."
+    new=$(echo "# Written by Huawei Cloud Backup: DNS servers of the network settings or the DHCP lease."
         for s in $servers; do echo "nameserver $s"; done)
     [ "$new" = "$(cat /etc/resolv.conf 2>/dev/null)" ] && return 0
     printf '%s\n' "$new" > /etc/resolv.conf.bz && mv /etc/resolv.conf.bz /etc/resolv.conf

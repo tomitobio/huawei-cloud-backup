@@ -26,7 +26,7 @@
 <p>In <a href="/settings/ldap">Impostazioni → LDAP / Active Directory</a>:</p>
 <ol>
   <li><b>Server</b>: <code>ldaps://dc1.example.local:636</code>. Il semplice <code>ldap://</code> è accettato solo con StartTLS, così le password non viaggiano mai in chiaro.</li>
-  <li><b>Account di servizio</b>: un normale account di dominio usato per cercare utenti e gruppi (basta l'accesso in lettura), ad es. <code>CN=svc-backupzit,OU=Service Accounts,DC=example,DC=local</code>.</li>
+  <li><b>Account di servizio</b>: un normale account di dominio usato per cercare utenti e gruppi (basta l'accesso in lettura), ad es. <code>CN=svc-hcb,OU=Service Accounts,DC=example,DC=local</code>.</li>
   <li><b>Base di ricerca</b>: ad es. <code>DC=example,DC=local</code>.</li>
   <li><b>Filtro utenti</b>: Active Directory <code>(&amp;(objectClass=user)(sAMAccountName={username}))</code>, OpenLDAP <code>(&amp;(objectClass=inetOrgPerson)(uid={username}))</code>.</li>
   <li><b>Gruppi → ruoli</b>: il DN completo di un gruppo per ogni ruolo che vuoi usare, ad es. <code>CN=Huawei Cloud Backup Admins,OU=Groups,DC=example,DC=local</code>. Vince il ruolo più alto corrispondente; gli utenti che non sono in nessun gruppo non possono accedere. In Active Directory seleziona <i>gruppi nidificati</i> per includere i membri dei sottogruppi.</li>

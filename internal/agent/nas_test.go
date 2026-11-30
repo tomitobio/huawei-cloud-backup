@@ -24,7 +24,7 @@ func TestParseNASShare(t *testing.T) {
 }
 
 func TestNASPaths(t *testing.T) {
-	root := filepath.FromSlash("/mnt/backupzit-nas/nas01/data")
+	root := filepath.FromSlash("/mnt/hcb-nas/nas01/data")
 	got, err := nasPaths(root, []string{"Projects", `Scans\2026`, "/a/"})
 	if err != nil || len(got) != 3 || got[1] != filepath.Join(root, "Scans", "2026") || got[2] != filepath.Join(root, "a") {
 		t.Errorf("%v %v", got, err)

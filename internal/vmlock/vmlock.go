@@ -74,4 +74,4 @@ func TryLock(key string) (unlock func(), ok bool) {
 
 // Dir holds the lock files on Linux; only root uses it (the agent's own
 // folder).
-var Dir = "/var/lib/backupzit-agent/locks"
+var Dir = "/var/lib/hcb-agent/locks"

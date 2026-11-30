@@ -1,0 +1,9 @@
+[Unit]
+Description=Huawei Cloud Backup appliance: follow the DNS servers of the DHCP lease
+
+[Path]
+PathChanged=/run/systemd/netif/leases
+Unit=hcb-dns.service
+
+[Install]
+WantedBy=multi-user.target

@@ -28,15 +28,15 @@
 <p>Linux エージェントの空のディスク（例: 2 台目のディスク <code>/dev/sdb</code>）、または新しいマシン自体（ベアメタル）に復元します:</p>
 <ol>
   <li><a href="/recovery">リカバリー</a> で <b>Linux リカバリ ISO</b> をダウンロードし、リカバリー コードを作成します。ISO を USB メモリーに書き込む（Rufus、balenaEtcher）か、VM に接続します。BIOS と UEFI の両方のマシンで起動します。</li>
-  <li>そこからマシンを起動します。リカバリー システムがエージェントを起動し、エージェントは別の USB メモリーやディスク上の <code>backupzit/recovery.json</code> を使ってコンソールに接続するか、サーバーのアドレスとリカバリー コードを尋ねます。</li>
+  <li>そこからマシンを起動します。リカバリー システムがエージェントを起動し、エージェントは別の USB メモリーやディスク上の <code>hcb/recovery.json</code> を使ってコンソールに接続するか、サーバーのアドレスとリカバリー コードを尋ねます。</li>
   <li>マシンは <span class="badge">リカバリー</span> エージェントとして表示されます。システム バックアップの実行で <b>ディスクへ</b>、そのエージェントとディスク（通常は <code>/dev/sda</code>、<code>/dev/nvme0n1</code>、<code>/dev/vda</code>）を選びます。</li>
 </ol>
-<p>任意の Linux ライブ システムでも構いません。そこで <code>sudo backupzit-agent recovery --server https://console:8443 --token CODE</code> でエージェントを起動します。必要なツール（gdisk、LVM、mkfs）が不足している場合は名前が表示されます。元のマシンでない場合は <b>別のハードウェア</b> をオンにします。</p>
+<p>任意の Linux ライブ システムでも構いません。そこで <code>sudo hcb-agent recovery --server https://console:8443 --token CODE</code> でエージェントを起動します。必要なツール（gdisk、LVM、mkfs）が不足している場合は名前が表示されます。元のマシンでない場合は <b>別のハードウェア</b> をオンにします。</p>
 <p>復元先は元のディスクより大きくても小さくても構いません。最後のパーティションが拡張されて全体を使うか、データが収まる範囲で縮小されます。ファイル システムの UUID とパーティション ID は変わらないため、<code>/etc/fstab</code> とブートローダーの変更は不要です。UEFI システムでは、ブートローダーがリムーバブル メディア用のパス <code>\EFI\BOOT\BOOTX64.EFI</code> にもインストールされ、どの UEFI ファームウェアもブート エントリなしで起動できます。RHEL 系のシステム（dracut）は、別のハードウェアに移す際にすべてのドライバーを含む新しい initramfs を受け取ります。</p>
 
 <h2>コマンドライン</h2>
-<pre>backupzit-agent system-backup  --repo ... [--exclude PATTERN]
-backupzit-agent system-show    --repo ... latest
-backupzit-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
+<pre>hcb-agent system-backup  --repo ... [--exclude PATTERN]
+hcb-agent system-show    --repo ... latest
+hcb-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
 {{template "docpager" .}}
 </article></div>{{end}}

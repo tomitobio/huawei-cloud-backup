@@ -21,12 +21,12 @@ import (
 // object lock dates, leftovers, job commands), which only the service
 // account can change. Windows and macOS keep them next to the configuration
 // (macOS has no /var/lib; "/Library/Application Support/Huawei Cloud Backup" is
-// root's own, see protectDir), Linux in /var/lib/backupzit-agent.
+// root's own, see protectDir), Linux in /var/lib/hcb-agent.
 func stateDir() string {
 	if runtime.GOOS == "windows" || runtime.GOOS == "darwin" {
 		return filepath.Dir(DefaultConfigPath())
 	}
-	return "/var/lib/backupzit-agent"
+	return "/var/lib/hcb-agent"
 }
 
 // updateDir holds downloaded installers.
@@ -81,7 +81,7 @@ func (a *Agent) selfUpdate(ctx context.Context, run api.Run) (api.RunResult, fun
 		return failed(err), nil
 	}
 	// Keep only the newest download.
-	if old, _ := filepath.Glob(filepath.Join(dir, "backupzit-agent*")); old != nil {
+	if old, _ := filepath.Glob(filepath.Join(dir, "hcb-agent*")); old != nil {
 		for _, f := range old {
 			_ = os.Remove(f)
 		}

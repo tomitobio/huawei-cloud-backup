@@ -74,7 +74,7 @@ func progressPrinter(verb string) func(done, total uint64) {
 func cmdImageBackup(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("image-backup", flag.ExitOnError)
 	rf := addRepoFlags(fs)
-	disk := fs.Int("disk", -1, "disk number to image (see: backupzit-agent disks)")
+	disk := fs.Int("disk", -1, "disk number to image (see: hcb-agent disks)")
 	parts := fs.String("partitions", "", "comma-separated partition numbers (default: all)")
 	noVSS := fs.Bool("no-vss", false, "read volumes live instead of from VSS snapshots")
 	allDisks := fs.Bool("all-disks", false, "image every internal disk (not USB/SD disks or mounted VHDs) into one snapshot")
@@ -141,7 +141,7 @@ func cmdImageRestore(ctx context.Context, args []string) error {
 	keepOffline := fs.Bool("keep-offline", false, "leave the target disk offline (when the source disk is in the same machine)")
 	srcDisk := fs.Int("source-disk", -1, "for a backup of several disks: the number of the backed up disk to restore")
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, "Usage: backupzit-agent image-restore [options] <snapshot-id|latest>")
+		fmt.Fprintln(os.Stderr, "Usage: hcb-agent image-restore [options] <snapshot-id|latest>")
 		fs.PrintDefaults()
 	}
 	_ = fs.Parse(args)
@@ -203,7 +203,7 @@ func cmdImageLs(ctx context.Context, args []string) error {
 	part := fs.Int("partition", -1, "partition number")
 	disk := fs.Int("disk", -1, "for a backup of several disks: the number of the backed up disk")
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, `Usage: backupzit-agent image-ls [options] --partition N <snapshot|latest> [\path]`)
+		fmt.Fprintln(os.Stderr, `Usage: hcb-agent image-ls [options] --partition N <snapshot|latest> [\path]`)
 		fs.PrintDefaults()
 	}
 	_ = fs.Parse(args)
@@ -246,7 +246,7 @@ func cmdImageExtract(ctx context.Context, args []string) error {
 	disk := fs.Int("disk", -1, "for a backup of several disks: the number of the backed up disk")
 	target := fs.String("target", "", "folder to restore into (the path inside the partition is recreated below it)")
 	fs.Usage = func() {
-		fmt.Fprintln(os.Stderr, `Usage: backupzit-agent image-extract [options] --partition N --target DIR <snapshot|latest> \path [\path...]`)
+		fmt.Fprintln(os.Stderr, `Usage: hcb-agent image-extract [options] --partition N --target DIR <snapshot|latest> \path [\path...]`)
 		fs.PrintDefaults()
 	}
 	_ = fs.Parse(args)
@@ -283,7 +283,7 @@ func cmdImageExtract(ctx context.Context, args []string) error {
 // different hardware (the same step as "Restore to different hardware").
 func cmdPrepareHardware(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("prepare-hardware", flag.ExitOnError)
-	disk := fs.Int("disk", -1, "disk number with the restored Windows (see: backupzit-agent disks)")
+	disk := fs.Int("disk", -1, "disk number with the restored Windows (see: hcb-agent disks)")
 	var drivers multiFlag
 	fs.Var(&drivers, "drivers", "folder with drivers (.inf) to add (repeatable)")
 	_ = fs.Parse(args)

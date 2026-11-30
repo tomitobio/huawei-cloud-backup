@@ -33,29 +33,29 @@
 <p id="lock-retained">After every backup the agent extends the lock of all data that the job's retention still keeps, not only of the data the new backup reuses: a monthly backup kept for a year stays locked for that year. This applies to S3 Object Lock and to the hardened repository. When you shorten the retention to free space, the space comes back only when the existing locks end, up to one and a half lock periods later. If the storage does not answer for some files even after retries, they keep their current lock, the run warns with their number, and the next backup tries again; all other files are extended anyway.</p>
 
 <h2>Hardened repository</h2>
-<p>A dedicated Linux server running <code>backupzit-repo</code>:</p>
+<p>A dedicated Linux server running <code>hcb-repo</code>:</p>
 <ul>
   <li>Agents and the console can only <b>add</b> files; existing files are never overwritten.</li>
   <li>Every file gets the <code>chattr +i</code> attribute for the period set on that server. Not even root can delete it without removing the flag first.</li>
   <li>Deletes from clients only <b>hide</b> files until their period ends.</li>
   <li>The service runs as an unprivileged user; its only privilege is setting the immutable flag.</li>
 </ul>
-<pre>apt install ./backupzit-repo_*.deb
-vi /etc/backupzit-repo/repo.env        # BACKUPZIT_REPO_LOCK_DAYS=30
-systemctl start backupzit-repo
-backupzit-repo add-key office-console
-backupzit-repo fingerprint</pre>
+<pre>apt install ./hcb-repo_*.deb
+vi /etc/hcb-repo/repo.env        # HCB_REPO_LOCK_DAYS=30
+systemctl start hcb-repo
+hcb-repo add-key office-console
+hcb-repo fingerprint</pre>
 <div class="callout warn"><p>After setup, <b>disable SSH and other remote access</b> on the repository server and protect its local console / iDRAC / iLO / hypervisor access. The protection is only as strong as that machine's root account.</p></div>
 <p id="hardened-keys-limit">Bind each access key to one repository path and limit it (see <a href="/docs/storage">Storage targets</a>), so a compromised computer can neither read nor fill the backups of other computers.</p>
-<p id="hardened-metrics">For monitoring set <code>BACKUPZIT_REPO_METRICS_TOKEN</code> in <code>repo.env</code>. The server then offers Prometheus metrics per access key at <code>https://&lt;server&gt;:8500/metrics</code> (header <code>Authorization: Bearer &lt;token&gt;</code>): new files and bytes, new bytes today, deletes, retention requests, refused requests by reason (path, quota, daily, rate) and used space. These numbers come from the server, so a compromised computer cannot fake them: alert, for example, on a sudden jump in deletes or new data.</p>
+<p id="hardened-metrics">For monitoring set <code>HCB_REPO_METRICS_TOKEN</code> in <code>repo.env</code>. The server then offers Prometheus metrics per access key at <code>https://&lt;server&gt;:8500/metrics</code> (header <code>Authorization: Bearer &lt;token&gt;</code>): new files and bytes, new bytes today, deletes, retention requests, refused requests by reason (path, quota, daily, rate) and used space. These numbers come from the server, so a compromised computer cannot fake them: alert, for example, on a sudden jump in deletes or new data.</p>
 
 <h2>Recovering after an attack</h2>
 <p>If an attacker deleted or overwrote backups, read the storage <b>as it was before the attack</b> — this is read-only and changes nothing:</p>
-<pre>backupzit-agent snapshots --repo &lt;repository&gt; --as-of 2026-10-01T14:30
-backupzit-agent restore   --repo &lt;repository&gt; --as-of 2026-10-01T14:30 --target D:\Restore latest</pre>
+<pre>hcb-agent snapshots --repo &lt;repository&gt; --as-of 2026-10-01T14:30
+hcb-agent restore   --repo &lt;repository&gt; --as-of 2026-10-01T14:30 --target D:\Restore latest</pre>
 <p>On a hardened repository the administrator can also bring hidden files back so backups continue normally:</p>
-<pre>backupzit-repo status
-backupzit-repo undelete --since 2026-10-01T14:00</pre>
+<pre>hcb-repo status
+hcb-repo undelete --since 2026-10-01T14:00</pre>
 
 <h2>Recommendations</h2>
 <ul>

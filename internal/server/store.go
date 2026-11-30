@@ -64,7 +64,7 @@ func hashToken(t string) []byte {
 
 // dummyHash is compared against when a username does not exist, so login
 // takes the same time whether or not the user exists.
-var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("backupzit-dummy"), bcrypt.DefaultCost)
+var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("hcb-dummy"), bcrypt.DefaultCost)
 
 func subtleEqual(a, b []byte) bool { return subtle.ConstantTimeCompare(a, b) == 1 }
 

@@ -28,15 +28,15 @@
 <p>Restaure en un disco vacío de un agente Linux, p. ej., un segundo disco (<code>/dev/sdb</code>), o en la propia máquina nueva (bare metal):</p>
 <ol>
   <li>En <a href="/recovery">Recuperación</a> descargue la <b>ISO de recuperación de Linux</b> y cree un código de recuperación. Grabe la ISO en una memoria USB (Rufus, balenaEtcher) o conéctela a una VM. Arranca en máquinas BIOS y UEFI.</li>
-  <li>Arranque la máquina desde ella. El sistema de recuperación inicia el agente, que se conecta a la consola con <code>backupzit/recovery.json</code> de otra memoria USB u otro disco, o pide la dirección del servidor y el código de recuperación.</li>
+  <li>Arranque la máquina desde ella. El sistema de recuperación inicia el agente, que se conecta a la consola con <code>hcb/recovery.json</code> de otra memoria USB u otro disco, o pide la dirección del servidor y el código de recuperación.</li>
   <li>La máquina aparece como agente de <span class="badge">recuperación</span>. En la ejecución de la copia del sistema elija <b>En un disco</b>, ese agente y su disco (normalmente <code>/dev/sda</code>, <code>/dev/nvme0n1</code> o <code>/dev/vda</code>).</li>
 </ol>
-<p>Cualquier sistema Linux en vivo sirve también: inicie allí el agente con <code>sudo backupzit-agent recovery --server https://console:8443 --token CODE</code>; si faltan herramientas (gdisk, LVM, mkfs), se indican. Marque <b>Hardware distinto</b> cuando la máquina no sea la original.</p>
+<p>Cualquier sistema Linux en vivo sirve también: inicie allí el agente con <code>sudo hcb-agent recovery --server https://console:8443 --token CODE</code>; si faltan herramientas (gdisk, LVM, mkfs), se indican. Marque <b>Hardware distinto</b> cuando la máquina no sea la original.</p>
 <p>El destino puede ser mayor o menor que el disco original: la última partición crece para llenarlo, o se reduce siempre que sus datos quepan. Los UUID de los sistemas de archivos y los identificadores de partición no cambian, así que <code>/etc/fstab</code> y el cargador de arranque no necesitan cambios. En sistemas UEFI, el cargador de arranque también se instala en la ruta de medios extraíbles <code>\EFI\BOOT\BOOTX64.EFI</code>, que todo firmware UEFI arranca sin entrada de arranque. Los sistemas tipo RHEL (dracut) reciben un nuevo initramfs con todos los controladores al pasar a hardware distinto.</p>
 
 <h2>Línea de comandos</h2>
-<pre>backupzit-agent system-backup  --repo ... [--exclude PATTERN]
-backupzit-agent system-show    --repo ... latest
-backupzit-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
+<pre>hcb-agent system-backup  --repo ... [--exclude PATTERN]
+hcb-agent system-show    --repo ... latest
+hcb-agent system-restore --repo ... --target /dev/sdb [--new-hardware] --yes-erase-target latest</pre>
 {{template "docpager" .}}
 </article></div>{{end}}

@@ -144,9 +144,9 @@ func TestVolumeFilesBackupRestore(t *testing.T) {
 	ctx := context.Background()
 	f := newSubvolFixture(t)
 	big := strings.Repeat("container data\n", 10000)
-	f.container(t, "backupzit_1", big)
+	f.container(t, "hcb_1", big)
 
-	sn1, read1, warns := f.backup(t, "backupzit_1")
+	sn1, read1, warns := f.backup(t, "hcb_1")
 	if len(warns) > 0 {
 		t.Fatalf("warnings: %v", warns)
 	}
@@ -158,9 +158,9 @@ func TestVolumeFilesBackupRestore(t *testing.T) {
 	}
 
 	// The next backup reads only the new file.
-	f.container(t, "backupzit_2", big)
-	f.write(t, "backupzit_2", "etc/motd", "hello\n")
-	sn2, read2, _ := f.backup(t, "backupzit_2")
+	f.container(t, "hcb_2", big)
+	f.write(t, "hcb_2", "etc/motd", "hello\n")
+	sn2, read2, _ := f.backup(t, "hcb_2")
 	if read2 != uint64(len("hello\n")) {
 		t.Errorf("second backup read %d bytes, want only the new file", read2)
 	}
@@ -225,7 +225,7 @@ func TestVolumeFilesBackupRestore(t *testing.T) {
 
 func dirTime(t *testing.T, f *subvolFixture, p string) time.Time {
 	t.Helper()
-	fi, err := os.Stat(filepath.Join(f.mp, ".zfs", "snapshot", "backupzit_2", p))
+	fi, err := os.Stat(filepath.Join(f.mp, ".zfs", "snapshot", "hcb_2", p))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -236,8 +236,8 @@ func TestVolumeFilesCheckMissingPath(t *testing.T) {
 	skipOnWindows(t)
 	ctx := context.Background()
 	f := newSubvolFixture(t)
-	f.write(t, "backupzit_1", "etc/hostname", "ct\n")
-	sn, _, _ := f.backup(t, "backupzit_1")
+	f.write(t, "hcb_1", "etc/hostname", "ct\n")
+	sn, _, _ := f.backup(t, "hcb_1")
 	bad := *sn
 	bad.ID = repo.ID{}
 	bad.Guests = []repo.Guest{sn.Guests[0]}
@@ -261,8 +261,8 @@ func TestVolumeFilesSampleVerify(t *testing.T) {
 	skipOnWindows(t)
 	ctx := context.Background()
 	f := newSubvolFixture(t)
-	f.write(t, "backupzit_1", "etc/hostname", "ct\n")
-	sn, _, _ := f.backup(t, "backupzit_1")
+	f.write(t, "hcb_1", "etc/hostname", "ct\n")
+	sn, _, _ := f.backup(t, "hcb_1")
 	disk := bytes.Repeat([]byte{0x5a}, diskimg.BlockSize)
 	img, err := diskimg.Store(ctx, f.r, bytes.NewReader(disk), uint64(len(disk)), 0, "vm", "test", nil)
 	if err != nil {

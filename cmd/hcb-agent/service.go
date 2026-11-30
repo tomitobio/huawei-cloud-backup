@@ -22,7 +22,7 @@ import (
 	"github.com/tomitobio/huawei-cloud-backup/internal/logfile"
 )
 
-const serviceName = "backupzit-agent"
+const serviceName = "hcb-agent"
 
 func cmdEnroll(ctx context.Context, args []string) error {
 	fs := flag.NewFlagSet("enroll", flag.ExitOnError)
@@ -32,7 +32,7 @@ func cmdEnroll(ctx context.Context, args []string) error {
 	cfgPath := fs.String("config", agent.DefaultConfigPath(), "agent configuration file")
 	force := fs.Bool("force", false, "replace an existing enrollment")
 	ifNot := fs.Bool("if-not-enrolled", false, "do nothing if the agent is already enrolled (used by installers)")
-	code := fs.String("code", "", "enrollment code from the console (BZ1-...), instead of --server/--token/--fingerprint")
+	code := fs.String("code", "", "enrollment code from the console (HCB1-...), instead of --server/--token/--fingerprint")
 	pending := fs.Bool("pending-ok", false, "if the console cannot be reached now, keep the code and let the service retry (used by installers)")
 	_ = fs.Parse(args)
 	if *code != "" {
@@ -227,7 +227,7 @@ func newService(cfgPath string) (service.Service, *program, error) {
 // cmdService handles: service install|uninstall|start|stop|status|run
 func cmdService(args []string) error {
 	if len(args) == 0 {
-		return errors.New("usage: backupzit-agent service install|uninstall|start|stop|status|run [--config FILE]")
+		return errors.New("usage: hcb-agent service install|uninstall|start|stop|status|run [--config FILE]")
 	}
 	action := args[0]
 	fs := flag.NewFlagSet("service", flag.ExitOnError)
@@ -270,7 +270,7 @@ func cmdSetServer(ctx context.Context, args []string) error {
 	cfgPath := fs.String("config", agent.DefaultConfigPath(), "agent configuration file")
 	_ = fs.Parse(args)
 	if fs.NArg() != 1 {
-		return errors.New("usage: backupzit-agent set-server https://new-address:8443")
+		return errors.New("usage: hcb-agent set-server https://new-address:8443")
 	}
 	u, err := url.Parse(strings.TrimRight(fs.Arg(0), "/"))
 	if err != nil || u.Scheme != "https" || u.Host == "" {
