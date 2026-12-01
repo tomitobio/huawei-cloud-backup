@@ -15,7 +15,7 @@ testing on Huawei Cloud ECS, with OBS as the backup storage.
 From the [latest release](https://github.com/tomitobio/huawei-cloud-backup/releases/latest):
 
 ```sh
-VER=0.2.1
+VER=0.2.2
 curl -fLO "https://github.com/tomitobio/huawei-cloud-backup/releases/download/v${VER}/hcb-server_${VER}_linux_amd64.tar.gz"
 tar xzf "hcb-server_${VER}_linux_amd64.tar.gz"
 sudo install -m 0755 hcb-server /usr/local/bin/hcb-server
@@ -106,7 +106,7 @@ The console tests the connection on save. See
 ### Linux
 
 ```sh
-VER=0.2.1
+VER=0.2.2
 curl -fLO "https://github.com/tomitobio/huawei-cloud-backup/releases/download/v${VER}/hcb-agent_${VER}_linux_amd64.tar.gz"
 tar xzf "hcb-agent_${VER}_linux_amd64.tar.gz"
 sudo install -m 0755 hcb-agent /usr/local/bin/hcb-agent
