@@ -280,7 +280,7 @@
 {{end}}
 
 {{if and (eq .Kind "system-backup") .SnapshotID (not .Expired) ($.Me.Can "restore") $.Data.ExportBase}}
-<div class="panel">
+<div class="panel" id="export-image">
   <h2>{{T "Export as cloud image to OBS"}}</h2>
   <form method="post" action="/runs/{{.ID}}/export-image" class="stack">
     <div class="row">

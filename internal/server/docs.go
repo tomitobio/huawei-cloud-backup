@@ -14,6 +14,7 @@ var docPages = []struct{ Slug, Title string }{
 	{"jobs", "Backup jobs & schedules"},
 	{"restore", "Restoring"},
 	{"images", "Disk images & bare-metal recovery"},
+	{"huawei-workflow", "Huawei Cloud workflow (OBS → IMS → ECS)"},
 	{"linux-system", "Linux system backup & P2V"},
 	{"proxmox", "Proxmox VE virtual machines"},
 	{"hyperv", "Hyper-V virtual machines"},

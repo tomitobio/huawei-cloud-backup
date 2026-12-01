@@ -1,0 +1,113 @@
+{{define "content"}}<div class="docs">{{template "docnav" .}}<article class="doc">
+<h1>Huawei Cloud workflow: OBS → IMS → ECS</h1>
+<p class="lead">This is the complete recovery workflow for a Linux ECS: the machine is backed up by the agent, the backup is exported as a qcow2 disk image to OBS, IMS turns it into a system disk image, and a new ECS is created from that image.</p>
+
+<h2>Overview</h2>
+<pre>Linux ECS (agent)
+   │  full system backup (files + disk layout)
+   ▼
+OBS repository  ──►  Export to OBS (qcow2)
+                          │
+                          ▼
+                  IMS system disk image
+                          │
+                          ▼
+                  new ECS (BIOS, same AZ)
+                          │
+                          ▼
+                  validate: boot, network, services</pre>
+<p>The full path was validated on Huawei Cloud LA-SOUTH-2 on 2026-11-30 with a Linux system backup restored to a new ECS.</p>
+
+<h2>1. Prerequisites</h2>
+<ul>
+  <li>An <b>OBS bucket</b> in the target region, for example <code>demos-tobio</code>, and an IAM <b>AK/SK</b> with object permissions on that bucket. See <a href="/docs/obs">OBS configuration</a>.</li>
+  <li>For the image and ECS steps, the same AK/SK needs IMS and ECS permissions:
+    <code>ims:images:create</code>, <code>ims:jobs:get</code>,
+    <code>ecs:servers:create</code>, <code>ecs:servers:get</code>,
+    <code>ecs:servers:delete</code>, <code>vpc:*:get</code>.</li>
+  <li>A <b>Linux agent</b> with <code>qemu-img</code> installed and free disk space for the intermediate raw image and the qcow2.</li>
+  <li>The new ECS must boot with <b>BIOS</b> when the backup is BIOS/MBR (the usual case for classic ECS images).</li>
+</ul>
+<div class="callout warn"><p>Do not restore a system backup onto the running root disk of the same machine. The export writes a new image; the original system stays untouched.</p></div>
+
+<h2>2. Add the OBS storage target</h2>
+<p><b>Storage → Add storage target</b>, kind <b>S3 compatible</b>:</p>
+<table>
+  <tr><th>Field</th><th>Value</th></tr>
+  <tr><td>Endpoint</td><td><code>obs.&lt;region&gt;.myhuaweicloud.com</code></td></tr>
+  <tr><td>Region</td><td>e.g. <code>la-south-2</code></td></tr>
+  <tr><td>Bucket / folder</td><td><code>&lt;bucket&gt;/&lt;prefix&gt;</code></td></tr>
+  <tr><td>Access key / secret key</td><td>IAM AK/SK</td></tr>
+</table>
+<p>The console tests the connection when saving. Virtual-hosted addressing is selected automatically for OBS endpoints.</p>
+
+<h2>3. Back up the machine</h2>
+<p>Create a job of kind <b>Linux system</b> for the ECS agent. It captures every local file system and the disk layout (partitions, LVM, boot code, file system UUIDs), so the system can be recreated on a new disk.</p>
+<p>Incremental runs skip unchanged files and upload only new content-defined chunks; retention is configured per job.</p>
+
+<h2>4. Export the backup as a qcow2 image</h2>
+<p>Open the successful system backup run and use <b>Export as cloud image to OBS</b>:</p>
+<table>
+  <tr><th>Field</th><th>Meaning</th></tr>
+  <tr><td>On agent</td><td>Linux agent that performs the rebuild (needs qemu-img and space).</td></tr>
+  <tr><td>File name</td><td>Object name under <code>&lt;bucket&gt;/images/</code>.</td></tr>
+  <tr><td>Size</td><td>Empty = 40 GiB or the backup's disk size, whichever is smaller but sufficient.</td></tr>
+  <tr><td>Upload with</td><td><b>Automatic</b> uses <code>obsutil</code> when installed, otherwise the built-in OBS client. <b>obsutil</b> forces the external tool; <b>Built-in</b> streams with the S3 API.</td></tr>
+</table>
+<p>The run shows progress for <code>restore</code> → <code>convert</code> → upload and ends with the object path.</p>
+
+<h2>5. Create the IMS image</h2>
+<p>Open the <code>image-export</code> run. <b>Create IMS image</b> asks for:</p>
+<ul>
+  <li><b>Image name</b> — defaults to the export file name without <code>.qcow2</code>.</li>
+  <li><b>OS version</b> — match the backup, e.g. <code>Ubuntu 24.04 server 64bit</code>.</li>
+  <li><b>Minimum disk (GiB)</b> — at least the export size.</li>
+  <li><b>Boot mode</b> — BIOS or UEFI, as the backup.</li>
+</ul>
+<p>The console calls IMS <code>CreateImage</code> with <code>image_url = &lt;bucket&gt;:&lt;object&gt;</code> and polls the job. The page shows <i>creating</i>, then <b>active</b> with the image ID, or the Huawei error.</p>
+
+<h2>6. Create the ECS</h2>
+<p>When the image is active, the run shows <b>Create an ECS from this image</b>:</p>
+<table>
+  <tr><th>Field</th><th>Example</th></tr>
+  <tr><td>Name / flavor</td><td><code>ecs-restored</code> / <code>s6.large.2</code></td></tr>
+  <tr><td>VPC / subnet</td><td>from the VPC console</td></tr>
+  <tr><td>Security group</td><td>allow SSH (22)</td></tr>
+  <tr><td>AZ</td><td>same AZ as the image, e.g. <code>la-south-2a</code></td></tr>
+  <tr><td>Password / key pair</td><td>initial admin access</td></tr>
+  <tr><td>Root disk</td><td>40 GiB, GPSSD</td></tr>
+  <tr><td>EIP</td><td>bandwidth for SSH</td></tr>
+</table>
+<p>By default, cloud-init on the new ECS:
+  <b>keeps the restored hostname</b> and
+  <b>disables/removes the inherited backup agent</b>
+  (<code>systemctl disable --now hcb-agent</code>, remove <code>/etc/hcb/agent.json</code>), so the copy does not poll as the original machine. Both options can be turned off in the form.</p>
+
+<h2>7. Validate the recovery</h2>
+<pre>hostname                 # expected: the original machine name
+lsblk && df -h           # root on the target disk
+systemctl --failed
+ip a
+journalctl -b -p err</pre>
+<p>Then check the application data and services that ran on the original machine. If the network does not come up, check <code>/etc/netplan/*.yaml</code> (old MAC addresses) and run <code>netplan apply</code>.</p>
+
+<h2>Troubleshooting</h2>
+<table>
+  <tr><th>Symptom</th><th>Cause / fix</th></tr>
+  <tr><td><code>IMG.0120 The specified data disk ID is unavailable</code></td><td>The EVS is still attached or not in the region; detach it / use the image-file mode instead.</td></tr>
+  <tr><td>Export fails at <code>convert</code></td><td><code>qemu-img</code> is missing on the worker (<code>apt install qemu-utils</code>) or the disk is full.</td></tr>
+  <tr><td>Export fails at upload</td><td>Agent cannot reach <code>obs.&lt;region&gt;.myhuaweicloud.com:443</code>; check AK/SK and bucket permissions.</td></tr>
+  <tr><td>ECS does not boot</td><td>Boot mode mismatch (BIOS image on UEFI ECS); use a BIOS-compatible ECS or a UEFI backup.</td></tr>
+  <tr><td>Network missing after recovery</td><td>Old MAC in netplan; <code>netplan apply</code> or edit the interface match.</td></tr>
+</table>
+
+<h2>Limitations</h2>
+<ul>
+  <li>System export and full-machine rebuild are implemented for <b>Linux</b> backups. Windows disk-image export is planned.</li>
+  <li>The export rebuilds the whole disk: it needs time and temporary space proportional to the used data, not the disk size.</li>
+  <li>The IMS/ECS calls use the storage target's AK/SK; the account needs IMS/ECS/VPC permissions in the same region.</li>
+  <li>EVS snapshots and KMS-managed keys are not part of this workflow yet.</li>
+</ul>
+
+{{template "docpager" .}}
+</article></div>{{end}}

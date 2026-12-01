@@ -1,0 +1,76 @@
+{{define "content"}}
+<div class="pagehead"><h1>{{T "Recover to ECS"}}</h1><a href="/docs/huawei-workflow" class="btn secondary-link">{{template "icon" "book"}}{{T "Huawei Cloud workflow"}}</a></div>
+<p class="lead">{{T "Rebuild a Linux machine from a system backup: export the backup as a qcow2 image to OBS, create an IMS image and start a new ECS from it."}}</p>
+
+<ol class="wizard">
+  <li class="on"><span>1</span><b>{{T "System backup"}}</b><small>{{T "choose a backup"}}</small></li>
+  <li><span>2</span><b>{{T "Export to OBS"}}</b><small>{{T "qcow2 image"}}</small></li>
+  <li><span>3</span><b>{{T "IMS image"}}</b><small>{{T "system disk image"}}</small></li>
+  <li><span>4</span><b>{{T "ECS"}}</b><small>{{T "create and boot"}}</small></li>
+</ol>
+
+<div class="panel">
+  <h2>{{T "1. Choose a system backup"}}</h2>
+  {{if .Data.Backups}}
+  <div class="table-wrap"><table class="pick">
+    <tr><th>{{T "Machine"}}</th><th>{{T "Backup"}}</th><th>{{T "Status"}}</th><th>{{T "Snapshot"}}</th><th>{{T "Workflow"}}</th></tr>
+    {{range .Data.Backups}}
+    <tr>
+      <td><a href="/runs/{{.Run.ID}}"><b>{{.Run.Hostname}}</b></a><br><span class="muted small">{{ts .Run.QueuedAt}} · {{ago .Run.QueuedAt}}</span></td>
+      <td><a class="mono small" href="/runs/{{.Run.ID}}">#{{.Run.ID}}</a></td>
+      <td>{{template "status" .Run.Status}}</td>
+      <td class="mono small">{{short .Run.SnapshotID}}</td>
+      <td>
+        {{if .Cloud}}
+          {{if eq .Cloud.Status "active"}}
+            <span class="badge success"><i></i>{{T "IMS image active"}}</span>
+            <a class="btn secondary-link" href="/runs/{{.Export.ID}}">{{T "Create ECS"}}{{template "icon" "chevr"}}</a>
+          {{else if eq .Cloud.Status "failed"}}
+            <span class="badge failed" title="{{.Cloud.Error}}"><i></i>{{T "IMS image failed"}}</span>
+            <a class="btn secondary-link" href="/runs/{{.Export.ID}}">{{T "Open"}}{{template "icon" "chevr"}}</a>
+          {{else}}
+            <span class="badge running"><i></i>{{T "IMS image creating"}}</span>
+            <a class="btn secondary-link" href="/runs/{{.Export.ID}}">{{T "Progress"}}{{template "icon" "chevr"}}</a>
+          {{end}}
+        {{else if .Export}}
+          <span class="badge {{if eq .Export.Status "success"}}success{{else if eq .Export.Status "failed"}}failed{{else}}running{{end}}"><i></i>{{T "Exported"}}</span>
+          <a class="btn secondary-link" href="/runs/{{.Export.ID}}">{{T "Create IMS image"}}{{template "icon" "chevr"}}</a>
+        {{else}}
+          <a class="btn secondary-link" href="/runs/{{.Run.ID}}#export-image">{{T "Export to OBS"}}{{template "icon" "chevr"}}</a>
+        {{end}}
+      </td>
+    </tr>
+    {{end}}
+  </table></div>
+  {{else}}<div class="empty">{{template "icon" "disk"}}<p>{{T "No Linux system backups yet. Create a job of kind Linux system and run it first."}}</p></div>{{end}}
+</div>
+
+<div class="panel">
+  <h2>{{T "2. IMS images and ECS"}}</h2>
+  {{if .Data.Builds}}
+  <div class="table-wrap"><table class="pick">
+    <tr><th>{{T "Image"}}</th><th>{{T "Status"}}</th><th>{{T "Image ID"}}</th><th>{{T "ECS"}}</th><th>{{T "Created"}}</th></tr>
+    {{range .Data.Builds}}
+    <tr>
+      <td><a href="/runs/{{.Cloud.ExportRunID}}"><b>{{.Cloud.Name}}</b></a><br><span class="muted small mono">{{.Cloud.Bucket}}:{{.Cloud.Object}}</span></td>
+      <td>{{if eq .Cloud.Status "active"}}<span class="badge success"><i></i>active</span>{{else if eq .Cloud.Status "failed"}}<span class="badge failed" title="{{.Cloud.Error}}"><i></i>failed</span>{{else}}<span class="badge running"><i></i>creating{{if .Cloud.Percent}} {{printf "%.0f" .Cloud.Percent}}%{{end}}</span>{{end}}</td>
+      <td class="mono small">{{if .Cloud.ImageID}}{{.Cloud.ImageID}}{{else}}—{{end}}</td>
+      <td>{{if .Cloud.ECSID}}<b>{{.Cloud.ECSName}}</b><br><span class="mono small">{{.Cloud.ECSID}}</span>{{else}}—{{end}}</td>
+      <td class="nowrap">{{ts .Cloud.CreatedAt}}</td>
+    </tr>
+    {{end}}
+  </table></div>
+  {{else}}<div class="empty">{{template "icon" "vm"}}<p>{{T "No machine builds yet."}}</p></div>{{end}}
+</div>
+
+<div class="panel">
+  <h2>{{T "Requirements"}}</h2>
+  <ul>
+    <li>{{T "The backup must be a Linux system backup (whole machine). File-only backups can be restored but not exported as a system image."}}</li>
+    <li>{{T "The export runs on a Linux agent with qemu-img and enough free space for the raw image and the qcow2."}}</li>
+    <li>{{T "The storage target needs an IMS/ECS-capable AK/SK: ims:images:create, ims:jobs:get, ecs:servers:create, vpc:*:get."}}</li>
+    <li>{{T "The new ECS must use BIOS boot (not UEFI) for a BIOS/MBR backup."}}</li>
+  </ul>
+  <p class="muted small">{{T "Full guide:"}} <a href="/docs/huawei-workflow">{{T "Huawei Cloud workflow"}}</a></p>
+</div>
+{{end}}

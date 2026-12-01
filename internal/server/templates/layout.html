@@ -17,7 +17,7 @@
   <nav>
     <a href="/" class="{{if eq .Nav "dashboard"}}on{{end}}">{{template "icon" "dashboard"}}{{T "Dashboard"}}</a>
     <a href="/jobs" class="{{if eq .Nav "jobs"}}on{{end}}">{{template "icon" "jobs"}}{{T "Backup jobs"}}</a>
-    {{if .Me.Can "restore"}}<a href="/restore" class="{{if eq .Nav "restore"}}on{{end}}">{{template "icon" "restore"}}{{T "Restore"}}</a>{{end}}
+    {{if .Me.Can "restore"}}<a href="/restore" class="{{if eq .Nav "restore"}}on{{end}}">{{template "icon" "restore"}}{{T "Restore"}}</a><a href="/cloud-recovery" class="{{if eq .Nav "cloud-recovery"}}on{{end}}">{{template "icon" "vm"}}{{T "Recover to ECS"}}</a>{{end}}
     <a href="/runs" class="{{if eq .Nav "runs"}}on{{end}}">{{template "icon" "activity"}}{{T "Activity"}}</a>
     <a href="/calendar" class="{{if eq .Nav "calendar"}}on{{end}}">{{template "icon" "calendar"}}{{T "Calendar"}}</a>
     <a href="/reports" class="{{if eq .Nav "reports"}}on{{end}}">{{template "icon" "report"}}{{T "Reports"}}</a>
