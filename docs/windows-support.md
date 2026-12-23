@@ -19,7 +19,7 @@ restore, and complete machine recovery — with Huawei OBS as primary storage.
 | Bare-metal / new hardware | `internal/imaging` (`hardware_windows.go`) | driver adaptation |
 | Recovery media | `packaging/winpe` | WinPE build script |
 | Encryption helpers | `internal/winenc` | |
-| Service | `cmd/hcb-agent` (`service_windows.go`) | runs as a Windows service |
+| Service | `cmd/hcb-agent` (`service.go`, `kardianos/service`) | runs as a Windows service |
 
 Do **not** assume the Linux low-level backup implementation applies to Windows:
 capture uses VSS + NTFS imaging, not the Linux file-system walk.
@@ -34,6 +34,17 @@ capture uses VSS + NTFS imaging, not the Linux file-system walk.
 | Report progress and errors | run results + live progress |
 | Handle interrupted backups | atomic repository writes; retry with backoff |
 | Verify backup integrity | `check` (incl. `--read-data`) and restore tests |
+
+## Installing the agent
+
+On a supported Windows machine the agent is normally installed with the MSI
+offered under **Agents → Downloads** in the console. If the console has no MSI
+(for example a release without the Windows installer), install the agent
+manually from the ZIP: download `hcb-agent_<version>_windows_amd64.zip`,
+extract `agent.exe`, copy it to `C:\Program Files\hcb Agent\hcb-agent.exe` in
+an elevated PowerShell, then run `enroll`, `service install` and
+`service start`. The step-by-step procedure, including the enrollment code and
+log paths, is in [installation.md](installation.md#windows).
 
 ## Recovery requirements (to investigate)
 

@@ -23,6 +23,17 @@
 <h3>Windows, tiše (GPO, Intune, RMM)</h3>
 <pre>msiexec /i hcb-agent.msi /qn ENROLLCODE="HCB1-..."</pre>
 <p>Starší forma <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> stále funguje. Tichá instalace bez těchto vlastností nainstaluje službu, která čeká, dokud ji nezaregistrujete příkazem <code>hcb-agent enroll --code "HCB1-..."</code> v příkazovém řádku správce.</p>
+<h3 id="windows-zip">Windows ze ZIPu (bez MSI)</h3>
+<p>Pokud konzole nenabízí Windows MSI, nainstalujte agenta příkazové řádky z ZIPu vydání. Archiv obsahuje <code>agent.exe</code>, ne <code>hcb-agent.exe</code>.</p>
+<pre>New-Item -ItemType Directory -Force "C:\Program Files\hcb Agent"
+Copy-Item "&lt;download folder&gt;\agent.exe" "C:\Program Files\hcb Agent\hcb-agent.exe" -Force
+Unblock-File "C:\Program Files\hcb Agent\hcb-agent.exe"
+cd "C:\Program Files\hcb Agent"
+.\hcb-agent.exe enroll --code "HCB1-..."
+.\hcb-agent.exe service install
+.\hcb-agent.exe service start
+.\hcb-agent.exe service status</pre>
+<p>Spusťte to v PowerShellu jako správce. <code>service status</code> musí zobrazit <code>running</code>. Protokoly jsou v <code>C:\ProgramData\HCB\agent.log</code>; chyby registrace se také zapisují do <code>C:\ProgramData\HCB\enroll-error.log</code>. ZIP instaluje pouze agenta příkazové řádky (bez aplikace v oznamovací oblasti); MSI, když jej konzole nabízí, nainstaluje stejnou službu plus <code>hcb-tray.exe</code>.</p>
 <h3>Linux</h3>
 <pre>apt install ./hcb-agent_*.deb        # or: dnf install ./hcb-agent-*.rpm
 hcb-agent enroll --code "HCB1-..."

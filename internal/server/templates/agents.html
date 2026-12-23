@@ -8,7 +8,7 @@
   <pre id="code" class="code-box">{{.Code}}</pre>
   <button class="secondary" data-copy="#code" type="button">{{T "Copy enrollment code"}}</button>
   <ol class="steps mt">
-    <li><b>{{T "Windows:"}}</b> {{T "download the"}} <i>{{T "Windows agent"}}</i> {{T "MSI below, run it and paste the enrollment code when asked."}}</li>
+    <li><b>{{T "Windows:"}}</b> {{T "download the"}} <i>{{T "Windows agent"}}</i> {{T "MSI below, run it and paste the enrollment code when asked."}} {{T "Windows without an MSI?"}} <a href="/docs/agents#windows-zip">{{T "Install it manually from the ZIP"}}</a>.</li>
     <li>{{T "The machine appears in the list below within a minute."}}</li>
   </ol>
   <details class="mt">
@@ -149,6 +149,7 @@ echo "{{.Code}}" | sudo sh -c 'umask 077; mkdir -p "/Library/Application Support
 {{if $.Me.Can "storage"}}  <div class="panel">
     <h2>{{T "Add agents"}}</h2>
     <p class="muted">{{T "Create an enrollment token, then install the agent on each machine with it."}}</p>
+    <p class="muted small">{{T "Windows without an MSI?"}} <a href="/docs/agents#windows-zip">{{T "Install it manually from the ZIP"}}</a>.</p>
     <form method="post" action="/agents/token" class="stack">
       <div><button>{{T "Create enrollment token"}}</button></div>
     </form>
@@ -186,6 +187,7 @@ echo "{{.Code}}" | sudo sh -c 'umask 077; mkdir -p "/Library/Application Support
       {{end}}
     </ul>
     <p class="muted small mt">{{T "Install the MSI on Windows (double-click, or silently with the command shown after"}} <i>{{T "Create enrollment token"}}</i>{{T "); it installs the agent as a service."}}</p>
+    <p class="muted small">{{T "Windows without an MSI?"}} <a href="/docs/agents#windows-zip">{{T "Install it manually from the ZIP"}}</a>.</p>
     {{else}}<p class="muted">{{T "No agent installers found. Place the MSI, deb and rpm packages in the server's"}} <code>dist</code> {{T "directory ("}}<code>/var/lib/hcb/dist</code>).</p>{{end}}
   </div>
 </div>

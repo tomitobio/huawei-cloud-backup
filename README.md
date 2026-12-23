@@ -143,14 +143,36 @@ sudo systemctl enable --now hcb-agent
 
 Config: `/etc/hcb/agent.json`. Logs: `journalctl -u hcb-agent`.
 
-**Windows:** download `hcb-agent_<version>_windows_amd64.zip`, unzip, then in
-an elevated PowerShell:
+**Windows** (Windows 10, 11 and Server 2016 or newer, 64-bit):
+
+Download `hcb-agent_<version>_windows_amd64.zip` from the [latest release](https://github.com/tomitobio/huawei-cloud-backup/releases/latest).
+The archive contains `agent.exe` — the command line agent, not an installer
+and not `hcb-agent.exe`. In an elevated PowerShell:
 
 ```powershell
+# 1. Copy the agent where the service can read it.
+New-Item -ItemType Directory -Force "C:\Program Files\hcb Agent" | Out-Null
+Copy-Item "<download folder>\agent.exe" "C:\Program Files\hcb Agent\hcb-agent.exe" -Force
+Unblock-File "C:\Program Files\hcb Agent\hcb-agent.exe"
+
+# 2. Enroll the machine (code from Agents -> Create enrollment token).
+cd "C:\Program Files\hcb Agent"
 .\hcb-agent.exe enroll --code "HCB1-..."
+
+# 3. Install and start the Windows service.
 .\hcb-agent.exe service install
 .\hcb-agent.exe service start
+.\hcb-agent.exe service status
 ```
+
+`service status` must print `running`. The machine appears under **Agents**
+within a minute; logs are in `C:\ProgramData\HCB\agent.log`. Windows 7,
+Server 2008 R2 and 2012 R2 need the legacy MSI
+(`hcb-agent-<version>-x64-legacy.msi`), built with
+`packaging/windows/build-msi.ps1 -Legacy`. If the console offers a regular MSI,
+running it does the same and also installs the tray app. The full procedure,
+including download verification and troubleshooting, is in
+[docs/installation.md](docs/installation.md#windows).
 
 ### 6. First backup
 

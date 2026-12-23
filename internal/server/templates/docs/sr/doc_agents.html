@@ -23,6 +23,17 @@
 <h3>Windows, tiha instalacija (GPO, Intune, RMM)</h3>
 <pre>msiexec /i hcb-agent.msi /qn ENROLLCODE="HCB1-..."</pre>
 <p>Stariji oblik <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> i dalje radi. Tiha instalacija bez ovih svojstava postavlja servis, koji čeka dok ga ne registrujete komandom <code>hcb-agent enroll --code "HCB1-..."</code> u administratorskom komandnom prozoru.</p>
+<h3 id="windows-zip">Windows iz ZIP-a (bez MSI)</h3>
+<p>Ako konzola ne nudi Windows MSI, instalirajte agenta komandne linije iz ZIP-a izdanja. Arhiva sadrži <code>agent.exe</code>, ne <code>hcb-agent.exe</code>.</p>
+<pre>New-Item -ItemType Directory -Force "C:\Program Files\hcb Agent"
+Copy-Item "&lt;download folder&gt;\agent.exe" "C:\Program Files\hcb Agent\hcb-agent.exe" -Force
+Unblock-File "C:\Program Files\hcb Agent\hcb-agent.exe"
+cd "C:\Program Files\hcb Agent"
+.\hcb-agent.exe enroll --code "HCB1-..."
+.\hcb-agent.exe service install
+.\hcb-agent.exe service start
+.\hcb-agent.exe service status</pre>
+<p>Pokrenite ovo u PowerShell-u kao administrator. <code>service status</code> mora da prikaže <code>running</code>. Logovi su u <code>C:\ProgramData\HCB\agent.log</code>; greške pri registraciji se takođe upisuju u <code>C:\ProgramData\HCB\enroll-error.log</code>. ZIP instalira samo agenta komandne linije (bez tray aplikacije); MSI, kada ga konzola nudi, instalira istu uslugu plus <code>hcb-tray.exe</code>.</p>
 <h3>Linux</h3>
 <pre>apt install ./hcb-agent_*.deb        # ili: dnf install ./hcb-agent-*.rpm
 hcb-agent enroll --code "HCB1-..."

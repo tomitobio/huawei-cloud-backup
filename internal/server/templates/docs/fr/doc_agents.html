@@ -23,6 +23,17 @@
 <h3>Windows, silencieux (GPO, Intune, RMM)</h3>
 <pre>msiexec /i hcb-agent.msi /qn ENROLLCODE="HCB1-..."</pre>
 <p>L'ancienne forme <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> fonctionne toujours. Une installation silencieuse sans ces propriétés installe le service, qui attend que vous l'inscriviez avec <code>hcb-agent enroll --code "HCB1-..."</code> dans une invite administrateur.</p>
+<h3 id="windows-zip">Windows à partir du ZIP (sans MSI)</h3>
+<p>Si la console ne fournit pas de MSI Windows, installez l'agent en ligne de commande à partir du ZIP de la release. L'archive contient <code>agent.exe</code>, pas <code>hcb-agent.exe</code>.</p>
+<pre>New-Item -ItemType Directory -Force "C:\Program Files\hcb Agent"
+Copy-Item "&lt;download folder&gt;\agent.exe" "C:\Program Files\hcb Agent\hcb-agent.exe" -Force
+Unblock-File "C:\Program Files\hcb Agent\hcb-agent.exe"
+cd "C:\Program Files\hcb Agent"
+.\hcb-agent.exe enroll --code "HCB1-..."
+.\hcb-agent.exe service install
+.\hcb-agent.exe service start
+.\hcb-agent.exe service status</pre>
+<p>Exécutez ceci dans PowerShell en tant qu'administrateur. <code>service status</code> doit afficher <code>running</code>. Les journaux sont dans <code>C:\ProgramData\HCB\agent.log</code> ; les erreurs d'enregistrement sont aussi écrites dans <code>C:\ProgramData\HCB\enroll-error.log</code>. Le ZIP installe uniquement l'agent en ligne de commande (sans l'application de la zone de notification) ; un MSI, lorsque la console en propose un, installe le même service plus <code>hcb-tray.exe</code>.</p>
 <h3>Linux</h3>
 <pre>apt install ./hcb-agent_*.deb        # or: dnf install ./hcb-agent-*.rpm
 hcb-agent enroll --code "HCB1-..."

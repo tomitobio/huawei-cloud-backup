@@ -23,6 +23,17 @@
 <h3>Windows 静默安装（GPO、Intune、RMM）</h3>
 <pre>msiexec /i hcb-agent.msi /qn ENROLLCODE="HCB1-..."</pre>
 <p>旧形式 <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> 仍然可用。不带这些属性的静默安装会设置服务，服务会等待您在管理员命令提示符中用 <code>hcb-agent enroll --code "HCB1-..."</code> 进行注册。</p>
+<h3 id="windows-zip">从 ZIP 安装 Windows 代理（无 MSI）</h3>
+<p>如果控制台没有提供 Windows MSI，请从发布 ZIP 中安装命令行代理。压缩包中包含 <code>agent.exe</code>，而不是 <code>hcb-agent.exe</code>。</p>
+<pre>New-Item -ItemType Directory -Force "C:\Program Files\hcb Agent"
+Copy-Item "&lt;download folder&gt;\agent.exe" "C:\Program Files\hcb Agent\hcb-agent.exe" -Force
+Unblock-File "C:\Program Files\hcb Agent\hcb-agent.exe"
+cd "C:\Program Files\hcb Agent"
+.\hcb-agent.exe enroll --code "HCB1-..."
+.\hcb-agent.exe service install
+.\hcb-agent.exe service start
+.\hcb-agent.exe service status</pre>
+<p>请在管理员 PowerShell 中运行。<code>service status</code> 必须显示 <code>running</code>。日志位于 <code>C:\ProgramData\HCB\agent.log</code>；注册错误还会写入 <code>C:\ProgramData\HCB\enroll-error.log</code>。ZIP 仅安装命令行代理（不含托盘应用）；如果控制台提供 MSI，MSI 会安装相同的服务以及 <code>hcb-tray.exe</code>。</p>
 <h3>Linux</h3>
 <pre>apt install ./hcb-agent_*.deb        # or: dnf install ./hcb-agent-*.rpm
 hcb-agent enroll --code "HCB1-..."

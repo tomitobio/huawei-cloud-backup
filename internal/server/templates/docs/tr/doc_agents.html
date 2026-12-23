@@ -23,6 +23,17 @@
 <h3>Windows, sessiz (GPO, Intune, RMM)</h3>
 <pre>msiexec /i hcb-agent.msi /qn ENROLLCODE="HCB1-..."</pre>
 <p>Eski biçim <code>SERVER="..." TOKEN="..." FINGERPRINT="SHA256:..."</code> hâlâ çalışır. Bu özellikler olmadan yapılan sessiz kurulum hizmeti kurar; hizmet, bir yönetici komut isteminde <code>hcb-agent enroll --code "HCB1-..."</code> ile kaydedene kadar bekler.</p>
+<h3 id="windows-zip">ZIP'ten Windows (MSI olmadan)</h3>
+<p>Konsolda Windows MSI yoksa, komut satırı aracısını sürüm ZIP'inden kurun. Arşivde <code>hcb-agent.exe</code> değil, <code>agent.exe</code> bulunur.</p>
+<pre>New-Item -ItemType Directory -Force "C:\Program Files\hcb Agent"
+Copy-Item "&lt;download folder&gt;\agent.exe" "C:\Program Files\hcb Agent\hcb-agent.exe" -Force
+Unblock-File "C:\Program Files\hcb Agent\hcb-agent.exe"
+cd "C:\Program Files\hcb Agent"
+.\hcb-agent.exe enroll --code "HCB1-..."
+.\hcb-agent.exe service install
+.\hcb-agent.exe service start
+.\hcb-agent.exe service status</pre>
+<p>Bunu yönetici olarak PowerShell'de çalıştırın. <code>service status</code> <code>running</code> yazmalıdır. Günlükler <code>C:\ProgramData\HCB\agent.log</code> konumundadır; kayıt hataları ayrıca <code>C:\ProgramData\HCB\enroll-error.log</code> dosyasına yazılır. ZIP yalnızca komut satırı aracısını kurar (tepsi uygulaması yoktur); konsol bir MSI sunduğunda MSI aynı hizmeti ve <code>hcb-tray.exe</code> uygulamasını kurar.</p>
 <h3>Linux</h3>
 <pre>apt install ./hcb-agent_*.deb        # or: dnf install ./hcb-agent-*.rpm
 hcb-agent enroll --code "HCB1-..."

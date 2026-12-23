@@ -2255,5 +2255,7 @@
   "— choose —": "— выберите —",
   "— if this server is lost, the key and the storage location are all you need to restore with the command line agent.": "— если этот сервер потерян, для восстановления агентом командной строки нужны только ключ и расположение хранилища.",
   "— the user cannot sign in; open sessions end immediately": "— пользователь не может войти; открытые сеансы сразу завершаются",
-  "— vCenter": "— vCenter"
+  "— vCenter": "— vCenter",
+  "Install it manually from the ZIP": "Установите вручную из ZIP",
+  "Windows without an MSI?": "Windows без MSI?"
 }

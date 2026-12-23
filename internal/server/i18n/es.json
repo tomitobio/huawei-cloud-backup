@@ -2255,5 +2255,7 @@
   "— choose —": "— elegir —",
   "— if this server is lost, the key and the storage location are all you need to restore with the command line agent.": "— si se pierde este servidor, la clave y la ubicación del almacenamiento es todo lo que necesita para restaurar con el agente de línea de comandos.",
   "— the user cannot sign in; open sessions end immediately": "— el usuario no puede iniciar sesión; las sesiones abiertas terminan de inmediato",
-  "— vCenter": "— vCenter"
+  "— vCenter": "— vCenter",
+  "Install it manually from the ZIP": "Instálelo manualmente desde el ZIP",
+  "Windows without an MSI?": "¿Windows sin MSI?"
 }

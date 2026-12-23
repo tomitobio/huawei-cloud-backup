@@ -122,14 +122,70 @@ Configuration: `/etc/hcb/agent.json`. Logs: `journalctl -u hcb-agent`.
 
 ### Windows
 
-Download `hcb-agent_<version>_windows_amd64.zip`, unzip, and in an elevated
-PowerShell:
+Supported: Windows 10, 11 and Windows Server 2016 or newer, 64-bit. Windows 7
+SP1, Server 2008 R2 SP1 and 2012 R2 need the legacy MSI
+(`hcb-agent-<version>-x64-legacy.msi`), built with
+`packaging/windows/build-msi.ps1 -Legacy`.
+
+#### From the console (MSI)
+
+When the console offers the Windows installer, download
+`hcb-agent-<version>-x64.msi` under **Agents → Downloads**, run it and paste
+the enrollment code when the installer asks. For a silent installation:
 
 ```powershell
-.\hcb-agent.exe enroll --code "HCB1-..."
-.\hcb-agent.exe service install
-.\hcb-agent.exe service start
+msiexec /i hcb-agent-<version>-x64.msi /qn ENROLLCODE="HCB1-..."
 ```
+
+#### Manually, from the ZIP
+
+Use this when no MSI is available, for example in a release without the
+Windows installer. The release ZIP contains `agent.exe`, the command line
+agent; it is neither an installer nor named `hcb-agent.exe`.
+
+1. On the Windows machine, download
+   `hcb-agent_<version>_windows_amd64.zip` from the [latest
+   release](https://github.com/tomitobio/huawei-cloud-backup/releases/latest)
+   and extract it. The archive contains one file, `agent.exe`.
+
+2. Open PowerShell as Administrator and copy it to a folder the service can
+   read, renaming it to `hcb-agent.exe`:
+
+   ```powershell
+   New-Item -ItemType Directory -Force "C:\Program Files\hcb Agent" | Out-Null
+   Copy-Item "<download folder>\agent.exe" "C:\Program Files\hcb Agent\hcb-agent.exe" -Force
+   Unblock-File "C:\Program Files\hcb Agent\hcb-agent.exe"
+   ```
+
+3. Enroll the machine with the code from **Agents → Create enrollment token**:
+
+   ```powershell
+   cd "C:\Program Files\hcb Agent"
+   .\hcb-agent.exe enroll --code "HCB1-..."
+   ```
+
+4. Install and start the Windows service:
+
+   ```powershell
+   .\hcb-agent.exe service install
+   .\hcb-agent.exe service start
+   .\hcb-agent.exe service status
+   ```
+
+   `service status` must print `running`.
+
+5. The machine appears under **Agents** within a minute. Logs are in
+   `C:\ProgramData\HCB\agent.log`; enrollment errors are also written to
+   `C:\ProgramData\HCB\enroll-error.log`.
+
+Optional: verify the download against the release's `SHA256SUMS`:
+
+```powershell
+Get-FileHash "<download folder>\hcb-agent_<version>_windows_amd64.zip" -Algorithm SHA256
+```
+
+The ZIP installs only the command line agent (there is no tray app). An MSI,
+when the console offers one, installs the same service plus `hcb-tray.exe`.
 
 ## 7. First backup and recovery
 
@@ -152,6 +208,8 @@ and repositories keep working; see
 |---|---|
 | Console does not start | `journalctl -u hcb-server`; PostgreSQL URL and password |
 | Agent cannot connect | ECS security group allows outbound `8443`; console URL/EIP |
+| Windows agent does not enroll | `C:\ProgramData\HCB\agent.log` and `enroll-error.log`; outbound `8443` allowed; enrollment code not expired |
+| Windows service does not start | Run `service install` from an elevated PowerShell; check that `C:\Program Files\hcb Agent\hcb-agent.exe` exists and `Get-Service hcb-agent` |
 | OBS connection test fails | AK/SK permissions; endpoint/region; bucket name |
 | Backup fails at upload | Agent egress to `obs.<region>.myhuaweicloud.com:443` |
 | Export fails | `qemu-img` installed on the worker; disk space for image + qcow2 |
